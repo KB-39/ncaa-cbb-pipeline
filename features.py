@@ -1,4 +1,4 @@
-"""Zero-lookahead NCAA D-I feature engineering with Two-Pass SOS adjustment."""
+"""Zero-lookahead NCAA D-I feature engineering with 8-Pass Iterative KenPom SOS."""
 
 from __future__ import annotations
 
@@ -51,22 +51,12 @@ def _infer_season_year(game_date_str: str) -> int:
     return d.year + 1 if d.month >= 9 else d.year
 
 
-def _blend_window(
-    n_prev: pd.Series,
-    roll_vals: pd.Series,
-    fallback: pd.Series,
-    window: int,
-) -> pd.Series:
-    """Blend short-window rolling stats smoothly with fallback early in season."""
-    k = np.minimum(n_prev.to_numpy(dtype=float), float(window))
-    rv = roll_vals.fillna(fallback).to_numpy(dtype=float)
-    fb = fallback.to_numpy(dtype=float)
-    blended = np.where(n_prev.to_numpy(dtype=float) <= 0.0, fb, (k * rv + (window - k) * fb) / float(window))
-    return pd.Series(blended, index=n_prev.index)
-
-
 def build_team_game_panel(hist_df: pd.DataFrame) -> pd.DataFrame:
-    """Explode historical games into a two-sided team-game panel keyed by numeric team_id."""
+    """
+    Explode historical games into a two-sided team-game panel keyed by numeric team_id.
+    Normalizes raw scoring to 40-minute regulation pace (pts_for_40, pts_against_40)
+    so Overtime periods never inflate recent scoring trends.
+    """
     if hist_df.empty:
         return pd.DataFrame()
 
@@ -85,6 +75,14 @@ def build_team_game_panel(hist_df: pd.DataFrame) -> pd.DataFrame:
             df.loc[missing_s, "season"] = df.loc[missing_s, "game_date"].map(_infer_season_year)
     df["season"] = df["season"].astype(int)
 
+    team_min = (
+        df.get("team_min", pd.Series(config.REGULATION_TEAM_MINUTES, index=df.index))
+        .fillna(config.REGULATION_TEAM_MINUTES)
+        .astype(float)
+        .clip(lower=config.MIN_VALID_TEAM_MINUTES)
+    )
+    scale_40 = config.REGULATION_GAME_MINUTES / (team_min / 5.0)
+
     home_side = pd.DataFrame(
         {
             "game_id": df["game_id"],
@@ -97,6 +95,8 @@ def build_team_game_panel(hist_df: pd.DataFrame) -> pd.DataFrame:
             "is_neutral": df["is_neutral"].astype(int),
             "pts_for": df["home_pts"].astype(float),
             "pts_against": df["away_pts"].astype(float),
+            "pts_for_40": df["home_pts"].astype(float) * scale_40,
+            "pts_against_40": df["away_pts"].astype(float) * scale_40,
             "fga": df["home_fga"].astype(float).clip(lower=1.0),
             "fg3a": df["home_fg3a"].astype(float),
             "fta": df["home_fta"].astype(float),
@@ -119,6 +119,8 @@ def build_team_game_panel(hist_df: pd.DataFrame) -> pd.DataFrame:
             "is_neutral": df["is_neutral"].astype(int),
             "pts_for": df["away_pts"].astype(float),
             "pts_against": df["home_pts"].astype(float),
+            "pts_for_40": df["away_pts"].astype(float) * scale_40,
+            "pts_against_40": df["home_pts"].astype(float) * scale_40,
             "fga": df["away_fga"].astype(float).clip(lower=1.0),
             "fg3a": df["away_fg3a"].astype(float),
             "fta": df["away_fta"].astype(float),
@@ -132,20 +134,26 @@ def build_team_game_panel(hist_df: pd.DataFrame) -> pd.DataFrame:
     panel = pd.concat([home_side, away_side], ignore_index=True)
     panel["raw_ortg"] = 100.0 * (panel["pts_for"] / panel["game_poss"])
     panel["raw_drtg"] = 100.0 * (panel["pts_against"] / panel["game_poss"])
+
+    # HCA-neutralized ratings for SOS solver (strips home-court padding from SOS)
+    hca_sign = np.where(
+        panel["is_neutral"] == 1,
+        0.0,
+        np.where(panel["is_home_listed"] == 1, -1.0, 1.0),
+    )
+    panel["neut_ortg"] = panel["raw_ortg"] + (hca_sign * config.SOS_HCA_HALF_ORTG)
+    panel["neut_drtg"] = panel["raw_drtg"] - (hca_sign * config.SOS_HCA_HALF_ORTG)
+
     panel["fg3a_rate"] = (panel["fg3a"] / panel["fga"]).clip(0.05, 0.75)
     panel["fta_rate"] = (panel["fta"] / panel["fga"]).clip(0.05, 0.90)
     panel["tov_rate"] = (panel["tov"] / panel["team_poss"]).clip(0.04, 0.40)
 
     panel["game_date_dt"] = pd.to_datetime(panel["game_date"])
-    panel = panel.sort_values(["season", "team_id", "game_date", "tipoff_utc", "game_id"]).reset_index(drop=True)
     return panel
 
 
 def _compute_trailing_league_baselines(panel: pd.DataFrame) -> pd.DataFrame:
-    """
-    Compute strictly pre-date trailing league-average ORtg and Pace so no future
-    league distributions leak into earlier seasons or dates.
-    """
+    """Compute strictly pre-date trailing league-average ORtg and Pace."""
     daily = (
         panel.groupby("game_date", as_index=False)
         .agg(
@@ -164,7 +172,6 @@ def _compute_trailing_league_baselines(panel: pd.DataFrame) -> pd.DataFrame:
     daily["lg_ortg_pre"] = (prior_n * config.DEFAULT_LEAGUE_ORTG + cum_ortg) / (prior_n + cum_n)
     daily["lg_pace_pre"] = (prior_n * config.DEFAULT_LEAGUE_PACE + cum_pace) / (prior_n + cum_n)
 
-    # Also compute end-of-day inclusive league averages (used only for future-slate snapshots)
     cum_n_post = daily["n_obs"].cumsum()
     cum_ortg_post = daily["sum_ortg"].cumsum()
     cum_pace_post = daily["sum_pace"].cumsum()
@@ -174,17 +181,30 @@ def _compute_trailing_league_baselines(panel: pd.DataFrame) -> pd.DataFrame:
     return daily[["game_date", "lg_ortg_pre", "lg_pace_pre", "lg_ortg_post", "lg_pace_post"]]
 
 
+def _blend_series(
+    n_prev: pd.Series,
+    roll_vals: pd.Series,
+    fallback: pd.Series,
+    window: int,
+) -> pd.Series:
+    k = np.minimum(n_prev.to_numpy(dtype=float), float(window))
+    rv = roll_vals.fillna(fallback).to_numpy(dtype=float)
+    fb = fallback.to_numpy(dtype=float)
+    blended = np.where(
+        n_prev.to_numpy(dtype=float) <= 0.0,
+        fb,
+        (k * rv + (window - k) * fb) / float(window),
+    )
+    return pd.Series(blended, index=n_prev.index)
+
+
 def compute_team_panel_with_sos(
     hist_df: pd.DataFrame,
 ) -> tuple[pd.DataFrame, pd.DataFrame, dict[str, float]]:
     """
-    Run Two-Pass Opponent-Adjusted Efficiency (KenPom-style SOS) season-by-season
-    with strict .shift(1) pre-game isolation.
-
-    Returns:
-        panel_enriched: Full team-game panel with pre-game features.
-        latest_snapshots: One row per team_id representing current post-game state.
-        league_meta: Latest trailing league averages (lg_ortg, lg_pace).
+    Run Point-in-Time 8-Pass HCA-Neutralized Iterative KenPom SOS season-by-season.
+    Strictly enforces date < game_date (zero look-ahead) while solving the full
+    pre-date opponent graph so early-season games update cleanly as opponents play.
     """
     panel = build_team_game_panel(hist_df)
     if panel.empty:
@@ -194,10 +214,13 @@ def compute_team_panel_with_sos(
         }
 
     daily_lg = _compute_trailing_league_baselines(panel)
-    panel = panel.merge(daily_lg[["game_date", "lg_ortg_pre", "lg_pace_pre"]], on="game_date", how="left")
+    lg_pre_map = dict(zip(daily_lg["game_date"], zip(daily_lg["lg_ortg_pre"], daily_lg["lg_pace_pre"])))
 
     w_prior = float(config.PRIOR_GAMES_WEIGHT)
     decay = float(config.PRIOR_SEASON_CARRYOVER_DECAY)
+    n_iters = int(config.SOS_ITERATIONS)
+    w10 = int(config.ROLLING_WINDOW_10)
+    w5 = int(config.ROLLING_WINDOW_5)
     seasons = sorted(panel["season"].unique().tolist())
 
     prev_team_priors: dict[str, dict[str, float]] = {}
@@ -208,149 +231,177 @@ def compute_team_panel_with_sos(
     latest_season_snapshots: dict[str, dict[str, Any]] = {}
 
     for season_yr in seasons:
+        # Chronological sort by game_date guarantees contiguous day slices [:end]
         sdf = (
             panel[panel["season"] == season_yr]
-            .sort_values(["team_id", "game_date", "tipoff_utc", "game_id"])
+            .sort_values(["game_date", "tipoff_utc", "game_id", "team_id"])
             .copy()
             .reset_index(drop=True)
         )
 
-        # Resolve decayed prior-season carryover per team (strictly from prior seasons)
-        season_start_lg_ortg = float(sdf["lg_ortg_pre"].iloc[0])
-        season_start_lg_pace = float(sdf["lg_pace_pre"].iloc[0])
-
-        def _get_prior(tid: str, key: str, curr_lg: float, prev_lg: float) -> float:
-            if tid in prev_team_priors:
-                return curr_lg + decay * (prev_team_priors[tid][key] - prev_lg)
-            return curr_lg
-
-        sdf["prior_ortg"] = sdf["team_id"].map(
-            lambda t: _get_prior(t, "sos_ortg_season", season_start_lg_ortg, prev_lg_ortg)
-        )
-        sdf["prior_drtg"] = sdf["team_id"].map(
-            lambda t: _get_prior(t, "sos_drtg_season", season_start_lg_ortg, prev_lg_ortg)
-        )
-        sdf["prior_pace"] = sdf["team_id"].map(
-            lambda t: _get_prior(t, "sos_pace_season", season_start_lg_pace, prev_lg_pace)
-        )
-
-        # ------------------------------------------------------------------
-        # PASS 1: Strict .shift(1) pre-game raw ORtg, DRtg, Pace & Rest
-        # ------------------------------------------------------------------
+        # Build fast non-SOS pre-game rolling stats (40-min scoring, shot/TOV rates, rest)
+        sdf = sdf.sort_values(["team_id", "game_date", "tipoff_utc", "game_id"]).reset_index(drop=True)
         grp = sdf.groupby("team_id", sort=False)
         sdf["n_prev"] = grp.cumcount()
-
-        cum_raw_ortg_pre = grp["raw_ortg"].transform(lambda x: x.shift(1).fillna(0.0).cumsum())
-        cum_raw_drtg_pre = grp["raw_drtg"].transform(lambda x: x.shift(1).fillna(0.0).cumsum())
-        cum_raw_pace_pre = grp["game_pace"].transform(lambda x: x.shift(1).fillna(0.0).cumsum())
-
-        sdf["raw_ortg_pre"] = (w_prior * sdf["prior_ortg"] + cum_raw_ortg_pre) / (w_prior + sdf["n_prev"])
-        sdf["raw_drtg_pre"] = (w_prior * sdf["prior_drtg"] + cum_raw_drtg_pre) / (w_prior + sdf["n_prev"])
-        sdf["raw_pace_pre"] = (w_prior * sdf["prior_pace"] + cum_raw_pace_pre) / (w_prior + sdf["n_prev"])
 
         prev_dt = grp["game_date_dt"].shift(1)
         raw_rest = (sdf["game_date_dt"] - prev_dt).dt.days
         sdf["rest_days_pre"] = raw_rest.clip(lower=1, upper=14).fillna(7.0)
         sdf["is_b2b_pre"] = np.where(raw_rest.notna() & (raw_rest <= 1), 1.0, 0.0)
 
-        # Merge opponent's Pass-1 pre-game ratings onto each game row
-        opp_pre = sdf[
-            ["game_id", "team_id", "raw_ortg_pre", "raw_drtg_pre", "raw_pace_pre"]
-        ].rename(
-            columns={
-                "team_id": "opp_id",
-                "raw_ortg_pre": "opp_raw_ortg_pre",
-                "raw_drtg_pre": "opp_raw_drtg_pre",
-                "raw_pace_pre": "opp_raw_pace_pre",
-            }
-        )
-        sdf = sdf.merge(opp_pre, on=["game_id", "opp_id"], how="left")
-        sdf["opp_raw_ortg_pre"] = sdf["opp_raw_ortg_pre"].fillna(sdf["lg_ortg_pre"])
-        sdf["opp_raw_drtg_pre"] = sdf["opp_raw_drtg_pre"].fillna(sdf["lg_ortg_pre"])
-        sdf["opp_raw_pace_pre"] = sdf["opp_raw_pace_pre"].fillna(sdf["lg_pace_pre"])
+        sdf["lg_ortg_pre"] = sdf["game_date"].map(lambda d: lg_pre_map[d][0])
+        sdf["lg_pace_pre"] = sdf["game_date"].map(lambda d: lg_pre_map[d][1])
+        prior_pts_base = sdf["lg_ortg_pre"] * (sdf["lg_pace_pre"] / 100.0)
 
-        # ------------------------------------------------------------------
-        # PASS 2: Opponent-Adjusted Single-Game Efficiency & Pace
-        # ------------------------------------------------------------------
-        ortg_mult = (sdf["lg_ortg_pre"] / sdf["opp_raw_drtg_pre"]).clip(0.75, 1.35)
-        drtg_mult = (sdf["lg_ortg_pre"] / sdf["opp_raw_ortg_pre"]).clip(0.75, 1.35)
-        pace_mult = (sdf["lg_pace_pre"] / sdf["opp_raw_pace_pre"]).clip(0.80, 1.25)
+        cum_pts40_f = grp["pts_for_40"].transform(lambda x: x.shift(1).fillna(0.0).cumsum())
+        cum_pts40_a = grp["pts_against_40"].transform(lambda x: x.shift(1).fillna(0.0).cumsum())
+        pts40_f_s = (w_prior * prior_pts_base + cum_pts40_f) / (w_prior + sdf["n_prev"])
+        pts40_a_s = (w_prior * prior_pts_base + cum_pts40_a) / (w_prior + sdf["n_prev"])
 
-        sdf["sos_ortg_game"] = sdf["raw_ortg"] * ortg_mult
-        sdf["sos_drtg_game"] = sdf["raw_drtg"] * drtg_mult
-        sdf["sos_pace_game"] = sdf["game_pace"] * pace_mult
+        cum_fg3 = grp["fg3a_rate"].transform(lambda x: x.shift(1).fillna(0.0).cumsum())
+        cum_fta = grp["fta_rate"].transform(lambda x: x.shift(1).fillna(0.0).cumsum())
+        cum_tov = grp["tov_rate"].transform(lambda x: x.shift(1).fillna(0.0).cumsum())
+        fg3_s = (w_prior * DEFAULT_FG3A_RATE + cum_fg3) / (w_prior + sdf["n_prev"])
+        fta_s = (w_prior * DEFAULT_FTA_RATE + cum_fta) / (w_prior + sdf["n_prev"])
+        tov_s = (w_prior * DEFAULT_TOV_RATE + cum_tov) / (w_prior + sdf["n_prev"])
 
-        sdf = sdf.sort_values(["team_id", "game_date", "tipoff_utc", "game_id"]).reset_index(drop=True)
-        grp2 = sdf.groupby("team_id", sort=False)
-
-        # Season SOS Baselines (pre-game)
-        cum_sos_ortg_pre = grp2["sos_ortg_game"].transform(lambda x: x.shift(1).fillna(0.0).cumsum())
-        cum_sos_drtg_pre = grp2["sos_drtg_game"].transform(lambda x: x.shift(1).fillna(0.0).cumsum())
-        cum_sos_pace_pre = grp2["sos_pace_game"].transform(lambda x: x.shift(1).fillna(0.0).cumsum())
-
-        sdf["sos_ortg_season_pre"] = (w_prior * sdf["prior_ortg"] + cum_sos_ortg_pre) / (w_prior + sdf["n_prev"])
-        sdf["sos_drtg_season_pre"] = (w_prior * sdf["prior_drtg"] + cum_sos_drtg_pre) / (w_prior + sdf["n_prev"])
-        sdf["sos_pace_season_pre"] = (w_prior * sdf["prior_pace"] + cum_sos_pace_pre) / (w_prior + sdf["n_prev"])
-
-        # Baseline expected scoring for shot/scoring priors
-        prior_pts_baseline = sdf["lg_ortg_pre"] * (sdf["lg_pace_pre"] / 100.0)
-        cum_pts_for_pre = grp2["pts_for"].transform(lambda x: x.shift(1).fillna(0.0).cumsum())
-        cum_pts_ag_pre = grp2["pts_against"].transform(lambda x: x.shift(1).fillna(0.0).cumsum())
-        pts_for_season_pre = (w_prior * prior_pts_baseline + cum_pts_for_pre) / (w_prior + sdf["n_prev"])
-        pts_ag_season_pre = (w_prior * prior_pts_baseline + cum_pts_ag_pre) / (w_prior + sdf["n_prev"])
-
-        cum_fg3_pre = grp2["fg3a_rate"].transform(lambda x: x.shift(1).fillna(0.0).cumsum())
-        cum_fta_pre = grp2["fta_rate"].transform(lambda x: x.shift(1).fillna(0.0).cumsum())
-        cum_tov_pre = grp2["tov_rate"].transform(lambda x: x.shift(1).fillna(0.0).cumsum())
-        fg3_season_pre = (w_prior * DEFAULT_FG3A_RATE + cum_fg3_pre) / (w_prior + sdf["n_prev"])
-        fta_season_pre = (w_prior * DEFAULT_FTA_RATE + cum_fta_pre) / (w_prior + sdf["n_prev"])
-        tov_season_pre = (w_prior * DEFAULT_TOV_RATE + cum_tov_pre) / (w_prior + sdf["n_prev"])
-
-        # Rolling 10G & 5G pre-game averages (strictly shifted by 1)
-        w10 = config.ROLLING_WINDOW_10
-        w5 = config.ROLLING_WINDOW_5
-
-        for col, fallback_s, out10, out5 in (
-            ("sos_ortg_game", sdf["sos_ortg_season_pre"], "sos_ortg_10g_pre", "sos_ortg_5g_pre"),
-            ("sos_drtg_game", sdf["sos_drtg_season_pre"], "sos_drtg_10g_pre", "sos_drtg_5g_pre"),
-            ("sos_pace_game", sdf["sos_pace_season_pre"], "sos_pace_10g_pre", "sos_pace_5g_pre"),
-            ("pts_for", pts_for_season_pre, "pts_for_10g_pre", "pts_for_5g_pre"),
-            ("pts_against", pts_ag_season_pre, "pts_against_10g_pre", "pts_against_5g_pre"),
-            ("fg3a_rate", fg3_season_pre, "fg3a_rate_10g_pre", "fg3a_rate_5g_pre"),
-            ("fta_rate", fta_season_pre, "fta_rate_10g_pre", "fta_rate_5g_pre"),
-            ("tov_rate", tov_season_pre, "tov_rate_10g_pre", "tov_rate_5g_pre"),
+        for col, fb, out10, out5 in (
+            ("pts_for_40", pts40_f_s, "pts_for_10g_pre", "pts_for_5g_pre"),
+            ("pts_against_40", pts40_a_s, "pts_against_10g_pre", "pts_against_5g_pre"),
+            ("fg3a_rate", fg3_s, "fg3a_rate_10g_pre", "fg3a_rate_5g_pre"),
+            ("fta_rate", fta_s, "fta_rate_10g_pre", "fta_rate_5g_pre"),
+            ("tov_rate", tov_s, "tov_rate_10g_pre", "tov_rate_5g_pre"),
         ):
-            r10 = grp2[col].transform(lambda x: x.shift(1).rolling(w10, min_periods=1).mean())
-            r5 = grp2[col].transform(lambda x: x.shift(1).rolling(w5, min_periods=1).mean())
-            sdf[out10] = _blend_window(sdf["n_prev"], r10, fallback_s, w10)
-            sdf[out5] = _blend_window(sdf["n_prev"], r5, sdf[out10], w5)
+            r10 = grp[col].transform(lambda x: x.shift(1).rolling(w10, min_periods=1).mean())
+            r5 = grp[col].transform(lambda x: x.shift(1).rolling(w5, min_periods=1).mean())
+            sdf[out10] = _blend_series(sdf["n_prev"], r10, fb, w10)
+            sdf[out5] = _blend_series(sdf["n_prev"], r5, sdf[out10], w5)
 
-        # Horizon composites for pre-game rows
-        sdf["anch_ortg_pre"] = (
-            config.SPREAD_SEASON_WEIGHT * sdf["sos_ortg_season_pre"]
-            + config.SPREAD_RECENT10_WEIGHT * sdf["sos_ortg_10g_pre"]
-        )
-        sdf["anch_drtg_pre"] = (
-            config.SPREAD_SEASON_WEIGHT * sdf["sos_drtg_season_pre"]
-            + config.SPREAD_RECENT10_WEIGHT * sdf["sos_drtg_10g_pre"]
-        )
-        sdf["anch_pace_pre"] = (
-            config.SPREAD_SEASON_WEIGHT * sdf["sos_pace_season_pre"]
-            + config.SPREAD_RECENT10_WEIGHT * sdf["sos_pace_10g_pre"]
-        )
+        # Re-sort strictly by date for Point-in-Time Iterative SOS solver
+        sdf = sdf.sort_values(["game_date", "tipoff_utc", "game_id", "team_id"]).reset_index(drop=True)
 
-        sdf["rec_ortg_pre"] = (
-            config.TOTAL_RECENT10_WEIGHT * sdf["sos_ortg_10g_pre"]
-            + config.TOTAL_RECENT5_WEIGHT * sdf["sos_ortg_5g_pre"]
-        )
-        sdf["rec_drtg_pre"] = (
-            config.TOTAL_RECENT10_WEIGHT * sdf["sos_drtg_10g_pre"]
-            + config.TOTAL_RECENT5_WEIGHT * sdf["sos_drtg_5g_pre"]
-        )
-        sdf["rec_pace_pre"] = (
-            config.TOTAL_RECENT10_WEIGHT * sdf["sos_pace_10g_pre"]
-            + config.TOTAL_RECENT5_WEIGHT * sdf["sos_pace_5g_pre"]
-        )
+        season_teams = sorted(set(sdf["team_id"].unique()) | set(sdf["opp_id"].unique()))
+        t_to_idx = {t: i for i, t in enumerate(season_teams)}
+        n_teams = len(season_teams)
+
+        ti_all = sdf["team_id"].map(t_to_idx).to_numpy(dtype=np.int32)
+        oi_all = sdf["opp_id"].map(t_to_idx).to_numpy(dtype=np.int32)
+        og_all = sdf["neut_ortg"].to_numpy(dtype=float)
+        dg_all = sdf["neut_drtg"].to_numpy(dtype=float)
+        pg_all = sdf["game_pace"].to_numpy(dtype=float)
+        dates_all = sdf["game_date"].to_numpy()
+
+        unique_days, day_bounds = np.unique(dates_all, return_index=True)
+
+        season_start_lg_o = float(sdf["lg_ortg_pre"].iloc[0])
+        season_start_lg_p = float(sdf["lg_pace_pre"].iloc[0])
+
+        prior_o = np.full(n_teams, season_start_lg_o, dtype=float)
+        prior_d = np.full(n_teams, season_start_lg_o, dtype=float)
+        prior_p = np.full(n_teams, season_start_lg_p, dtype=float)
+        for t, idx_t in t_to_idx.items():
+            if t in prev_team_priors:
+                pr = prev_team_priors[t]
+                prior_o[idx_t] = season_start_lg_o + decay * (pr["sos_ortg_season"] - prev_lg_ortg)
+                prior_d[idx_t] = season_start_lg_o + decay * (pr["sos_drtg_season"] - prev_lg_ortg)
+                prior_p[idx_t] = season_start_lg_p + decay * (pr["sos_pace_season"] - prev_lg_pace)
+
+        team_rows = [np.where(ti_all == t)[0] for t in range(n_teams)]
+        team_dates = [dates_all[idxs] for idxs in team_rows]
+
+        n_rows = len(sdf)
+        sos_o_s_arr = np.zeros(n_rows, dtype=float)
+        sos_d_s_arr = np.zeros(n_rows, dtype=float)
+        sos_p_s_arr = np.zeros(n_rows, dtype=float)
+        sos_o_10_arr = np.zeros(n_rows, dtype=float)
+        sos_d_10_arr = np.zeros(n_rows, dtype=float)
+        sos_p_10_arr = np.zeros(n_rows, dtype=float)
+        sos_o_5_arr = np.zeros(n_rows, dtype=float)
+        sos_d_5_arr = np.zeros(n_rows, dtype=float)
+        sos_p_5_arr = np.zeros(n_rows, dtype=float)
+
+        for d_idx, d_str in enumerate(unique_days):
+            end = int(day_bounds[d_idx])
+            d_end = int(day_bounds[d_idx + 1]) if d_idx + 1 < len(unique_days) else n_rows
+            lg_o, lg_p = lg_pre_map[str(d_str)]
+
+            if end == 0:
+                sos_o_s_arr[end:d_end] = prior_o[ti_all[end:d_end]]
+                sos_d_s_arr[end:d_end] = prior_d[ti_all[end:d_end]]
+                sos_p_s_arr[end:d_end] = prior_p[ti_all[end:d_end]]
+                sos_o_10_arr[end:d_end] = sos_o_s_arr[end:d_end]
+                sos_d_10_arr[end:d_end] = sos_d_s_arr[end:d_end]
+                sos_p_10_arr[end:d_end] = sos_p_s_arr[end:d_end]
+                sos_o_5_arr[end:d_end] = sos_o_s_arr[end:d_end]
+                sos_d_5_arr[end:d_end] = sos_d_s_arr[end:d_end]
+                sos_p_5_arr[end:d_end] = sos_p_s_arr[end:d_end]
+                continue
+
+            ti_sub = ti_all[:end]
+            oi_sub = oi_all[:end]
+            og_sub = og_all[:end]
+            dg_sub = dg_all[:end]
+            pg_sub = pg_all[:end]
+            cnt = np.bincount(ti_sub, minlength=n_teams).astype(float)
+
+            po = prior_o.copy()
+            pd_ = prior_d.copy()
+            pp = prior_p.copy()
+            for _ in range(n_iters):
+                ao = og_sub * np.clip(lg_o / pd_[oi_sub], 0.70, 1.40)
+                ad = dg_sub * np.clip(lg_o / po[oi_sub], 0.70, 1.40)
+                ap = pg_sub * np.clip(lg_p / pp[oi_sub], 0.80, 1.25)
+                po = (w_prior * prior_o + np.bincount(ti_sub, weights=ao, minlength=n_teams)) / (w_prior + cnt)
+                pd_ = (w_prior * prior_d + np.bincount(ti_sub, weights=ad, minlength=n_teams)) / (w_prior + cnt)
+                pp = (w_prior * prior_p + np.bincount(ti_sub, weights=ap, minlength=n_teams)) / (w_prior + cnt)
+
+            # Single-game SOS using converged pre-date opponent ratings
+            g_sos_o = og_sub * np.clip(lg_o / pd_[oi_sub], 0.70, 1.40)
+            g_sos_d = dg_sub * np.clip(lg_o / po[oi_sub], 0.70, 1.40)
+            g_sos_p = pg_sub * np.clip(lg_p / pp[oi_sub], 0.80, 1.25)
+
+            for r in range(end, d_end):
+                t = int(ti_all[r])
+                sos_o_s_arr[r] = po[t]
+                sos_d_s_arr[r] = pd_[t]
+                sos_p_s_arr[r] = pp[t]
+
+                k_games = int(np.searchsorted(team_dates[t], d_str, side="left"))
+                if k_games <= 0:
+                    sos_o_10_arr[r] = po[t]
+                    sos_d_10_arr[r] = pd_[t]
+                    sos_p_10_arr[r] = pp[t]
+                    sos_o_5_arr[r] = po[t]
+                    sos_d_5_arr[r] = pd_[t]
+                    sos_p_5_arr[r] = pp[t]
+                else:
+                    idxs10 = team_rows[t][max(0, k_games - w10) : k_games]
+                    k10 = min(k_games, w10)
+                    o10 = (k10 * float(g_sos_o[idxs10].mean()) + (w10 - k10) * po[t]) / float(w10)
+                    d10 = (k10 * float(g_sos_d[idxs10].mean()) + (w10 - k10) * pd_[t]) / float(w10)
+                    p10 = (k10 * float(g_sos_p[idxs10].mean()) + (w10 - k10) * pp[t]) / float(w10)
+
+                    idxs5 = idxs10[-w5:]
+                    k5 = min(k_games, w5)
+                    o5 = (k5 * float(g_sos_o[idxs5].mean()) + (w5 - k5) * o10) / float(w5)
+                    d5 = (k5 * float(g_sos_d[idxs5].mean()) + (w5 - k5) * d10) / float(w5)
+                    p5 = (k5 * float(g_sos_p[idxs5].mean()) + (w5 - k5) * p10) / float(w5)
+
+                    sos_o_10_arr[r] = o10
+                    sos_d_10_arr[r] = d10
+                    sos_p_10_arr[r] = p10
+                    sos_o_5_arr[r] = o5
+                    sos_d_5_arr[r] = d5
+                    sos_p_5_arr[r] = p5
+
+        sdf["anch_ortg_pre"] = config.SPREAD_SEASON_WEIGHT * sos_o_s_arr + config.SPREAD_RECENT10_WEIGHT * sos_o_10_arr
+        sdf["anch_drtg_pre"] = config.SPREAD_SEASON_WEIGHT * sos_d_s_arr + config.SPREAD_RECENT10_WEIGHT * sos_d_10_arr
+        sdf["anch_pace_pre"] = config.SPREAD_SEASON_WEIGHT * sos_p_s_arr + config.SPREAD_RECENT10_WEIGHT * sos_p_10_arr
+
+        sdf["rec_ortg_pre"] = config.TOTAL_RECENT10_WEIGHT * sos_o_10_arr + config.TOTAL_RECENT5_WEIGHT * sos_o_5_arr
+        sdf["rec_drtg_pre"] = config.TOTAL_RECENT10_WEIGHT * sos_d_10_arr + config.TOTAL_RECENT5_WEIGHT * sos_d_5_arr
+        sdf["rec_pace_pre"] = config.TOTAL_RECENT10_WEIGHT * sos_p_10_arr + config.TOTAL_RECENT5_WEIGHT * sos_p_5_arr
+
         sdf["rec_pts_for_pre"] = (
             config.TOTAL_RECENT10_WEIGHT * sdf["pts_for_10g_pre"]
             + config.TOTAL_RECENT5_WEIGHT * sdf["pts_for_5g_pre"]
@@ -375,68 +426,88 @@ def compute_team_panel_with_sos(
         enriched_seasons.append(sdf)
 
         # ------------------------------------------------------------------
-        # POST-GAME SNAPSHOTS (for next-season priors & current live slate)
+        # FINAL CONVERGED POST-SEASON / CURRENT LIVE SNAPSHOTS
         # ------------------------------------------------------------------
-        end_lg_ortg = float(daily_lg.loc[daily_lg["game_date"] <= sdf["game_date"].max(), "lg_ortg_post"].iloc[-1])
-        end_lg_pace = float(daily_lg.loc[daily_lg["game_date"] <= sdf["game_date"].max(), "lg_pace_post"].iloc[-1])
-        end_pts_base = end_lg_ortg * (end_lg_pace / 100.0)
+        end_lg_o = float(daily_lg.loc[daily_lg["game_date"] <= sdf["game_date"].max(), "lg_ortg_post"].iloc[-1])
+        end_lg_p = float(daily_lg.loc[daily_lg["game_date"] <= sdf["game_date"].max(), "lg_pace_post"].iloc[-1])
+        end_pts_base = end_lg_o * (end_lg_p / 100.0)
+
+        cnt_full = np.bincount(ti_all, minlength=n_teams).astype(float)
+        po_full = prior_o.copy()
+        pd_full = prior_d.copy()
+        pp_full = prior_p.copy()
+        for _ in range(n_iters):
+            ao = og_all * np.clip(end_lg_o / pd_full[oi_all], 0.70, 1.40)
+            ad = dg_all * np.clip(end_lg_o / po_full[oi_all], 0.70, 1.40)
+            ap = pg_all * np.clip(end_lg_p / pp_full[oi_all], 0.80, 1.25)
+            po_full = (w_prior * prior_o + np.bincount(ti_all, weights=ao, minlength=n_teams)) / (w_prior + cnt_full)
+            pd_full = (w_prior * prior_d + np.bincount(ti_all, weights=ad, minlength=n_teams)) / (w_prior + cnt_full)
+            pp_full = (w_prior * prior_p + np.bincount(ti_all, weights=ap, minlength=n_teams)) / (w_prior + cnt_full)
+
+        full_sos_o = og_all * np.clip(end_lg_o / pd_full[oi_all], 0.70, 1.40)
+        full_sos_d = dg_all * np.clip(end_lg_o / po_full[oi_all], 0.70, 1.40)
+        full_sos_p = pg_all * np.clip(end_lg_p / pp_full[oi_all], 0.80, 1.25)
 
         season_end_priors: dict[str, dict[str, float]] = {}
         for tid, tgrp in sdf.groupby("team_id", sort=False):
-            n_tot = len(tgrp)
-            p_ortg = float(tgrp["prior_ortg"].iloc[0])
-            p_drtg = float(tgrp["prior_drtg"].iloc[0])
-            p_pace = float(tgrp["prior_pace"].iloc[0])
+            t_idx = t_to_idx[tid]
+            t_idxs = team_rows[t_idx]
+            n_tot = len(t_idxs)
 
-            sos_ortg_s = (w_prior * p_ortg + float(tgrp["sos_ortg_game"].sum())) / (w_prior + n_tot)
-            sos_drtg_s = (w_prior * p_drtg + float(tgrp["sos_drtg_game"].sum())) / (w_prior + n_tot)
-            sos_pace_s = (w_prior * p_pace + float(tgrp["sos_pace_game"].sum())) / (w_prior + n_tot)
+            s_ortg = float(po_full[t_idx])
+            s_drtg = float(pd_full[t_idx])
+            s_pace = float(pp_full[t_idx])
 
-            pts_for_s = (w_prior * end_pts_base + float(tgrp["pts_for"].sum())) / (w_prior + n_tot)
-            pts_ag_s = (w_prior * end_pts_base + float(tgrp["pts_against"].sum())) / (w_prior + n_tot)
+            pts_f_s = (w_prior * end_pts_base + float(tgrp["pts_for_40"].sum())) / (w_prior + n_tot)
+            pts_a_s = (w_prior * end_pts_base + float(tgrp["pts_against_40"].sum())) / (w_prior + n_tot)
             fg3_s = (w_prior * DEFAULT_FG3A_RATE + float(tgrp["fg3a_rate"].sum())) / (w_prior + n_tot)
             fta_s = (w_prior * DEFAULT_FTA_RATE + float(tgrp["fta_rate"].sum())) / (w_prior + n_tot)
             tov_s = (w_prior * DEFAULT_TOV_RATE + float(tgrp["tov_rate"].sum())) / (w_prior + n_tot)
 
-            def _post_blend(series: pd.Series, fallback_val: float, win: int) -> float:
+            def _arr_tail_blend(arr: np.ndarray, fb_val: float, win: int) -> float:
                 k = min(n_tot, win)
-                tail_mean = float(series.tail(win).mean())
-                return (k * tail_mean + (win - k) * fallback_val) / float(win)
+                tail = float(arr[t_idxs[-win:]].mean())
+                return (k * tail + (win - k) * fb_val) / float(win)
 
-            ortg_10 = _post_blend(tgrp["sos_ortg_game"], sos_ortg_s, w10)
-            drtg_10 = _post_blend(tgrp["sos_drtg_game"], sos_drtg_s, w10)
-            pace_10 = _post_blend(tgrp["sos_pace_game"], sos_pace_s, w10)
-            pts_f_10 = _post_blend(tgrp["pts_for"], pts_for_s, w10)
-            pts_a_10 = _post_blend(tgrp["pts_against"], pts_ag_s, w10)
-            fg3_10 = _post_blend(tgrp["fg3a_rate"], fg3_s, w10)
-            fta_10 = _post_blend(tgrp["fta_rate"], fta_s, w10)
-            tov_10 = _post_blend(tgrp["tov_rate"], tov_s, w10)
+            def _ser_tail_blend(ser: pd.Series, fb_val: float, win: int) -> float:
+                k = min(n_tot, win)
+                tail = float(ser.tail(win).mean())
+                return (k * tail + (win - k) * fb_val) / float(win)
 
-            ortg_5 = _post_blend(tgrp["sos_ortg_game"], ortg_10, w5)
-            drtg_5 = _post_blend(tgrp["sos_drtg_game"], drtg_10, w5)
-            pace_5 = _post_blend(tgrp["sos_pace_game"], pace_10, w5)
-            pts_f_5 = _post_blend(tgrp["pts_for"], pts_f_10, w5)
-            pts_a_5 = _post_blend(tgrp["pts_against"], pts_a_10, w5)
-            fg3_5 = _post_blend(tgrp["fg3a_rate"], fg3_10, w5)
-            fta_5 = _post_blend(tgrp["fta_rate"], fta_10, w5)
-            tov_5 = _post_blend(tgrp["tov_rate"], tov_10, w5)
+            o10 = _arr_tail_blend(full_sos_o, s_ortg, w10)
+            d10 = _arr_tail_blend(full_sos_d, s_drtg, w10)
+            p10 = _arr_tail_blend(full_sos_p, s_pace, w10)
+            pf10 = _ser_tail_blend(tgrp["pts_for_40"], pts_f_s, w10)
+            pa10 = _ser_tail_blend(tgrp["pts_against_40"], pts_a_s, w10)
+            fg3_10 = _ser_tail_blend(tgrp["fg3a_rate"], fg3_s, w10)
+            fta_10 = _ser_tail_blend(tgrp["fta_rate"], fta_s, w10)
+            tov_10 = _ser_tail_blend(tgrp["tov_rate"], tov_s, w10)
+
+            o5 = _arr_tail_blend(full_sos_o, o10, w5)
+            d5 = _arr_tail_blend(full_sos_d, d10, w5)
+            p5 = _arr_tail_blend(full_sos_p, p10, w5)
+            pf5 = _ser_tail_blend(tgrp["pts_for_40"], pf10, w5)
+            pa5 = _ser_tail_blend(tgrp["pts_against_40"], pa10, w5)
+            fg3_5 = _ser_tail_blend(tgrp["fg3a_rate"], fg3_10, w5)
+            fta_5 = _ser_tail_blend(tgrp["fta_rate"], fta_10, w5)
+            tov_5 = _ser_tail_blend(tgrp["tov_rate"], tov_10, w5)
 
             snap = {
                 "team_id": tid,
                 "season": season_yr,
                 "games_played": n_tot,
                 "last_game_date": str(tgrp["game_date"].iloc[-1]),
-                "sos_ortg_season": sos_ortg_s,
-                "sos_drtg_season": sos_drtg_s,
-                "sos_pace_season": sos_pace_s,
-                "anch_ortg": config.SPREAD_SEASON_WEIGHT * sos_ortg_s + config.SPREAD_RECENT10_WEIGHT * ortg_10,
-                "anch_drtg": config.SPREAD_SEASON_WEIGHT * sos_drtg_s + config.SPREAD_RECENT10_WEIGHT * drtg_10,
-                "anch_pace": config.SPREAD_SEASON_WEIGHT * sos_pace_s + config.SPREAD_RECENT10_WEIGHT * pace_10,
-                "rec_ortg": config.TOTAL_RECENT10_WEIGHT * ortg_10 + config.TOTAL_RECENT5_WEIGHT * ortg_5,
-                "rec_drtg": config.TOTAL_RECENT10_WEIGHT * drtg_10 + config.TOTAL_RECENT5_WEIGHT * drtg_5,
-                "rec_pace": config.TOTAL_RECENT10_WEIGHT * pace_10 + config.TOTAL_RECENT5_WEIGHT * pace_5,
-                "rec_pts_for": config.TOTAL_RECENT10_WEIGHT * pts_f_10 + config.TOTAL_RECENT5_WEIGHT * pts_f_5,
-                "rec_pts_against": config.TOTAL_RECENT10_WEIGHT * pts_a_10 + config.TOTAL_RECENT5_WEIGHT * pts_a_5,
+                "sos_ortg_season": s_ortg,
+                "sos_drtg_season": s_drtg,
+                "sos_pace_season": s_pace,
+                "anch_ortg": config.SPREAD_SEASON_WEIGHT * s_ortg + config.SPREAD_RECENT10_WEIGHT * o10,
+                "anch_drtg": config.SPREAD_SEASON_WEIGHT * s_drtg + config.SPREAD_RECENT10_WEIGHT * d10,
+                "anch_pace": config.SPREAD_SEASON_WEIGHT * s_pace + config.SPREAD_RECENT10_WEIGHT * p10,
+                "rec_ortg": config.TOTAL_RECENT10_WEIGHT * o10 + config.TOTAL_RECENT5_WEIGHT * o5,
+                "rec_drtg": config.TOTAL_RECENT10_WEIGHT * d10 + config.TOTAL_RECENT5_WEIGHT * d5,
+                "rec_pace": config.TOTAL_RECENT10_WEIGHT * p10 + config.TOTAL_RECENT5_WEIGHT * p5,
+                "rec_pts_for": config.TOTAL_RECENT10_WEIGHT * pf10 + config.TOTAL_RECENT5_WEIGHT * pf5,
+                "rec_pts_against": config.TOTAL_RECENT10_WEIGHT * pa10 + config.TOTAL_RECENT5_WEIGHT * pa5,
                 "rec_fg3a_rate": config.TOTAL_RECENT10_WEIGHT * fg3_10 + config.TOTAL_RECENT5_WEIGHT * fg3_5,
                 "rec_fta_rate": config.TOTAL_RECENT10_WEIGHT * fta_10 + config.TOTAL_RECENT5_WEIGHT * fta_5,
                 "rec_tov_rate": config.TOTAL_RECENT10_WEIGHT * tov_10 + config.TOTAL_RECENT5_WEIGHT * tov_5,
@@ -445,8 +516,8 @@ def compute_team_panel_with_sos(
             latest_season_snapshots[tid] = snap
 
         prev_team_priors = season_end_priors
-        prev_lg_ortg = end_lg_ortg
-        prev_lg_pace = end_lg_pace
+        prev_lg_ortg = end_lg_o
+        prev_lg_pace = end_lg_p
 
     panel_out = pd.concat(enriched_seasons, ignore_index=True)
     snapshots_df = pd.DataFrame(list(latest_season_snapshots.values()))
@@ -466,7 +537,6 @@ def _assemble_matchup_row(
     """Assemble identical Spread and Totals feature vectors from home/away pre-game stats."""
     is_home_court = 0.0 if is_neutral else 1.0
     return {
-        # Spread Features (Anchored 60/40 SOS + Neutral/Home + Rest)
         "home_anch_ortg": float(home_feats["anch_ortg"]),
         "home_anch_drtg": float(home_feats["anch_drtg"]),
         "away_anch_ortg": float(away_feats["anch_ortg"]),
@@ -477,7 +547,6 @@ def _assemble_matchup_row(
         "away_rest_days": float(away_feats["rest_days"]),
         "home_is_b2b": float(home_feats["is_b2b"]),
         "away_is_b2b": float(away_feats["is_b2b"]),
-        # Dedicated Totals Features (Recent 50/50 SOS + Shot/FT/TOV rates + B2B)
         "rec_pace_mean": 0.5 * (float(home_feats["rec_pace"]) + float(away_feats["rec_pace"])),
         "home_rec_ortg": float(home_feats["rec_ortg"]),
         "home_rec_drtg": float(home_feats["rec_drtg"]),
@@ -494,14 +563,7 @@ def _assemble_matchup_row(
 
 
 def build_historical_matchup_frame(hist_df: pd.DataFrame) -> pd.DataFrame:
-    """
-    Build clean historical game-level feature dataset with targets:
-      - target_home_pts
-      - target_away_pts
-      - target_total_pts
-      - target_home_margin
-    All features are strictly pre-game (.shift(1)).
-    """
+    """Build strictly pre-game historical game-level feature dataset."""
     panel, _, _ = compute_team_panel_with_sos(hist_df)
     if panel.empty:
         return pd.DataFrame()
@@ -526,9 +588,9 @@ def build_historical_matchup_frame(hist_df: pd.DataFrame) -> pd.DataFrame:
         "is_b2b_pre": "is_b2b",
     }
 
-    h_sub = home_p[["game_id", "season", "game_date", "tipoff_utc", "team_id", "opp_id", "is_neutral", "pts_for", "pts_against", *rename_cols.keys()]].rename(
-        columns={k: f"h_{v}" for k, v in rename_cols.items()}
-    )
+    h_sub = home_p[
+        ["game_id", "season", "game_date", "tipoff_utc", "team_id", "opp_id", "is_neutral", "pts_for", "pts_against", *rename_cols.keys()]
+    ].rename(columns={k: f"h_{v}" for k, v in rename_cols.items()})
     h_sub = h_sub.rename(
         columns={
             "team_id": "home_team_id",
@@ -600,11 +662,7 @@ def build_slate_features(
     hist_df: pd.DataFrame,
     slate_df: pd.DataFrame,
 ) -> pd.DataFrame:
-    """
-    Build live prediction features for today's slate using identical pre-game
-    feature alignment. Games already completed in hist_df retain their true
-    pre-game features (zero lookahead even on evening re-runs).
-    """
+    """Build live prediction features for today's slate with zero train-serve skew."""
     if slate_df.empty:
         return pd.DataFrame()
 
@@ -637,7 +695,6 @@ def build_slate_features(
                 rest_days = float(min(14, max(1, delta_days)))
                 is_b2b = 1.0 if delta_days <= 1 else 0.0
                 return {**s, "rest_days": rest_days, "is_b2b": is_b2b}, int(s["games_played"])
-            # Prior season carryover for a team playing its first game of new season
             return {
                 "anch_ortg": lg_ortg + decay * (float(s["sos_ortg_season"]) - lg_ortg),
                 "anch_drtg": lg_ortg + decay * (float(s["sos_drtg_season"]) - lg_ortg),
@@ -674,7 +731,6 @@ def build_slate_features(
     for row in slate_df.to_dict(orient="records"):
         gid = str(row["game_id"])
         if gid in hist_by_gid:
-            # Preserve exact historical pre-game features if already completed today
             h_row = hist_by_gid[gid]
             feats = {
                 col: h_row[col]
