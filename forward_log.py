@@ -1,0 +1,374 @@
+"""Append-only forward logging, pre-game updates, and real-juice grading."""
+
+from __future__ import annotations
+
+import logging
+from typing import Any
+
+import numpy as np
+import pandas as pd
+
+import config
+from predict import american_to_profit_per_unit
+
+logger = logging.getLogger(__name__)
+
+LOG_COLUMNS = [
+    "game_id",
+    "season",
+    "game_date",
+    "tipoff_utc",
+    "tipoff_ct",
+    "game_state",
+    "completed",
+    "is_neutral",
+    "home_team_id",
+    "home_team_name",
+    "away_team_id",
+    "away_team_name",
+    "proj_home_pts",
+    "proj_away_pts",
+    "proj_home_margin",
+    "proj_spread",
+    "proj_total_pts",
+    "home_win_prob",
+    "away_win_prob",
+    "book_spread",
+    "book_total",
+    "home_spread_juice",
+    "away_spread_juice",
+    "over_juice",
+    "under_juice",
+    "home_ml",
+    "away_ml",
+    "odds_provider",
+    "spread_pick_side",
+    "spread_pick_team",
+    "spread_pick_line",
+    "spread_pick_juice",
+    "spread_edge_pts",
+    "is_sweet_spot",
+    "total_pick_side",
+    "total_pick_line",
+    "total_pick_juice",
+    "total_edge_pts",
+    "ml_pick_side",
+    "ml_pick_team",
+    "ml_pick_odds",
+    "ml_edge_pct",
+    "ml_model_prob",
+    "injury_notes",
+    "actual_home_pts",
+    "actual_away_pts",
+    "spread_result",
+    "spread_units",
+    "total_result",
+    "total_units",
+    "ml_result",
+    "ml_units",
+    "graded",
+]
+
+
+def load_projections_log() -> pd.DataFrame:
+    """Load forward log CSV safely with canonical column order and dtypes."""
+    if not config.PROJECTIONS_LOG_FILE.exists():
+        return pd.DataFrame(columns=LOG_COLUMNS)
+    try:
+        df = pd.read_csv(
+            config.PROJECTIONS_LOG_FILE,
+            dtype={"game_id": str, "home_team_id": str, "away_team_id": str},
+        )
+        for col in LOG_COLUMNS:
+            if col not in df.columns:
+                df[col] = np.nan
+        return df[LOG_COLUMNS].copy()
+    except Exception as exc:
+        logger.warning("Failed to read %s (%s); starting fresh.", config.PROJECTIONS_LOG_FILE, exc)
+        return pd.DataFrame(columns=LOG_COLUMNS)
+
+
+def save_projections_log(df: pd.DataFrame) -> None:
+    """Persist sorted, deduplicated forward projections log."""
+    config.ensure_directories()
+    if df.empty:
+        pd.DataFrame(columns=LOG_COLUMNS).to_csv(config.PROJECTIONS_LOG_FILE, index=False)
+        return
+    clean = (
+        df.drop_duplicates(subset=["game_id"], keep="last")
+        .sort_values(["game_date", "tipoff_utc", "game_id"])
+        .reset_index(drop=True)
+    )
+    clean[LOG_COLUMNS].to_csv(config.PROJECTIONS_LOG_FILE, index=False)
+
+
+def _grade_single_row(row: dict[str, Any], actual_h: float, actual_a: float) -> dict[str, Any]:
+    """Grade Spread, Dedicated Total, and +EV ML picks using scraped odds or -110 backfill."""
+    out = dict(row)
+    out["actual_home_pts"] = int(round(actual_h))
+    out["actual_away_pts"] = int(round(actual_a))
+    out["game_state"] = "post"
+    out["completed"] = True
+    out["graded"] = True
+
+    actual_margin = actual_h - actual_a
+    actual_total = actual_h + actual_a
+
+    # 1. Spread Grading
+    s_side = str(out.get("spread_pick_side") or "PASS")
+    s_line = out.get("spread_pick_line")
+    if s_side in ("HOME", "AWAY") and s_line is not None and not pd.isna(s_line):
+        line_val = float(s_line)
+        cover_margin = (actual_margin + line_val) if s_side == "HOME" else (-actual_margin + line_val)
+        juice = out.get("spread_pick_juice")
+        if juice is None or pd.isna(juice) or abs(float(juice)) < config.MIN_AMERICAN_ODDS_ABS:
+            juice = config.DEFAULT_JUICE
+            out["spread_pick_juice"] = config.DEFAULT_JUICE
+        if cover_margin > 0:
+            out["spread_result"] = "WIN"
+            out["spread_units"] = round(american_to_profit_per_unit(juice), 4)
+        elif cover_margin < 0:
+            out["spread_result"] = "LOSS"
+            out["spread_units"] = -1.0
+        else:
+            out["spread_result"] = "PUSH"
+            out["spread_units"] = 0.0
+    else:
+        out["spread_result"] = ""
+        out["spread_units"] = np.nan
+
+    # 2. Total Grading
+    t_side = str(out.get("total_pick_side") or "PASS")
+    t_line = out.get("total_pick_line")
+    if t_side in ("OVER", "UNDER") and t_line is not None and not pd.isna(t_line):
+        line_val = float(t_line)
+        juice = out.get("total_pick_juice")
+        if juice is None or pd.isna(juice) or abs(float(juice)) < config.MIN_AMERICAN_ODDS_ABS:
+            juice = config.DEFAULT_JUICE
+            out["total_pick_juice"] = config.DEFAULT_JUICE
+        diff = actual_total - line_val if t_side == "OVER" else line_val - actual_total
+        if diff > 0:
+            out["total_result"] = "WIN"
+            out["total_units"] = round(american_to_profit_per_unit(juice), 4)
+        elif diff < 0:
+            out["total_result"] = "LOSS"
+            out["total_units"] = -1.0
+        else:
+            out["total_result"] = "PUSH"
+            out["total_units"] = 0.0
+    else:
+        out["total_result"] = ""
+        out["total_units"] = np.nan
+
+    # 3. Moneyline Grading
+    m_side = str(out.get("ml_pick_side") or "PASS")
+    m_odds = out.get("ml_pick_odds")
+    if m_side in ("HOME", "AWAY") and m_odds is not None and not pd.isna(m_odds):
+        if abs(float(m_odds)) < config.MIN_AMERICAN_ODDS_ABS:
+            m_odds = config.DEFAULT_JUICE
+        win_margin = actual_margin if m_side == "HOME" else -actual_margin
+        if win_margin > 0:
+            out["ml_result"] = "WIN"
+            out["ml_units"] = round(american_to_profit_per_unit(m_odds), 4)
+        elif win_margin < 0:
+            out["ml_result"] = "LOSS"
+            out["ml_units"] = -1.0
+        else:
+            out["ml_result"] = "PUSH"
+            out["ml_units"] = 0.0
+    else:
+        out["ml_result"] = ""
+        out["ml_units"] = np.nan
+
+    return out
+
+
+def grade_historical_projections(hist_df: pd.DataFrame) -> pd.DataFrame:
+    """
+    Grade any completed games in historical_projections.csv using authoritative
+    ESPN D-I results keyed by game_id and numeric team IDs. Also backfills
+    any missing payout units on graded rows using -110 fallback.
+    """
+    log_df = load_projections_log()
+    if log_df.empty or hist_df.empty:
+        return log_df
+
+    hist_lookup: dict[str, dict[str, Any]] = {}
+    for r in hist_df[["game_id", "home_team_id", "away_team_id", "home_pts", "away_pts"]].to_dict(
+        orient="records"
+    ):
+        hist_lookup[str(r["game_id"])] = r
+
+    updated_rows: list[dict[str, Any]] = []
+    changed = False
+
+    for row in log_df.to_dict(orient="records"):
+        gid = str(row["game_id"])
+        hist_match = hist_lookup.get(gid)
+
+        if hist_match is not None:
+            # Verify numeric team ID alignment
+            if (
+                str(hist_match["home_team_id"]) == str(row["home_team_id"])
+                and str(hist_match["away_team_id"]) == str(row["away_team_id"])
+            ):
+                needs_grade = not bool(row.get("graded") is True)
+                needs_unit_backfill = (
+                    (row.get("spread_result") in ("WIN", "LOSS") and pd.isna(row.get("spread_units")))
+                    or (row.get("total_result") in ("WIN", "LOSS") and pd.isna(row.get("total_units")))
+                    or (row.get("ml_result") in ("WIN", "LOSS") and pd.isna(row.get("ml_units")))
+                )
+                if needs_grade or needs_unit_backfill:
+                    row = _grade_single_row(
+                        row, float(hist_match["home_pts"]), float(hist_match["away_pts"])
+                    )
+                    changed = True
+
+        updated_rows.append(row)
+
+    out_df = pd.DataFrame(updated_rows, columns=LOG_COLUMNS)
+    if changed:
+        save_projections_log(out_df)
+        logger.info("Updated and graded forward projection log (%d total rows).", len(out_df))
+    return out_df
+
+
+def upsert_todays_projections(pred_df: pd.DataFrame, hist_df: pd.DataFrame) -> pd.DataFrame:
+    """
+    Upsert today's predictions into historical_projections.csv:
+    - Morning 'pre' rows are overwritten by afternoon pre-tip updates.
+    - Once a game is 'in' or 'post', its pre-game lines & picks remain frozen.
+    - Immediately grades any completed games from today's slate.
+    """
+    log_df = load_projections_log()
+    if pred_df.empty:
+        return grade_historical_projections(hist_df)
+
+    existing_map: dict[str, dict[str, Any]] = {}
+    if not log_df.empty:
+        for r in log_df.to_dict(orient="records"):
+            existing_map[str(r["game_id"])] = r
+
+    for row in pred_df.to_dict(orient="records"):
+        gid = str(row["game_id"])
+        prev = existing_map.get(gid)
+        cur_state = str(row.get("game_state", "pre")).lower()
+
+        if prev is not None and str(prev.get("game_state", "pre")).lower() != "pre":
+            # Keep pre-game picks/lines frozen, update live status/scores only
+            prev["game_state"] = cur_state
+            prev["completed"] = bool(row.get("completed", False))
+            if row.get("home_pts") is not None and not pd.isna(row.get("home_pts")):
+                prev["actual_home_pts"] = int(row["home_pts"])
+            if row.get("away_pts") is not None and not pd.isna(row.get("away_pts")):
+                prev["actual_away_pts"] = int(row["away_pts"])
+            existing_map[gid] = prev
+            continue
+
+        new_entry = {col: row.get(col, np.nan) for col in LOG_COLUMNS}
+        new_entry["game_id"] = gid
+        new_entry["home_team_id"] = str(row["home_team_id"])
+        new_entry["away_team_id"] = str(row["away_team_id"])
+        new_entry["actual_home_pts"] = (
+            int(row["home_pts"])
+            if row.get("home_pts") is not None and not pd.isna(row.get("home_pts"))
+            else np.nan
+        )
+        new_entry["actual_away_pts"] = (
+            int(row["away_pts"])
+            if row.get("away_pts") is not None and not pd.isna(row.get("away_pts"))
+            else np.nan
+        )
+        new_entry["graded"] = False
+        existing_map[gid] = new_entry
+
+    merged_df = pd.DataFrame(list(existing_map.values()), columns=LOG_COLUMNS)
+    save_projections_log(merged_df)
+    return grade_historical_projections(hist_df)
+
+
+def _summarize_bucket(df: pd.DataFrame, res_col: str, unit_col: str) -> dict[str, Any]:
+    sub = df[df[res_col].isin(["WIN", "LOSS", "PUSH"])].copy()
+    if sub.empty:
+        return {
+            "wins": 0,
+            "losses": 0,
+            "pushes": 0,
+            "record": "0-0-0",
+            "win_pct": "—",
+            "units": "+0.00u",
+            "roi": "—",
+            "n_bets": 0,
+        }
+    wins = int((sub[res_col] == "WIN").sum())
+    losses = int((sub[res_col] == "LOSS").sum())
+    pushes = int((sub[res_col] == "PUSH").sum())
+    decided = wins + losses
+    win_pct = f"{(wins / decided) * 100.0:.1f}%" if decided > 0 else "—"
+    net_units = float(sub[unit_col].fillna(0.0).sum())
+    risked = float(decided)
+    roi = f"{(net_units / risked) * 100.0:+.1f}%" if risked > 0 else "—"
+    return {
+        "wins": wins,
+        "losses": losses,
+        "pushes": pushes,
+        "record": f"{wins}-{losses}-{pushes}",
+        "win_pct": win_pct,
+        "units": f"{net_units:+.2f}u",
+        "roi": roi,
+        "n_bets": len(sub),
+    }
+
+
+def compute_live_performance_summary(log_df: pd.DataFrame) -> dict[str, Any]:
+    """Aggregate live forward P&L and MAE metrics across all graded games."""
+    if log_df.empty:
+        graded = pd.DataFrame(columns=LOG_COLUMNS)
+    else:
+        graded = log_df[log_df["graded"] == True].copy()  # noqa: E712
+
+    sweet_df = graded[graded["is_sweet_spot"] == True] if not graded.empty else graded  # noqa: E712
+
+    spread_mae = None
+    total_mae = None
+    if not graded.empty:
+        valid_scores = graded.dropna(
+            subset=["actual_home_pts", "actual_away_pts", "proj_home_margin", "proj_total_pts"]
+        )
+        if not valid_scores.empty:
+            act_margin = valid_scores["actual_home_pts"].astype(float) - valid_scores["actual_away_pts"].astype(float)
+            act_tot = valid_scores["actual_home_pts"].astype(float) + valid_scores["actual_away_pts"].astype(float)
+            spread_mae = round(float(np.mean(np.abs(act_margin - valid_scores["proj_home_margin"].astype(float)))), 2)
+            total_mae = round(float(np.mean(np.abs(act_tot - valid_scores["proj_total_pts"].astype(float)))), 2)
+
+    return {
+        "n_graded_games": int(len(graded)),
+        "sweet_spot": _summarize_bucket(sweet_df, "spread_result", "spread_units"),
+        "all_spreads": _summarize_bucket(graded, "spread_result", "spread_units"),
+        "totals": _summarize_bucket(graded, "total_result", "total_units"),
+        "moneylines": _summarize_bucket(graded, "ml_result", "ml_units"),
+        "live_spread_mae": spread_mae,
+        "live_total_mae": total_mae,
+    }
+
+
+def get_previous_slate_results(log_df: pd.DataFrame, today_et: str) -> tuple[str | None, pd.DataFrame]:
+    """Return (most_recent_prior_date, graded_rows_df) strictly before today_et."""
+    if log_df.empty:
+        return None, pd.DataFrame()
+    prior = log_df[
+        (log_df["game_date"].astype(str) < str(today_et))
+        & (log_df["graded"] == True)  # noqa: E712
+    ].copy()
+    if prior.empty:
+        return None, pd.DataFrame()
+    prev_date = str(prior["game_date"].max())
+    day_df = prior[prior["game_date"].astype(str) == prev_date].copy()
+    active_prev = day_df[
+        day_df["spread_result"].isin(["WIN", "LOSS", "PUSH"])
+        | day_df["total_result"].isin(["WIN", "LOSS", "PUSH"])
+        | day_df["ml_result"].isin(["WIN", "LOSS", "PUSH"])
+    ].copy()
+    if active_prev.empty:
+        active_prev = day_df.head(15).copy()
+    return prev_date, active_prev.sort_values(["tipoff_utc", "game_id"]).reset_index(drop=True)
