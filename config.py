@@ -3,8 +3,10 @@
 from pathlib import Path
 
 # ==============================================================================
-# 1. REPOSITORY PATHS
+# 1. VERSION & REPOSITORY PATHS
 # ==============================================================================
+MODEL_VERSION = "2.0-sos8"
+
 BASE_DIR = Path(__file__).resolve().parent
 DATA_DIR = BASE_DIR / "data"
 MODELS_DIR = BASE_DIR / "models"
@@ -61,7 +63,7 @@ REQUEST_TIMEOUT = 15
 MAX_RETRIES = 4
 BACKOFF_FACTOR = 0.6
 MAX_WORKERS = 16
-USER_AGENT = "Mozilla/5.0 (compatible; CBBQuantPipeline/1.0)"
+USER_AGENT = "Mozilla/5.0 (compatible; CBBQuantPipeline/2.0)"
 
 
 # ==============================================================================
@@ -100,12 +102,14 @@ MIN_VALID_FGA = 25
 
 
 # ==============================================================================
-# 7. FEATURE ENGINEERING, SOS & SHRINKAGE
+# 7. FEATURE ENGINEERING, ITERATIVE SOS & SHRINKAGE
 # ==============================================================================
 DEFAULT_LEAGUE_ORTG = 104.5
 DEFAULT_LEAGUE_PACE = 68.5
-PRIOR_GAMES_WEIGHT = 5.0
-PRIOR_SEASON_CARRYOVER_DECAY = 0.35
+PRIOR_GAMES_WEIGHT = 2.5
+PRIOR_SEASON_CARRYOVER_DECAY = 0.55
+SOS_ITERATIONS = 8
+SOS_HCA_HALF_ORTG = 2.30  # Neutralizes ~3.2 pt home court advantage inside SOS solver
 
 ROLLING_WINDOW_10 = 10
 ROLLING_WINDOW_5 = 5
@@ -117,9 +121,9 @@ SPREAD_RECENT10_WEIGHT = 0.40
 TOTAL_RECENT10_WEIGHT = 0.50
 TOTAL_RECENT5_WEIGHT = 0.50
 
-# Symmetric Bayesian shrinkage for extreme spread gaps (> 9.0 pts)
-SPREAD_SHRINKAGE_THRESHOLD = 9.0
-SPREAD_SHRINKAGE_FACTOR = 0.65
+# Symmetric Bayesian shrinkage for extreme D-I spread gaps (> 15.0 pts)
+SPREAD_SHRINKAGE_THRESHOLD = 15.0
+SPREAD_SHRINKAGE_FACTOR = 0.80
 
 # Minimum historical games in training data for a team-row to enter fit
 MIN_TRAINING_GAMES_PLAYED = 3
@@ -132,20 +136,21 @@ MIN_TRAINING_GAMES_PLAYED = 3
 MIN_AMERICAN_ODDS_ABS = 100
 DEFAULT_JUICE = -110
 
-# Active signal thresholds
-SPREAD_EDGE_THRESHOLD = 2.0
-SWEET_SPOT_EDGE_MIN = 2.5
-SWEET_SPOT_EDGE_MAX = 7.0
-SWEET_SPOT_MAX_BOOK_SPREAD = 14.0
+# Selective institutional signal thresholds
+SPREAD_EDGE_THRESHOLD = 3.0
+SWEET_SPOT_EDGE_MIN = 3.5
+SWEET_SPOT_EDGE_MAX = 8.0
+SWEET_SPOT_MAX_BOOK_SPREAD = 16.0
 
-TOTAL_EDGE_THRESHOLD = 3.0
+TOTAL_EDGE_THRESHOLD = 4.0
 
-# +EV Moneyline Guards (prevents +400 longshot traps when model expects favorite)
-ML_EDGE_THRESHOLD = 0.04
+# +EV Moneyline Guards (prevents +400 longshots & -675 heavy chalk traps)
+ML_EDGE_THRESHOLD = 0.05
 ML_MIN_WIN_PROB = 0.48
+ML_MAX_CHALK_ODDS = -300
 
 # Default fallback residual standard deviations (overwritten dynamically by CV)
-DEFAULT_SPREAD_SIGMA = 10.5
+DEFAULT_SPREAD_SIGMA = 10.8
 DEFAULT_TOTAL_SIGMA = 13.0
 
 # Injuries: ignore chronic Ghost Players (0 mins in last 14 days) & Questionable
