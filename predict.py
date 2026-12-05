@@ -110,7 +110,6 @@ def apply_sticky_pregame_lines(slate_df: pd.DataFrame) -> pd.DataFrame:
                 continue
             cur_val = row.get(col)
             cur_missing = cur_val is None or pd.isna(cur_val) or str(cur_val).strip() == ""
-            # Freeze pre-game odds once game tips off, or fill momentary nulls pre-game
             if state != "pre" or cur_missing:
                 df.at[idx, col] = prev_val
 
@@ -184,7 +183,6 @@ def generate_slate_predictions(
     raw_away = model_away.predict(feat_df[SPREAD_FEATURE_COLS])
     raw_total = model_total.predict(feat_df[TOTAL_FEATURE_COLS])
 
-    # Apply non-ghost injury adjustments prior to symmetric spread shrinkage
     h_inj_vec = np.array([team_impacts.get(str(t), 0.0) for t in feat_df["home_team_id"]], dtype=float)
     a_inj_vec = np.array([team_impacts.get(str(t), 0.0) for t in feat_df["away_team_id"]], dtype=float)
 
@@ -347,7 +345,9 @@ def generate_slate_predictions(
                     total_pick_side = "UNDER"
                     total_pick_juice = u_juice if u_juice is not None else config.DEFAULT_JUICE
 
-        # --- +EV Moneyline Play (Strict >=4% Edge & >=48% Win Prob Guards) ---
+        # --- +EV Moneyline Play (Strict >=5% Edge, >=48% Win Prob, & >= -300 Chalk Cap) ---
+        # Note: in American odds, odds >= -300 includes [-300, -100] and all +odds,
+        # while blocking heavy chalk (-305, -675, etc.).
         ml_pick_side = "PASS"
         ml_pick_team = ""
         ml_pick_odds = None
@@ -355,14 +355,14 @@ def generate_slate_predictions(
         ml_model_prob = None
 
         ml_candidates: list[tuple[float, str, str, int, float]] = []
-        if h_ml is not None and h_prob >= config.ML_MIN_WIN_PROB:
+        if h_ml is not None and h_ml >= config.ML_MAX_CHALK_ODDS and h_prob >= config.ML_MIN_WIN_PROB:
             imp_h = american_to_implied_prob(h_ml)
             if imp_h is not None:
                 edge_h = h_prob - imp_h
                 if edge_h >= config.ML_EDGE_THRESHOLD:
                     ml_candidates.append((edge_h, "HOME", h_name, h_ml, h_prob))
 
-        if a_ml is not None and a_prob >= config.ML_MIN_WIN_PROB:
+        if a_ml is not None and a_ml >= config.ML_MAX_CHALK_ODDS and a_prob >= config.ML_MIN_WIN_PROB:
             imp_a = american_to_implied_prob(a_ml)
             if imp_a is not None:
                 edge_a = a_prob - imp_a
