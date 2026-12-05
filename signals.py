@@ -19,7 +19,7 @@ logger = logging.getLogger(__name__)
 
 
 def _fmt_odds(val: Any) -> str:
-    if val is None or pd.isna(val):
+    if val is None or pd.isna(val) or str(val).strip() == "":
         return ""
     iv = int(round(float(val)))
     if abs(iv) < config.MIN_AMERICAN_ODDS_ABS:
@@ -28,7 +28,7 @@ def _fmt_odds(val: Any) -> str:
 
 
 def _fmt_spread(val: Any) -> str:
-    if val is None or pd.isna(val):
+    if val is None or pd.isna(val) or str(val).strip() == "":
         return "—"
     fv = float(val)
     if abs(fv) < 0.05:
@@ -107,8 +107,9 @@ def _build_top_edges_spotlight(active_df: pd.DataFrame) -> list[str]:
     if active_df.empty:
         return ["- No qualifying model edges on today's slate yet."]
 
-    candidates: list[tuple[float, str]] = []
+    candidates: list[tuple[float, str, str]] = []
     for row in active_df.to_dict(orient="records"):
+        gid = str(row["game_id"])
         matchup = f"{row['away_team_name']} {'vs' if row['is_neutral'] else '@'} {row['home_team_name']}"
         if row.get("spread_pick_side") != "PASS":
             edge = float(row["spread_edge_pts"])
@@ -119,7 +120,7 @@ def _build_top_edges_spotlight(active_df: pd.DataFrame) -> list[str]:
                 f"- **Spread{star}:** **{row['spread_pick_team']} {line}** ({juice}) "
                 f"in *{matchup}* — Model `{_fmt_spread(row['proj_spread'])}` vs Book `{_fmt_spread(row['book_spread'])}` (**+{edge:.1f} pts**)"
             )
-            candidates.append((edge + (1.5 if bool(row.get("is_sweet_spot")) else 0.0), txt))
+            candidates.append((edge + (1.5 if bool(row.get("is_sweet_spot")) else 0.0), gid, txt))
 
         if row.get("total_pick_side") != "PASS":
             edge = float(row["total_edge_pts"])
@@ -128,7 +129,7 @@ def _build_top_edges_spotlight(active_df: pd.DataFrame) -> list[str]:
                 f"- **Total:** **{row['total_pick_side']} {float(row['total_pick_line']):.1f}** ({juice}) "
                 f"in *{matchup}* — Model `{float(row['proj_total_pts']):.1f}` vs Book `{float(row['book_total']):.1f}` (**+{edge:.1f} pts**)"
             )
-            candidates.append((edge * 0.85, txt))
+            candidates.append((edge * 0.85, gid, txt))
 
         if row.get("ml_pick_side") != "PASS":
             edge_pct = float(row["ml_edge_pct"])
@@ -138,11 +139,26 @@ def _build_top_edges_spotlight(active_df: pd.DataFrame) -> list[str]:
                 f"- **+EV Moneyline:** **{row['ml_pick_team']} {ml_odds}** "
                 f"in *{matchup}* — Model **{prob:.1f}%** win prob (**+{edge_pct:.1f}% EV**)"
             )
-            candidates.append((edge_pct * 0.55, txt))
+            candidates.append((edge_pct * 0.55, gid, txt))
 
     candidates.sort(key=lambda x: x[0], reverse=True)
-    # Deduplicate by keeping top 3 strongest edges across distinct lines
-    return [item[1] for item in candidates[:3]]
+
+    # Prefer up to 3 distinct games for spotlight variety, filling with top remaining if <3 games
+    chosen: list[str] = []
+    seen_games: set[str] = set()
+    for _, gid, txt in candidates:
+        if gid not in seen_games:
+            chosen.append(txt)
+            seen_games.add(gid)
+        if len(chosen) == 3:
+            return chosen
+
+    for _, _, txt in candidates:
+        if txt not in chosen:
+            chosen.append(txt)
+        if len(chosen) == 3:
+            break
+    return chosen
 
 
 def _format_prev_result_badge(res: Any, units: Any) -> str:
@@ -165,7 +181,7 @@ def render_dashboard(
     now_ct = get_central_now_str()
     perf = compute_live_performance_summary(log_df)
 
-    meta = {}
+    meta: dict[str, Any] = {}
     if config.MODEL_META_FILE.exists():
         try:
             meta = joblib.load(config.MODEL_META_FILE)
@@ -184,6 +200,14 @@ def render_dashboard(
         if not pred_df.empty
         else pd.DataFrame()
     )
+
+    team_name_map: dict[str, str] = {}
+    if not pred_df.empty:
+        for r in pred_df[["home_team_id", "home_team_name", "away_team_id", "away_team_name"]].to_dict(
+            orient="records"
+        ):
+            team_name_map[str(r["home_team_id"])] = str(r["home_team_name"])
+            team_name_map[str(r["away_team_id"])] = str(r["away_team_name"])
 
     lines: list[str] = []
 
@@ -279,7 +303,7 @@ def render_dashboard(
 
     # 6. Collapsible Drawers
     # Drawer A: Remaining Pass / Off-Board Games
-    lines.append(f"<details>")
+    lines.append("<details>")
     lines.append(f"<summary>Remaining Pass / Off-Board Games ({len(pass_df)} games)</summary>")
     lines.append("")
     if pass_df.empty:
@@ -290,15 +314,14 @@ def render_dashboard(
         lines.append("| :--- | :---: | :---: | :---: | :---: | :---: |")
         for row in pass_sorted.to_dict(orient="records"):
             proj_sc = f"{float(row['proj_away_pts']):.1f}-{float(row['proj_home_pts']):.1f}"
+            b_tot = f"{float(row['book_total']):.1f}" if pd.notna(row.get("book_total")) else "—"
             lines.append(
                 f"| {_format_matchup_cell(row)} "
                 f"| {proj_sc} "
                 f"| {_fmt_spread(row.get('proj_spread'))} "
                 f"| {_fmt_spread(row.get('book_spread'))} "
                 f"| {float(row['proj_total_pts']):.1f} "
-                f"| {float(row['book_total']):.1f if pd.notna(row.get('book_total')) else '—'} |"
-                if pd.notna(row.get("book_total"))
-                else f"| {_format_matchup_cell(row)} | {proj_sc} | {_fmt_spread(row.get('proj_spread'))} | {_fmt_spread(row.get('book_spread'))} | {float(row['proj_total_pts']):.1f} | — |"
+                f"| {b_tot} |"
             )
     lines.append("")
     lines.append("</details>")
@@ -312,12 +335,20 @@ def render_dashboard(
     if inj_df is None or inj_df.empty:
         lines.append("_No active Out/Doubtful injury reports affecting today's D-I slate._")
     else:
-        lines.append("| Team ID | Player | Status | 14d MPG | 14d PPG | Adj Impact |")
+        lines.append("| Team | Player | Status | 14d MPG | 14d PPG | Adj Impact |")
         lines.append("| :--- | :--- | :---: | :---: | :---: | :---: |")
-        for r in inj_df.sort_values(["is_ghost", "impact_pts"], ascending=[True, False]).to_dict(orient="records"):
-            tag = "Ghost (0m/14d · 0.0)" if r.get("is_ghost") else f"-{float(r.get('impact_pts') or 0.0):.2f} pts"
+        for r in inj_df.sort_values(["is_ghost", "impact_pts"], ascending=[True, False]).to_dict(
+            orient="records"
+        ):
+            t_id = str(r["team_id"])
+            t_name = team_name_map.get(t_id, t_id)
+            tag = (
+                "Ghost (0m/14d · 0.0)"
+                if r.get("is_ghost")
+                else f"-{float(r.get('impact_pts') or 0.0):.2f} pts"
+            )
             lines.append(
-                f"| {r['team_id']} | {r.get('athlete_name', 'Player')} | {r.get('status_clean', '')} "
+                f"| {t_name} | {r.get('athlete_name', 'Player')} | {r.get('status_clean', '')} "
                 f"| {float(r.get('mpg_14d') or 0.0):.1f} | {float(r.get('ppg_14d') or 0.0):.1f} | {tag} |"
             )
     lines.append("")
