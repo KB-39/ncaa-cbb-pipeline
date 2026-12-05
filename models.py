@@ -31,7 +31,7 @@ def apply_spread_shrinkage(
     raw_away_pts: np.ndarray | pd.Series | float,
 ) -> tuple[np.ndarray, np.ndarray]:
     """
-    Apply symmetric Bayesian shrinkage on extreme raw spread gaps (> 9.0 pts).
+    Apply symmetric Bayesian shrinkage on extreme D-I spread gaps (> 15.0 pts).
     Preserves mean total and guarantees:
         proj_home_pts - proj_away_pts == proj_home_margin == -proj_spread
     """
@@ -126,6 +126,7 @@ def train_and_evaluate_models(hist_df: pd.DataFrame) -> dict[str, Any]:
     model_total = _build_ridge_pipeline().fit(train_df[TOTAL_FEATURE_COLS], train_df["target_total_pts"])
 
     meta: dict[str, Any] = {
+        "model_version": config.MODEL_VERSION,
         "n_train_games": int(len(train_df)),
         "n_val_games": int(len(cv_val)),
         "latest_game_date": str(train_df["game_date"].max()),
@@ -156,7 +157,8 @@ def train_and_evaluate_models(hist_df: pd.DataFrame) -> dict[str, Any]:
     joblib.dump(meta, config.MODEL_META_FILE)
 
     logger.info(
-        "Trained CBB models on %d games | Val Spread MAE=%.2f (sigma=%.2f) | Val Total MAE=%.2f | Winner=%.1f%%",
+        "Trained CBB models (%s) on %d games | Val Spread MAE=%.2f (sigma=%.2f) | Val Total MAE=%.2f | Winner=%.1f%%",
+        config.MODEL_VERSION,
         len(train_df),
         spread_mae,
         spread_sigma,
@@ -176,7 +178,7 @@ def load_models() -> tuple[Pipeline, Pipeline, Pipeline, dict[str, Any]]:
 
 
 def models_need_retrain(hist_df: pd.DataFrame) -> bool:
-    """Return True if model artifacts are missing or new completed games exist."""
+    """Return True if artifacts missing, model version upgraded, or new games exist."""
     required = (
         config.MODEL_HOME_FILE,
         config.MODEL_AWAY_FILE,
@@ -187,6 +189,8 @@ def models_need_retrain(hist_df: pd.DataFrame) -> bool:
         return True
     try:
         meta = joblib.load(config.MODEL_META_FILE)
+        if meta.get("model_version") != config.MODEL_VERSION:
+            return True
         latest_hist = str(hist_df["game_date"].max()) if not hist_df.empty else ""
         return latest_hist > str(meta.get("latest_game_date", ""))
     except Exception:
