@@ -5,7 +5,7 @@ from pathlib import Path
 # ==============================================================================
 # 1. VERSION & REPOSITORY PATHS
 # ==============================================================================
-MODEL_VERSION = "2.0-sos8"
+MODEL_VERSION = "2.1-pace"
 
 BASE_DIR = Path(__file__).resolve().parent
 DATA_DIR = BASE_DIR / "data"
@@ -63,7 +63,7 @@ REQUEST_TIMEOUT = 15
 MAX_RETRIES = 4
 BACKOFF_FACTOR = 0.6
 MAX_WORKERS = 16
-USER_AGENT = "Mozilla/5.0 (compatible; CBBQuantPipeline/2.0)"
+USER_AGENT = "Mozilla/5.0 (compatible; CBBQuantPipeline/2.1)"
 
 
 # ==============================================================================
@@ -106,10 +106,11 @@ MIN_VALID_FGA = 25
 # ==============================================================================
 DEFAULT_LEAGUE_ORTG = 104.5
 DEFAULT_LEAGUE_PACE = 68.5
-PRIOR_GAMES_WEIGHT = 2.5
+PRIOR_GAMES_WEIGHT = 2.0
 PRIOR_SEASON_CARRYOVER_DECAY = 0.55
-SOS_ITERATIONS = 8
+SOS_ITERATIONS = 10
 SOS_HCA_HALF_ORTG = 2.30  # Neutralizes ~3.2 pt home court advantage inside SOS solver
+PACE_TEMPO_ADJ_COEF = 0.75
 
 ROLLING_WINDOW_10 = 10
 ROLLING_WINDOW_5 = 5
@@ -137,15 +138,15 @@ MIN_AMERICAN_ODDS_ABS = 100
 DEFAULT_JUICE = -110
 
 # Selective institutional signal thresholds
-SPREAD_EDGE_THRESHOLD = 3.0
-SWEET_SPOT_EDGE_MIN = 3.5
-SWEET_SPOT_EDGE_MAX = 8.0
+SPREAD_EDGE_THRESHOLD = 3.5
+SWEET_SPOT_EDGE_MIN = 4.0
+SWEET_SPOT_EDGE_MAX = 8.5
 SWEET_SPOT_MAX_BOOK_SPREAD = 16.0
 
-TOTAL_EDGE_THRESHOLD = 4.0
+TOTAL_EDGE_THRESHOLD = 4.5
 
 # +EV Moneyline Guards (prevents +400 longshots & -675 heavy chalk traps)
-ML_EDGE_THRESHOLD = 0.05
+ML_EDGE_THRESHOLD = 0.06
 ML_MIN_WIN_PROB = 0.48
 ML_MAX_CHALK_ODDS = -300
 
