@@ -244,7 +244,6 @@ def extract_odds_from_list(odds_list: list[dict[str, Any]] | None) -> dict[str, 
         provider_name = str((primary_odd.get("provider") or {}).get("name") or "").strip()
         is_simulator = any(sim in provider_name.lower() for sim in _SIMULATOR_PROVIDERS)
 
-        # Avoid relying on simulator projections when real sportsbook numbers exist
         if is_simulator and result["book_spread"] is not None and result["book_total"] is not None:
             continue
 
@@ -258,7 +257,6 @@ def extract_odds_from_list(odds_list: list[dict[str, Any]] | None) -> dict[str, 
         nested_tot = primary_odd.get("total") or {}
         nested_ml = primary_odd.get("moneyline") or {}
 
-        # 1. Point spread (Home perspective: negative = home favored)
         if result["book_spread"] is None:
             spread_candidates = [
                 primary_odd.get("spread"),
@@ -272,7 +270,6 @@ def extract_odds_from_list(odds_list: list[dict[str, Any]] | None) -> dict[str, 
                     result["book_spread"] = val
                     break
 
-        # 2. Over/Under total
         if result["book_total"] is None:
             total_candidates = [
                 primary_odd.get("overUnder"),
@@ -286,7 +283,6 @@ def extract_odds_from_list(odds_list: list[dict[str, Any]] | None) -> dict[str, 
                     result["book_total"] = val
                     break
 
-        # 3. Spread Juice (strictly abs >= 100)
         if result["home_spread_juice"] is None:
             for cand in (
                 home_odds.get("spreadOdds"),
@@ -309,7 +305,6 @@ def extract_odds_from_list(odds_list: list[dict[str, Any]] | None) -> dict[str, 
                     result["away_spread_juice"] = odds_val
                     break
 
-        # 4. Total Juice (strictly abs >= 100)
         if result["over_juice"] is None:
             for cand in (
                 primary_odd.get("overOdds"),
@@ -332,7 +327,6 @@ def extract_odds_from_list(odds_list: list[dict[str, Any]] | None) -> dict[str, 
                     result["under_juice"] = odds_val
                     break
 
-        # 5. Moneylines (strictly abs >= 100)
         if result["home_ml"] is None:
             for cand in (
                 home_odds.get("moneyLine"),
@@ -418,7 +412,6 @@ def fetch_di_teams(session: requests.Session | None = None) -> dict[str, dict[st
         if own_session:
             sess.close()
 
-    # Fallback to local cached directory if transient network issue
     if config.DI_TEAMS_FILE.exists():
         with open(config.DI_TEAMS_FILE, "r", encoding="utf-8") as fh:
             cached = json.load(fh)
@@ -490,7 +483,6 @@ def fetch_scoreboard_day(
         if not home_id or not away_id:
             continue
 
-        # Strictly protect against D-II/D-III/NAIA buy games polluting ratings
         if di_teams:
             if home_id not in di_teams or away_id not in di_teams:
                 continue
@@ -575,7 +567,6 @@ def _parse_team_box_stats(team_entry: dict[str, Any]) -> dict[str, int]:
         stats_map.get("freeThrowsMade-freeThrowsAttempted")
     )
 
-    # Prefer explicit separate FGM/FGA keys if combined display string wasn't provided
     if fga == 0 and "fieldGoalsAttempted" in stats_map:
         fgm = safe_int(stats_map.get("fieldGoalsMade"), 0)
         fga = safe_int(stats_map.get("fieldGoalsAttempted"), 0)
@@ -699,7 +690,6 @@ def parse_summary_to_game_record(
 
     is_neutral = bool(h_comp.get("neutralSite", event_meta.get("is_neutral", False)))
 
-    # NCAA CBB uses 2 regulation halves; OT begins at period == 3
     periods = max(
         config.REGULATION_HALF_COUNT,
         safe_int(status_obj.get("period"), 0),
@@ -923,7 +913,6 @@ def sync_historical_games(
                             ev["season"] = s_yr or _infer_season_year(ev["game_date"])
                         completed_candidates.append(ev)
 
-        # Deduplicate across overlapping date checks
         seen_candidates: dict[str, dict[str, Any]] = {}
         for ev in completed_candidates:
             seen_candidates[ev["game_id"]] = ev
@@ -1073,14 +1062,12 @@ def fetch_todays_slate(
                     if not summ:
                         continue
 
-                    # Neutral site confirmation from summary header
                     h_comps = (summ.get("header") or {}).get("competitions") or []
                     if h_comps:
                         game["is_neutral"] = bool(
                             h_comps[0].get("neutralSite", game["is_neutral"])
                         )
 
-                    # Pickcenter odds fallback (never overwrite existing valid fields)
                     pick_odds = extract_odds_from_list(summ.get("pickcenter"))
                     for field in (
                         "book_spread",
@@ -1103,6 +1090,16 @@ def fetch_todays_slate(
         return slate_df, raw_injuries
     finally:
         session.close()
+
+
+def _normalize_injury_status(raw_status: str) -> str:
+    """Map ESPN MBB injury labels without ever parsing Questionable comments."""
+    s = str(raw_status or "").strip().title()
+    if s.startswith("Out") or "Suspend" in s:
+        return "Out"
+    if s.startswith("Doubtful"):
+        return "Doubtful"
+    return s
 
 
 def fetch_injuries(
@@ -1146,6 +1143,7 @@ def fetch_injuries(
     finally:
         session.close()
 
+    logger.info("ESPN returned %d raw CBB injury entries.", len(combined_entries))
     if not combined_entries:
         return pd.DataFrame()
 
@@ -1159,12 +1157,11 @@ def fetch_injuries(
         return inj_df
 
     # Only keep Out / Doubtful; strictly never parse Questionable comment text
-    inj_df["status_clean"] = inj_df["status"].str.strip().str.title()
+    inj_df["status_clean"] = inj_df["status"].map(_normalize_injury_status)
     inj_df = inj_df[inj_df["status_clean"].isin(config.INJURY_ALLOWED_STATUSES)].copy()
     if inj_df.empty:
         return inj_df
 
-    # Load 14-day player minutes to detect chronic/season-long Ghost Players
     if RECENT_PLAYER_MINUTES_FILE.exists():
         mins_df = pd.read_parquet(RECENT_PLAYER_MINUTES_FILE)
         cutoff = (
@@ -1178,7 +1175,11 @@ def fetch_injuries(
         team_games_14d = recent.groupby("team_id")["game_id"].nunique().to_dict()
         player_agg = (
             recent.groupby(["team_id", "athlete_id"], as_index=False)
-            .agg(games_14d=("game_id", "nunique"), total_min_14d=("minutes", "sum"), total_pts_14d=("pts", "sum"))
+            .agg(
+                games_14d=("game_id", "nunique"),
+                total_min_14d=("minutes", "sum"),
+                total_pts_14d=("pts", "sum"),
+            )
         )
         inj_df = inj_df.merge(player_agg, on=["team_id", "athlete_id"], how="left")
         inj_df["games_14d"] = inj_df["games_14d"].fillna(0).astype(int)
@@ -1186,7 +1187,6 @@ def fetch_injuries(
         inj_df["total_pts_14d"] = inj_df["total_pts_14d"].fillna(0.0)
         inj_df["team_games_14d"] = inj_df["team_id"].map(team_games_14d).fillna(0).astype(int)
 
-        # Ghost Player rule: 0 mins in last 14 days when team actually played -> 0.0 baked in
         inj_df["is_ghost"] = (inj_df["total_min_14d"] <= 0.0) & (inj_df["team_games_14d"] > 0)
         inj_df["mpg_14d"] = inj_df.apply(
             lambda r: (r["total_min_14d"] / r["games_14d"]) if r["games_14d"] > 0 else 0.0,
@@ -1205,8 +1205,6 @@ def fetch_injuries(
         inj_df["mpg_14d"] = 0.0
         inj_df["ppg_14d"] = 0.0
 
-    # Conservative empirical impact: ~0.16 pts per missing PPG (capped by Out=1.0, Doubtful=0.65)
-    # Ghost players get 0.0 impact so chronic absences are never double-counted.
     status_mult = inj_df["status_clean"].map({"Out": 1.0, "Doubtful": 0.65}).fillna(0.0)
     raw_impact = (inj_df["ppg_14d"] * 0.16 + inj_df["mpg_14d"] * 0.04) * status_mult
     inj_df["impact_pts"] = raw_impact.where(~inj_df["is_ghost"], 0.0).round(2)
