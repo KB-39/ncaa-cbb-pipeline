@@ -1,4 +1,4 @@
-"""Zero-lookahead NCAA D-I feature engineering with 8-Pass Iterative KenPom SOS."""
+"""Zero-lookahead NCAA D-I feature engineering with 10-Pass Iterative KenPom SOS."""
 
 from __future__ import annotations
 
@@ -202,9 +202,11 @@ def compute_team_panel_with_sos(
     hist_df: pd.DataFrame,
 ) -> tuple[pd.DataFrame, pd.DataFrame, dict[str, float]]:
     """
-    Run Point-in-Time 8-Pass HCA-Neutralized Iterative KenPom SOS season-by-season.
-    Strictly enforces date < game_date (zero look-ahead) while solving the full
-    pre-date opponent graph so early-season games update cleanly as opponents play.
+    Run Point-in-Time Iterative KenPom SOS season-by-season:
+    - Efficiency uses multiplicative opponent adjustment (lg / opp_rating).
+    - Tempo uses damped additive inverse (game_pace + coef * (game_pace - opp_pace))
+      so two fast or slow teams preserve true tempo separation.
+    Strictly enforces date < game_date (zero look-ahead).
     """
     panel = build_team_game_panel(hist_df)
     if panel.empty:
@@ -219,6 +221,7 @@ def compute_team_panel_with_sos(
     w_prior = float(config.PRIOR_GAMES_WEIGHT)
     decay = float(config.PRIOR_SEASON_CARRYOVER_DECAY)
     n_iters = int(config.SOS_ITERATIONS)
+    pace_coef = float(config.PACE_TEMPO_ADJ_COEF)
     w10 = int(config.ROLLING_WINDOW_10)
     w5 = int(config.ROLLING_WINDOW_5)
     seasons = sorted(panel["season"].unique().tolist())
@@ -231,16 +234,13 @@ def compute_team_panel_with_sos(
     latest_season_snapshots: dict[str, dict[str, Any]] = {}
 
     for season_yr in seasons:
-        # Chronological sort by game_date guarantees contiguous day slices [:end]
         sdf = (
             panel[panel["season"] == season_yr]
-            .sort_values(["game_date", "tipoff_utc", "game_id", "team_id"])
+            .sort_values(["team_id", "game_date", "tipoff_utc", "game_id"])
             .copy()
             .reset_index(drop=True)
         )
 
-        # Build fast non-SOS pre-game rolling stats (40-min scoring, shot/TOV rates, rest)
-        sdf = sdf.sort_values(["team_id", "game_date", "tipoff_utc", "game_id"]).reset_index(drop=True)
         grp = sdf.groupby("team_id", sort=False)
         sdf["n_prev"] = grp.cumcount()
 
@@ -277,7 +277,6 @@ def compute_team_panel_with_sos(
             sdf[out10] = _blend_series(sdf["n_prev"], r10, fb, w10)
             sdf[out5] = _blend_series(sdf["n_prev"], r5, sdf[out10], w5)
 
-        # Re-sort strictly by date for Point-in-Time Iterative SOS solver
         sdf = sdf.sort_values(["game_date", "tipoff_utc", "game_id", "team_id"]).reset_index(drop=True)
 
         season_teams = sorted(set(sdf["team_id"].unique()) | set(sdf["opp_id"].unique()))
@@ -323,7 +322,7 @@ def compute_team_panel_with_sos(
         for d_idx, d_str in enumerate(unique_days):
             end = int(day_bounds[d_idx])
             d_end = int(day_bounds[d_idx + 1]) if d_idx + 1 < len(unique_days) else n_rows
-            lg_o, lg_p = lg_pre_map[str(d_str)]
+            lg_o, _ = lg_pre_map[str(d_str)]
 
             if end == 0:
                 sos_o_s_arr[end:d_end] = prior_o[ti_all[end:d_end]]
@@ -350,15 +349,16 @@ def compute_team_panel_with_sos(
             for _ in range(n_iters):
                 ao = og_sub * np.clip(lg_o / pd_[oi_sub], 0.70, 1.40)
                 ad = dg_sub * np.clip(lg_o / po[oi_sub], 0.70, 1.40)
-                ap = pg_sub * np.clip(lg_p / pp[oi_sub], 0.80, 1.25)
+                ap = np.clip(pg_sub + pace_coef * (pg_sub - pp[oi_sub]), 48.0, 92.0)
+
                 po = (w_prior * prior_o + np.bincount(ti_sub, weights=ao, minlength=n_teams)) / (w_prior + cnt)
                 pd_ = (w_prior * prior_d + np.bincount(ti_sub, weights=ad, minlength=n_teams)) / (w_prior + cnt)
-                pp = (w_prior * prior_p + np.bincount(ti_sub, weights=ap, minlength=n_teams)) / (w_prior + cnt)
+                pp_target = (w_prior * prior_p + np.bincount(ti_sub, weights=ap, minlength=n_teams)) / (w_prior + cnt)
+                pp = 0.5 * pp + 0.5 * pp_target
 
-            # Single-game SOS using converged pre-date opponent ratings
             g_sos_o = og_sub * np.clip(lg_o / pd_[oi_sub], 0.70, 1.40)
             g_sos_d = dg_sub * np.clip(lg_o / po[oi_sub], 0.70, 1.40)
-            g_sos_p = pg_sub * np.clip(lg_p / pp[oi_sub], 0.80, 1.25)
+            g_sos_p = np.clip(pg_sub + pace_coef * (pg_sub - pp[oi_sub]), 48.0, 92.0)
 
             for r in range(end, d_end):
                 t = int(ti_all[r])
@@ -439,14 +439,16 @@ def compute_team_panel_with_sos(
         for _ in range(n_iters):
             ao = og_all * np.clip(end_lg_o / pd_full[oi_all], 0.70, 1.40)
             ad = dg_all * np.clip(end_lg_o / po_full[oi_all], 0.70, 1.40)
-            ap = pg_all * np.clip(end_lg_p / pp_full[oi_all], 0.80, 1.25)
+            ap = np.clip(pg_all + pace_coef * (pg_all - pp_full[oi_all]), 48.0, 92.0)
+
             po_full = (w_prior * prior_o + np.bincount(ti_all, weights=ao, minlength=n_teams)) / (w_prior + cnt_full)
             pd_full = (w_prior * prior_d + np.bincount(ti_all, weights=ad, minlength=n_teams)) / (w_prior + cnt_full)
-            pp_full = (w_prior * prior_p + np.bincount(ti_all, weights=ap, minlength=n_teams)) / (w_prior + cnt_full)
+            pp_target = (w_prior * prior_p + np.bincount(ti_all, weights=ap, minlength=n_teams)) / (w_prior + cnt_full)
+            pp_full = 0.5 * pp_full + 0.5 * pp_target
 
         full_sos_o = og_all * np.clip(end_lg_o / pd_full[oi_all], 0.70, 1.40)
         full_sos_d = dg_all * np.clip(end_lg_o / po_full[oi_all], 0.70, 1.40)
-        full_sos_p = pg_all * np.clip(end_lg_p / pp_full[oi_all], 0.80, 1.25)
+        full_sos_p = np.clip(pg_all + pace_coef * (pg_all - pp_full[oi_all]), 48.0, 92.0)
 
         season_end_priors: dict[str, dict[str, float]] = {}
         for tid, tgrp in sdf.groupby("team_id", sort=False):
