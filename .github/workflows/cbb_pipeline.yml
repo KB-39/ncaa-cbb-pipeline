@@ -1,0 +1,59 @@
+name: NCAA CBB Quantitative Pipeline
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  workflow_dispatch:
+  schedule:
+    # 8:00 AM CST (14:00 UTC) - Morning Slate & Yesterday's Grading
+    - cron: "0 14 * * *"
+    # 4:30 PM CST (22:30 UTC) - Pre-Tip Closing Line & Injury Check
+    - cron: "30 22 * * *"
+
+permissions:
+  contents: write
+
+jobs:
+  run-cbb-pipeline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run CBB Quant Pipeline
+        run: |
+          if [ -f "run_pipeline.py" ]; then
+            python run_pipeline.py
+          else
+            echo "run_pipeline.py not created yet; skipping execution during initial setup."
+          fi
+
+      - name: Commit and push updated data, models, reports, and README
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/ reports/ models/ README.md 2>/dev/null || true
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(cbb): automated pipeline update [skip ci]"
+            git pull --rebase origin "${GITHUB_REF_NAME}" || true
+            git push
+          else
+            echo "No changes to commit."
+          fi
