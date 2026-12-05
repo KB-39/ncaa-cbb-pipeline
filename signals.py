@@ -209,7 +209,9 @@ def render_dashboard(
 
     total_games = int(len(pred_df)) if not pred_df.empty else 0
     active_df = (
-        pred_df[pred_df["has_active_pick"] == True].copy()  # noqa: E712
+        pred_df[pred_df["has_active_pick"] == True]  # noqa: E712
+        .sort_values(["tipoff_utc", "max_edge_score", "game_id"], ascending=[True, False, True])
+        .copy()
         if not pred_df.empty
         else pd.DataFrame()
     )
@@ -219,9 +221,27 @@ def render_dashboard(
         else pd.DataFrame()
     )
 
-    n_spread_plays = int((active_df["spread_pick_side"] != "PASS").sum()) if not active_df.empty else 0
-    n_total_plays = int((active_df["total_pick_side"] != "PASS").sum()) if not active_df.empty else 0
-    n_ml_plays = int((active_df["ml_pick_side"] != "PASS").sum()) if not active_df.empty else 0
+    spread_plays_df = (
+        active_df[active_df["spread_pick_side"] != "PASS"]
+        .sort_values(["is_sweet_spot", "spread_edge_pts", "tipoff_utc"], ascending=[False, False, True])
+        .copy()
+        if not active_df.empty
+        else pd.DataFrame()
+    )
+    total_plays_df = (
+        active_df[active_df["total_pick_side"] != "PASS"]
+        .sort_values(["total_edge_pts", "tipoff_utc"], ascending=[False, True])
+        .copy()
+        if not active_df.empty
+        else pd.DataFrame()
+    )
+    ml_plays_df = (
+        active_df[active_df["ml_pick_side"] != "PASS"]
+        .sort_values(["ml_edge_pct", "tipoff_utc"], ascending=[False, True])
+        .copy()
+        if not active_df.empty
+        else pd.DataFrame()
+    )
 
     team_name_map: dict[str, str] = {}
     if not pred_df.empty:
@@ -276,16 +296,16 @@ def render_dashboard(
     lines.extend(_build_top_edges_spotlight(active_df))
     lines.append("")
 
-    # 4. Streamlined 4-Column Action Board (Active Picks ONLY)
+    # 4. Streamlined 4-Column Action Board (Chronological Tip-Off Order)
     lines.append("## ⚡ Today's Action Board")
     lines.append(
-        f"**Active Card:** {len(active_df)} Games ({n_spread_plays} Spreads · {n_total_plays} Totals · "
-        f"{n_ml_plays} +EV MLs) · {len(pass_df)} Pass / Off-Board"
+        f"**Active Card (Chronological CT):** {len(active_df)} Games ({len(spread_plays_df)} Spreads · "
+        f"{len(total_plays_df)} Totals · {len(ml_plays_df)} +EV MLs) · {len(pass_df)} Pass / Off-Board"
     )
     lines.append("")
     if active_df.empty:
         lines.append(
-            "_No games meet the active Spread (>=3.0 pts), Total (>=4.0 pts), or +EV Moneyline (>=5.0%, >=48% prob, >=-300) thresholds right now._"
+            "_No games meet the active Spread (>=3.5 pts), Total (>=4.5 pts), or +EV Moneyline (>=6.0%, >=48% prob, >=-300) thresholds right now._"
         )
     else:
         lines.append("| Matchup (CT) | Spread Play (Juice) | Total Play (Juice) | Winner & Book ML |")
@@ -297,6 +317,73 @@ def render_dashboard(
                 f"| {_format_total_cell(row)} "
                 f"| {_format_winner_ml_cell(row)} |"
             )
+    lines.append("")
+
+    # 4B. Option A Clean Category Views (Sorted by Edge Strength)
+    lines.append("<details>")
+    lines.append(f"<summary>🎯 Spread Plays Only ({len(spread_plays_df)} plays · Sorted by Edge)</summary>")
+    lines.append("")
+    if spread_plays_df.empty:
+        lines.append("_No active Spread plays on today's slate._")
+    else:
+        lines.append("| Matchup (CT) | Spread Play (Juice) | Model vs Book | Edge |")
+        lines.append("| :--- | :--- | :---: | :---: |")
+        for row in spread_plays_df.to_dict(orient="records"):
+            side = str(row["spread_pick_side"])
+            team = str(row["spread_pick_team"])
+            line = _fmt_spread(row["spread_pick_line"])
+            juice = _fmt_odds(row["spread_pick_juice"]) or str(config.DEFAULT_JUICE)
+            edge = float(row["spread_edge_pts"])
+            proj_sp = float(row["proj_spread"])
+            team_mod = _fmt_spread(proj_sp if side == "HOME" else -proj_sp)
+            star = "⭐ " if bool(row.get("is_sweet_spot", False)) else ""
+            lines.append(
+                f"| {_format_matchup_cell(row)} | {star}**{team} {line}** ({juice}) | `{team_mod}` vs `{line}` | **+{edge:.1f} pt** |"
+            )
+    lines.append("")
+    lines.append("</details>")
+    lines.append("")
+
+    lines.append("<details>")
+    lines.append(f"<summary>🔥❄️ Total Plays Only ({len(total_plays_df)} plays · Sorted by Edge)</summary>")
+    lines.append("")
+    if total_plays_df.empty:
+        lines.append("_No active Total plays on today's slate._")
+    else:
+        lines.append("| Matchup (CT) | Total Play (Juice) | Model vs Book | Edge |")
+        lines.append("| :--- | :--- | :---: | :---: |")
+        for row in total_plays_df.to_dict(orient="records"):
+            side = str(row["total_pick_side"])
+            line = float(row["total_pick_line"])
+            juice = _fmt_odds(row["total_pick_juice"]) or str(config.DEFAULT_JUICE)
+            edge = float(row["total_edge_pts"])
+            proj_tot = float(row["proj_total_pts"])
+            icon = "🔥 " if side == "OVER" else "❄️ "
+            lines.append(
+                f"| {_format_matchup_cell(row)} | {icon}**{side} {line:.1f}** ({juice}) | `{proj_tot:.1f}` vs `{line:.1f}` | **+{edge:.1f} pt** |"
+            )
+    lines.append("")
+    lines.append("</details>")
+    lines.append("")
+
+    lines.append("<details>")
+    lines.append(f"<summary>💰 +EV Moneyline Plays Only ({len(ml_plays_df)} plays · Sorted by EV)</summary>")
+    lines.append("")
+    if ml_plays_df.empty:
+        lines.append("_No active +EV Moneyline plays on today's slate._")
+    else:
+        lines.append("| Matchup (CT) | ML Play | Model Win% | +EV Edge |")
+        lines.append("| :--- | :--- | :---: | :---: |")
+        for row in ml_plays_df.to_dict(orient="records"):
+            ml_team = str(row["ml_pick_team"])
+            ml_odds = _fmt_odds(row["ml_pick_odds"])
+            prob = float(row.get("ml_model_prob") or 50.0)
+            edge_pct = float(row["ml_edge_pct"])
+            lines.append(
+                f"| {_format_matchup_cell(row)} | 💰 **{ml_team} {ml_odds}** | **{prob:.1f}%** | **+{edge_pct:.1f}%** |"
+            )
+    lines.append("")
+    lines.append("</details>")
     lines.append("")
 
     # 5. Previous Slate Results
@@ -328,7 +415,7 @@ def render_dashboard(
             lines.append(f"| {matchup} | {score} | {s_badge} | {t_badge} | {m_badge} |")
     lines.append("")
 
-    # 6. Collapsible Drawers
+    # 6. Collapsible Bottom Drawers
     lines.append("<details>")
     lines.append(f"<summary>Remaining Pass / Off-Board Games ({len(pass_df)} games)</summary>")
     lines.append("")
