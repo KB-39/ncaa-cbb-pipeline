@@ -1,5 +1,5 @@
 # 🏀 NCAA D-I Basketball Quantitative Signals
-🟢 **Live** · `2026-12-06` (ET) · Dec 6, 2026 11:20 AM CST<br><sub>**Slate:** 34 games · **8 Upcoming Plays** · 3 Live/Final</sub>
+🟢 **Live** · `2026-12-06` (ET) · Dec 6, 2026 11:30 AM CST<br><sub>**Slate:** 34 games · **8 Upcoming Plays** · 3 Live/Final</sub>
 
 ## 📊 Live Performance & P&L
 
@@ -36,9 +36,9 @@
 
 | Matchup & Score | Plays / Status |
 | :--- | :--- |
-| **Vermont** @ **Florida**<br><sub>Live 11-20 · Proj 60-84</sub> | Pass<br><sub>Sp -24.7/-31.5 · Tot 143.9/140.5</sub> |
-| **UT Martin** @ **South Carolina**<br><sub>Live 12-15 · Proj 65-73</sub> | Pass<br><sub>Sp -8.7/-12.5 · Tot 138.2/136.5</sub> |
-| **Maryland** @ **Ohio State**<br><sub>Live 9-14 · Proj 74-82</sub> | Pass<br><sub>Sp -8.0/-7.5 · Tot 156.8/154.5</sub> |
+| **Vermont** @ **Florida**<br><sub>Live 14-30 · Proj 60-84</sub> | Pass<br><sub>Sp -24.7/-31.5 · Tot 143.9/140.5</sub> |
+| **UT Martin** @ **South Carolina**<br><sub>Live 14-20 · Proj 65-73</sub> | Pass<br><sub>Sp -8.7/-12.5 · Tot 138.2/136.5</sub> |
+| **Maryland** @ **Ohio State**<br><sub>Live 12-20 · Proj 74-82</sub> | Pass<br><sub>Sp -8.0/-7.5 · Tot 156.8/154.5</sub> |
 
 </details>
 
@@ -100,11 +100,9 @@
 </details>
 
 <details>
-<summary>🏥 Injury Report & Ghost Filter (1 listed)</summary>
+<summary>🏥 Injury Report & Ghost Filter (0 listed)</summary>
 
-| Team / Player | Status | 14d & Impact |
-| :--- | :---: | :---: |
-| **S Indiana**<br><sub>Donovan Hunter</sub> | Recent DNP | -1.60 pts<br><sub>21.7m / 11.7p</sub> |
+_No active Out/Doubtful injury reports affecting today's D-I slate._
 
 </details>
 
@@ -118,7 +116,7 @@
 | **Le Moyne** @ **Clemson**<br><sub>12:00 PM CT · Proj 64-81</sub> | Mod -16.2<br><sub>Bk -25.5 · Buy-Game (>18pt)</sub> | Mod 145.2 / Bk 144.5<br><sub>Home 90% · +3500/-20000</sub> |
 | **Mount St Marys** @ **Canisius**<br><sub>12:00 PM CT · Proj 71-70</sub> | Mod +0.7<br><sub>Bk +4.5</sub> | Mod 140.9 / Bk 141.5<br><sub>Home 48% · -205/+170</sub> |
 | **Princeton** @ **Northeastern**<br><sub>12:00 PM CT · Proj 76-73</sub> | Mod +3.0<br><sub>Bk +1.5</sub> | Mod 149.2 / Bk 149.5<br><sub>Home 40% · -115/-105</sub> |
-| **S Indiana** @ **Indiana St**<br><sub>12:00 PM CT · Proj 66-77</sub> | Mod -10.4<br><sub>Bk -10.5</sub> | Mod 143.0 / Bk 143.5<br><sub>Home 79% · +470/-650</sub> |
+| **S Indiana** @ **Indiana St**<br><sub>12:00 PM CT · Proj 67-76</sub> | Mod -8.8<br><sub>Bk -10.5</sub> | Mod 143.7 / Bk 143.5<br><sub>Home 75% · +470/-650</sub> |
 | **Fairfield** @ **Merrimack**<br><sub>12:00 PM CT · Proj 64-68</sub> | Mod -4.2<br><sub>Bk -6.5</sub> | Mod 131.6 / Bk 128.5<br><sub>Home 63% · +220/-270</sub> |
 | **SE Missouri** @ **Saint Louis**<br><sub>1:00 PM CT · Proj 71-91</sub> | Mod -19.2<br><sub>Bk -22.5</sub> | Mod 162.2 / Bk 161.5<br><sub>Home 93% · +2000/-6500</sub> |
 | **Navy** @ **Air Force**<br><sub>1:00 PM CT · Proj 72-83</sub> | Mod -11.1<br><sub>Bk -8.5</sub> | Mod 155.2 / Bk 150.5<br><sub>Home 81% · +280/-355</sub> |
@@ -133,7 +131,7 @@
 | **Miss Valley St** @ **North Texas**<br><sub>3:00 PM CT · Proj 62-79</sub> | Mod -17.0<br><sub>Bk -22.5 · Buy-Game (>18pt)</sub> | Mod 141.0 / Bk 141.5<br><sub>Home 91% · +2200/-8000</sub> |
 | **Louisiana Tech** @ **Jax State**<br><sub>3:00 PM CT · Proj 68-70</sub> | Mod -1.5<br><sub>Bk -2.5</sub> | Mod 137.6 / Bk 133.5<br><sub>Home 55% · +114/-135</sub> |
 | **N Dakota St** @ **Washington St**<br><sub>3:00 PM CT · Proj 69-80</sub> | Mod -11.2<br><sub>Bk -10.5</sub> | Mod 149.4 / Bk 148.5<br><sub>Home 82% · +455/-625</sub> |
-| **Kansas** vs **Missouri** (N)<br><sub>4:00 PM CT · Proj 80-74</sub> | Mod +5.6<br><sub>Bk +5.5</sub> | Mod 153.6 / Bk 152.5<br><sub>Home 33% · -250/+205</sub> |
+| **Kansas** vs **Missouri** (N)<br><sub>4:00 PM CT · Proj 80-74</sub> | Mod +5.6<br><sub>Bk +5.5</sub> | Mod 153.6 / Bk 151.5<br><sub>Home 33% · -250/+205</sub> |
 | **Tulsa** @ **Missouri St**<br><sub>6:00 PM CT · Proj 73-66</sub> | Mod +6.7<br><sub>Bk +10.5</sub> | Mod 138.9 / Bk 141.5<br><sub>Home 30% · -650/+470</sub> |
 | **Vanderbilt** @ **California**<br><sub>7:00 PM CT · Proj 78-71</sub> | Mod +7.1<br><sub>Bk +9.5</sub> | Mod 148.3 / Bk 150.5<br><sub>Home 29% · -470/+360</sub> |
 

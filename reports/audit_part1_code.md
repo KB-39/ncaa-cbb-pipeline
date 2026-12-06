@@ -1,5 +1,5 @@
 # NCAA D-I CBB Quant Pipeline — Audit Part 1 (Complete Source Code)
-Generated: Dec 6, 2026 11:20 AM CST
+Generated: Dec 6, 2026 11:30 AM CST
 
 ## Audit Prompt
 ```text
@@ -2488,7 +2488,7 @@ def build_slate_features(
 
 ### File: `models.py`
 ```python
-"""Symmetric Margin + Totals models with 5-Fold Date-Strict Walk-Forward CV."""
+"""Symmetric Margin + Totals models with Regime-Pure Nested Walk-Forward CV."""
 
 from __future__ import annotations
 
@@ -2519,13 +2519,13 @@ from features import (
 
 logger = logging.getLogger(__name__)
 
-_RIDGE_ALPHAS = np.logspace(0.0, 4.0, 35)
+_RIDGE_ALPHAS = np.logspace(-2.0, 4.5, 45)
 
 
 class QuantBlendModel:
     """
     Configurable StandardScaler+RidgeCV / HistGradientBoostingRegressor blend
-    supporting recency sample weights without Pipeline metadata routing traps.
+    supporting recency sample weights cleanly.
     """
 
     def __init__(self, ridge_weight: float = 1.0) -> None:
@@ -2571,7 +2571,7 @@ def apply_spread_shrinkage(
     """
     Symmetric spread adjustment preserving exact mean total and:
         proj_home_pts - proj_away_pts == proj_home_margin == -proj_spread
-    When SPREAD_SHRINKAGE_FACTOR == 1.0, acts as an exact identity transform.
+    When SPREAD_SHRINKAGE_FACTOR >= 1.0, acts as an exact identity transform.
     """
     h = np.asarray(raw_home_pts, dtype=float)
     a = np.asarray(raw_away_pts, dtype=float)
@@ -2597,37 +2597,87 @@ def _compute_recency_weights(dates: pd.Series) -> np.ndarray:
     return np.exp(-days_ago / float(config.RECENCY_HALF_LIFE_DAYS))
 
 
-def _evaluate_rolling_walk_forward(
-    train_df: pd.DataFrame,
-    n_folds: int = 5,
-) -> dict[str, Any]:
+def _build_regime_pure_folds(train_df: pd.DataFrame) -> list[tuple[int, str, str, str]]:
     """
-    Date-strict rolling-origin walk-forward CV across the second half of history.
-    Zero same-day overlap between train (< fold_start) and val (>= fold_start).
+    Build chronological walk-forward folds strictly within single seasons so NO
+    validation fold ever spans the offseason.
     """
-    unique_dates = sorted(train_df["game_date"].unique().tolist())
-    n_dates = len(unique_dates)
-    eval_start_idx = max(10, n_dates // 2)
-    eval_dates = unique_dates[eval_start_idx:]
-    fold_chunks = np.array_split(eval_dates, n_folds)
+    seasons = sorted(train_df["season"].unique().tolist())
+    folds: list[tuple[int, str, str, str]] = []
+    fold_num = 1
 
-    weight_grid = (1.0, 0.85, 0.55)
-    margin_preds: dict[float, list[np.ndarray]] = {w: [] for w in weight_grid}
-    total_preds: dict[float, list[np.ndarray]] = {w: [] for w in weight_grid}
-    actual_margins: list[np.ndarray] = []
-    actual_totals: list[np.ndarray] = []
+    for s_idx, s_yr in enumerate(seasons):
+        s_dates = sorted(train_df.loc[train_df["season"] == s_yr, "game_date"].unique().tolist())
+        if len(s_dates) < 10:
+            continue
+        if s_idx == 0 and len(seasons) >= 2:
+            # First season serves purely as warm-up training history
+            continue
+        if s_idx < len(seasons) - 1:
+            # Prior complete season: evaluate second half across 4 within-season folds
+            eval_slice = s_dates[len(s_dates) // 2 :]
+            for chunk in np.array_split(eval_slice, 4):
+                if len(chunk) > 0:
+                    folds.append((fold_num, f"S{s_yr} Late", str(chunk[0]), str(chunk[-1])))
+                    fold_num += 1
+        else:
+            # Active season: evaluate in 1 or 2 regime-pure early/mid-season folds
+            n_sub = 2 if len(s_dates) >= 60 else 1
+            for chunk in np.array_split(s_dates, n_sub):
+                if len(chunk) > 0:
+                    folds.append((fold_num, f"S{s_yr} Active", str(chunk[0]), str(chunk[-1])))
+                    fold_num += 1
+
+    # Fallback if only 1 season exists
+    if not folds:
+        all_dates = sorted(train_df["game_date"].unique().tolist())
+        eval_slice = all_dates[max(10, len(all_dates) // 2) :]
+        for idx, chunk in enumerate(np.array_split(eval_slice, 4), start=1):
+            if len(chunk) > 0:
+                folds.append((idx, "SingleSeason", str(chunk[0]), str(chunk[-1])))
+    return folds
+
+
+def _evaluate_nested_walk_forward(train_df: pd.DataFrame) -> dict[str, Any]:
+    """
+    Regime-pure nested walk-forward CV:
+    - Outer fold k evaluates strictly on games after prior folds (< f_start).
+    - Inner history (< f_start) picks blend vs Ridge using a strict >= 0.05 MAE hurdle.
+    - Reports both pure Ridge (w=1.0) and nested-selected side by side.
+    """
+    folds = _build_regime_pure_folds(train_df)
+    weight_grid = (1.0, 0.70, 0.55)
+
+    ridge_m_preds, ridge_t_preds = [], []
+    nested_m_preds, nested_t_preds = [], []
+    actual_margins, actual_totals = [], []
+    hist_m_by_w: dict[float, list[np.ndarray]] = {w: [] for w in weight_grid}
+    hist_t_by_w: dict[float, list[np.ndarray]] = {w: [] for w in weight_grid}
+    hist_m_true: list[np.ndarray] = []
+    hist_t_true: list[np.ndarray] = []
+
     fold_summaries: list[dict[str, Any]] = []
 
-    for f_idx, f_dates in enumerate(fold_chunks, start=1):
-        if len(f_dates) == 0:
-            continue
-        f_start = str(f_dates[0])
-        f_end = str(f_dates[-1])
-
+    for f_idx, regime_lbl, f_start, f_end in folds:
         f_tr = train_df[train_df["game_date"] < f_start]
         f_val = train_df[(train_df["game_date"] >= f_start) & (train_df["game_date"] <= f_end)]
-        if len(f_tr) < 100 or len(f_val) == 0:
+        if len(f_tr) < 120 or len(f_val) == 0:
             continue
+
+        # Inner selection strictly from ALREADY completed prior outer folds (zero leakage)
+        w_m_inner = 1.0
+        w_t_inner = 1.0
+        if hist_m_true:
+            y_prior_m = np.concatenate(hist_m_true)
+            y_prior_t = np.concatenate(hist_t_true)
+            mae_prior_m = {w: float(mean_absolute_error(y_prior_m, np.concatenate(hist_m_by_w[w]))) for w in weight_grid}
+            mae_prior_t = {w: float(mean_absolute_error(y_prior_t, np.concatenate(hist_t_by_w[w]))) for w in weight_grid}
+            best_m = min(weight_grid, key=lambda w: mae_prior_m[w])
+            best_t = min(weight_grid, key=lambda w: mae_prior_t[w])
+            if mae_prior_m[best_m] <= mae_prior_m[1.0] - 0.05:
+                w_m_inner = best_m
+            if mae_prior_t[best_t] <= mae_prior_t[1.0] - 0.05:
+                w_t_inner = best_t
 
         sw = _compute_recency_weights(f_tr["game_date"])
         X_tr_m, y_tr_m = f_tr[MARGIN_FEATURE_COLS].to_numpy(float), f_tr["target_home_margin"].to_numpy(float)
@@ -2652,68 +2702,106 @@ def _evaluate_rolling_walk_forward(
         pt_r = ridge_t.predict(scaler_t.transform(X_val_t))
         pt_h = hgbr_t.predict(X_val_t)
 
-        for w in weight_grid:
-            margin_preds[w].append(w * pm_r + (1.0 - w) * pm_h)
-            total_preds[w].append(w * pt_r + (1.0 - w) * pt_h)
+        pm_nested = w_m_inner * pm_r + (1.0 - w_m_inner) * pm_h
+        pt_nested = w_t_inner * pt_r + (1.0 - w_t_inner) * pt_h
 
+        ridge_m_preds.append(pm_r)
+        ridge_t_preds.append(pt_r)
+        nested_m_preds.append(pm_nested)
+        nested_t_preds.append(pt_nested)
         actual_margins.append(y_val_m)
         actual_totals.append(y_val_t)
+
+        for w in weight_grid:
+            hist_m_by_w[w].append(w * pm_r + (1.0 - w) * pm_h)
+            hist_t_by_w[w].append(w * pt_r + (1.0 - w) * pt_h)
+        hist_m_true.append(y_val_m)
+        hist_t_true.append(y_val_t)
 
         fold_summaries.append(
             {
                 "fold": f_idx,
+                "regime": regime_lbl,
                 "start_date": f_start,
                 "end_date": f_end,
                 "n_train": int(len(f_tr)),
                 "n_val": int(len(f_val)),
+                "inner_w_m": w_m_inner,
+                "inner_w_t": w_t_inner,
                 "ridge_spread_mae": round(float(mean_absolute_error(y_val_m, pm_r)), 2),
+                "nested_spread_mae": round(float(mean_absolute_error(y_val_m, pm_nested)), 2),
                 "ridge_total_mae": round(float(mean_absolute_error(y_val_t, pt_r)), 2),
-                "blend55_total_mae": round(float(mean_absolute_error(y_val_t, 0.55 * pt_r + 0.45 * pt_h)), 2),
+                "nested_total_mae": round(float(mean_absolute_error(y_val_t, pt_nested)), 2),
             }
         )
 
     y_m_all = np.concatenate(actual_margins)
     y_t_all = np.concatenate(actual_totals)
 
-    margin_maes = {w: float(mean_absolute_error(y_m_all, np.concatenate(margin_preds[w]))) for w in weight_grid}
-    total_maes = {w: float(mean_absolute_error(y_t_all, np.concatenate(total_preds[w]))) for w in weight_grid}
+    pm_ridge_all = np.concatenate(ridge_m_preds)
+    pt_ridge_all = np.concatenate(ridge_t_preds)
+    pm_nested_all = np.concatenate(nested_m_preds)
+    pt_nested_all = np.concatenate(nested_t_preds)
 
-    best_w_m = min(weight_grid, key=lambda w: margin_maes[w])
-    best_w_t = min(weight_grid, key=lambda w: total_maes[w])
+    ridge_s_mae = float(mean_absolute_error(y_m_all, pm_ridge_all))
+    nested_s_mae = float(mean_absolute_error(y_m_all, pm_nested_all))
+    ridge_t_mae = float(mean_absolute_error(y_t_all, pt_ridge_all))
+    nested_t_mae = float(mean_absolute_error(y_t_all, pt_nested_all))
 
-    best_pm = np.concatenate(margin_preds[best_w_m])
-    best_pt = np.concatenate(total_preds[best_w_t])
+    # Production weight chosen strictly if nested blend beats Ridge by >= 0.05 MAE
+    prod_w_m = 1.0
+    if nested_s_mae <= ridge_s_mae - 0.05 and fold_summaries:
+        prod_w_m = float(fold_summaries[-1]["inner_w_m"])
 
-    spread_mae = float(margin_maes[best_w_m])
-    spread_rmse = float(root_mean_squared_error(y_m_all, best_pm))
-    spread_sigma = float(np.clip(spread_rmse, 8.5, 14.5))
+    prod_w_t = 1.0
+    if nested_t_mae <= ridge_t_mae - 0.05 and fold_summaries:
+        prod_w_t = float(fold_summaries[-1]["inner_w_t"])
 
-    total_mae = float(total_maes[best_w_t])
-    total_rmse = float(root_mean_squared_error(y_t_all, best_pt))
-    total_sigma = float(np.clip(total_rmse, 10.0, 17.5))
+    eval_pm = pm_nested_all if prod_w_m < 1.0 else pm_ridge_all
+    eval_pt = pt_nested_all if prod_w_t < 1.0 else pt_ridge_all
+
+    # Separate residual mean and residual std (plus raw unclipped RMSE)
+    m_resid = y_m_all - eval_pm
+    t_resid = y_t_all - eval_pt
+
+    m_resid_mean = float(np.mean(m_resid))
+    m_resid_std = float(np.std(m_resid, ddof=1))
+    m_rmse_raw = float(root_mean_squared_error(y_m_all, eval_pm))
+    spread_sigma = float(np.clip(m_resid_std, 8.5, 14.5))
+
+    t_resid_mean = float(np.mean(t_resid))
+    t_resid_std = float(np.std(t_resid, ddof=1))
+    t_rmse_raw = float(root_mean_squared_error(y_t_all, eval_pt))
+    total_sigma = float(np.clip(t_resid_std, 10.0, 17.5))
 
     non_tie = y_m_all != 0.0
     y_bin = (y_m_all[non_tie] > 0.0).astype(int)
-    p_win = np.clip(norm.cdf(best_pm[non_tie] / spread_sigma), 0.01, 0.99)
-    winner_acc = float(np.mean((best_pm[non_tie] > 0.0) == (y_m_all[non_tie] > 0.0)))
+    p_win = np.clip(norm.cdf((eval_pm[non_tie] + m_resid_mean) / m_resid_std), 0.01, 0.99)
+    winner_acc = float(np.mean((eval_pm[non_tie] > 0.0) == (y_m_all[non_tie] > 0.0)))
     oos_log_loss = float(log_loss(y_bin, p_win, labels=[0, 1]))
     oos_brier = float(brier_score_loss(y_bin, p_win))
 
     return {
-        "best_margin_ridge_weight": float(best_w_m),
-        "best_total_ridge_weight": float(best_w_t),
+        "best_margin_ridge_weight": float(prod_w_m),
+        "best_total_ridge_weight": float(prod_w_t),
+        "spread_resid_mean": round(m_resid_mean, 4),
+        "spread_resid_std": round(m_resid_std, 4),
+        "spread_rmse_raw": round(m_rmse_raw, 4),
         "spread_sigma": round(spread_sigma, 4),
+        "total_resid_mean": round(t_resid_mean, 4),
+        "total_resid_std": round(t_resid_std, 4),
+        "total_rmse_raw": round(t_rmse_raw, 4),
         "total_sigma": round(total_sigma, 4),
         "cv_metrics": {
             "n_oos_games": int(len(y_m_all)),
             "val_start_date": fold_summaries[0]["start_date"],
             "val_end_date": fold_summaries[-1]["end_date"],
-            "spread_mae": round(spread_mae, 2),
-            "spread_rmse": round(spread_rmse, 2),
-            "ridge_only_spread_mae": round(margin_maes[1.0], 2),
-            "total_mae": round(total_mae, 2),
-            "total_rmse": round(total_rmse, 2),
-            "ridge_only_total_mae": round(total_maes[1.0], 2),
+            "spread_mae": round(float(mean_absolute_error(y_m_all, eval_pm)), 2),
+            "ridge_only_spread_mae": round(ridge_s_mae, 2),
+            "nested_spread_mae": round(nested_s_mae, 2),
+            "total_mae": round(float(mean_absolute_error(y_t_all, eval_pt)), 2),
+            "ridge_only_total_mae": round(ridge_t_mae, 2),
+            "nested_total_mae": round(nested_t_mae, 2),
             "winner_acc": round(winner_acc, 4),
             "log_loss": round(oos_log_loss, 4),
             "brier_score": round(oos_brier, 4),
@@ -2724,8 +2812,8 @@ def _evaluate_rolling_walk_forward(
 
 def train_and_evaluate_models(hist_df: pd.DataFrame) -> dict[str, Any]:
     """
-    Evaluate 5-fold date-strict walk-forward CV, select optimal Ridge vs Ensemble
-    weights per target, and refit production models on all real completed games.
+    Evaluate regime-pure nested walk-forward CV, select optimal Ridge vs Blend
+    weights strictly by OOS improvement, and refit on all completed D-I games.
     """
     config.ensure_directories()
     matchups = build_historical_matchup_frame(hist_df)
@@ -2749,7 +2837,7 @@ def train_and_evaluate_models(hist_df: pd.DataFrame) -> dict[str, Any]:
     if len(train_df) < 150:
         raise ValueError(f"Insufficient completed training games ({len(train_df)} rows).")
 
-    cv_info = _evaluate_rolling_walk_forward(train_df, n_folds=5)
+    cv_info = _evaluate_nested_walk_forward(train_df)
     w_m = cv_info["best_margin_ridge_weight"]
     w_t = cv_info["best_total_ridge_weight"]
 
@@ -2770,13 +2858,22 @@ def train_and_evaluate_models(hist_df: pd.DataFrame) -> dict[str, Any]:
         "total_feature_cols": TOTAL_FEATURE_COLS,
         "margin_ridge_weight": w_m,
         "total_ridge_weight": w_t,
+        "spread_resid_mean": cv_info["spread_resid_mean"],
+        "spread_resid_std": cv_info["spread_resid_std"],
+        "spread_rmse_raw": cv_info["spread_rmse_raw"],
         "spread_sigma": cv_info["spread_sigma"],
+        "total_resid_mean": cv_info["total_resid_mean"],
+        "total_resid_std": cv_info["total_resid_std"],
+        "total_rmse_raw": cv_info["total_rmse_raw"],
         "total_sigma": cv_info["total_sigma"],
         "cv_metrics": cv_info["cv_metrics"],
         "cv_folds": cv_info["cv_folds"],
-        "ridge_alphas": {
-            "margin": float(model_margin.ridge.alpha_),
-            "total": float(model_total.ridge.alpha_),
+        "ridge_alpha_grid": {
+            "min_alpha": float(_RIDGE_ALPHAS[0]),
+            "max_alpha": float(_RIDGE_ALPHAS[-1]),
+            "n_grid": int(len(_RIDGE_ALPHAS)),
+            "margin": round(float(model_margin.ridge.alpha_), 4),
+            "total": round(float(model_total.ridge.alpha_), 4),
         },
     }
 
@@ -2786,12 +2883,12 @@ def train_and_evaluate_models(hist_df: pd.DataFrame) -> dict[str, Any]:
 
     cvm = cv_info["cv_metrics"]
     logger.info(
-        "Trained CBB (%s) on %d games | 5-Fold OOS Spread MAE=%.2f (w_ridge=%.2f, sigma=%.2f) | Total MAE=%.2f (w_ridge=%.2f) | SU=%.1f%% | LogLoss=%.4f",
+        "Trained CBB (%s) on %d games | Nested OOS Spread MAE=%.2f (w=%.2f, resid_std=%.2f) | Total MAE=%.2f (w=%.2f) | SU=%.1f%% | LogLoss=%.4f",
         config.MODEL_VERSION,
         len(train_df),
         cvm["spread_mae"],
         w_m,
-        cv_info["spread_sigma"],
+        cv_info["spread_resid_std"],
         cvm["total_mae"],
         w_t,
         cvm["winner_acc"] * 100.0,
@@ -2819,17 +2916,17 @@ def models_need_retrain(hist_df: pd.DataFrame) -> bool:
         return True
     try:
         meta = joblib.load(config.MODEL_META_FILE)
-        if meta.get("model_version") != config.MODEL_VERSION:
+        if str(meta.get("model_version", "")) != str(config.MODEL_VERSION):
             return True
         latest_hist = str(hist_df["game_date"].max()) if not hist_df.empty else ""
-        return latest_hist > str(meta.get("latest_game_date", ""))
+        return str(latest_hist) > str(meta.get("latest_game_date", ""))
     except Exception:
         return True
 ```
 
 ### File: `predict.py`
 ```python
-"""Live slate predictions, conditional uncertainty, market-blended EV & guards."""
+"""Live slate predictions, OOD cold-start guard, strict de-correlation & guard audit."""
 
 from __future__ import annotations
 
@@ -2983,7 +3080,61 @@ def _aggregate_team_injury_impacts(
 
 
 # ==============================================================================
-# 4. SLATE INFERENCE & CONDITIONAL MARKET-CALIBRATED SIGNALS
+# 4. AUTOMATED RUNTIME GUARD AUDIT
+# ==============================================================================
+def audit_active_picks(pred_df: pd.DataFrame) -> None:
+    """
+    Scan every active pre-game signal and raise RuntimeError if any risk guard
+    is ever violated in production.
+    """
+    if pred_df.empty:
+        return
+
+    violations: list[str] = []
+    pre_active = pred_df[
+        (pred_df["game_state"].astype(str).str.lower() == "pre")
+        & (pred_df["has_active_pick"] == True)  # noqa: E712
+    ]
+
+    for row in pre_active.to_dict(orient="records"):
+        gid = str(row["game_id"])
+        h_gp = int(row.get("home_games_played", 0))
+        a_gp = int(row.get("away_games_played", 0))
+        if h_gp < config.MIN_TRAINING_GAMES_PLAYED or a_gp < config.MIN_TRAINING_GAMES_PLAYED:
+            violations.append(f"{gid}: OOD games_played ({h_gp}, {a_gp}) < {config.MIN_TRAINING_GAMES_PLAYED}")
+
+        s_side = str(row.get("spread_pick_side") or "PASS")
+        if s_side != "PASS":
+            b_sp = float(row.get("book_spread"))
+            s_edge = float(row.get("spread_edge_pts") or 0.0)
+            if abs(b_sp) > config.MAX_ACTIVE_BOOK_SPREAD:
+                violations.append(f"{gid}: |book_spread|={abs(b_sp)} > {config.MAX_ACTIVE_BOOK_SPREAD}")
+            if s_edge > config.SPREAD_MAX_SANE_EDGE:
+                violations.append(f"{gid}: spread_edge={s_edge} > {config.SPREAD_MAX_SANE_EDGE}")
+
+        t_side = str(row.get("total_pick_side") or "PASS")
+        if t_side != "PASS":
+            t_edge = float(row.get("total_edge_pts") or 0.0)
+            if t_edge > config.TOTAL_MAX_SANE_EDGE:
+                violations.append(f"{gid}: total_edge={t_edge} > {config.TOTAL_MAX_SANE_EDGE}")
+
+        m_side = str(row.get("ml_pick_side") or "PASS")
+        if m_side != "PASS":
+            m_odds = int(row.get("ml_pick_odds"))
+            m_prob = float(row.get("ml_model_prob") or 0.0) / 100.0
+            if m_odds < config.ML_MAX_CHALK_ODDS:
+                violations.append(f"{gid}: ml_odds={m_odds} < {config.ML_MAX_CHALK_ODDS}")
+            if m_prob < config.ML_MIN_WIN_PROB:
+                violations.append(f"{gid}: ml_prob={m_prob:.3f} < {config.ML_MIN_WIN_PROB}")
+            if s_side == m_side:
+                violations.append(f"{gid}: correlated same-side spread+ML ({s_side})")
+
+    if violations:
+        raise RuntimeError("Production guard audit failed: " + " | ".join(violations))
+
+
+# ==============================================================================
+# 5. SLATE INFERENCE & CONDITIONAL MARKET-CALIBRATED SIGNALS
 # ==============================================================================
 def generate_slate_predictions(
     hist_df: pd.DataFrame,
@@ -2991,8 +3142,8 @@ def generate_slate_predictions(
     inj_df: pd.DataFrame | None = None,
 ) -> pd.DataFrame:
     """
-    Generate symmetric Margin, Dedicated Totals, and Market-Blended +EV signals.
-    Uses sample-maturity conditional sigma so early-season uncertainty scales cleanly.
+    Generate symmetric Margin, Dedicated Totals, and strictly de-correlated
+    market-blended +EV signals with OOD cold-start protection.
     """
     if slate_df.empty:
         return pd.DataFrame()
@@ -3001,8 +3152,9 @@ def generate_slate_predictions(
     feat_df = build_slate_features(hist_df, sticky_slate)
     model_margin, model_total, meta = load_models()
 
-    base_spread_sigma = float(meta.get("spread_sigma", config.DEFAULT_SPREAD_SIGMA))
-    base_total_sigma = float(meta.get("total_sigma", config.DEFAULT_TOTAL_SIGMA))
+    base_spread_std = float(meta.get("spread_resid_std", meta.get("spread_sigma", config.DEFAULT_SPREAD_SIGMA)))
+    spread_resid_mean = float(meta.get("spread_resid_mean", 0.0))
+    base_total_std = float(meta.get("total_resid_std", meta.get("total_sigma", config.DEFAULT_TOTAL_SIGMA)))
     team_impacts, team_inj_notes = _aggregate_team_injury_impacts(
         inj_df if inj_df is not None else pd.DataFrame()
     )
@@ -3014,7 +3166,7 @@ def generate_slate_predictions(
     a_inj_vec = np.array([team_impacts.get(str(t), 0.0) for t in feat_df["away_team_id"]], dtype=float)
 
     adj_margin = raw_margin - h_inj_vec + a_inj_vec
-    adj_total = raw_total - (0.40 * (h_inj_vec + a_inj_vec))
+    adj_total = raw_total - (float(config.INJURY_TOTAL_MULT) * (h_inj_vec + a_inj_vec))
 
     raw_home = 0.5 * (adj_total + adj_margin)
     raw_away = 0.5 * (adj_total - adj_margin)
@@ -3048,6 +3200,16 @@ def generate_slate_predictions(
         "ml_model_prob",
     )
 
+    ml_skip_counts = {
+        "missing_odds": 0,
+        "ood_early": 0,
+        "chalk_guard": 0,
+        "prob_guard": 0,
+        "decorr_guard": 0,
+        "edge_below_thresh": 0,
+    }
+    ml_picked_count = 0
+
     out_rows: list[dict[str, Any]] = []
     for idx, row in feat_df.iterrows():
         gid = str(row["game_id"])
@@ -3058,6 +3220,8 @@ def generate_slate_predictions(
         a_name = str(row["away_team_name"])
         h_id = str(row["home_team_id"])
         a_id = str(row["away_team_id"])
+        h_gp = int(row.get("home_games_played", 0))
+        a_gp = int(row.get("away_games_played", 0))
 
         h_notes = team_inj_notes.get(h_id, [])
         a_notes = team_inj_notes.get(a_id, [])
@@ -3072,6 +3236,7 @@ def generate_slate_predictions(
         if state != "pre" and prev_logged and pd.notna(prev_logged.get("proj_home_pts")):
             frozen = {
                 "game_id": gid,
+                "model_version": str(prev_logged.get("model_version") or config.MODEL_VERSION),
                 "season": int(row.get("season") or 0),
                 "game_date": str(row["game_date"]),
                 "tipoff_utc": str(row.get("tipoff_utc") or ""),
@@ -3085,8 +3250,8 @@ def generate_slate_predictions(
                 "away_team_name": a_name,
                 "home_pts": row.get("home_pts"),
                 "away_pts": row.get("away_pts"),
-                "home_games_played": int(row.get("home_games_played", 0)),
-                "away_games_played": int(row.get("away_games_played", 0)),
+                "home_games_played": h_gp,
+                "away_games_played": a_gp,
                 "book_spread": _clean_opt_float(prev_logged.get("book_spread")),
                 "book_total": _clean_opt_float(prev_logged.get("book_total")),
                 "home_spread_juice": _clean_opt_int(prev_logged.get("home_spread_juice")),
@@ -3096,6 +3261,7 @@ def generate_slate_predictions(
                 "home_ml": _clean_opt_int(prev_logged.get("home_ml")),
                 "away_ml": _clean_opt_int(prev_logged.get("away_ml")),
                 "odds_provider": prev_logged.get("odds_provider") or row.get("odds_provider"),
+                "lines_captured": bool(prev_logged.get("lines_captured", True)),
                 "home_inj_impact": float(h_inj_vec[idx]),
                 "away_inj_impact": float(a_inj_vec[idx]),
                 "injury_notes": inj_summary or str(prev_logged.get("injury_notes") or ""),
@@ -3118,15 +3284,14 @@ def generate_slate_predictions(
         p_spread = round(-p_margin, 2)
         p_total = round(float(adj_total[idx]), 2)
 
-        # Conditional uncertainty scaling for early-season sample maturity
         mat = float(np.clip(maturity_vec[idx], 0.0, 1.0))
-        eff_spread_sigma = base_spread_sigma * (1.0 + 0.16 * (1.0 - mat))
-        eff_total_sigma = base_total_sigma * (1.0 + 0.12 * (1.0 - mat))
+        eff_spread_std = float(np.clip(base_spread_std * (1.0 + 0.16 * (1.0 - mat)), 8.5, 16.5))
+        eff_total_std = float(np.clip(base_total_std * (1.0 + 0.12 * (1.0 - mat)), 10.0, 19.5))
 
-        min_spread_edge = max(config.SPREAD_EDGE_THRESHOLD, config.SPREAD_EDGE_SIGMA_MULT * eff_spread_sigma)
-        min_total_edge = max(config.TOTAL_EDGE_THRESHOLD, config.TOTAL_EDGE_SIGMA_MULT * eff_total_sigma)
+        min_spread_edge = max(config.SPREAD_EDGE_THRESHOLD, config.SPREAD_EDGE_SIGMA_MULT * eff_spread_std)
+        min_total_edge = max(config.TOTAL_EDGE_THRESHOLD, config.TOTAL_EDGE_SIGMA_MULT * eff_total_std)
 
-        raw_h_prob = float(np.clip(norm.cdf(p_margin / eff_spread_sigma), 0.01, 0.99))
+        raw_h_prob = float(np.clip(norm.cdf((p_margin + spread_resid_mean) / eff_spread_std), 0.01, 0.99))
         raw_a_prob = float(1.0 - raw_h_prob)
 
         book_spread = _clean_opt_float(row.get("book_spread"))
@@ -3137,10 +3302,18 @@ def generate_slate_predictions(
         u_juice = _clean_opt_int(row.get("under_juice"))
         h_ml = _clean_opt_int(row.get("home_ml"))
         a_ml = _clean_opt_int(row.get("away_ml"))
+        lines_captured = bool(
+            (book_spread is not None) or (book_total is not None) or (h_ml is not None and a_ml is not None)
+        )
 
         filter_reasons: list[str] = []
+        is_ood_early = (
+            h_gp < config.MIN_TRAINING_GAMES_PLAYED or a_gp < config.MIN_TRAINING_GAMES_PLAYED
+        )
+        if is_ood_early:
+            filter_reasons.append(f"OOD (<{config.MIN_TRAINING_GAMES_PLAYED}g)")
 
-        # --- 1. Spread Play (Conditional Edge + Buy-Game & Divergence Guards) ---
+        # --- 1. Spread Play ---
         spread_pick_side = "PASS"
         spread_pick_team = ""
         spread_pick_line = None
@@ -3148,7 +3321,7 @@ def generate_slate_predictions(
         spread_edge_pts = 0.0
         is_sweet_spot = False
 
-        if book_spread is not None:
+        if not is_ood_early and book_spread is not None:
             home_cover_edge = p_margin + book_spread
             best_edge = abs(home_cover_edge)
             if abs(book_spread) > config.MAX_ACTIVE_BOOK_SPREAD:
@@ -3173,13 +3346,13 @@ def generate_slate_predictions(
                     and abs(book_spread) <= config.SWEET_SPOT_MAX_BOOK_SPREAD
                 )
 
-        # --- 2. Dedicated Totals Play (Conditional Sigma Edge) ---
+        # --- 2. Dedicated Totals Play ---
         total_pick_side = "PASS"
         total_pick_line = None
         total_pick_juice = None
         total_edge_pts = 0.0
 
-        if book_total is not None:
+        if not is_ood_early and book_total is not None:
             tot_diff = p_total - book_total
             abs_tot_diff = abs(tot_diff)
             if abs_tot_diff > config.TOTAL_MAX_SANE_EDGE:
@@ -3194,7 +3367,7 @@ def generate_slate_predictions(
                     total_pick_side = "UNDER"
                     total_pick_juice = u_juice if u_juice is not None else config.DEFAULT_JUICE
 
-        # --- 3. Market-Blended +EV Moneyline Play (De-correlated from Spreads) ---
+        # --- 3. Strict De-Correlated Market-Blended +EV Moneyline ---
         imp_h = american_to_implied_prob(h_ml)
         imp_a = american_to_implied_prob(a_ml)
         if imp_h is not None and imp_a is not None and (imp_h + imp_a) > 0.0:
@@ -3212,31 +3385,43 @@ def generate_slate_predictions(
         ml_edge_pct = 0.0
         ml_model_prob = None
 
-        ml_candidates: list[tuple[float, str, str, int, float]] = []
-        for side_lbl, team_lbl, ml_odds_val, imp_val, blend_p in (
-            ("HOME", h_name, h_ml, imp_h, blend_h),
-            ("AWAY", a_name, a_ml, imp_a, blend_a),
-        ):
-            if ml_odds_val is None or imp_val is None:
-                continue
-            if ml_odds_val < config.ML_MAX_CHALK_ODDS:
-                continue
-            if blend_p < config.ML_MIN_WIN_PROB:
-                continue
-            if spread_pick_side == side_lbl and ml_odds_val < config.ML_DECORR_DOG_MIN_ODDS:
-                continue
-            edge_ev = blend_p - imp_val
-            if edge_ev >= config.ML_EDGE_THRESHOLD:
-                ml_candidates.append((edge_ev, side_lbl, team_lbl, ml_odds_val, blend_p))
+        if is_ood_early:
+            ml_skip_counts["ood_early"] += 1
+        elif imp_h is None or imp_a is None:
+            ml_skip_counts["missing_odds"] += 1
+        else:
+            ml_candidates: list[tuple[float, str, str, int, float]] = []
+            for side_lbl, team_lbl, ml_odds_val, imp_val, blend_p in (
+                ("HOME", h_name, h_ml, imp_h, blend_h),
+                ("AWAY", a_name, a_ml, imp_a, blend_a),
+            ):
+                if ml_odds_val is None or imp_val is None:
+                    continue
+                if spread_pick_side == side_lbl:
+                    ml_skip_counts["decorr_guard"] += 1
+                    continue
+                if ml_odds_val < config.ML_MAX_CHALK_ODDS:
+                    ml_skip_counts["chalk_guard"] += 1
+                    continue
+                if blend_p < config.ML_MIN_WIN_PROB:
+                    ml_skip_counts["prob_guard"] += 1
+                    continue
+                edge_ev = blend_p - imp_val
+                if edge_ev >= config.ML_EDGE_THRESHOLD:
+                    ml_candidates.append((edge_ev, side_lbl, team_lbl, ml_odds_val, blend_p))
+                else:
+                    ml_skip_counts["edge_below_thresh"] += 1
 
-        if ml_candidates:
-            ml_candidates.sort(key=lambda x: x[0], reverse=True)
-            best_ml_edge, ml_pick_side, ml_pick_team, ml_pick_odds, ml_blend_p = ml_candidates[0]
-            ml_edge_pct = round(best_ml_edge * 100.0, 2)
-            ml_model_prob = round(ml_blend_p * 100.0, 1)
+            if ml_candidates:
+                ml_candidates.sort(key=lambda x: x[0], reverse=True)
+                best_ml_edge, ml_pick_side, ml_pick_team, ml_pick_odds, ml_blend_p = ml_candidates[0]
+                ml_edge_pct = round(best_ml_edge * 100.0, 2)
+                ml_model_prob = round(ml_blend_p * 100.0, 1)
+                ml_picked_count += 1
 
         rec = {
             "game_id": gid,
+            "model_version": config.MODEL_VERSION,
             "season": int(row.get("season") or 0),
             "game_date": str(row["game_date"]),
             "tipoff_utc": str(row.get("tipoff_utc") or ""),
@@ -3250,8 +3435,8 @@ def generate_slate_predictions(
             "away_team_name": a_name,
             "home_pts": row.get("home_pts"),
             "away_pts": row.get("away_pts"),
-            "home_games_played": int(row.get("home_games_played", 0)),
-            "away_games_played": int(row.get("away_games_played", 0)),
+            "home_games_played": h_gp,
+            "away_games_played": a_gp,
             "book_spread": book_spread,
             "book_total": book_total,
             "home_spread_juice": h_s_juice,
@@ -3261,6 +3446,7 @@ def generate_slate_predictions(
             "home_ml": h_ml,
             "away_ml": a_ml,
             "odds_provider": row.get("odds_provider") or "",
+            "lines_captured": lines_captured,
             "home_inj_impact": float(h_inj_vec[idx]),
             "away_inj_impact": float(a_inj_vec[idx]),
             "injury_notes": inj_summary,
@@ -3294,11 +3480,14 @@ def generate_slate_predictions(
         rec["max_edge_score"] = _compute_edge_sort_score(rec)
         out_rows.append(rec)
 
-    pred_df = pd.DataFrame(out_rows)
-    return pred_df.sort_values(
+    pred_df = pd.DataFrame(out_rows).sort_values(
         ["has_active_pick", "max_edge_score", "tipoff_utc", "game_id"],
         ascending=[False, False, True, True],
     ).reset_index(drop=True)
+
+    logger.info("ML guard telemetry (picked=%d): %s", ml_picked_count, ml_skip_counts)
+    audit_active_picks(pred_df)
+    return pred_df
 
 
 def _compute_edge_sort_score(rec: dict[str, Any]) -> float:
@@ -3312,7 +3501,7 @@ def _compute_edge_sort_score(rec: dict[str, Any]) -> float:
 
 ### File: `forward_log.py`
 ```python
-"""Append-only forward logging, pre-game updates, and real-juice grading."""
+"""Append-only forward logging, snapshot history trail & real-juice grading."""
 
 from __future__ import annotations
 
@@ -3323,12 +3512,14 @@ import numpy as np
 import pandas as pd
 
 import config
+from data_fetcher import get_central_now_str
 from predict import american_to_profit_per_unit
 
 logger = logging.getLogger(__name__)
 
 LOG_COLUMNS = [
     "game_id",
+    "model_version",
     "season",
     "game_date",
     "tipoff_utc",
@@ -3356,6 +3547,7 @@ LOG_COLUMNS = [
     "home_ml",
     "away_ml",
     "odds_provider",
+    "lines_captured",
     "spread_pick_side",
     "spread_pick_team",
     "spread_pick_line",
@@ -3381,6 +3573,28 @@ LOG_COLUMNS = [
     "ml_result",
     "ml_units",
     "graded",
+]
+
+SNAPSHOT_COLS = [
+    "snapshot_logged_at_ct",
+    "game_id",
+    "model_version",
+    "game_date",
+    "game_state",
+    "away_team_name",
+    "home_team_name",
+    "book_spread",
+    "book_total",
+    "odds_provider",
+    "spread_pick_side",
+    "spread_pick_line",
+    "spread_edge_pts",
+    "total_pick_side",
+    "total_pick_line",
+    "total_edge_pts",
+    "ml_pick_side",
+    "ml_pick_odds",
+    "ml_edge_pct",
 ]
 
 
@@ -3414,6 +3628,57 @@ def save_projections_log(df: pd.DataFrame) -> None:
         .reset_index(drop=True)
     )
     clean[LOG_COLUMNS].to_csv(config.PROJECTIONS_LOG_FILE, index=False)
+
+
+def _append_pick_snapshots(pred_df: pd.DataFrame) -> None:
+    """
+    Maintain an append-only audit trail of pre-game active picks & line shifts
+    so picks that disappear due to line movement are never silently erased.
+    """
+    if pred_df.empty:
+        return
+    active_pre = pred_df[
+        (pred_df["game_state"].astype(str).str.lower() == "pre")
+        & (pred_df["has_active_pick"] == True)  # noqa: E712
+    ].copy()
+    if active_pre.empty:
+        return
+
+    now_ct = get_central_now_str()
+    active_pre["snapshot_logged_at_ct"] = now_ct
+    for col in SNAPSHOT_COLS:
+        if col not in active_pre.columns:
+            active_pre[col] = np.nan
+    new_snaps = active_pre[SNAPSHOT_COLS].copy()
+
+    if config.PICK_HISTORY_SNAPSHOTS_FILE.exists():
+        try:
+            old_snaps = pd.read_csv(config.PICK_HISTORY_SNAPSHOTS_FILE, dtype={"game_id": str})
+        except Exception:
+            old_snaps = pd.DataFrame(columns=SNAPSHOT_COLS)
+    else:
+        old_snaps = pd.DataFrame(columns=SNAPSHOT_COLS)
+
+    sig_cols = [
+        "spread_pick_side",
+        "spread_pick_line",
+        "total_pick_side",
+        "total_pick_line",
+        "ml_pick_side",
+        "ml_pick_odds",
+    ]
+    latest_sigs: dict[str, tuple[Any, ...]] = {}
+    if not old_snaps.empty:
+        for r in old_snaps.to_dict(orient="records"):
+            latest_sigs[str(r["game_id"])] = tuple(str(r.get(c, "")) for c in sig_cols)
+
+    changed_rows = [
+        r for r in new_snaps.to_dict(orient="records")
+        if latest_sigs.get(str(r["game_id"])) != tuple(str(r.get(c, "")) for c in sig_cols)
+    ]
+    if changed_rows:
+        combined = pd.concat([old_snaps, pd.DataFrame(changed_rows)], ignore_index=True)
+        combined[SNAPSHOT_COLS].to_csv(config.PICK_HISTORY_SNAPSHOTS_FILE, index=False)
 
 
 def _grade_single_row(row: dict[str, Any], actual_h: float, actual_a: float) -> dict[str, Any]:
@@ -3498,10 +3763,7 @@ def _grade_single_row(row: dict[str, Any], actual_h: float, actual_a: float) -> 
 
 
 def grade_historical_projections(hist_df: pd.DataFrame) -> pd.DataFrame:
-    """
-    Grade any completed games in historical_projections.csv using authoritative
-    ESPN D-I results keyed by game_id and numeric team IDs.
-    """
+    """Grade any completed games in historical_projections.csv using ESPN results."""
     log_df = load_projections_log()
     if log_df.empty or hist_df.empty:
         return log_df
@@ -3547,13 +3809,14 @@ def grade_historical_projections(hist_df: pd.DataFrame) -> pd.DataFrame:
 
 def upsert_todays_projections(pred_df: pd.DataFrame, hist_df: pd.DataFrame) -> pd.DataFrame:
     """
-    Upsert today's predictions into historical_projections.csv:
-    - Morning 'pre' rows are overwritten by afternoon pre-tip updates.
-    - Once a game is 'in' or 'post', its pre-game lines & picks remain frozen.
+    Upsert today's predictions into historical_projections.csv and append pick
+    snapshots to pick_history_snapshots.csv.
     """
     log_df = load_projections_log()
     if pred_df.empty:
         return grade_historical_projections(hist_df)
+
+    _append_pick_snapshots(pred_df)
 
     existing_map: dict[str, dict[str, Any]] = {}
     if not log_df.empty:
@@ -3631,9 +3894,7 @@ def _summarize_bucket(df: pd.DataFrame, res_col: str, unit_col: str) -> dict[str
 
 
 def compute_live_performance_summary(log_df: pd.DataFrame) -> dict[str, Any]:
-    """
-    Aggregate live forward P&L and MAE metrics starting from LIVE_PNL_START_DATE.
-    """
+    """Aggregate live forward P&L and MAE metrics starting from LIVE_PNL_START_DATE."""
     start_date = str(getattr(config, "LIVE_PNL_START_DATE", "") or "")
     if log_df.empty:
         graded = pd.DataFrame(columns=LOG_COLUMNS)
@@ -4190,24 +4451,19 @@ def main(force_retrain: bool = False, force_backfill: bool = False) -> None:
     today_et = get_eastern_today().isoformat()
     logger.info("Starting NCAA CBB Quantitative Pipeline for %s (ET)...", today_et)
 
-    # 1. Authoritative D-I team directory (numeric ESPN team_id keyed)
     di_teams = fetch_di_teams()
 
-    # 2. Real historical completed games backfill / incremental update
     hist_df = sync_historical_games(di_teams=di_teams, force_full=force_backfill)
     if hist_df.empty:
         raise RuntimeError("Historical ESPN dataset is empty; cannot train or predict.")
 
-    # 3. Train / refresh models if artifacts missing, version changed, or new games arrived
     if force_retrain or models_need_retrain(hist_df):
         train_and_evaluate_models(hist_df)
     else:
         logger.info("Using up-to-date persisted models (%s).", config.MODEL_META_FILE)
 
-    # 4. Grade any completed prior forward-logged picks
     log_df = grade_historical_projections(hist_df)
 
-    # 5. Fetch today's Eastern D-I slate + parallel pickcenter fallback & injuries
     slate_df, summary_injuries = fetch_todays_slate(target_date=today_et, di_teams=di_teams)
 
     if slate_df.empty:
@@ -4221,14 +4477,13 @@ def main(force_retrain: bool = False, force_backfill: bool = False) -> None:
         inj_df = fetch_injuries(
             slate_team_ids=slate_team_ids,
             summary_injuries=summary_injuries,
+            hist_df=hist_df,
         )
         pred_df = generate_slate_predictions(hist_df, slate_df, inj_df=inj_df)
         log_df = upsert_todays_projections(pred_df, hist_df)
 
-    # 6. Render mobile-first dashboard simultaneously to README.md & reports/cbb_signals.md
     render_dashboard(pred_df=pred_df, log_df=log_df, inj_df=inj_df, slate_date_et=today_et)
 
-    # 7. Export self-contained DeepSeek audit bundle (non-fatal if skipped)
     try:
         export_audit_bundle()
     except Exception as exc:

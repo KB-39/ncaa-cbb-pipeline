@@ -1,0 +1,9 @@
+snapshot_logged_at_ct,game_id,model_version,game_date,game_state,away_team_name,home_team_name,book_spread,book_total,odds_provider,spread_pick_side,spread_pick_line,spread_edge_pts,total_pick_side,total_pick_line,total_edge_pts,ml_pick_side,ml_pick_odds,ml_edge_pct
+"Dec 6, 2026 11:30 AM CST",401922050,3.3-hardened,2026-12-06,pre,Longwood,James Madison,-9.5,158.5,DraftKings,HOME,-9.5,6.08,PASS,,0.0,PASS,,0.0
+"Dec 6, 2026 11:30 AM CST",401906855,3.3-hardened,2026-12-06,pre,NC State,Tennessee,-4.5,146.5,DraftKings,AWAY,4.5,5.86,PASS,,0.0,PASS,,0.0
+"Dec 6, 2026 11:30 AM CST",401920311,3.3-hardened,2026-12-06,pre,Murray St,Georgia Tech,9.5,169.5,DraftKings,AWAY,-9.5,5.79,PASS,,0.0,PASS,,0.0
+"Dec 6, 2026 11:30 AM CST",401917561,3.3-hardened,2026-12-06,pre,Pacific,Stanford,-11.5,134.5,DraftKings,AWAY,11.5,4.26,PASS,,0.0,PASS,,0.0
+"Dec 6, 2026 11:30 AM CST",401924846,3.3-hardened,2026-12-06,pre,Rider,Niagara,-5.5,140.5,DraftKings,PASS,,0.0,OVER,140.5,6.17,PASS,,0.0
+"Dec 6, 2026 11:30 AM CST",401921194,3.3-hardened,2026-12-06,pre,Marist,Iona,-4.5,124.5,DraftKings,PASS,,0.0,OVER,124.5,6.0,PASS,,0.0
+"Dec 6, 2026 11:30 AM CST",401925823,3.3-hardened,2026-12-06,pre,North Alabama,Charlotte,-15.5,146.5,DraftKings,PASS,,0.0,OVER,146.5,5.55,PASS,,0.0
+"Dec 6, 2026 11:30 AM CST",401920812,3.3-hardened,2026-12-06,pre,AR-Pine Bluff,Texas A&M,-49.5,169.5,DraftKings,PASS,,0.0,UNDER,169.5,5.48,PASS,,0.0
