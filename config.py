@@ -5,7 +5,7 @@ from pathlib import Path
 # ==============================================================================
 # 1. VERSION & REPOSITORY PATHS
 # ==============================================================================
-MODEL_VERSION = "2.1-pace"
+MODEL_VERSION = "3.0-quant"
 
 BASE_DIR = Path(__file__).resolve().parent
 DATA_DIR = BASE_DIR / "data"
@@ -34,7 +34,6 @@ def ensure_directories() -> None:
 # ==============================================================================
 # 2. TIMEZONES
 # ==============================================================================
-# Lock daily ESPN scoreboard queries to US Eastern; render all UX in US Central.
 EASTERN_TZ = "America/New_York"
 CENTRAL_TZ = "America/Chicago"
 
@@ -63,40 +62,33 @@ REQUEST_TIMEOUT = 15
 MAX_RETRIES = 4
 BACKOFF_FACTOR = 0.6
 MAX_WORKERS = 16
-USER_AGENT = "Mozilla/5.0 (compatible; CBBQuantPipeline/2.1)"
+USER_AGENT = "Mozilla/5.0 (compatible; CBBQuantPipeline/3.0)"
 
 
 # ==============================================================================
 # 5. REAL HISTORICAL & ACTIVE NCAA D-I SEASONS
 # ==============================================================================
-# Keyed by ESPN spring season year (e.g., 2025 = 2024-25 season)
 SEASONS = {
     2025: ("2024-11-04", "2025-04-08"),
     2026: ("2025-11-03", "2026-04-07"),
     2027: ("2026-11-02", "2027-04-06"),
 }
 
-# Number of recent days to re-check on incremental daily runs
 INCREMENTAL_LOOKBACK_DAYS = 3
-# Checkpoint partial historical backfills every N games so runs are resumable
 BACKFILL_CHECKPOINT_INTERVAL = 500
 
 
 # ==============================================================================
 # 6. NCAA MEN'S BASKETBALL SPECIFIC MATH & FILTERING
 # ==============================================================================
-# College basketball uses 2 x 20-minute halves (200 team minutes in regulation).
-# Overtime starts at period == 3, adding 5 game mins (25 team mins) per OT.
 REGULATION_HALF_COUNT = 2
 REGULATION_GAME_MINUTES = 40.0
 REGULATION_TEAM_MINUTES = 200.0
 OT_PERIOD_TEAM_MINUTES = 25.0
 
-# Possessions & Pace
 POSSESSION_COEFFICIENT = 0.96
 FTA_POSSESSION_WEIGHT = 0.475
 
-# Box-score integrity guards (filters corrupted / non-D1 exhibition stubs)
 MIN_VALID_TEAM_MINUTES = 190.0
 MIN_VALID_FGA = 25
 
@@ -106,51 +98,60 @@ MIN_VALID_FGA = 25
 # ==============================================================================
 DEFAULT_LEAGUE_ORTG = 104.5
 DEFAULT_LEAGUE_PACE = 68.5
-PRIOR_GAMES_WEIGHT = 2.0
-PRIOR_SEASON_CARRYOVER_DECAY = 0.55
+PRIOR_GAMES_WEIGHT = 1.8
+PRIOR_SEASON_CARRYOVER_DECAY = 0.25  # Realistic NIL / transfer-portal continuity
 SOS_ITERATIONS = 10
-SOS_HCA_HALF_ORTG = 2.30  # Neutralizes ~3.2 pt home court advantage inside SOS solver
+SOS_HCA_HALF_ORTG = 2.30
 PACE_TEMPO_ADJ_COEF = 0.75
+BLOWOUT_CAP_MARGIN = 22.0  # Soft-caps garbage-time padding inside SOS efficiency
 
 ROLLING_WINDOW_10 = 10
 ROLLING_WINDOW_5 = 5
 
-# Separate Horizon Weights
+# Spread Horizon: 60% Season + 40% 10G
 SPREAD_SEASON_WEIGHT = 0.60
 SPREAD_RECENT10_WEIGHT = 0.40
 
-TOTAL_RECENT10_WEIGHT = 0.50
-TOTAL_RECENT5_WEIGHT = 0.50
+# Dedicated Totals Horizon: 45% Season + 35% 10G + 20% 5G (prevents noisy mean-reversion bias)
+TOTAL_SEASON_WEIGHT = 0.45
+TOTAL_RECENT10_WEIGHT = 0.35
+TOTAL_RECENT5_WEIGHT = 0.20
 
-# Symmetric Bayesian shrinkage for extreme D-I spread gaps (> 15.0 pts)
-SPREAD_SHRINKAGE_THRESHOLD = 15.0
-SPREAD_SHRINKAGE_FACTOR = 0.80
+# Symmetric shrinkage only on truly extreme blowouts (> 26.0 pts)
+SPREAD_SHRINKAGE_THRESHOLD = 26.0
+SPREAD_SHRINKAGE_FACTOR = 0.90
 
-# Minimum historical games in training data for a team-row to enter fit
 MIN_TRAINING_GAMES_PLAYED = 3
+RECENCY_HALF_LIFE_DAYS = 450.0
 
 
 # ==============================================================================
-# 8. ODDS EXTRACTION, BETTING EDGES & INJURY GUARDS
+# 8. ODDS EXTRACTION, MARKET-BLENDED EV & RISK GUARDS
 # ==============================================================================
-# Guard against ESPN percentage splits (e.g., 49.07%) masquerading as odds
 MIN_AMERICAN_ODDS_ABS = 100
 DEFAULT_JUICE = -110
 
-# Selective institutional signal thresholds
-SPREAD_EDGE_THRESHOLD = 3.5
-SWEET_SPOT_EDGE_MIN = 4.0
-SWEET_SPOT_EDGE_MAX = 8.5
-SWEET_SPOT_MAX_BOOK_SPREAD = 16.0
+# Spread Guards: eliminates >18pt buy-game lotteries & >8.5pt missing-injury traps
+SPREAD_EDGE_THRESHOLD = 3.2
+SPREAD_MAX_SANE_EDGE = 8.5
+MAX_ACTIVE_BOOK_SPREAD = 18.0
 
-TOTAL_EDGE_THRESHOLD = 4.5
+SWEET_SPOT_EDGE_MIN = 3.2
+SWEET_SPOT_EDGE_MAX = 6.5
+SWEET_SPOT_MAX_BOOK_SPREAD = 14.0
 
-# +EV Moneyline Guards (prevents +400 longshots & -675 heavy chalk traps)
-ML_EDGE_THRESHOLD = 0.06
-ML_MIN_WIN_PROB = 0.48
-ML_MAX_CHALK_ODDS = -300
+# Dedicated Totals Guards
+TOTAL_EDGE_THRESHOLD = 4.0
+TOTAL_MAX_SANE_EDGE = 12.0
 
-# Default fallback residual standard deviations (overwritten dynamically by CV)
+# +EV Moneyline Guards (Market-blended probability + de-correlated spread overlap)
+ML_MODEL_BLEND_WEIGHT = 0.55
+ML_MARKET_BLEND_WEIGHT = 0.45
+ML_EDGE_THRESHOLD = 0.045
+ML_MIN_WIN_PROB = 0.50
+ML_MAX_CHALK_ODDS = -165
+ML_DECORR_DOG_MIN_ODDS = 115  # Only pair ML with Spread bet if dog >= +115
+
 DEFAULT_SPREAD_SIGMA = 10.8
 DEFAULT_TOTAL_SIGMA = 13.0
 
