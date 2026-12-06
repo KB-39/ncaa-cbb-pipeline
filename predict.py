@@ -1,4 +1,4 @@
-"""Live slate predictions, OOD cold-start guard, strict de-correlation & guard audit."""
+"""Live slate predictions, OOD cold-start guard, cover probabilities & guard audit."""
 
 from __future__ import annotations
 
@@ -155,10 +155,7 @@ def _aggregate_team_injury_impacts(
 # 4. FULL-SURFACE RUNTIME GUARD AUDIT
 # ==============================================================================
 def audit_active_picks(pred_df: pd.DataFrame) -> None:
-    """
-    Scan every active pre-game signal across the full guard surface and raise
-    RuntimeError immediately if any risk or consistency rule is violated.
-    """
+    """Scan active pre-game signals across the full guard surface."""
     if pred_df.empty:
         return
 
@@ -228,10 +225,7 @@ def generate_slate_predictions(
     slate_df: pd.DataFrame,
     inj_df: pd.DataFrame | None = None,
 ) -> pd.DataFrame:
-    """
-    Generate symmetric Margin, Dedicated Totals, and strictly de-correlated
-    market-blended +EV signals with OOD cold-start & plausibility protection.
-    """
+    """Generate symmetric Margin, Dedicated Totals, and Cover Probability metrics."""
     if slate_df.empty:
         return pd.DataFrame()
 
@@ -241,13 +235,12 @@ def generate_slate_predictions(
 
     has_calibrated_resid = ("spread_resid_std" in meta) and ("spread_resid_mean" in meta)
     if not has_calibrated_resid:
-        logger.warning(
-            "model_meta.pkl missing spread_resid_std/spread_resid_mean; falling back to sigma and blocking ML picks."
-        )
+        logger.warning("model_meta.pkl missing spread_resid_std/spread_resid_mean; blocking ML picks.")
 
     base_spread_std = float(meta.get("spread_resid_std", meta.get("spread_sigma", config.DEFAULT_SPREAD_SIGMA)))
     spread_resid_mean = float(meta.get("spread_resid_mean", 0.0))
     base_total_std = float(meta.get("total_resid_std", meta.get("total_sigma", config.DEFAULT_TOTAL_SIGMA)))
+    total_resid_mean = float(meta.get("total_resid_mean", 0.0))
 
     team_impacts, team_inj_notes = _aggregate_team_injury_impacts(
         inj_df if inj_df is not None else pd.DataFrame()
@@ -285,11 +278,15 @@ def generate_slate_predictions(
         "spread_pick_line",
         "spread_pick_juice",
         "spread_edge_pts",
+        "spread_cover_prob",
+        "spread_edge_pct",
         "is_sweet_spot",
         "total_pick_side",
         "total_pick_line",
         "total_pick_juice",
         "total_edge_pts",
+        "total_cover_prob",
+        "total_edge_pct",
         "ml_pick_side",
         "ml_pick_team",
         "ml_pick_odds",
@@ -419,12 +416,14 @@ def generate_slate_predictions(
         if is_ood_early:
             filter_reasons.append(f"OOD (<{config.MIN_TRAINING_GAMES_PLAYED}g)")
 
-        # --- 1. Spread Play ---
+        # --- 1. Spread Play with Cover Probability & Edge % ---
         spread_pick_side = "PASS"
         spread_pick_team = ""
         spread_pick_line = None
         spread_pick_juice = None
         spread_edge_pts = 0.0
+        spread_cover_prob = 0.0
+        spread_edge_pct = 0.0
         is_sweet_spot = False
 
         if not is_ood_early and book_spread is not None:
@@ -442,21 +441,31 @@ def generate_slate_predictions(
                     spread_pick_team = h_name
                     spread_pick_line = round(book_spread, 1)
                     spread_pick_juice = h_s_juice if h_s_juice is not None else config.DEFAULT_JUICE
+                    picked_cov_margin = home_cover_edge
                 else:
                     spread_pick_side = "AWAY"
                     spread_pick_team = a_name
                     spread_pick_line = round(-book_spread, 1)
                     spread_pick_juice = a_s_juice if a_s_juice is not None else config.DEFAULT_JUICE
+                    picked_cov_margin = -home_cover_edge
+
+                cov_p = float(np.clip(norm.cdf((picked_cov_margin + spread_resid_mean) / eff_spread_std), 0.01, 0.99))
+                s_imp = american_to_implied_prob(spread_pick_juice) or 0.5238
+                spread_cover_prob = round(cov_p * 100.0, 1)
+                spread_edge_pct = round((cov_p - s_imp) * 100.0, 1)
+
                 is_sweet_spot = (
                     config.SWEET_SPOT_EDGE_MIN <= spread_edge_pts <= config.SWEET_SPOT_EDGE_MAX
                     and abs(book_spread) <= config.SWEET_SPOT_MAX_BOOK_SPREAD
                 )
 
-        # --- 2. Dedicated Totals Play (with Plausibility Guard) ---
+        # --- 2. Dedicated Totals Play with Cover Probability & Edge % ---
         total_pick_side = "PASS"
         total_pick_line = None
         total_pick_juice = None
         total_edge_pts = 0.0
+        total_cover_prob = 0.0
+        total_edge_pct = 0.0
 
         if not is_ood_early and book_total is not None:
             tot_diff = p_total - book_total
@@ -474,9 +483,16 @@ def generate_slate_predictions(
                 if tot_diff > 0:
                     total_pick_side = "OVER"
                     total_pick_juice = o_juice if o_juice is not None else config.DEFAULT_JUICE
+                    picked_tot_diff = tot_diff
                 else:
                     total_pick_side = "UNDER"
                     total_pick_juice = u_juice if u_juice is not None else config.DEFAULT_JUICE
+                    picked_tot_diff = -tot_diff
+
+                tot_cov_p = float(np.clip(norm.cdf((picked_tot_diff + total_resid_mean) / eff_total_std), 0.01, 0.99))
+                t_imp = american_to_implied_prob(total_pick_juice) or 0.5238
+                total_cover_prob = round(tot_cov_p * 100.0, 1)
+                total_edge_pct = round((tot_cov_p - t_imp) * 100.0, 1)
 
         # --- 3. Strict De-Correlated Market-Blended +EV Moneyline ---
         imp_h = american_to_implied_prob(h_ml)
@@ -578,11 +594,15 @@ def generate_slate_predictions(
             "spread_pick_line": spread_pick_line,
             "spread_pick_juice": spread_pick_juice,
             "spread_edge_pts": spread_edge_pts,
+            "spread_cover_prob": spread_cover_prob,
+            "spread_edge_pct": spread_edge_pct,
             "is_sweet_spot": bool(is_sweet_spot),
             "total_pick_side": total_pick_side,
             "total_pick_line": total_pick_line,
             "total_pick_juice": total_pick_juice,
             "total_edge_pts": total_edge_pts,
+            "total_cover_prob": total_cover_prob,
+            "total_edge_pct": total_edge_pct,
             "ml_pick_side": ml_pick_side,
             "ml_pick_team": ml_pick_team,
             "ml_pick_odds": ml_pick_odds,
