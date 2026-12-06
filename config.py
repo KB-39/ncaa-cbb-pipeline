@@ -5,8 +5,8 @@ from pathlib import Path
 # ==============================================================================
 # 1. VERSION, P&L LEDGER & REPOSITORY PATHS
 # ==============================================================================
-MODEL_VERSION = "3.1-roster"
-LIVE_PNL_START_DATE = "2026-12-06"  # Reset live P&L cleanly for v3.x while preserving CSV history
+MODEL_VERSION = "3.2-institutional"
+LIVE_PNL_START_DATE = "2026-12-06"
 
 BASE_DIR = Path(__file__).resolve().parent
 DATA_DIR = BASE_DIR / "data"
@@ -17,6 +17,7 @@ HISTORICAL_GAMES_FILE = DATA_DIR / "historical_games.parquet"
 DI_TEAMS_FILE = DATA_DIR / "di_teams.json"
 PROJECTIONS_LOG_FILE = DATA_DIR / "historical_projections.csv"
 
+MODEL_MARGIN_FILE = MODELS_DIR / "model_margin.pkl"
 MODEL_HOME_FILE = MODELS_DIR / "model_home.pkl"
 MODEL_AWAY_FILE = MODELS_DIR / "model_away.pkl"
 MODEL_TOTAL_FILE = MODELS_DIR / "model_total.pkl"
@@ -107,38 +108,37 @@ PRIOR_SEASON_CARRYOVER_DECAY = 0.25
 SOS_ITERATIONS = 10
 SOS_HCA_HALF_ORTG = 2.30
 PACE_TEMPO_ADJ_COEF = 0.75
-BLOWOUT_CAP_MARGIN = 32.0  # Preserves 25-32 pt blowouts while damping >32 pt garbage time
+BLOWOUT_CAP_MARGIN = 32.0
 
 ROLLING_WINDOW_10 = 10
 ROLLING_WINDOW_5 = 5
 
-# Spread Horizon: 60% Season + 40% 10G
 SPREAD_SEASON_WEIGHT = 0.60
 SPREAD_RECENT10_WEIGHT = 0.40
 
-# Dedicated Totals Horizon: 45% Season + 35% 10G + 20% 5G
 TOTAL_SEASON_WEIGHT = 0.45
 TOTAL_RECENT10_WEIGHT = 0.35
 TOTAL_RECENT5_WEIGHT = 0.20
 
-# Ridge vs HGBR Ensemble Weights (Spreads rely heavily on linear Ridge extrapolation)
-SPREAD_RIDGE_WEIGHT = 0.85
-TOTAL_RIDGE_WEIGHT = 0.55
-
-# Symmetric shrinkage only on truly extreme blowouts (> 26.0 pts)
-SPREAD_SHRINKAGE_THRESHOLD = 26.0
-SPREAD_SHRINKAGE_FACTOR = 0.90
+# Disable artificial tail compression (keep identity 1.0 so extreme favorites stay exact)
+SPREAD_SHRINKAGE_THRESHOLD = 999.0
+SPREAD_SHRINKAGE_FACTOR = 1.0
 
 MIN_TRAINING_GAMES_PLAYED = 3
 RECENCY_HALF_LIFE_DAYS = 450.0
 
 
 # ==============================================================================
-# 8. ODDS EXTRACTION, MARKET-BLENDED EV & RISK GUARDS
+# 8. ODDS BOUNDS, CONDITIONAL EV & RISK GUARDS
 # ==============================================================================
 MIN_AMERICAN_ODDS_ABS = 100
 DEFAULT_JUICE = -110
+MAX_VALID_SPREAD_ABS = 65.0
+MIN_VALID_TOTAL = 90.0
+MAX_VALID_TOTAL = 220.0
 
+# Conditional sigma-scaled thresholds (~0.30*sigma -> ~3.8pt in Dec, ~3.3pt in Feb)
+SPREAD_EDGE_SIGMA_MULT = 0.30
 SPREAD_EDGE_THRESHOLD = 3.2
 SPREAD_MAX_SANE_EDGE = 8.5
 MAX_ACTIVE_BOOK_SPREAD = 18.0
@@ -147,6 +147,7 @@ SWEET_SPOT_EDGE_MIN = 3.2
 SWEET_SPOT_EDGE_MAX = 6.5
 SWEET_SPOT_MAX_BOOK_SPREAD = 14.0
 
+TOTAL_EDGE_SIGMA_MULT = 0.30
 TOTAL_EDGE_THRESHOLD = 4.0
 TOTAL_MAX_SANE_EDGE = 12.0
 
@@ -157,8 +158,8 @@ ML_MIN_WIN_PROB = 0.50
 ML_MAX_CHALK_ODDS = -165
 ML_DECORR_DOG_MIN_ODDS = 115
 
-DEFAULT_SPREAD_SIGMA = 10.8
-DEFAULT_TOTAL_SIGMA = 13.0
+DEFAULT_SPREAD_SIGMA = 11.2
+DEFAULT_TOTAL_SIGMA = 13.4
 
 # Injuries: ESPN global + per-team /roster + Recent-Game Rotation DNP Detector
 INJURY_ACTIVE_LOOKBACK_DAYS = 14
