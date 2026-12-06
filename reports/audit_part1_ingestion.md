@@ -1,5 +1,5 @@
 # Audit Part 1 — Config & ESPN Ingestion (`v3.3-hardened`)
-Generated: Dec 6, 2026 11:58 AM CST
+Generated: Dec 6, 2026 12:06 PM CST
 
 ## Audit Prompt
 ```text
@@ -28,7 +28,7 @@ from pathlib import Path
 # ==============================================================================
 # 1. VERSION, P&L LEDGER & REPOSITORY PATHS
 # ==============================================================================
-MODEL_VERSION = "3.3-hardened"
+MODEL_VERSION = "3.4-verified"
 LIVE_PNL_START_DATE = "2026-12-06"
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -160,6 +160,7 @@ DEFAULT_JUICE = -110
 MAX_VALID_SPREAD_ABS = 65.0
 MIN_VALID_TOTAL = 90.0
 MAX_VALID_TOTAL = 220.0
+TOTAL_PLAUSIBILITY_MAX_DEV = 25.0
 
 SPREAD_EDGE_SIGMA_MULT = 0.30
 SPREAD_EDGE_THRESHOLD = 3.2
@@ -187,11 +188,11 @@ DEFAULT_TOTAL_SIGMA = 13.4
 INJURY_ACTIVE_LOOKBACK_DAYS = 14
 INJURY_ALLOWED_STATUSES = ("Out", "Doubtful")
 INJURY_MAX_GAME_IMPACT_PTS = 3.5
-INJURY_TOTAL_MULT = 0.0  # Uncalibrated total injury adjustment disabled until validated
+INJURY_TOTAL_MULT = 0.0
 RECENT_DNP_LOOKBACK_DAYS = 7
 RECENT_DNP_MIN_MPG = 20.0
 RECENT_DNP_MIN_PPG = 8.0
-RECENT_DNP_MAX_PREV_MARGIN = 15.0  # Avoid flagging coach rest in >15pt blowouts
+RECENT_DNP_MAX_PREV_MARGIN = 15.0
 ```
 
 ### File: `data_fetcher.py`
