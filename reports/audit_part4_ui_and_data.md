@@ -1,5 +1,5 @@
 # Audit Part 4 — Dashboard UI, CV Metadata & Graded CSV
-Generated: Dec 6, 2026 11:32 AM CST
+Generated: Dec 6, 2026 11:35 AM CST
 
 ### File: `signals.py`
 ```python
@@ -609,8 +609,8 @@ game_date,model_version,game_state,away_team_name,home_team_name,proj_home_margi
 2026-12-05,,post,Colorado St,Colorado,6.31,151.27,-3.5,150.5,DraftKings,,PASS,,0.0,False,PASS,,0.0,HOME,-166.0,8.11,70.5,60.0,75.0,,,,,WIN,0.6024,True
 2026-12-05,,post,UC San Diego,UC Irvine,12.65,156.79,-6.5,154.5,DraftKings,,HOME,-6.5,6.15,True,PASS,,0.0,PASS,,0.0,,57.0,77.0,WIN,0.8929,,,,,True
 2026-12-05,,post,Gonzaga,UCLA,3.35,148.5,-1.5,151.5,DraftKings,,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,81.0,89.0,,,,,,,True
-2026-12-06,,in,Vermont,Florida,24.72,143.86,-31.5,140.5,DraftKings,,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,14.0,34.0,,,,,,,False
-2026-12-06,,in,UT Martin,South Carolina,8.71,138.19,-12.5,136.5,DraftKings,,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,16.0,20.0,,,,,,,False
+2026-12-06,,in,Vermont,Florida,24.72,143.86,-31.5,140.5,DraftKings,,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,14.0,36.0,,,,,,,False
+2026-12-06,,in,UT Martin,South Carolina,8.71,138.19,-12.5,136.5,DraftKings,,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,17.0,20.0,,,,,,,False
 2026-12-06,,in,Maryland,Ohio State,7.95,156.77,-7.5,154.5,DraftKings,,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,12.0,20.0,,,,,,,False
 2026-12-06,3.3-hardened,pre,Wake Forest,UMass,-8.34,144.86,10.5,146.5,Draft Kings,True,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,,,,,,,,,False
 2026-12-06,3.3-hardened,pre,American,UCF,11.71,156.59,-14.5,151.5,Draft Kings,True,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,,,,,,,,,False

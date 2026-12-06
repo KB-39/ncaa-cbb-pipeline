@@ -1,5 +1,5 @@
 # 🏀 NCAA D-I Basketball Quantitative Signals
-🟢 **Live** · `2026-12-06` (ET) · Dec 6, 2026 11:32 AM CST<br><sub>**Slate:** 34 games · **8 Upcoming Plays** · 3 Live/Final</sub>
+🟢 **Live** · `2026-12-06` (ET) · Dec 6, 2026 11:35 AM CST<br><sub>**Slate:** 34 games · **8 Upcoming Plays** · 3 Live/Final</sub>
 
 ## 📊 Live Performance & P&L
 
@@ -36,8 +36,8 @@
 
 | Matchup & Score | Plays / Status |
 | :--- | :--- |
-| **Vermont** @ **Florida**<br><sub>Live 14-34 · Proj 60-84</sub> | Pass<br><sub>Sp -24.7/-31.5 · Tot 143.9/140.5</sub> |
-| **UT Martin** @ **South Carolina**<br><sub>Live 16-20 · Proj 65-73</sub> | Pass<br><sub>Sp -8.7/-12.5 · Tot 138.2/136.5</sub> |
+| **Vermont** @ **Florida**<br><sub>Live 14-36 · Proj 60-84</sub> | Pass<br><sub>Sp -24.7/-31.5 · Tot 143.9/140.5</sub> |
+| **UT Martin** @ **South Carolina**<br><sub>Live 17-20 · Proj 65-73</sub> | Pass<br><sub>Sp -8.7/-12.5 · Tot 138.2/136.5</sub> |
 | **Maryland** @ **Ohio State**<br><sub>Live 12-20 · Proj 74-82</sub> | Pass<br><sub>Sp -8.0/-7.5 · Tot 156.8/154.5</sub> |
 
 </details>
