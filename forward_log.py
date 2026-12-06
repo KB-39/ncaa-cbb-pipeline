@@ -1,4 +1,4 @@
-"""Append-only forward logging, snapshot history trail & version-isolated grading."""
+"""Append-only forward logging, CLV tracking, snapshot history & version-isolated grading."""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ import pandas as pd
 
 import config
 from data_fetcher import get_central_now_str
-from predict import american_to_profit_per_unit
+from predict import american_to_implied_prob, american_to_profit_per_unit
 
 logger = logging.getLogger(__name__)
 
@@ -60,6 +60,12 @@ LOG_COLUMNS = [
     "ml_pick_odds",
     "ml_edge_pct",
     "ml_model_prob",
+    "initial_spread_line",
+    "initial_total_line",
+    "initial_ml_odds",
+    "spread_clv",
+    "total_clv",
+    "ml_clv",
     "injury_notes",
     "actual_home_pts",
     "actual_away_pts",
@@ -187,9 +193,61 @@ def _append_pick_snapshots(pred_df: pd.DataFrame) -> None:
         combined[SNAPSHOT_COLS].to_csv(config.PICK_HISTORY_SNAPSHOTS_FILE, index=False)
 
 
+def _compute_row_clv(row: dict[str, Any]) -> dict[str, Any]:
+    """Calculate Closing Line Value (CLV) between initial pick line and closing book line."""
+    out = dict(row)
+
+    # 1. Spread CLV (Pick Line - Closing Line from picked team perspective)
+    s_side = str(out.get("spread_pick_side") or "PASS")
+    init_s = out.get("initial_spread_line")
+    if pd.isna(init_s) or init_s is None:
+        init_s = out.get("spread_pick_line")
+
+    close_b_sp = out.get("book_spread")
+    if s_side in ("HOME", "AWAY") and pd.notna(init_s) and pd.notna(close_b_sp):
+        team_close = float(close_b_sp) if s_side == "HOME" else -float(close_b_sp)
+        out["spread_clv"] = round(float(init_s) - team_close, 2)
+    else:
+        out["spread_clv"] = np.nan
+
+    # 2. Total CLV (Closing Total - Pick Line for OVER; Pick Line - Closing Total for UNDER)
+    t_side = str(out.get("total_pick_side") or "PASS")
+    init_t = out.get("initial_total_line")
+    if pd.isna(init_t) or init_t is None:
+        init_t = out.get("total_pick_line")
+
+    close_b_tot = out.get("book_total")
+    if t_side in ("OVER", "UNDER") and pd.notna(init_t) and pd.notna(close_b_tot):
+        if t_side == "OVER":
+            out["total_clv"] = round(float(close_b_tot) - float(init_t), 2)
+        else:
+            out["total_clv"] = round(float(init_t) - float(close_b_tot), 2)
+    else:
+        out["total_clv"] = np.nan
+
+    # 3. Moneyline CLV (Closing Implied Prob - Pick Implied Prob)
+    m_side = str(out.get("ml_pick_side") or "PASS")
+    init_m = out.get("initial_ml_odds")
+    if pd.isna(init_m) or init_m is None:
+        init_m = out.get("ml_pick_odds")
+
+    close_ml = out.get("home_ml") if m_side == "HOME" else out.get("away_ml")
+    if m_side in ("HOME", "AWAY") and pd.notna(init_m) and pd.notna(close_ml):
+        pick_imp = american_to_implied_prob(init_m)
+        close_imp = american_to_implied_prob(close_ml)
+        if pick_imp is not None and close_imp is not None:
+            out["ml_clv"] = round((close_imp - pick_imp) * 100.0, 2)
+        else:
+            out["ml_clv"] = np.nan
+    else:
+        out["ml_clv"] = np.nan
+
+    return out
+
+
 def _grade_single_row(row: dict[str, Any], actual_h: float, actual_a: float) -> dict[str, Any]:
     """Grade Spread, Dedicated Total, and +EV ML picks using scraped odds or -110 backfill."""
-    out = dict(row)
+    out = _compute_row_clv(row)
     out["actual_home_pts"] = int(round(actual_h))
     out["actual_away_pts"] = int(round(actual_a))
     out["game_state"] = "post"
@@ -293,12 +351,17 @@ def grade_historical_projections(hist_df: pd.DataFrame) -> pd.DataFrame:
                 and str(hist_match["away_team_id"]) == str(row["away_team_id"])
             ):
                 needs_grade = not bool(row.get("graded") is True)
+                needs_clv = pd.isna(row.get("spread_clv")) and (
+                    row.get("spread_pick_side") in ("HOME", "AWAY")
+                    or row.get("total_pick_side") in ("OVER", "UNDER")
+                    or row.get("ml_pick_side") in ("HOME", "AWAY")
+                )
                 needs_unit_backfill = (
                     (row.get("spread_result") in ("WIN", "LOSS") and pd.isna(row.get("spread_units")))
                     or (row.get("total_result") in ("WIN", "LOSS") and pd.isna(row.get("total_units")))
                     or (row.get("ml_result") in ("WIN", "LOSS") and pd.isna(row.get("ml_units")))
                 )
-                if needs_grade or needs_unit_backfill:
+                if needs_grade or needs_clv or needs_unit_backfill:
                     row = _grade_single_row(
                         row, float(hist_match["home_pts"]), float(hist_match["away_pts"])
                     )
@@ -366,7 +429,13 @@ def upsert_todays_projections(pred_df: pd.DataFrame, hist_df: pd.DataFrame) -> p
     return grade_historical_projections(hist_df)
 
 
-def _summarize_bucket(df: pd.DataFrame, res_col: str, unit_col: str) -> dict[str, Any]:
+def _summarize_bucket(
+    df: pd.DataFrame,
+    res_col: str,
+    unit_col: str,
+    clv_col: str | None = None,
+    clv_suffix: str = "pt",
+) -> dict[str, Any]:
     sub = df[df[res_col].isin(["WIN", "LOSS", "PUSH"])].copy()
     if sub.empty:
         return {
@@ -378,6 +447,7 @@ def _summarize_bucket(df: pd.DataFrame, res_col: str, unit_col: str) -> dict[str
             "units": "+0.00u",
             "roi": "—",
             "n_bets": 0,
+            "avg_clv": "—",
         }
     wins = int((sub[res_col] == "WIN").sum())
     losses = int((sub[res_col] == "LOSS").sum())
@@ -387,6 +457,14 @@ def _summarize_bucket(df: pd.DataFrame, res_col: str, unit_col: str) -> dict[str
     net_units = float(sub[unit_col].fillna(0.0).sum())
     risked = float(decided)
     roi = f"{(net_units / risked) * 100.0:+.1f}%" if risked > 0 else "—"
+
+    avg_clv_str = "—"
+    if clv_col and clv_col in sub.columns:
+        valid_clv = sub[clv_col].dropna().astype(float)
+        if not valid_clv.empty:
+            mean_clv = float(valid_clv.mean())
+            avg_clv_str = f"{mean_clv:+.2f} {clv_suffix}"
+
     return {
         "wins": wins,
         "losses": losses,
@@ -396,13 +474,14 @@ def _summarize_bucket(df: pd.DataFrame, res_col: str, unit_col: str) -> dict[str
         "units": f"{net_units:+.2f}u",
         "roi": roi,
         "n_bets": len(sub),
+        "avg_clv": avg_clv_str,
     }
 
 
 def compute_live_performance_summary(log_df: pd.DataFrame) -> dict[str, Any]:
     """
-    Aggregate live forward P&L and MAE strictly for current MODEL_VERSION and
-    >= LIVE_PNL_START_DATE so prior versions never contaminate live stats.
+    Aggregate live forward P&L, CLV, and MAE strictly for current MODEL_VERSION
+    and >= LIVE_PNL_START_DATE so prior versions never contaminate live stats.
     """
     start_date = str(getattr(config, "LIVE_PNL_START_DATE", "") or "")
     cur_ver = str(config.MODEL_VERSION)
@@ -433,10 +512,10 @@ def compute_live_performance_summary(log_df: pd.DataFrame) -> dict[str, Any]:
 
     return {
         "n_graded_games": int(len(graded)),
-        "sweet_spot": _summarize_bucket(sweet_df, "spread_result", "spread_units"),
-        "all_spreads": _summarize_bucket(graded, "spread_result", "spread_units"),
-        "totals": _summarize_bucket(graded, "total_result", "total_units"),
-        "moneylines": _summarize_bucket(graded, "ml_result", "ml_units"),
+        "sweet_spot": _summarize_bucket(sweet_df, "spread_result", "spread_units", clv_col="spread_clv", clv_suffix="pt"),
+        "all_spreads": _summarize_bucket(graded, "spread_result", "spread_units", clv_col="spread_clv", clv_suffix="pt"),
+        "totals": _summarize_bucket(graded, "total_result", "total_units", clv_col="total_clv", clv_suffix="pt"),
+        "moneylines": _summarize_bucket(graded, "ml_result", "ml_units", clv_col="ml_clv", clv_suffix="%"),
         "live_spread_mae": spread_mae,
         "live_total_mae": total_mae,
     }
