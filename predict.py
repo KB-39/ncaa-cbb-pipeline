@@ -1,4 +1,4 @@
-"""Live slate predictions, market-blended EV, de-correlation, and risk guards."""
+"""Live slate predictions, conditional uncertainty, market-blended EV & guards."""
 
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ from scipy.stats import norm
 
 import config
 from data_fetcher import safe_float
-from features import SPREAD_FEATURE_COLS, TOTAL_FEATURE_COLS, build_slate_features
+from features import MARGIN_FEATURE_COLS, TOTAL_FEATURE_COLS, build_slate_features
 from models import apply_spread_shrinkage, load_models
 
 logger = logging.getLogger(__name__)
@@ -72,9 +72,7 @@ def _load_existing_log_map() -> dict[str, dict[str, Any]]:
 
 
 def apply_sticky_pregame_lines(slate_df: pd.DataFrame) -> pd.DataFrame:
-    """
-    Preserve pre-game book lines so post-tip-off runs never overwrite lines to N/A.
-    """
+    """Preserve pre-game book lines so post-tip-off runs never overwrite lines to N/A."""
     if slate_df.empty:
         return slate_df
 
@@ -154,7 +152,7 @@ def _aggregate_team_injury_impacts(
 
 
 # ==============================================================================
-# 4. SLATE INFERENCE & MARKET-CALIBRATED SIGNAL GENERATION
+# 4. SLATE INFERENCE & CONDITIONAL MARKET-CALIBRATED SIGNALS
 # ==============================================================================
 def generate_slate_predictions(
     hist_df: pd.DataFrame,
@@ -162,33 +160,36 @@ def generate_slate_predictions(
     inj_df: pd.DataFrame | None = None,
 ) -> pd.DataFrame:
     """
-    Generate Spread, Dedicated Totals, and Market-Blended +EV Moneyline projections.
-    Freezes pre-game predictions/picks once a game enters 'in' or 'post' state.
+    Generate symmetric Margin, Dedicated Totals, and Market-Blended +EV signals.
+    Uses sample-maturity conditional sigma so early-season uncertainty scales cleanly.
     """
     if slate_df.empty:
         return pd.DataFrame()
 
     sticky_slate = apply_sticky_pregame_lines(slate_df)
     feat_df = build_slate_features(hist_df, sticky_slate)
-    model_home, model_away, model_total, meta = load_models()
+    model_margin, model_total, meta = load_models()
 
-    spread_sigma = float(meta.get("spread_sigma", config.DEFAULT_SPREAD_SIGMA))
+    base_spread_sigma = float(meta.get("spread_sigma", config.DEFAULT_SPREAD_SIGMA))
+    base_total_sigma = float(meta.get("total_sigma", config.DEFAULT_TOTAL_SIGMA))
     team_impacts, team_inj_notes = _aggregate_team_injury_impacts(
         inj_df if inj_df is not None else pd.DataFrame()
     )
 
-    raw_home = model_home.predict(feat_df[SPREAD_FEATURE_COLS])
-    raw_away = model_away.predict(feat_df[SPREAD_FEATURE_COLS])
+    raw_margin = model_margin.predict(feat_df[MARGIN_FEATURE_COLS])
     raw_total = model_total.predict(feat_df[TOTAL_FEATURE_COLS])
 
     h_inj_vec = np.array([team_impacts.get(str(t), 0.0) for t in feat_df["home_team_id"]], dtype=float)
     a_inj_vec = np.array([team_impacts.get(str(t), 0.0) for t in feat_df["away_team_id"]], dtype=float)
 
-    adj_raw_home = raw_home - (0.70 * h_inj_vec) + (0.30 * a_inj_vec)
-    adj_raw_away = raw_away - (0.70 * a_inj_vec) + (0.30 * h_inj_vec)
-    proj_total_vec = raw_total - (0.40 * (h_inj_vec + a_inj_vec))
+    adj_margin = raw_margin - h_inj_vec + a_inj_vec
+    adj_total = raw_total - (0.40 * (h_inj_vec + a_inj_vec))
 
-    proj_home_vec, proj_away_vec = apply_spread_shrinkage(adj_raw_home, adj_raw_away)
+    raw_home = 0.5 * (adj_total + adj_margin)
+    raw_away = 0.5 * (adj_total - adj_margin)
+    proj_home_vec, proj_away_vec = apply_spread_shrinkage(raw_home, raw_away)
+
+    maturity_vec = feat_df.get("sample_maturity", pd.Series(0.5, index=feat_df.index)).fillna(0.5).to_numpy(float)
 
     log_map = _load_existing_log_map()
     frozen_fields = (
@@ -284,9 +285,17 @@ def generate_slate_predictions(
         p_away = round(float(proj_away_vec[idx]), 2)
         p_margin = round(p_home - p_away, 2)
         p_spread = round(-p_margin, 2)
-        p_total = round(float(proj_total_vec[idx]), 2)
+        p_total = round(float(adj_total[idx]), 2)
 
-        raw_h_prob = float(np.clip(norm.cdf(p_margin / spread_sigma), 0.01, 0.99))
+        # Conditional uncertainty scaling for early-season sample maturity
+        mat = float(np.clip(maturity_vec[idx], 0.0, 1.0))
+        eff_spread_sigma = base_spread_sigma * (1.0 + 0.16 * (1.0 - mat))
+        eff_total_sigma = base_total_sigma * (1.0 + 0.12 * (1.0 - mat))
+
+        min_spread_edge = max(config.SPREAD_EDGE_THRESHOLD, config.SPREAD_EDGE_SIGMA_MULT * eff_spread_sigma)
+        min_total_edge = max(config.TOTAL_EDGE_THRESHOLD, config.TOTAL_EDGE_SIGMA_MULT * eff_total_sigma)
+
+        raw_h_prob = float(np.clip(norm.cdf(p_margin / eff_spread_sigma), 0.01, 0.99))
         raw_a_prob = float(1.0 - raw_h_prob)
 
         book_spread = _clean_opt_float(row.get("book_spread"))
@@ -300,7 +309,7 @@ def generate_slate_predictions(
 
         filter_reasons: list[str] = []
 
-        # --- 1. Spread Play (Buy-Game Cap <=18.0 & Sane Divergence Guard <=8.5) ---
+        # --- 1. Spread Play (Conditional Edge + Buy-Game & Divergence Guards) ---
         spread_pick_side = "PASS"
         spread_pick_team = ""
         spread_pick_line = None
@@ -312,11 +321,11 @@ def generate_slate_predictions(
             home_cover_edge = p_margin + book_spread
             best_edge = abs(home_cover_edge)
             if abs(book_spread) > config.MAX_ACTIVE_BOOK_SPREAD:
-                if best_edge >= config.SPREAD_EDGE_THRESHOLD:
+                if best_edge >= min_spread_edge:
                     filter_reasons.append(f"Buy-Game (>{config.MAX_ACTIVE_BOOK_SPREAD:.0f}pt)")
             elif best_edge > config.SPREAD_MAX_SANE_EDGE:
                 filter_reasons.append(f"Divergence (>{config.SPREAD_MAX_SANE_EDGE:.1f}pt)")
-            elif best_edge >= config.SPREAD_EDGE_THRESHOLD:
+            elif best_edge >= min_spread_edge:
                 spread_edge_pts = round(best_edge, 2)
                 if home_cover_edge > 0:
                     spread_pick_side = "HOME"
@@ -333,7 +342,7 @@ def generate_slate_predictions(
                     and abs(book_spread) <= config.SWEET_SPOT_MAX_BOOK_SPREAD
                 )
 
-        # --- 2. Dedicated Totals Play ---
+        # --- 2. Dedicated Totals Play (Conditional Sigma Edge) ---
         total_pick_side = "PASS"
         total_pick_line = None
         total_pick_juice = None
@@ -344,7 +353,7 @@ def generate_slate_predictions(
             abs_tot_diff = abs(tot_diff)
             if abs_tot_diff > config.TOTAL_MAX_SANE_EDGE:
                 filter_reasons.append(f"Total Gap (>{config.TOTAL_MAX_SANE_EDGE:.0f}pt)")
-            elif abs_tot_diff >= config.TOTAL_EDGE_THRESHOLD:
+            elif abs_tot_diff >= min_total_edge:
                 total_edge_pts = round(abs_tot_diff, 2)
                 total_pick_line = round(book_total, 1)
                 if tot_diff > 0:
@@ -383,7 +392,6 @@ def generate_slate_predictions(
                 continue
             if blend_p < config.ML_MIN_WIN_PROB:
                 continue
-            # De-correlate: if already holding ATS bet on same side, only add ML if true +money dog (>= +115)
             if spread_pick_side == side_lbl and ml_odds_val < config.ML_DECORR_DOG_MIN_ODDS:
                 continue
             edge_ev = blend_p - imp_val
