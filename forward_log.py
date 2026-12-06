@@ -186,8 +186,7 @@ def _grade_single_row(row: dict[str, Any], actual_h: float, actual_a: float) -> 
 def grade_historical_projections(hist_df: pd.DataFrame) -> pd.DataFrame:
     """
     Grade any completed games in historical_projections.csv using authoritative
-    ESPN D-I results keyed by game_id and numeric team IDs. Also backfills
-    any missing payout units on graded rows using -110 fallback.
+    ESPN D-I results keyed by game_id and numeric team IDs.
     """
     log_df = load_projections_log()
     if log_df.empty or hist_df.empty:
@@ -207,7 +206,6 @@ def grade_historical_projections(hist_df: pd.DataFrame) -> pd.DataFrame:
         hist_match = hist_lookup.get(gid)
 
         if hist_match is not None:
-            # Verify numeric team ID alignment
             if (
                 str(hist_match["home_team_id"]) == str(row["home_team_id"])
                 and str(hist_match["away_team_id"]) == str(row["away_team_id"])
@@ -238,7 +236,6 @@ def upsert_todays_projections(pred_df: pd.DataFrame, hist_df: pd.DataFrame) -> p
     Upsert today's predictions into historical_projections.csv:
     - Morning 'pre' rows are overwritten by afternoon pre-tip updates.
     - Once a game is 'in' or 'post', its pre-game lines & picks remain frozen.
-    - Immediately grades any completed games from today's slate.
     """
     log_df = load_projections_log()
     if pred_df.empty:
@@ -255,7 +252,6 @@ def upsert_todays_projections(pred_df: pd.DataFrame, hist_df: pd.DataFrame) -> p
         cur_state = str(row.get("game_state", "pre")).lower()
 
         if prev is not None and str(prev.get("game_state", "pre")).lower() != "pre":
-            # Keep pre-game picks/lines frozen, update live status/scores only
             prev["game_state"] = cur_state
             prev["completed"] = bool(row.get("completed", False))
             if row.get("home_pts") is not None and not pd.isna(row.get("home_pts")):
@@ -321,11 +317,17 @@ def _summarize_bucket(df: pd.DataFrame, res_col: str, unit_col: str) -> dict[str
 
 
 def compute_live_performance_summary(log_df: pd.DataFrame) -> dict[str, Any]:
-    """Aggregate live forward P&L and MAE metrics across all graded games."""
+    """
+    Aggregate live forward P&L and MAE metrics starting from LIVE_PNL_START_DATE.
+    """
+    start_date = str(getattr(config, "LIVE_PNL_START_DATE", "") or "")
     if log_df.empty:
         graded = pd.DataFrame(columns=LOG_COLUMNS)
     else:
-        graded = log_df[log_df["graded"] == True].copy()  # noqa: E712
+        mask = log_df["graded"] == True  # noqa: E712
+        if start_date:
+            mask = mask & (log_df["game_date"].astype(str) >= start_date)
+        graded = log_df[mask].copy()
 
     sweet_df = graded[graded["is_sweet_spot"] == True] if not graded.empty else graded  # noqa: E712
 
