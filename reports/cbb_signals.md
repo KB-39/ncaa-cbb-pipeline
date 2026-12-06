@@ -1,5 +1,5 @@
 # 🏀 NCAA D-I Basketball Quantitative Signals
-🟢 **Live** · `2026-12-06` (ET) · Dec 6, 2026 11:35 AM CST<br><sub>**Slate:** 34 games · **8 Upcoming Plays** · 3 Live/Final</sub>
+🟢 **Live** · `2026-12-06` (ET) · Dec 6, 2026 11:54 AM CST<br><sub>**Slate:** 34 games · **9 Upcoming Plays** · 3 Live/Final</sub>
 
 ## 📊 Live Performance & P&L
 
@@ -18,11 +18,12 @@
 - **⭐ Sweet Spot:** **Murray St -9.5** (-114) · *Murray St vs Georgia Tech* (3:00 PM CT) — Mod `-15.3` vs `-9.5` (**+5.8 pt**)
 
 ## ⚡ Upcoming Action Board
-<sub>**Unstarted Plays Only (Chronological CT):** 8 Games (4 Spread · 4 Total · 0 +EV ML)</sub>
+<sub>**Unstarted Plays Only (Chronological CT):** 9 Games (5 Spread · 4 Total · 0 +EV ML)</sub>
 
 | Matchup (CT) | Active Plays & Model |
 | :--- | :--- |
-| **Marist** @ **Iona**<br><sub>12:00 PM CT · Proj 62-68</sub> | 🔥 **OVER 124.5** (-105)<br><sub>Mod 130.5 · +6.0 pt</sub> |
+| **Mount St Marys** @ **Canisius**<br><sub>12:00 PM CT · Proj 71-70</sub> | ⭐ **Canisius +5.5** (-117)<br><sub>Mod +0.7 · +4.8 pt</sub> |
+| **Marist** @ **Iona**<br><sub>12:00 PM CT · Proj 62-68</sub> | 🔥 **OVER 123.5** (-113)<br><sub>Mod 130.5 · +7.0 pt</sub> |
 | **Rider** @ **Niagara**<br><sub>1:00 PM CT · Proj 71-75</sub> | 🔥 **OVER 140.5** (-105)<br><sub>Mod 146.7 · +6.2 pt</sub> |
 | **North Alabama** @ **Charlotte**<br><sub>1:00 PM CT · Proj 69-83</sub> | 🔥 **OVER 146.5** (-109)<br><sub>Mod 152.1 · +5.5 pt</sub> |
 | **Longwood** @ **James Madison**<br><sub>3:00 PM CT · Proj 71-87</sub> | ⭐ **James Madison -9.5** (-112)<br><sub>Mod -15.6 · +6.1 pt</sub> |
@@ -36,9 +37,9 @@
 
 | Matchup & Score | Plays / Status |
 | :--- | :--- |
-| **Vermont** @ **Florida**<br><sub>Live 14-36 · Proj 60-84</sub> | Pass<br><sub>Sp -24.7/-31.5 · Tot 143.9/140.5</sub> |
-| **UT Martin** @ **South Carolina**<br><sub>Live 17-20 · Proj 65-73</sub> | Pass<br><sub>Sp -8.7/-12.5 · Tot 138.2/136.5</sub> |
-| **Maryland** @ **Ohio State**<br><sub>Live 12-20 · Proj 74-82</sub> | Pass<br><sub>Sp -8.0/-7.5 · Tot 156.8/154.5</sub> |
+| **Vermont** @ **Florida**<br><sub>Live 20-47 · Proj 60-84</sub> | Pass<br><sub>Sp -24.7/-31.5 · Tot 143.9/140.5</sub> |
+| **UT Martin** @ **South Carolina**<br><sub>Live 30-31 · Proj 65-73</sub> | Pass<br><sub>Sp -8.7/-12.5 · Tot 138.2/136.5</sub> |
+| **Maryland** @ **Ohio State**<br><sub>Live 30-38 · Proj 74-82</sub> | Pass<br><sub>Sp -8.0/-7.5 · Tot 156.8/154.5</sub> |
 
 </details>
 
@@ -107,22 +108,21 @@ _No active Out/Doubtful injury reports affecting today's D-I slate._
 </details>
 
 <details>
-<summary>📐 Upcoming Pass & Full Math (23 pass · 34 total)</summary>
+<summary>📐 Upcoming Pass & Full Math (22 pass · 34 total)</summary>
 
 | Matchup (CT) | Spread (Mod/Bk) | Total & ML |
 | :--- | :---: | :---: |
 | **Wake Forest** vs **UMass** (N)<br><sub>12:00 PM CT · Proj 77-68</sub> | Mod +8.3<br><sub>Bk +10.5</sub> | Mod 144.9 / Bk 146.5<br><sub>Home 26% · -675/+490</sub> |
-| **American** @ **UCF**<br><sub>12:00 PM CT · Proj 72-84</sub> | Mod -11.7<br><sub>Bk -14.5</sub> | Mod 156.6 / Bk 151.5<br><sub>Home 82% · +850/-1450</sub> |
-| **Le Moyne** @ **Clemson**<br><sub>12:00 PM CT · Proj 64-81</sub> | Mod -16.2<br><sub>Bk -25.5 · Buy-Game (>18pt)</sub> | Mod 145.2 / Bk 144.5<br><sub>Home 90% · +3500/-20000</sub> |
-| **Mount St Marys** @ **Canisius**<br><sub>12:00 PM CT · Proj 71-70</sub> | Mod +0.7<br><sub>Bk +4.5</sub> | Mod 140.9 / Bk 141.5<br><sub>Home 48% · -205/+170</sub> |
-| **Princeton** @ **Northeastern**<br><sub>12:00 PM CT · Proj 76-73</sub> | Mod +3.0<br><sub>Bk +1.5</sub> | Mod 149.2 / Bk 149.5<br><sub>Home 40% · -115/-105</sub> |
-| **S Indiana** @ **Indiana St**<br><sub>12:00 PM CT · Proj 67-76</sub> | Mod -8.8<br><sub>Bk -10.5</sub> | Mod 143.7 / Bk 143.5<br><sub>Home 75% · +470/-650</sub> |
-| **Fairfield** @ **Merrimack**<br><sub>12:00 PM CT · Proj 64-68</sub> | Mod -4.2<br><sub>Bk -6.5</sub> | Mod 131.6 / Bk 128.5<br><sub>Home 63% · +220/-270</sub> |
+| **American** @ **UCF**<br><sub>12:00 PM CT · Proj 72-84</sub> | Mod -11.7<br><sub>Bk -14.5</sub> | Mod 156.6 / Bk 152.5<br><sub>Home 82% · +850/-1450</sub> |
+| **Le Moyne** @ **Clemson**<br><sub>12:00 PM CT · Proj 64-81</sub> | Mod -16.2<br><sub>Bk -26.5 · Buy-Game (>18pt)</sub> | Mod 145.2 / Bk 144.5<br><sub>Home 90% · +3500/-20000</sub> |
+| **Princeton** @ **Northeastern**<br><sub>12:00 PM CT · Proj 76-73</sub> | Mod +3.0<br><sub>Bk +1.5</sub> | Mod 149.2 / Bk 148.5<br><sub>Home 40% · -115/-105</sub> |
+| **S Indiana** @ **Indiana St**<br><sub>12:00 PM CT · Proj 67-76</sub> | Mod -8.8<br><sub>Bk -11.5</sub> | Mod 143.7 / Bk 143.5<br><sub>Home 75% · +470/-650</sub> |
+| **Fairfield** @ **Merrimack**<br><sub>12:00 PM CT · Proj 64-68</sub> | Mod -4.2<br><sub>Bk -6.5</sub> | Mod 131.6 / Bk 129.5<br><sub>Home 63% · +210/-258</sub> |
 | **SE Missouri** @ **Saint Louis**<br><sub>1:00 PM CT · Proj 71-91</sub> | Mod -19.2<br><sub>Bk -22.5</sub> | Mod 162.2 / Bk 161.5<br><sub>Home 93% · +2000/-6500</sub> |
 | **Navy** @ **Air Force**<br><sub>1:00 PM CT · Proj 72-83</sub> | Mod -11.1<br><sub>Bk -8.5</sub> | Mod 155.2 / Bk 150.5<br><sub>Home 81% · +280/-355</sub> |
 | **Louisiana** @ **Tulane**<br><sub>1:00 PM CT · Proj 64-72</sub> | Mod -7.4<br><sub>Bk -4.5</sub> | Mod 136.0 / Bk 134.5<br><sub>Home 72% · +170/-205</sub> |
-| **Siena** @ **Quinnipiac**<br><sub>1:00 PM CT · Proj 85-78</sub> | Mod +7.0<br><sub>Bk +4.5</sub> | Mod 163.7 / Bk 165.5<br><sub>Home 29% · -218/+180</sub> |
-| **Sacred Heart** @ **Saint Peter's**<br><sub>1:00 PM CT · Proj 70-69</sub> | Mod +0.5<br><sub>Bk -1.5</sub> | Mod 139.0 / Bk 135.5<br><sub>Home 48% · -108/-112</sub> |
+| **Siena** @ **Quinnipiac**<br><sub>1:00 PM CT · Proj 85-78</sub> | Mod +7.0<br><sub>Bk +4.5</sub> | Mod 163.7 / Bk 165.5<br><sub>Home 29% · -205/+170</sub> |
+| **Sacred Heart** @ **Saint Peter's**<br><sub>1:00 PM CT · Proj 70-69</sub> | Mod +0.5<br><sub>Bk -1.5</sub> | Mod 139.0 / Bk 134.5<br><sub>Home 48% · -108/-112</sub> |
 | **Davidson** @ **Charleston**<br><sub>1:00 PM CT · Proj 76-72</sub> | Mod +3.7<br><sub>Bk +1.5</sub> | Mod 147.4 / Bk 148.5<br><sub>Home 38% · -118/-102</sub> |
 | **Butler** @ **North Carolina**<br><sub>2:00 PM CT · Proj 77-81</sub> | Mod -3.6<br><sub>Bk -6.5</sub> | Mod 158.6 / Bk 156.5<br><sub>Home 61% · +230/-285</sub> |
 | **Little Rock** @ **Arkansas St**<br><sub>2:00 PM CT · Proj 80-93</sub> | Mod -13.7<br><sub>Bk -10.5</sub> | Mod 173.0 / Bk 170.5<br><sub>Home 86% · +455/-625</sub> |
