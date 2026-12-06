@@ -15,6 +15,7 @@ from data_fetcher import (
     get_eastern_today,
     sync_historical_games,
 )
+from export_audit import export_audit_bundle
 from forward_log import grade_historical_projections, upsert_todays_projections
 from models import models_need_retrain, train_and_evaluate_models
 from predict import generate_slate_predictions
@@ -41,7 +42,7 @@ def main(force_retrain: bool = False, force_backfill: bool = False) -> None:
     if hist_df.empty:
         raise RuntimeError("Historical ESPN dataset is empty; cannot train or predict.")
 
-    # 3. Train / refresh models if artifacts missing or new real games arrived
+    # 3. Train / refresh models if artifacts missing, version changed, or new games arrived
     if force_retrain or models_need_retrain(hist_df):
         train_and_evaluate_models(hist_df)
     else:
@@ -70,6 +71,13 @@ def main(force_retrain: bool = False, force_backfill: bool = False) -> None:
 
     # 6. Render mobile-first dashboard simultaneously to README.md & reports/cbb_signals.md
     render_dashboard(pred_df=pred_df, log_df=log_df, inj_df=inj_df, slate_date_et=today_et)
+
+    # 7. Export self-contained DeepSeek audit bundle (non-fatal if skipped)
+    try:
+        export_audit_bundle()
+    except Exception as exc:
+        logger.warning("Audit bundle export failed: %s", exc)
+
     logger.info("NCAA CBB Quantitative Pipeline completed successfully.")
 
 
