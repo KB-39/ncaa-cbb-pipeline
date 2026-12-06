@@ -1,5 +1,5 @@
 # NCAA D-I CBB Quant Pipeline — Complete Audit Bundle
-Generated: Dec 6, 2026 10:22 AM CST
+Generated: Dec 6, 2026 10:31 AM CST
 
 ## Audit Prompt (Paste or Reference This)
 ```text
@@ -16,11 +16,11 @@ Check every single item below against the actual code, model metadata, and grade
 ## 1. Model Metadata (`models/model_meta.pkl`)
 ```json
 {
-  "model_version": "3.0-quant",
+  "model_version": "3.1-roster",
   "n_train_games": 11175,
   "n_val_games": 2794,
   "latest_game_date": "2026-12-05",
-  "trained_at_ct": "Dec 6, 2026 9:46 AM CST",
+  "trained_at_ct": "Dec 6, 2026 10:30 AM CST",
   "spread_feature_cols": [
     "home_anch_ortg",
     "home_anch_drtg",
@@ -60,20 +60,20 @@ Check every single item below against the actual code, model metadata, and grade
     "is_home_court",
     "sample_maturity"
   ],
-  "spread_sigma": 11.7196,
-  "total_sigma": 16.7798,
+  "spread_sigma": 11.6824,
+  "total_sigma": 16.7935,
   "cv_metrics": {
     "val_start_date": "2026-02-05",
     "val_end_date": "2026-12-05",
-    "home_mae": 8.14,
-    "away_mae": 8.2,
-    "spread_mae": 9.28,
-    "ridge_only_spread_mae": 9.26,
-    "total_mae": 13.23,
-    "winner_acc": 0.7022
+    "home_mae": 8.12,
+    "away_mae": 8.19,
+    "spread_mae": 9.25,
+    "ridge_only_spread_mae": 9.25,
+    "total_mae": 13.25,
+    "winner_acc": 0.699
   },
   "ridge_alphas": {
-    "home": 0.14030037231905737,
+    "home": 0.19684194472866123,
     "away": 8.16140079325183,
     "total": 5.817091329374358
   }
@@ -197,40 +197,40 @@ game_id,season,game_date,tipoff_utc,tipoff_ct,game_state,completed,is_neutral,ho
 401909765,2027,2026-12-05,2026-12-06T03:00Z,9:00 PM CT,post,True,False,38,Colorado,36,Colorado St,79.41,73.1,6.31,-6.31,151.27,70.5,29.5,-3.5,150.5,-112.0,-108.0,-110,-110.0,-166.0,140.0,DraftKings,PASS,,,,0.0,False,PASS,,,0.0,HOME,Colorado,-166.0,8.11,70.5,,75.0,60.0,,,,,WIN,0.6024,True
 401917384,2027,2026-12-05,2026-12-06T03:00Z,9:00 PM CT,post,True,False,300,UC Irvine,28,UC San Diego,86.06,73.41,12.65,-12.65,156.79,86.0,14.0,-6.5,154.5,-112.0,-108.0,-110,-110.0,-310.0,250.0,DraftKings,HOME,UC Irvine,-6.5,-112.0,6.15,True,PASS,,,0.0,PASS,,,0.0,,,77.0,57.0,WIN,0.8929,,,,,True
 401926138,2027,2026-12-05,2026-12-06T04:30Z,10:30 PM CT,post,True,True,26,UCLA,2250,Gonzaga,78.47,75.12,3.35,-3.35,148.5,61.3,38.7,-1.5,151.5,-113.0,-107.0,-106,-114.0,-130.0,110.0,DraftKings,PASS,,,,0.0,False,PASS,,,0.0,PASS,,,0.0,,,89.0,81.0,,,,,,,True
-401906776,2027,2026-12-06,2026-12-06T17:00Z,11:00 AM CT,pre,False,False,57,Florida,261,Vermont,79.85,61.48,18.37,-18.37,143.55,94.1,5.9,-31.5,140.5,-105.0,-115.0,-111,-108.0,,,Draft Kings,PASS,,,,0.0,False,PASS,,,0.0,PASS,,,0.0,,,,,,,,,,,False
-401921822,2027,2026-12-06,2026-12-06T17:00Z,11:00 AM CT,pre,False,False,2579,South Carolina,2630,UT Martin,72.45,65.42,7.03,-7.03,138.16,72.6,27.4,-13.5,136.5,-113.0,-107.0,-115,-105.0,-1200.0,750.0,Draft Kings,AWAY,UT Martin,13.5,-107.0,6.47,True,PASS,,,0.0,PASS,,,0.0,,,,,,,,,,,False
-401921881,2027,2026-12-06,2026-12-06T17:00Z,11:00 AM CT,pre,False,False,194,Ohio State,120,Maryland,82.7,74.08,8.62,-8.62,156.59,76.9,23.1,-7.5,154.5,-107.0,-113.0,-107,-113.0,-325.0,260.0,Draft Kings,PASS,,,,0.0,False,PASS,,,0.0,PASS,,,0.0,,,,,,,,,,,False
-401909732,2027,2026-12-06,2026-12-06T18:00Z,12:00 PM CT,pre,False,True,113,UMass,154,Wake Forest,68.96,73.43,-4.47,4.47,145.05,35.1,64.9,10.5,145.5,-112.0,-108.0,-113,-107.0,490.0,-675.0,Draft Kings,HOME,UMass,10.5,-112.0,6.03,True,PASS,,,0.0,PASS,,,0.0,,,,,,,,,,,False
-401912217,2027,2026-12-06,2026-12-06T18:00Z,12:00 PM CT,pre,False,False,2116,UCF,44,American,83.79,72.36,11.43,-11.43,156.76,83.5,16.5,-14.5,151.5,-111.0,-109.0,-115,-105.0,-1450.0,850.0,Draft Kings,PASS,,,,0.0,False,OVER,151.5,-115.0,5.26,PASS,,,0.0,,,,,,,,,,,False
-401918078,2027,2026-12-06,2026-12-06T18:00Z,12:00 PM CT,pre,False,False,228,Clemson,2330,Le Moyne,79.15,65.31,13.84,-13.84,145.12,88.1,11.9,-26.5,145.5,-106.0,-114.0,-110,-109.0,-20000.0,3500.0,Draft Kings,PASS,,,,0.0,False,PASS,,,0.0,PASS,,,0.0,,,,,,,,,,,False
-401920282,2027,2026-12-06,2026-12-06T18:00Z,12:00 PM CT,pre,False,False,2099,Canisius,116,Mount St Marys,70.95,71.95,-1.0,1.0,141.88,46.6,53.4,4.5,141.5,-108.0,-112.0,-110,-110.0,170.0,-205.0,Draft Kings,HOME,Canisius,4.5,-108.0,3.5,True,PASS,,,0.0,PASS,,,0.0,,,,,,,,,,,False
-401920749,2027,2026-12-06,2026-12-06T18:00Z,12:00 PM CT,pre,False,False,111,Northeastern,163,Princeton,73.23,76.08,-2.85,2.85,149.29,40.4,59.6,1.5,149.5,-127.0,105.0,-106,-114.0,-105.0,-115.0,Draft Kings,PASS,,,,0.0,False,PASS,,,0.0,PASS,,,0.0,,,,,,,,,,,False
-401921194,2027,2026-12-06,2026-12-06T18:00Z,12:00 PM CT,pre,False,False,314,Iona,2368,Marist,67.04,61.51,5.53,-5.53,130.74,68.1,31.9,-4.5,124.5,-117.0,-103.0,-111,-109.0,-218.0,180.0,Draft Kings,PASS,,,,0.0,False,OVER,124.5,-111.0,6.24,PASS,,,0.0,,,,,,,,,,,False
-401923396,2027,2026-12-06,2026-12-06T18:00Z,12:00 PM CT,pre,False,False,282,Indiana St,88,S Indiana,75.84,67.81,8.03,-8.03,142.98,75.3,24.7,-10.5,143.5,-114.0,-106.0,-111,-109.0,-650.0,470.0,Draft Kings,PASS,,,,0.0,False,PASS,,,0.0,PASS,,,0.0,,,,,,,,,,,False
-401924766,2027,2026-12-06,2026-12-06T18:00Z,12:00 PM CT,pre,False,False,2771,Merrimack,2217,Fairfield,66.82,63.33,3.49,-3.49,131.77,61.7,38.3,-7.5,128.5,-106.0,-114.0,-116,-104.0,-285.0,230.0,Draft Kings,AWAY,Fairfield,7.5,-114.0,4.01,True,PASS,,,0.0,PASS,,,0.0,,,,,,,,,,,False
-401911257,2027,2026-12-06,2026-12-06T19:00Z,1:00 PM CT,pre,False,False,139,Saint Louis,2546,SE Missouri,92.16,72.91,19.25,-19.25,162.26,95.0,5.0,-22.5,161.5,-111.0,-108.0,-110,-110.0,-6500.0,2000.0,Draft Kings,PASS,,,,0.0,False,PASS,,,0.0,PASS,,,0.0,,,,,,,,,,,False
-401911340,2027,2026-12-06,2026-12-06T19:00Z,1:00 PM CT,pre,False,False,2005,Air Force,2426,Navy,82.47,72.43,10.04,-10.04,154.28,80.4,19.6,-8.5,150.5,-109.0,-111.0,-105,-115.0,-355.0,280.0,Draft Kings,PASS,,,,0.0,False,PASS,,,0.0,PASS,,,0.0,,,,,,,,,,,False
-401919009,2027,2026-12-06,2026-12-06T19:00Z,1:00 PM CT,pre,False,False,2655,Tulane,309,Louisiana,72.91,63.87,9.04,-9.04,136.0,78.0,22.0,-4.5,134.5,-111.0,-109.0,-111,-109.0,-205.0,170.0,Draft Kings,HOME,Tulane,-4.5,-111.0,4.54,True,PASS,,,0.0,PASS,,,0.0,,,,,,,,,,,False
-401924846,2027,2026-12-06,2026-12-06T19:00Z,1:00 PM CT,pre,False,False,315,Niagara,2520,Rider,73.89,71.75,2.14,-2.14,146.48,57.2,42.8,-5.5,140.5,-111.0,-109.0,-105,-115.0,-250.0,205.0,Draft Kings,AWAY,Rider,5.5,-109.0,3.36,True,OVER,140.5,-105.0,5.98,PASS,,,0.0,,,,,,,,,,,False
-401924860,2027,2026-12-06,2026-12-06T19:00Z,1:00 PM CT,pre,False,False,2514,Quinnipiac,2561,Siena,79.78,84.76,-4.98,4.98,163.81,33.5,66.5,4.5,165.5,-105.0,-115.0,-106,-114.0,180.0,-218.0,Draft Kings,PASS,,,,0.0,False,PASS,,,0.0,PASS,,,0.0,,,,,,,,,,,False
-401924878,2027,2026-12-06,2026-12-06T19:00Z,1:00 PM CT,pre,False,False,2612,Saint Peter's,2529,Sacred Heart,68.0,68.83,-0.83,0.83,138.82,47.2,52.8,-1.5,135.5,107.0,-130.0,-108,-112.0,-112.0,-108.0,Draft Kings,PASS,,,,0.0,False,PASS,,,0.0,PASS,,,0.0,,,,,,,,,,,False
-401925776,2027,2026-12-06,2026-12-06T19:00Z,1:00 PM CT,pre,False,False,232,Charleston,2166,Davidson,72.65,75.07,-2.42,2.42,147.84,41.8,58.2,1.5,148.5,-111.0,-109.0,-114,-106.0,-102.0,-118.0,Draft Kings,PASS,,,,0.0,False,PASS,,,0.0,PASS,,,0.0,,,,,,,,,,,False
-401925823,2027,2026-12-06,2026-12-06T19:00Z,1:00 PM CT,pre,False,False,2429,Charlotte,2453,North Alabama,82.98,67.19,15.79,-15.79,152.11,91.1,8.9,-16.5,145.5,-105.0,-115.0,-115,-106.0,-1800.0,1000.0,Draft Kings,PASS,,,,0.0,False,OVER,145.5,-115.0,6.61,PASS,,,0.0,,,,,,,,,,,False
-401902284,2027,2026-12-06,2026-12-06T20:00Z,2:00 PM CT,pre,False,False,153,North Carolina,2086,Butler,79.97,76.11,3.86,-3.86,158.39,62.9,37.1,-6.5,156.5,-108.0,-112.0,-110,-110.0,-285.0,230.0,Draft Kings,PASS,,,,0.0,False,PASS,,,0.0,PASS,,,0.0,,,,,,,,,,,False
-401929382,2027,2026-12-06,2026-12-06T20:00Z,2:00 PM CT,pre,False,False,2032,Arkansas St,2031,Little Rock,90.93,77.34,13.59,-13.59,172.96,87.7,12.3,-10.5,170.5,-110.0,-110.0,-108,-112.0,-625.0,455.0,Draft Kings,PASS,,,,0.0,False,PASS,,,0.0,PASS,,,0.0,,,,,,,,,,,False
-401911315,2027,2026-12-06,2026-12-06T20:30Z,2:30 PM CT,pre,False,True,2115,C Connecticut,225,Brown,65.55,67.96,-2.41,2.41,131.41,41.9,58.1,4.5,131.5,-112.0,-108.0,-104,-116.0,160.0,-192.0,Draft Kings,PASS,,,,0.0,False,PASS,,,0.0,PASS,,,0.0,,,,,,,,,,,False
-401917561,2027,2026-12-06,2026-12-06T21:00Z,3:00 PM CT,pre,False,False,24,Stanford,279,Pacific,70.97,64.77,6.2,-6.2,135.89,70.2,29.8,-11.5,133.5,-104.0,-116.0,-116,-105.0,-650.0,470.0,Draft Kings,AWAY,Pacific,11.5,-116.0,5.3,True,PASS,,,0.0,PASS,,,0.0,,,,,,,,,,,False
-401920311,2027,2026-12-06,2026-12-06T21:00Z,3:00 PM CT,pre,False,True,59,Georgia Tech,93,Murray St,76.13,89.17,-13.04,13.04,166.76,13.3,86.7,9.5,168.5,-106.0,-114.0,-108,-112.0,350.0,-455.0,Draft Kings,AWAY,Murray St,-9.5,-114.0,3.54,True,PASS,,,0.0,PASS,,,0.0,,,,,,,,,,,False
-401920800,2027,2026-12-06,2026-12-06T21:00Z,3:00 PM CT,pre,False,False,2,Auburn,2198,E Kentucky,85.14,61.78,23.36,-23.36,148.84,97.7,2.3,-30.5,152.5,-110.0,-110.0,-110,-110.0,-50000.0,4000.0,Draft Kings,PASS,,,,0.0,False,PASS,,,0.0,PASS,,,0.0,,,,,,,,,,,False
-401920812,2027,2026-12-06,2026-12-06T21:00Z,3:00 PM CT,pre,False,False,245,Texas A&M,2029,AR-Pine Bluff,106.52,63.21,43.31,-43.31,163.83,99.0,1.0,-50.5,169.5,-104.0,-116.0,-107,-113.0,,,Draft Kings,PASS,,,,0.0,False,UNDER,169.5,-113.0,5.67,PASS,,,0.0,,,,,,,,,,,False
-401922050,2027,2026-12-06,2026-12-06T21:00Z,3:00 PM CT,pre,False,False,256,James Madison,2344,Longwood,85.58,70.77,14.81,-14.81,158.63,89.7,10.3,-9.5,158.5,-108.0,-111.0,-111,-109.0,-500.0,380.0,Draft Kings,HOME,James Madison,-9.5,-108.0,5.31,True,PASS,,,0.0,PASS,,,0.0,,,,,,,,,,,False
-401925833,2027,2026-12-06,2026-12-06T21:00Z,3:00 PM CT,pre,False,False,249,North Texas,2400,Miss Valley St,80.1,62.6,17.5,-17.5,140.86,93.2,6.8,-23.5,142.5,-111.0,-108.0,-108,-111.0,-8000.0,2200.0,Draft Kings,PASS,,,,0.0,False,PASS,,,0.0,PASS,,,0.0,,,,,,,,,,,False
-401926785,2027,2026-12-06,2026-12-06T21:00Z,3:00 PM CT,pre,False,False,55,Jax State,2348,Louisiana Tech,70.46,67.52,2.94,-2.94,138.01,59.9,40.1,-2.5,133.5,-103.0,-117.0,-106,-114.0,-135.0,114.0,Draft Kings,PASS,,,,0.0,False,OVER,133.5,-106.0,4.51,PASS,,,0.0,,,,,,,,,,,False
-401929364,2027,2026-12-06,2026-12-06T21:00Z,3:00 PM CT,pre,False,False,265,Washington St,2449,N Dakota St,79.26,68.8,10.46,-10.46,149.46,81.4,18.6,-10.5,148.5,-112.0,-108.0,-108,-112.0,-625.0,455.0,Draft Kings,PASS,,,,0.0,False,PASS,,,0.0,PASS,,,0.0,,,,,,,,,,,False
-401909791,2027,2026-12-06,2026-12-06T22:00Z,4:00 PM CT,pre,False,True,142,Missouri,2305,Kansas,75.58,80.22,-4.64,4.64,153.5,34.6,65.4,5.5,152.5,-102.0,-118.0,-108,-111.0,205.0,-250.0,Draft Kings,PASS,,,,0.0,False,PASS,,,0.0,PASS,,,0.0,,,,,,,,,,,False
-401906855,2027,2026-12-06,2026-12-07T00:00Z,6:00 PM CT,pre,False,True,2633,Tennessee,152,NC State,72.36,70.8,1.56,-1.56,142.34,55.3,44.7,-4.5,146.5,-115.0,-105.0,-110,-110.0,-218.0,180.0,Draft Kings,PASS,,,,0.0,False,UNDER,146.5,-110.0,4.16,PASS,,,0.0,,,,,,,,,,,False
-401925868,2027,2026-12-06,2026-12-07T00:00Z,6:00 PM CT,pre,False,False,2623,Missouri St,202,Tulsa,68.93,70.65,-1.72,1.72,138.52,44.2,55.8,11.5,141.5,-115.0,-105.0,-109,-111.0,470.0,-650.0,Draft Kings,PASS,,,,0.0,False,PASS,,,0.0,PASS,,,0.0,,,,,,,,,,,False
-401918059,2027,2026-12-06,2026-12-07T01:00Z,7:00 PM CT,pre,False,False,25,California,238,Vanderbilt,69.82,76.39,-6.57,6.57,148.39,28.8,71.2,9.5,150.5,-108.0,-112.0,-116,-104.0,360.0,-470.0,Draft Kings,PASS,,,,0.0,False,PASS,,,0.0,PASS,,,0.0,,,,,,,,,,,False
+401906776,2027,2026-12-06,2026-12-06T17:00Z,11:00 AM CT,pre,False,False,57,Florida,261,Vermont,81.56,59.04,22.52,-22.52,143.51,97.3,2.7,-31.5,140.5,-111.0,-109.0,-111,-108.0,,,DraftKings,PASS,,,,0.0,False,PASS,,,0.0,PASS,,,0.0,,"Vermont: Darrel Yepdo (Recent DNP, -1.7p)",,,,,,,,,False
+401921822,2027,2026-12-06,2026-12-06T17:00Z,11:00 AM CT,pre,False,False,2579,South Carolina,2630,UT Martin,73.67,64.59,9.08,-9.08,138.23,78.1,21.9,-13.5,136.5,-113.0,-107.0,-115,-105.0,-1200.0,750.0,DraftKings,AWAY,UT Martin,13.5,-107.0,4.42,True,PASS,,,0.0,PASS,,,0.0,,,,,,,,,,,False
+401921881,2027,2026-12-06,2026-12-06T17:00Z,11:00 AM CT,pre,False,False,194,Ohio State,120,Maryland,82.9,73.76,9.14,-9.14,156.72,78.3,21.7,-7.5,154.5,-107.0,-113.0,-107,-113.0,-325.0,260.0,DraftKings,PASS,,,,0.0,False,PASS,,,0.0,PASS,,,0.0,,,,,,,,,,,False
+401909732,2027,2026-12-06,2026-12-06T18:00Z,12:00 PM CT,pre,False,True,113,UMass,154,Wake Forest,68.25,74.31,-6.06,6.06,144.33,30.2,69.8,10.5,146.5,-112.0,-108.0,-105,-115.0,490.0,-675.0,DraftKings,HOME,UMass,10.5,-112.0,4.44,True,PASS,,,0.0,PASS,,,0.0,,,,,,,,,,,False
+401912217,2027,2026-12-06,2026-12-06T18:00Z,12:00 PM CT,pre,False,False,2116,UCF,44,American,84.06,72.31,11.75,-11.75,156.53,84.3,15.7,-14.5,151.5,-111.0,-109.0,-115,-105.0,-1450.0,850.0,DraftKings,PASS,,,,0.0,False,OVER,151.5,-115.0,5.03,PASS,,,0.0,,,,,,,,,,,False
+401918078,2027,2026-12-06,2026-12-06T18:00Z,12:00 PM CT,pre,False,False,228,Clemson,2330,Le Moyne,79.71,65.11,14.6,-14.6,145.07,89.4,10.6,-26.5,145.5,-106.0,-114.0,-110,-109.0,-20000.0,3500.0,DraftKings,PASS,,,,0.0,False,PASS,,,0.0,PASS,,,0.0,,,,,,,,,,,False
+401920282,2027,2026-12-06,2026-12-06T18:00Z,12:00 PM CT,pre,False,False,2099,Canisius,116,Mount St Marys,71.52,72.56,-1.04,1.04,141.12,46.5,53.5,4.5,141.5,-108.0,-112.0,-110,-110.0,170.0,-205.0,DraftKings,HOME,Canisius,4.5,-108.0,3.46,True,PASS,,,0.0,PASS,,,0.0,,,,,,,,,,,False
+401920749,2027,2026-12-06,2026-12-06T18:00Z,12:00 PM CT,pre,False,False,111,Northeastern,163,Princeton,73.53,75.97,-2.44,2.44,149.32,41.7,58.3,1.5,149.5,-127.0,105.0,-106,-114.0,-105.0,-115.0,DraftKings,PASS,,,,0.0,False,PASS,,,0.0,PASS,,,0.0,,,,,,,,,,,False
+401921194,2027,2026-12-06,2026-12-06T18:00Z,12:00 PM CT,pre,False,False,314,Iona,2368,Marist,67.35,60.52,6.83,-6.83,130.22,72.1,27.9,-5.5,124.5,-103.0,-117.0,-111,-109.0,-218.0,180.0,DraftKings,PASS,,,,0.0,False,OVER,124.5,-111.0,5.72,PASS,,,0.0,,,,,,,,,,,False
+401923396,2027,2026-12-06,2026-12-06T18:00Z,12:00 PM CT,pre,False,False,282,Indiana St,88,S Indiana,76.49,67.16,9.33,-9.33,142.95,78.8,21.2,-10.5,143.5,-114.0,-106.0,-111,-109.0,-650.0,470.0,DraftKings,PASS,,,,0.0,False,PASS,,,0.0,PASS,,,0.0,,"S Indiana: Donovan Hunter (Recent DNP, -1.6p)",,,,,,,,,False
+401924766,2027,2026-12-06,2026-12-06T18:00Z,12:00 PM CT,pre,False,False,2771,Merrimack,2217,Fairfield,67.18,63.24,3.94,-3.94,131.09,63.2,36.8,-7.5,128.5,-106.0,-114.0,-116,-104.0,-285.0,230.0,DraftKings,AWAY,Fairfield,7.5,-114.0,3.56,True,PASS,,,0.0,PASS,,,0.0,,,,,,,,,,,False
+401911257,2027,2026-12-06,2026-12-06T19:00Z,1:00 PM CT,pre,False,False,139,Saint Louis,2546,SE Missouri,93.05,72.61,20.44,-20.44,162.19,96.0,4.0,-22.5,161.5,-111.0,-108.0,-106,-114.0,-6500.0,2000.0,DraftKings,PASS,,,,0.0,False,PASS,,,0.0,PASS,,,0.0,,,,,,,,,,,False
+401911340,2027,2026-12-06,2026-12-06T19:00Z,1:00 PM CT,pre,False,False,2005,Air Force,2426,Navy,82.66,72.56,10.1,-10.1,154.77,80.6,19.4,-8.5,150.5,-109.0,-111.0,-105,-115.0,-355.0,280.0,DraftKings,PASS,,,,0.0,False,OVER,150.5,-105.0,4.27,PASS,,,0.0,,,,,,,,,,,False
+401919009,2027,2026-12-06,2026-12-06T19:00Z,1:00 PM CT,pre,False,False,2655,Tulane,309,Louisiana,72.64,64.3,8.34,-8.34,135.86,76.2,23.8,-4.5,134.5,-111.0,-109.0,-111,-109.0,-205.0,170.0,DraftKings,HOME,Tulane,-4.5,-111.0,3.84,True,PASS,,,0.0,PASS,,,0.0,,,,,,,,,,,False
+401924846,2027,2026-12-06,2026-12-06T19:00Z,1:00 PM CT,pre,False,False,315,Niagara,2520,Rider,74.95,71.87,3.08,-3.08,146.69,60.4,39.6,-5.5,140.5,-111.0,-109.0,-105,-115.0,-250.0,205.0,DraftKings,PASS,,,,0.0,False,OVER,140.5,-105.0,6.19,PASS,,,0.0,,,,,,,,,,,False
+401924860,2027,2026-12-06,2026-12-06T19:00Z,1:00 PM CT,pre,False,False,2514,Quinnipiac,2561,Siena,79.12,84.47,-5.35,5.35,163.79,32.3,67.7,4.5,165.5,-105.0,-115.0,-110,-110.0,180.0,-218.0,DraftKings,PASS,,,,0.0,False,PASS,,,0.0,PASS,,,0.0,,,,,,,,,,,False
+401924878,2027,2026-12-06,2026-12-06T19:00Z,1:00 PM CT,pre,False,False,2612,Saint Peter's,2529,Sacred Heart,67.93,68.01,-0.08,0.08,138.63,49.7,50.3,-1.5,135.5,107.0,-130.0,-108,-112.0,-112.0,-108.0,DraftKings,PASS,,,,0.0,False,PASS,,,0.0,PASS,,,0.0,,,,,,,,,,,False
+401925776,2027,2026-12-06,2026-12-06T19:00Z,1:00 PM CT,pre,False,False,232,Charleston,2166,Davidson,72.47,75.42,-2.95,2.95,147.36,40.0,60.0,1.5,148.5,-111.0,-109.0,-114,-106.0,-102.0,-118.0,DraftKings,PASS,,,,0.0,False,PASS,,,0.0,PASS,,,0.0,,,,,,,,,,,False
+401925823,2027,2026-12-06,2026-12-06T19:00Z,1:00 PM CT,pre,False,False,2429,Charlotte,2453,North Alabama,82.58,67.52,15.06,-15.06,151.6,90.1,9.9,-15.5,146.5,-118.0,-102.0,-109,-111.0,-1800.0,1000.0,DraftKings,PASS,,,,0.0,False,OVER,146.5,-109.0,5.1,PASS,,,0.0,,,,,,,,,,,False
+401902284,2027,2026-12-06,2026-12-06T20:00Z,2:00 PM CT,pre,False,False,153,North Carolina,2086,Butler,80.45,75.79,4.66,-4.66,158.36,65.5,34.5,-6.5,156.5,-108.0,-112.0,-110,-110.0,-285.0,230.0,DraftKings,PASS,,,,0.0,False,PASS,,,0.0,PASS,,,0.0,,,,,,,,,,,False
+401929382,2027,2026-12-06,2026-12-06T20:00Z,2:00 PM CT,pre,False,False,2032,Arkansas St,2031,Little Rock,91.17,77.28,13.89,-13.89,173.36,88.3,11.7,-10.5,170.5,-110.0,-110.0,-108,-112.0,-625.0,455.0,DraftKings,HOME,Arkansas St,-10.5,-110.0,3.39,True,PASS,,,0.0,PASS,,,0.0,,,,,,,,,,,False
+401911315,2027,2026-12-06,2026-12-06T20:30Z,2:30 PM CT,pre,False,True,2115,C Connecticut,225,Brown,64.17,68.02,-3.85,3.85,131.11,37.1,62.9,4.5,131.5,-112.0,-108.0,-104,-116.0,160.0,-192.0,DraftKings,PASS,,,,0.0,False,PASS,,,0.0,PASS,,,0.0,,,,,,,,,,,False
+401917561,2027,2026-12-06,2026-12-06T21:00Z,3:00 PM CT,pre,False,False,24,Stanford,279,Pacific,71.05,63.88,7.17,-7.17,136.08,73.0,27.0,-11.5,134.5,-104.0,-116.0,-110,-110.0,-650.0,470.0,DraftKings,AWAY,Pacific,11.5,-116.0,4.33,True,PASS,,,0.0,PASS,,,0.0,,,,,,,,,,,False
+401920311,2027,2026-12-06,2026-12-06T21:00Z,3:00 PM CT,pre,False,True,59,Georgia Tech,93,Murray St,75.4,89.83,-14.43,14.43,167.17,10.8,89.2,9.5,169.5,-106.0,-114.0,-106,-114.0,350.0,-455.0,DraftKings,AWAY,Murray St,-9.5,-114.0,4.93,True,PASS,,,0.0,PASS,,,0.0,,,,,,,,,,,False
+401920800,2027,2026-12-06,2026-12-06T21:00Z,3:00 PM CT,pre,False,False,2,Auburn,2198,E Kentucky,85.2,62.01,23.19,-23.19,148.65,97.6,2.4,-30.5,152.5,-110.0,-110.0,-110,-110.0,-50000.0,4000.0,DraftKings,PASS,,,,0.0,False,PASS,,,0.0,PASS,,,0.0,,,,,,,,,,,False
+401920812,2027,2026-12-06,2026-12-06T21:00Z,3:00 PM CT,pre,False,False,245,Texas A&M,2029,AR-Pine Bluff,108.75,63.64,45.11,-45.11,164.63,99.0,1.0,-50.5,169.5,-104.0,-116.0,-107,-113.0,,,DraftKings,PASS,,,,0.0,False,UNDER,169.5,-113.0,4.87,PASS,,,0.0,,,,,,,,,,,False
+401922050,2027,2026-12-06,2026-12-06T21:00Z,3:00 PM CT,pre,False,False,256,James Madison,2344,Longwood,85.55,70.24,15.31,-15.31,158.24,90.5,9.5,-9.5,158.5,-108.0,-111.0,-111,-109.0,-500.0,380.0,DraftKings,HOME,James Madison,-9.5,-108.0,5.81,True,PASS,,,0.0,PASS,,,0.0,,,,,,,,,,,False
+401925833,2027,2026-12-06,2026-12-06T21:00Z,3:00 PM CT,pre,False,False,249,North Texas,2400,Miss Valley St,80.08,61.93,18.15,-18.15,140.98,94.0,6.0,-23.5,142.5,-111.0,-108.0,-108,-111.0,-8000.0,2200.0,DraftKings,PASS,,,,0.0,False,PASS,,,0.0,PASS,,,0.0,,,,,,,,,,,False
+401926785,2027,2026-12-06,2026-12-06T21:00Z,3:00 PM CT,pre,False,False,55,Jax State,2348,Louisiana Tech,69.77,67.65,2.12,-2.12,137.47,57.2,42.8,-2.5,133.5,-103.0,-117.0,-106,-114.0,-135.0,114.0,DraftKings,PASS,,,,0.0,False,PASS,,,0.0,PASS,,,0.0,,,,,,,,,,,False
+401929364,2027,2026-12-06,2026-12-06T21:00Z,3:00 PM CT,pre,False,False,265,Washington St,2449,N Dakota St,80.51,68.1,12.41,-12.41,148.93,85.6,14.4,-10.5,148.5,-112.0,-108.0,-108,-112.0,-625.0,455.0,DraftKings,PASS,,,,0.0,False,PASS,,,0.0,PASS,,,0.0,,,,,,,,,,,False
+401909791,2027,2026-12-06,2026-12-06T22:00Z,4:00 PM CT,pre,False,True,142,Missouri,2305,Kansas,76.04,78.9,-2.86,2.86,152.37,40.3,59.7,5.5,152.5,-102.0,-118.0,-108,-111.0,205.0,-250.0,DraftKings,PASS,,,,0.0,False,PASS,,,0.0,PASS,,,0.0,,"Kansas: Tyran Stokes (Recent DNP, -1.8p)",,,,,,,,,False
+401906855,2027,2026-12-06,2026-12-07T00:00Z,6:00 PM CT,pre,False,True,2633,Tennessee,152,NC State,71.39,70.95,0.44,-0.44,142.95,51.5,48.5,-4.5,146.5,-115.0,-105.0,-110,-110.0,-218.0,180.0,DraftKings,AWAY,NC State,4.5,-105.0,4.06,True,PASS,,,0.0,PASS,,,0.0,,,,,,,,,,,False
+401925868,2027,2026-12-06,2026-12-07T00:00Z,6:00 PM CT,pre,False,False,2623,Missouri St,202,Tulsa,67.71,71.07,-3.36,3.36,138.74,38.7,61.3,11.5,141.5,-115.0,-105.0,-109,-111.0,470.0,-650.0,DraftKings,HOME,Missouri St,11.5,-115.0,8.14,False,PASS,,,0.0,PASS,,,0.0,,,,,,,,,,,False
+401918059,2027,2026-12-06,2026-12-07T01:00Z,7:00 PM CT,pre,False,False,25,California,238,Vanderbilt,70.33,77.57,-7.24,7.24,147.53,26.8,73.2,9.5,150.5,-108.0,-112.0,-116,-104.0,360.0,-470.0,DraftKings,PASS,,,,0.0,False,PASS,,,0.0,PASS,,,0.0,,"California: Nojus Indrusaitis (Recent DNP, -1.8p)",,,,,,,,,False
 ```
 
 ## 3. Complete Python Source Code
@@ -242,9 +242,10 @@ game_id,season,game_date,tipoff_utc,tipoff_ct,game_state,completed,is_neutral,ho
 from pathlib import Path
 
 # ==============================================================================
-# 1. VERSION & REPOSITORY PATHS
+# 1. VERSION, P&L LEDGER & REPOSITORY PATHS
 # ==============================================================================
-MODEL_VERSION = "3.0-quant"
+MODEL_VERSION = "3.1-roster"
+LIVE_PNL_START_DATE = "2026-12-06"  # Reset live P&L cleanly for v3.x while preserving CSV history
 
 BASE_DIR = Path(__file__).resolve().parent
 DATA_DIR = BASE_DIR / "data"
@@ -301,7 +302,10 @@ REQUEST_TIMEOUT = 15
 MAX_RETRIES = 4
 BACKOFF_FACTOR = 0.6
 MAX_WORKERS = 16
-USER_AGENT = "Mozilla/5.0 (compatible; CBBQuantPipeline/3.0)"
+USER_AGENT = (
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+    "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+)
 
 
 # ==============================================================================
@@ -333,16 +337,16 @@ MIN_VALID_FGA = 25
 
 
 # ==============================================================================
-# 7. FEATURE ENGINEERING, ITERATIVE SOS & SHRINKAGE
+# 7. FEATURE ENGINEERING, ITERATIVE SOS & ENSEMBLE WEIGHTS
 # ==============================================================================
 DEFAULT_LEAGUE_ORTG = 104.5
 DEFAULT_LEAGUE_PACE = 68.5
 PRIOR_GAMES_WEIGHT = 1.8
-PRIOR_SEASON_CARRYOVER_DECAY = 0.25  # Realistic NIL / transfer-portal continuity
+PRIOR_SEASON_CARRYOVER_DECAY = 0.25
 SOS_ITERATIONS = 10
 SOS_HCA_HALF_ORTG = 2.30
 PACE_TEMPO_ADJ_COEF = 0.75
-BLOWOUT_CAP_MARGIN = 22.0  # Soft-caps garbage-time padding inside SOS efficiency
+BLOWOUT_CAP_MARGIN = 32.0  # Preserves 25-32 pt blowouts while damping >32 pt garbage time
 
 ROLLING_WINDOW_10 = 10
 ROLLING_WINDOW_5 = 5
@@ -351,10 +355,14 @@ ROLLING_WINDOW_5 = 5
 SPREAD_SEASON_WEIGHT = 0.60
 SPREAD_RECENT10_WEIGHT = 0.40
 
-# Dedicated Totals Horizon: 45% Season + 35% 10G + 20% 5G (prevents noisy mean-reversion bias)
+# Dedicated Totals Horizon: 45% Season + 35% 10G + 20% 5G
 TOTAL_SEASON_WEIGHT = 0.45
 TOTAL_RECENT10_WEIGHT = 0.35
 TOTAL_RECENT5_WEIGHT = 0.20
+
+# Ridge vs HGBR Ensemble Weights (Spreads rely heavily on linear Ridge extrapolation)
+SPREAD_RIDGE_WEIGHT = 0.85
+TOTAL_RIDGE_WEIGHT = 0.55
 
 # Symmetric shrinkage only on truly extreme blowouts (> 26.0 pts)
 SPREAD_SHRINKAGE_THRESHOLD = 26.0
@@ -370,7 +378,6 @@ RECENCY_HALF_LIFE_DAYS = 450.0
 MIN_AMERICAN_ODDS_ABS = 100
 DEFAULT_JUICE = -110
 
-# Spread Guards: eliminates >18pt buy-game lotteries & >8.5pt missing-injury traps
 SPREAD_EDGE_THRESHOLD = 3.2
 SPREAD_MAX_SANE_EDGE = 8.5
 MAX_ACTIVE_BOOK_SPREAD = 18.0
@@ -379,30 +386,31 @@ SWEET_SPOT_EDGE_MIN = 3.2
 SWEET_SPOT_EDGE_MAX = 6.5
 SWEET_SPOT_MAX_BOOK_SPREAD = 14.0
 
-# Dedicated Totals Guards
 TOTAL_EDGE_THRESHOLD = 4.0
 TOTAL_MAX_SANE_EDGE = 12.0
 
-# +EV Moneyline Guards (Market-blended probability + de-correlated spread overlap)
 ML_MODEL_BLEND_WEIGHT = 0.55
 ML_MARKET_BLEND_WEIGHT = 0.45
 ML_EDGE_THRESHOLD = 0.045
 ML_MIN_WIN_PROB = 0.50
 ML_MAX_CHALK_ODDS = -165
-ML_DECORR_DOG_MIN_ODDS = 115  # Only pair ML with Spread bet if dog >= +115
+ML_DECORR_DOG_MIN_ODDS = 115
 
 DEFAULT_SPREAD_SIGMA = 10.8
 DEFAULT_TOTAL_SIGMA = 13.0
 
-# Injuries: ignore chronic Ghost Players (0 mins in last 14 days) & Questionable
+# Injuries: ESPN global + per-team /roster + Recent-Game Rotation DNP Detector
 INJURY_ACTIVE_LOOKBACK_DAYS = 14
 INJURY_ALLOWED_STATUSES = ("Out", "Doubtful")
 INJURY_MAX_GAME_IMPACT_PTS = 3.5
+RECENT_DNP_LOOKBACK_DAYS = 7
+RECENT_DNP_MIN_MPG = 18.0
+RECENT_DNP_MIN_PPG = 6.0
 ```
 
 ### File: `data_fetcher.py`
 ```python
-"""ESPN NCAA Division I Men's Basketball data ingestion & live odds extraction."""
+"""ESPN NCAA Division I Men's Basketball data ingestion, rosters & live odds."""
 
 from __future__ import annotations
 
@@ -1387,7 +1395,7 @@ def sync_historical_games(
 
 
 # ==============================================================================
-# 6. LIVE SLATE, PICKCENTER FALLBACK & INJURIES
+# 6. LIVE SLATE, PICKCENTER FALLBACK & MULTI-SOURCE INJURIES / DNPs
 # ==============================================================================
 def _needs_summary_enrichment(game: dict[str, Any]) -> bool:
     """Determine if a slate game needs summary?event= call for odds/injuries."""
@@ -1428,6 +1436,56 @@ def _extract_injuries_from_summary(
                         "status": status,
                     }
                 )
+    return entries
+
+
+def _fetch_team_roster_injuries(
+    session: requests.Session,
+    team_ids: set[str],
+) -> list[dict[str, str]]:
+    """Poll ESPN per-team /teams/{id}/roster in parallel for athlete injury tags."""
+    if not team_ids:
+        return []
+
+    entries: list[dict[str, str]] = []
+
+    def _pull_roster(tid: str) -> list[dict[str, str]]:
+        url = f"{config.ESPN_TEAMS_URL}/{tid}/roster"
+        payload = fetch_json(session, url)
+        if not payload:
+            return []
+        raw_athletes = payload.get("athletes") or []
+        players: list[dict[str, Any]] = []
+        for item in raw_athletes:
+            if isinstance(item, dict) and isinstance(item.get("items"), list):
+                players.extend([p for p in item["items"] if isinstance(p, dict)])
+            elif isinstance(item, dict):
+                players.append(item)
+
+        found: list[dict[str, str]] = []
+        for p in players:
+            aid = str(p.get("id") or "").strip()
+            aname = str(p.get("displayName") or p.get("shortName") or "").strip()
+            for inj in p.get("injuries") or []:
+                status = str(inj.get("status") or "").strip()
+                if aid and status:
+                    found.append(
+                        {
+                            "team_id": tid,
+                            "athlete_id": aid,
+                            "athlete_name": aname,
+                            "status": status,
+                        }
+                    )
+        return found
+
+    with ThreadPoolExecutor(max_workers=config.MAX_WORKERS) as pool:
+        futures = [pool.submit(_pull_roster, tid) for tid in sorted(team_ids)]
+        for fut in as_completed(futures):
+            try:
+                entries.extend(fut.result())
+            except Exception:
+                pass
     return entries
 
 
@@ -1506,14 +1564,86 @@ def _normalize_injury_status(raw_status: str) -> str:
     return s
 
 
+def _detect_recent_rotation_dnps(
+    recent_df: pd.DataFrame,
+    slate_team_ids: set[str],
+    today_et: date,
+) -> pd.DataFrame:
+    """
+    Detect key rotation players (>=18 MPG, >=6 PPG over prior 14d) who sat out
+    (0 mins) in their team's most recent completed game within the last 7 days.
+    """
+    if recent_df.empty or not slate_team_ids:
+        return pd.DataFrame()
+
+    dnp_cutoff = (today_et - timedelta(days=config.RECENT_DNP_LOOKBACK_DAYS)).isoformat()
+    sub = recent_df[recent_df["team_id"].isin(slate_team_ids)].copy()
+    if sub.empty:
+        return pd.DataFrame()
+
+    dnp_rows: list[dict[str, Any]] = []
+    for tid, tgrp in sub.groupby("team_id"):
+        games_sorted = (
+            tgrp[["game_id", "game_date"]]
+            .drop_duplicates()
+            .sort_values(["game_date", "game_id"])
+        )
+        if len(games_sorted) < 3:
+            continue
+        last_gid = str(games_sorted["game_id"].iloc[-1])
+        last_gdate = str(games_sorted["game_date"].iloc[-1])
+        if last_gdate < dnp_cutoff:
+            continue
+
+        last_active_ids = set(tgrp[tgrp["game_id"].astype(str) == last_gid]["athlete_id"].astype(str))
+        prior_rows = tgrp[tgrp["game_id"].astype(str) != last_gid]
+        if prior_rows.empty:
+            continue
+
+        p_agg = prior_rows.groupby("athlete_id", as_index=False).agg(
+            athlete_name=("athlete_name", "last"),
+            games_prior=("game_id", "nunique"),
+            avg_min=("minutes", "mean"),
+            avg_pts=("pts", "mean"),
+        )
+        missing = p_agg[
+            (~p_agg["athlete_id"].astype(str).isin(last_active_ids))
+            & (p_agg["games_prior"] >= 2)
+            & (p_agg["avg_min"] >= config.RECENT_DNP_MIN_MPG)
+            & (p_agg["avg_pts"] >= config.RECENT_DNP_MIN_PPG)
+        ]
+        for r in missing.to_dict(orient="records"):
+            mpg = float(r["avg_min"])
+            ppg = float(r["avg_pts"])
+            imp = round((ppg * 0.14 + mpg * 0.03) * 0.70, 2)
+            dnp_rows.append(
+                {
+                    "team_id": str(tid),
+                    "athlete_id": str(r["athlete_id"]),
+                    "athlete_name": str(r["athlete_name"]),
+                    "status": "Recent DNP",
+                    "status_clean": "Recent DNP",
+                    "games_14d": int(r["games_prior"]),
+                    "total_min_14d": round(mpg * int(r["games_prior"]), 1),
+                    "total_pts_14d": round(ppg * int(r["games_prior"]), 1),
+                    "team_games_14d": int(len(games_sorted)),
+                    "is_ghost": False,
+                    "mpg_14d": round(mpg, 1),
+                    "ppg_14d": round(ppg, 1),
+                    "impact_pts": imp,
+                }
+            )
+
+    return pd.DataFrame(dnp_rows) if dnp_rows else pd.DataFrame()
+
+
 def fetch_injuries(
     slate_team_ids: set[str] | None = None,
     summary_injuries: list[dict[str, str]] | None = None,
 ) -> pd.DataFrame:
     """
-    Combine ESPN CBB injury reports with Ghost Player filtering:
-    - Never parses comment text on 'Questionable' players.
-    - Ignores players with 0 minutes in the last 14 days (already baked into team form).
+    Combine ESPN global /injuries, game summary injuries, per-team /roster
+    injury tags, and Recent-Game Rotation DNP detection with Ghost Player filtering.
     """
     session = build_espn_session()
     combined_entries: list[dict[str, str]] = list(summary_injuries or [])
@@ -1544,76 +1674,84 @@ def fetch_injuries(
                                 "status": status,
                             }
                         )
+
+        if slate_team_ids:
+            roster_inj = _fetch_team_roster_injuries(session, slate_team_ids)
+            combined_entries.extend(roster_inj)
     finally:
         session.close()
 
-    logger.info("ESPN returned %d raw CBB injury entries.", len(combined_entries))
-    if not combined_entries:
-        return pd.DataFrame()
+    logger.info("ESPN returned %d raw CBB injury entries (global + summary + rosters).", len(combined_entries))
 
-    inj_df = pd.DataFrame(combined_entries).drop_duplicates(
-        subset=["team_id", "athlete_id"]
-    )
-    if slate_team_ids:
-        inj_df = inj_df[inj_df["team_id"].isin(slate_team_ids)]
-
-    if inj_df.empty:
-        return inj_df
-
-    # Only keep Out / Doubtful; strictly never parse Questionable comment text
-    inj_df["status_clean"] = inj_df["status"].map(_normalize_injury_status)
-    inj_df = inj_df[inj_df["status_clean"].isin(config.INJURY_ALLOWED_STATUSES)].copy()
-    if inj_df.empty:
-        return inj_df
-
+    today_et = get_eastern_today()
     if RECENT_PLAYER_MINUTES_FILE.exists():
         mins_df = pd.read_parquet(RECENT_PLAYER_MINUTES_FILE)
-        cutoff = (
-            get_eastern_today() - timedelta(days=config.INJURY_ACTIVE_LOOKBACK_DAYS)
-        ).isoformat()
+        cutoff = (today_et - timedelta(days=config.INJURY_ACTIVE_LOOKBACK_DAYS)).isoformat()
         recent = mins_df[mins_df["game_date"] >= cutoff].copy()
     else:
         recent = pd.DataFrame()
 
-    if not recent.empty:
-        team_games_14d = recent.groupby("team_id")["game_id"].nunique().to_dict()
-        player_agg = (
-            recent.groupby(["team_id", "athlete_id"], as_index=False)
-            .agg(
-                games_14d=("game_id", "nunique"),
-                total_min_14d=("minutes", "sum"),
-                total_pts_14d=("pts", "sum"),
+    inj_df = pd.DataFrame()
+    if combined_entries:
+        raw_df = pd.DataFrame(combined_entries).drop_duplicates(subset=["team_id", "athlete_id"])
+        if slate_team_ids:
+            raw_df = raw_df[raw_df["team_id"].isin(slate_team_ids)]
+        if not raw_df.empty:
+            raw_df["status_clean"] = raw_df["status"].map(_normalize_injury_status)
+            raw_df = raw_df[raw_df["status_clean"].isin(config.INJURY_ALLOWED_STATUSES)].copy()
+        if not raw_df.empty:
+            if not recent.empty:
+                team_games_14d = recent.groupby("team_id")["game_id"].nunique().to_dict()
+                player_agg = (
+                    recent.groupby(["team_id", "athlete_id"], as_index=False)
+                    .agg(
+                        games_14d=("game_id", "nunique"),
+                        total_min_14d=("minutes", "sum"),
+                        total_pts_14d=("pts", "sum"),
+                    )
+                )
+                raw_df = raw_df.merge(player_agg, on=["team_id", "athlete_id"], how="left")
+                raw_df["games_14d"] = raw_df["games_14d"].fillna(0).astype(int)
+                raw_df["total_min_14d"] = raw_df["total_min_14d"].fillna(0.0)
+                raw_df["total_pts_14d"] = raw_df["total_pts_14d"].fillna(0.0)
+                raw_df["team_games_14d"] = raw_df["team_id"].map(team_games_14d).fillna(0).astype(int)
+
+                raw_df["is_ghost"] = (raw_df["total_min_14d"] <= 0.0) & (raw_df["team_games_14d"] > 0)
+                raw_df["mpg_14d"] = raw_df.apply(
+                    lambda r: (r["total_min_14d"] / r["games_14d"]) if r["games_14d"] > 0 else 0.0,
+                    axis=1,
+                )
+                raw_df["ppg_14d"] = raw_df.apply(
+                    lambda r: (r["total_pts_14d"] / r["games_14d"]) if r["games_14d"] > 0 else 0.0,
+                    axis=1,
+                )
+            else:
+                raw_df["games_14d"] = 0
+                raw_df["total_min_14d"] = 0.0
+                raw_df["total_pts_14d"] = 0.0
+                raw_df["team_games_14d"] = 0
+                raw_df["is_ghost"] = False
+                raw_df["mpg_14d"] = 0.0
+                raw_df["ppg_14d"] = 0.0
+
+            status_mult = raw_df["status_clean"].map({"Out": 1.0, "Doubtful": 0.65}).fillna(0.0)
+            raw_impact = (raw_df["ppg_14d"] * 0.16 + raw_df["mpg_14d"] * 0.04) * status_mult
+            raw_df["impact_pts"] = raw_impact.where(~raw_df["is_ghost"], 0.0).round(2)
+            inj_df = raw_df
+
+    # Add Recent-Game Rotation DNP alerts not already captured by ESPN injury tags
+    if slate_team_ids and not recent.empty:
+        dnp_df = _detect_recent_rotation_dnps(recent, slate_team_ids, today_et)
+        if not dnp_df.empty:
+            logger.info("Detected %d recent-game rotation DNP absences from box scores.", len(dnp_df))
+            inj_df = (
+                pd.concat([inj_df, dnp_df], ignore_index=True)
+                if not inj_df.empty
+                else dnp_df
             )
-        )
-        inj_df = inj_df.merge(player_agg, on=["team_id", "athlete_id"], how="left")
-        inj_df["games_14d"] = inj_df["games_14d"].fillna(0).astype(int)
-        inj_df["total_min_14d"] = inj_df["total_min_14d"].fillna(0.0)
-        inj_df["total_pts_14d"] = inj_df["total_pts_14d"].fillna(0.0)
-        inj_df["team_games_14d"] = inj_df["team_id"].map(team_games_14d).fillna(0).astype(int)
+            inj_df = inj_df.drop_duplicates(subset=["team_id", "athlete_id"], keep="first")
 
-        inj_df["is_ghost"] = (inj_df["total_min_14d"] <= 0.0) & (inj_df["team_games_14d"] > 0)
-        inj_df["mpg_14d"] = inj_df.apply(
-            lambda r: (r["total_min_14d"] / r["games_14d"]) if r["games_14d"] > 0 else 0.0,
-            axis=1,
-        )
-        inj_df["ppg_14d"] = inj_df.apply(
-            lambda r: (r["total_pts_14d"] / r["games_14d"]) if r["games_14d"] > 0 else 0.0,
-            axis=1,
-        )
-    else:
-        inj_df["games_14d"] = 0
-        inj_df["total_min_14d"] = 0.0
-        inj_df["total_pts_14d"] = 0.0
-        inj_df["team_games_14d"] = 0
-        inj_df["is_ghost"] = False
-        inj_df["mpg_14d"] = 0.0
-        inj_df["ppg_14d"] = 0.0
-
-    status_mult = inj_df["status_clean"].map({"Out": 1.0, "Doubtful": 0.65}).fillna(0.0)
-    raw_impact = (inj_df["ppg_14d"] * 0.16 + inj_df["mpg_14d"] * 0.04) * status_mult
-    inj_df["impact_pts"] = raw_impact.where(~inj_df["is_ghost"], 0.0).round(2)
-
-    return inj_df.reset_index(drop=True)
+    return inj_df.reset_index(drop=True) if not inj_df.empty else pd.DataFrame()
 ```
 
 ### File: `features.py`
@@ -2487,11 +2625,11 @@ _RIDGE_ALPHAS = np.logspace(-1.0, 4.0, 35)
 
 class QuantBlendModel:
     """
-    Stacked 55% StandardScaler+RidgeCV / 45% HistGradientBoostingRegressor ensemble
-    supporting recency sample weights cleanly without Pipeline metadata routing traps.
+    Stacked StandardScaler+RidgeCV / HistGradientBoostingRegressor ensemble
+    supporting recency sample weights cleanly.
     """
 
-    def __init__(self, ridge_weight: float = 0.55) -> None:
+    def __init__(self, ridge_weight: float = 0.85) -> None:
         self.ridge_weight = float(ridge_weight)
         self.scaler = StandardScaler()
         self.ridge = RidgeCV(alphas=_RIDGE_ALPHAS)
@@ -2564,9 +2702,8 @@ def _compute_recency_weights(dates: pd.Series) -> np.ndarray:
 
 def train_and_evaluate_models(hist_df: pd.DataFrame) -> dict[str, Any]:
     """
-    Train Spread (Home/Away) and Dedicated Totals ensembles on real ESPN D-I history.
-    Evaluates strictly out-of-sample via chronological time-ordered split before
-    refitting production models on all completed games.
+    Train Spread (85% Ridge / 15% HGBR) and Dedicated Totals (55% Ridge / 45% HGBR)
+    ensembles on real ESPN D-I history with chronological walk-forward validation.
     """
     config.ensure_directories()
     matchups = build_historical_matchup_frame(hist_df)
@@ -2590,19 +2727,21 @@ def train_and_evaluate_models(hist_df: pd.DataFrame) -> dict[str, Any]:
     if len(train_df) < 100:
         raise ValueError(f"Insufficient completed training games ({len(train_df)} rows).")
 
-    # Chronological 75% / 25% walk-forward validation split (zero future leakage)
+    sp_w = float(getattr(config, "SPREAD_RIDGE_WEIGHT", 0.85))
+    tot_w = float(getattr(config, "TOTAL_RIDGE_WEIGHT", 0.55))
+
     split_idx = int(len(train_df) * 0.75)
     cv_train = train_df.iloc[:split_idx]
     cv_val = train_df.iloc[split_idx:]
     cv_weights = _compute_recency_weights(cv_train["game_date"])
 
-    cv_home = QuantBlendModel().fit(
+    cv_home = QuantBlendModel(ridge_weight=sp_w).fit(
         cv_train[SPREAD_FEATURE_COLS], cv_train["target_home_pts"], sample_weight=cv_weights
     )
-    cv_away = QuantBlendModel().fit(
+    cv_away = QuantBlendModel(ridge_weight=sp_w).fit(
         cv_train[SPREAD_FEATURE_COLS], cv_train["target_away_pts"], sample_weight=cv_weights
     )
-    cv_total = QuantBlendModel().fit(
+    cv_total = QuantBlendModel(ridge_weight=tot_w).fit(
         cv_train[TOTAL_FEATURE_COLS], cv_train["target_total_pts"], sample_weight=cv_weights
     )
 
@@ -2632,15 +2771,14 @@ def train_and_evaluate_models(hist_df: pd.DataFrame) -> dict[str, Any]:
         np.mean((val_proj_margin[non_tie] > 0.0) == (actual_margin[non_tie] > 0.0))
     ) if non_tie.any() else 0.0
 
-    # Production refit on 100% of completed historical games with recency weighting
     full_weights = _compute_recency_weights(train_df["game_date"])
-    model_home = QuantBlendModel().fit(
+    model_home = QuantBlendModel(ridge_weight=sp_w).fit(
         train_df[SPREAD_FEATURE_COLS], train_df["target_home_pts"], sample_weight=full_weights
     )
-    model_away = QuantBlendModel().fit(
+    model_away = QuantBlendModel(ridge_weight=sp_w).fit(
         train_df[SPREAD_FEATURE_COLS], train_df["target_away_pts"], sample_weight=full_weights
     )
-    model_total = QuantBlendModel().fit(
+    model_total = QuantBlendModel(ridge_weight=tot_w).fit(
         train_df[TOTAL_FEATURE_COLS], train_df["target_total_pts"], sample_weight=full_weights
     )
 
@@ -3383,8 +3521,7 @@ def _grade_single_row(row: dict[str, Any], actual_h: float, actual_a: float) -> 
 def grade_historical_projections(hist_df: pd.DataFrame) -> pd.DataFrame:
     """
     Grade any completed games in historical_projections.csv using authoritative
-    ESPN D-I results keyed by game_id and numeric team IDs. Also backfills
-    any missing payout units on graded rows using -110 fallback.
+    ESPN D-I results keyed by game_id and numeric team IDs.
     """
     log_df = load_projections_log()
     if log_df.empty or hist_df.empty:
@@ -3404,7 +3541,6 @@ def grade_historical_projections(hist_df: pd.DataFrame) -> pd.DataFrame:
         hist_match = hist_lookup.get(gid)
 
         if hist_match is not None:
-            # Verify numeric team ID alignment
             if (
                 str(hist_match["home_team_id"]) == str(row["home_team_id"])
                 and str(hist_match["away_team_id"]) == str(row["away_team_id"])
@@ -3435,7 +3571,6 @@ def upsert_todays_projections(pred_df: pd.DataFrame, hist_df: pd.DataFrame) -> p
     Upsert today's predictions into historical_projections.csv:
     - Morning 'pre' rows are overwritten by afternoon pre-tip updates.
     - Once a game is 'in' or 'post', its pre-game lines & picks remain frozen.
-    - Immediately grades any completed games from today's slate.
     """
     log_df = load_projections_log()
     if pred_df.empty:
@@ -3452,7 +3587,6 @@ def upsert_todays_projections(pred_df: pd.DataFrame, hist_df: pd.DataFrame) -> p
         cur_state = str(row.get("game_state", "pre")).lower()
 
         if prev is not None and str(prev.get("game_state", "pre")).lower() != "pre":
-            # Keep pre-game picks/lines frozen, update live status/scores only
             prev["game_state"] = cur_state
             prev["completed"] = bool(row.get("completed", False))
             if row.get("home_pts") is not None and not pd.isna(row.get("home_pts")):
@@ -3518,11 +3652,17 @@ def _summarize_bucket(df: pd.DataFrame, res_col: str, unit_col: str) -> dict[str
 
 
 def compute_live_performance_summary(log_df: pd.DataFrame) -> dict[str, Any]:
-    """Aggregate live forward P&L and MAE metrics across all graded games."""
+    """
+    Aggregate live forward P&L and MAE metrics starting from LIVE_PNL_START_DATE.
+    """
+    start_date = str(getattr(config, "LIVE_PNL_START_DATE", "") or "")
     if log_df.empty:
         graded = pd.DataFrame(columns=LOG_COLUMNS)
     else:
-        graded = log_df[log_df["graded"] == True].copy()  # noqa: E712
+        mask = log_df["graded"] == True  # noqa: E712
+        if start_date:
+            mask = mask & (log_df["game_date"].astype(str) >= start_date)
+        graded = log_df[mask].copy()
 
     sweet_df = graded[graded["is_sweet_spot"] == True] if not graded.empty else graded  # noqa: E712
 
