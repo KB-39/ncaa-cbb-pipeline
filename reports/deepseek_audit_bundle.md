@@ -1,5 +1,5 @@
 # NCAA D-I CBB Quant Pipeline — Complete Audit Bundle
-Generated: Dec 6, 2026 10:31 AM CST
+Generated: Dec 6, 2026 10:50 AM CST
 
 ## Audit Prompt (Paste or Reference This)
 ```text
@@ -16,31 +16,24 @@ Check every single item below against the actual code, model metadata, and grade
 ## 1. Model Metadata (`models/model_meta.pkl`)
 ```json
 {
-  "model_version": "3.1-roster",
+  "model_version": "3.2-institutional",
   "n_train_games": 11175,
   "n_val_games": 2794,
   "latest_game_date": "2026-12-05",
-  "trained_at_ct": "Dec 6, 2026 10:30 AM CST",
+  "trained_at_ct": "Dec 6, 2026 10:50 AM CST",
   "spread_feature_cols": [
-    "home_anch_ortg",
-    "home_anch_drtg",
-    "away_anch_ortg",
-    "away_anch_drtg",
-    "exp_anch_pace",
-    "home_kenpom_pts",
-    "away_kenpom_pts",
-    "home_anch_efg",
-    "away_anch_efg",
-    "home_anch_tov",
-    "away_anch_tov",
-    "home_anch_oreb",
-    "away_anch_oreb",
+    "kenpom_margin",
+    "maturity_x_kenpom",
+    "anch_ortg_diff",
+    "anch_drtg_diff",
+    "efg_diff",
+    "opp_efg_diff",
+    "tov_diff",
+    "oreb_diff",
+    "ftr_diff",
     "is_home_court",
-    "home_rest_days",
-    "away_rest_days",
-    "home_is_b2b",
-    "away_is_b2b",
-    "sample_maturity"
+    "rest_diff",
+    "b2b_diff"
   ],
   "total_feature_cols": [
     "tot_kenpom_sum",
@@ -60,21 +53,21 @@ Check every single item below against the actual code, model metadata, and grade
     "is_home_court",
     "sample_maturity"
   ],
-  "spread_sigma": 11.6824,
+  "spread_sigma": 11.6878,
   "total_sigma": 16.7935,
   "cv_metrics": {
     "val_start_date": "2026-02-05",
     "val_end_date": "2026-12-05",
-    "home_mae": 8.12,
-    "away_mae": 8.19,
+    "home_mae": 8.75,
+    "away_mae": 8.82,
     "spread_mae": 9.25,
-    "ridge_only_spread_mae": 9.25,
+    "ridge_only_spread_mae": 9.26,
     "total_mae": 13.25,
-    "winner_acc": 0.699
+    "winner_acc": 0.6979
   },
   "ridge_alphas": {
-    "home": 0.19684194472866123,
-    "away": 8.16140079325183,
+    "home": 0.1,
+    "away": 0.19684194472866123,
     "total": 5.817091329374358
   }
 }
@@ -197,40 +190,40 @@ game_id,season,game_date,tipoff_utc,tipoff_ct,game_state,completed,is_neutral,ho
 401909765,2027,2026-12-05,2026-12-06T03:00Z,9:00 PM CT,post,True,False,38,Colorado,36,Colorado St,79.41,73.1,6.31,-6.31,151.27,70.5,29.5,-3.5,150.5,-112.0,-108.0,-110,-110.0,-166.0,140.0,DraftKings,PASS,,,,0.0,False,PASS,,,0.0,HOME,Colorado,-166.0,8.11,70.5,,75.0,60.0,,,,,WIN,0.6024,True
 401917384,2027,2026-12-05,2026-12-06T03:00Z,9:00 PM CT,post,True,False,300,UC Irvine,28,UC San Diego,86.06,73.41,12.65,-12.65,156.79,86.0,14.0,-6.5,154.5,-112.0,-108.0,-110,-110.0,-310.0,250.0,DraftKings,HOME,UC Irvine,-6.5,-112.0,6.15,True,PASS,,,0.0,PASS,,,0.0,,,77.0,57.0,WIN,0.8929,,,,,True
 401926138,2027,2026-12-05,2026-12-06T04:30Z,10:30 PM CT,post,True,True,26,UCLA,2250,Gonzaga,78.47,75.12,3.35,-3.35,148.5,61.3,38.7,-1.5,151.5,-113.0,-107.0,-106,-114.0,-130.0,110.0,DraftKings,PASS,,,,0.0,False,PASS,,,0.0,PASS,,,0.0,,,89.0,81.0,,,,,,,True
-401906776,2027,2026-12-06,2026-12-06T17:00Z,11:00 AM CT,pre,False,False,57,Florida,261,Vermont,81.56,59.04,22.52,-22.52,143.51,97.3,2.7,-31.5,140.5,-111.0,-109.0,-111,-108.0,,,DraftKings,PASS,,,,0.0,False,PASS,,,0.0,PASS,,,0.0,,"Vermont: Darrel Yepdo (Recent DNP, -1.7p)",,,,,,,,,False
-401921822,2027,2026-12-06,2026-12-06T17:00Z,11:00 AM CT,pre,False,False,2579,South Carolina,2630,UT Martin,73.67,64.59,9.08,-9.08,138.23,78.1,21.9,-13.5,136.5,-113.0,-107.0,-115,-105.0,-1200.0,750.0,DraftKings,AWAY,UT Martin,13.5,-107.0,4.42,True,PASS,,,0.0,PASS,,,0.0,,,,,,,,,,,False
-401921881,2027,2026-12-06,2026-12-06T17:00Z,11:00 AM CT,pre,False,False,194,Ohio State,120,Maryland,82.9,73.76,9.14,-9.14,156.72,78.3,21.7,-7.5,154.5,-107.0,-113.0,-107,-113.0,-325.0,260.0,DraftKings,PASS,,,,0.0,False,PASS,,,0.0,PASS,,,0.0,,,,,,,,,,,False
-401909732,2027,2026-12-06,2026-12-06T18:00Z,12:00 PM CT,pre,False,True,113,UMass,154,Wake Forest,68.25,74.31,-6.06,6.06,144.33,30.2,69.8,10.5,146.5,-112.0,-108.0,-105,-115.0,490.0,-675.0,DraftKings,HOME,UMass,10.5,-112.0,4.44,True,PASS,,,0.0,PASS,,,0.0,,,,,,,,,,,False
-401912217,2027,2026-12-06,2026-12-06T18:00Z,12:00 PM CT,pre,False,False,2116,UCF,44,American,84.06,72.31,11.75,-11.75,156.53,84.3,15.7,-14.5,151.5,-111.0,-109.0,-115,-105.0,-1450.0,850.0,DraftKings,PASS,,,,0.0,False,OVER,151.5,-115.0,5.03,PASS,,,0.0,,,,,,,,,,,False
-401918078,2027,2026-12-06,2026-12-06T18:00Z,12:00 PM CT,pre,False,False,228,Clemson,2330,Le Moyne,79.71,65.11,14.6,-14.6,145.07,89.4,10.6,-26.5,145.5,-106.0,-114.0,-110,-109.0,-20000.0,3500.0,DraftKings,PASS,,,,0.0,False,PASS,,,0.0,PASS,,,0.0,,,,,,,,,,,False
-401920282,2027,2026-12-06,2026-12-06T18:00Z,12:00 PM CT,pre,False,False,2099,Canisius,116,Mount St Marys,71.52,72.56,-1.04,1.04,141.12,46.5,53.5,4.5,141.5,-108.0,-112.0,-110,-110.0,170.0,-205.0,DraftKings,HOME,Canisius,4.5,-108.0,3.46,True,PASS,,,0.0,PASS,,,0.0,,,,,,,,,,,False
-401920749,2027,2026-12-06,2026-12-06T18:00Z,12:00 PM CT,pre,False,False,111,Northeastern,163,Princeton,73.53,75.97,-2.44,2.44,149.32,41.7,58.3,1.5,149.5,-127.0,105.0,-106,-114.0,-105.0,-115.0,DraftKings,PASS,,,,0.0,False,PASS,,,0.0,PASS,,,0.0,,,,,,,,,,,False
-401921194,2027,2026-12-06,2026-12-06T18:00Z,12:00 PM CT,pre,False,False,314,Iona,2368,Marist,67.35,60.52,6.83,-6.83,130.22,72.1,27.9,-5.5,124.5,-103.0,-117.0,-111,-109.0,-218.0,180.0,DraftKings,PASS,,,,0.0,False,OVER,124.5,-111.0,5.72,PASS,,,0.0,,,,,,,,,,,False
-401923396,2027,2026-12-06,2026-12-06T18:00Z,12:00 PM CT,pre,False,False,282,Indiana St,88,S Indiana,76.49,67.16,9.33,-9.33,142.95,78.8,21.2,-10.5,143.5,-114.0,-106.0,-111,-109.0,-650.0,470.0,DraftKings,PASS,,,,0.0,False,PASS,,,0.0,PASS,,,0.0,,"S Indiana: Donovan Hunter (Recent DNP, -1.6p)",,,,,,,,,False
-401924766,2027,2026-12-06,2026-12-06T18:00Z,12:00 PM CT,pre,False,False,2771,Merrimack,2217,Fairfield,67.18,63.24,3.94,-3.94,131.09,63.2,36.8,-7.5,128.5,-106.0,-114.0,-116,-104.0,-285.0,230.0,DraftKings,AWAY,Fairfield,7.5,-114.0,3.56,True,PASS,,,0.0,PASS,,,0.0,,,,,,,,,,,False
-401911257,2027,2026-12-06,2026-12-06T19:00Z,1:00 PM CT,pre,False,False,139,Saint Louis,2546,SE Missouri,93.05,72.61,20.44,-20.44,162.19,96.0,4.0,-22.5,161.5,-111.0,-108.0,-106,-114.0,-6500.0,2000.0,DraftKings,PASS,,,,0.0,False,PASS,,,0.0,PASS,,,0.0,,,,,,,,,,,False
-401911340,2027,2026-12-06,2026-12-06T19:00Z,1:00 PM CT,pre,False,False,2005,Air Force,2426,Navy,82.66,72.56,10.1,-10.1,154.77,80.6,19.4,-8.5,150.5,-109.0,-111.0,-105,-115.0,-355.0,280.0,DraftKings,PASS,,,,0.0,False,OVER,150.5,-105.0,4.27,PASS,,,0.0,,,,,,,,,,,False
-401919009,2027,2026-12-06,2026-12-06T19:00Z,1:00 PM CT,pre,False,False,2655,Tulane,309,Louisiana,72.64,64.3,8.34,-8.34,135.86,76.2,23.8,-4.5,134.5,-111.0,-109.0,-111,-109.0,-205.0,170.0,DraftKings,HOME,Tulane,-4.5,-111.0,3.84,True,PASS,,,0.0,PASS,,,0.0,,,,,,,,,,,False
-401924846,2027,2026-12-06,2026-12-06T19:00Z,1:00 PM CT,pre,False,False,315,Niagara,2520,Rider,74.95,71.87,3.08,-3.08,146.69,60.4,39.6,-5.5,140.5,-111.0,-109.0,-105,-115.0,-250.0,205.0,DraftKings,PASS,,,,0.0,False,OVER,140.5,-105.0,6.19,PASS,,,0.0,,,,,,,,,,,False
-401924860,2027,2026-12-06,2026-12-06T19:00Z,1:00 PM CT,pre,False,False,2514,Quinnipiac,2561,Siena,79.12,84.47,-5.35,5.35,163.79,32.3,67.7,4.5,165.5,-105.0,-115.0,-110,-110.0,180.0,-218.0,DraftKings,PASS,,,,0.0,False,PASS,,,0.0,PASS,,,0.0,,,,,,,,,,,False
-401924878,2027,2026-12-06,2026-12-06T19:00Z,1:00 PM CT,pre,False,False,2612,Saint Peter's,2529,Sacred Heart,67.93,68.01,-0.08,0.08,138.63,49.7,50.3,-1.5,135.5,107.0,-130.0,-108,-112.0,-112.0,-108.0,DraftKings,PASS,,,,0.0,False,PASS,,,0.0,PASS,,,0.0,,,,,,,,,,,False
-401925776,2027,2026-12-06,2026-12-06T19:00Z,1:00 PM CT,pre,False,False,232,Charleston,2166,Davidson,72.47,75.42,-2.95,2.95,147.36,40.0,60.0,1.5,148.5,-111.0,-109.0,-114,-106.0,-102.0,-118.0,DraftKings,PASS,,,,0.0,False,PASS,,,0.0,PASS,,,0.0,,,,,,,,,,,False
-401925823,2027,2026-12-06,2026-12-06T19:00Z,1:00 PM CT,pre,False,False,2429,Charlotte,2453,North Alabama,82.58,67.52,15.06,-15.06,151.6,90.1,9.9,-15.5,146.5,-118.0,-102.0,-109,-111.0,-1800.0,1000.0,DraftKings,PASS,,,,0.0,False,OVER,146.5,-109.0,5.1,PASS,,,0.0,,,,,,,,,,,False
-401902284,2027,2026-12-06,2026-12-06T20:00Z,2:00 PM CT,pre,False,False,153,North Carolina,2086,Butler,80.45,75.79,4.66,-4.66,158.36,65.5,34.5,-6.5,156.5,-108.0,-112.0,-110,-110.0,-285.0,230.0,DraftKings,PASS,,,,0.0,False,PASS,,,0.0,PASS,,,0.0,,,,,,,,,,,False
-401929382,2027,2026-12-06,2026-12-06T20:00Z,2:00 PM CT,pre,False,False,2032,Arkansas St,2031,Little Rock,91.17,77.28,13.89,-13.89,173.36,88.3,11.7,-10.5,170.5,-110.0,-110.0,-108,-112.0,-625.0,455.0,DraftKings,HOME,Arkansas St,-10.5,-110.0,3.39,True,PASS,,,0.0,PASS,,,0.0,,,,,,,,,,,False
-401911315,2027,2026-12-06,2026-12-06T20:30Z,2:30 PM CT,pre,False,True,2115,C Connecticut,225,Brown,64.17,68.02,-3.85,3.85,131.11,37.1,62.9,4.5,131.5,-112.0,-108.0,-104,-116.0,160.0,-192.0,DraftKings,PASS,,,,0.0,False,PASS,,,0.0,PASS,,,0.0,,,,,,,,,,,False
-401917561,2027,2026-12-06,2026-12-06T21:00Z,3:00 PM CT,pre,False,False,24,Stanford,279,Pacific,71.05,63.88,7.17,-7.17,136.08,73.0,27.0,-11.5,134.5,-104.0,-116.0,-110,-110.0,-650.0,470.0,DraftKings,AWAY,Pacific,11.5,-116.0,4.33,True,PASS,,,0.0,PASS,,,0.0,,,,,,,,,,,False
-401920311,2027,2026-12-06,2026-12-06T21:00Z,3:00 PM CT,pre,False,True,59,Georgia Tech,93,Murray St,75.4,89.83,-14.43,14.43,167.17,10.8,89.2,9.5,169.5,-106.0,-114.0,-106,-114.0,350.0,-455.0,DraftKings,AWAY,Murray St,-9.5,-114.0,4.93,True,PASS,,,0.0,PASS,,,0.0,,,,,,,,,,,False
-401920800,2027,2026-12-06,2026-12-06T21:00Z,3:00 PM CT,pre,False,False,2,Auburn,2198,E Kentucky,85.2,62.01,23.19,-23.19,148.65,97.6,2.4,-30.5,152.5,-110.0,-110.0,-110,-110.0,-50000.0,4000.0,DraftKings,PASS,,,,0.0,False,PASS,,,0.0,PASS,,,0.0,,,,,,,,,,,False
-401920812,2027,2026-12-06,2026-12-06T21:00Z,3:00 PM CT,pre,False,False,245,Texas A&M,2029,AR-Pine Bluff,108.75,63.64,45.11,-45.11,164.63,99.0,1.0,-50.5,169.5,-104.0,-116.0,-107,-113.0,,,DraftKings,PASS,,,,0.0,False,UNDER,169.5,-113.0,4.87,PASS,,,0.0,,,,,,,,,,,False
-401922050,2027,2026-12-06,2026-12-06T21:00Z,3:00 PM CT,pre,False,False,256,James Madison,2344,Longwood,85.55,70.24,15.31,-15.31,158.24,90.5,9.5,-9.5,158.5,-108.0,-111.0,-111,-109.0,-500.0,380.0,DraftKings,HOME,James Madison,-9.5,-108.0,5.81,True,PASS,,,0.0,PASS,,,0.0,,,,,,,,,,,False
-401925833,2027,2026-12-06,2026-12-06T21:00Z,3:00 PM CT,pre,False,False,249,North Texas,2400,Miss Valley St,80.08,61.93,18.15,-18.15,140.98,94.0,6.0,-23.5,142.5,-111.0,-108.0,-108,-111.0,-8000.0,2200.0,DraftKings,PASS,,,,0.0,False,PASS,,,0.0,PASS,,,0.0,,,,,,,,,,,False
-401926785,2027,2026-12-06,2026-12-06T21:00Z,3:00 PM CT,pre,False,False,55,Jax State,2348,Louisiana Tech,69.77,67.65,2.12,-2.12,137.47,57.2,42.8,-2.5,133.5,-103.0,-117.0,-106,-114.0,-135.0,114.0,DraftKings,PASS,,,,0.0,False,PASS,,,0.0,PASS,,,0.0,,,,,,,,,,,False
-401929364,2027,2026-12-06,2026-12-06T21:00Z,3:00 PM CT,pre,False,False,265,Washington St,2449,N Dakota St,80.51,68.1,12.41,-12.41,148.93,85.6,14.4,-10.5,148.5,-112.0,-108.0,-108,-112.0,-625.0,455.0,DraftKings,PASS,,,,0.0,False,PASS,,,0.0,PASS,,,0.0,,,,,,,,,,,False
-401909791,2027,2026-12-06,2026-12-06T22:00Z,4:00 PM CT,pre,False,True,142,Missouri,2305,Kansas,76.04,78.9,-2.86,2.86,152.37,40.3,59.7,5.5,152.5,-102.0,-118.0,-108,-111.0,205.0,-250.0,DraftKings,PASS,,,,0.0,False,PASS,,,0.0,PASS,,,0.0,,"Kansas: Tyran Stokes (Recent DNP, -1.8p)",,,,,,,,,False
-401906855,2027,2026-12-06,2026-12-07T00:00Z,6:00 PM CT,pre,False,True,2633,Tennessee,152,NC State,71.39,70.95,0.44,-0.44,142.95,51.5,48.5,-4.5,146.5,-115.0,-105.0,-110,-110.0,-218.0,180.0,DraftKings,AWAY,NC State,4.5,-105.0,4.06,True,PASS,,,0.0,PASS,,,0.0,,,,,,,,,,,False
-401925868,2027,2026-12-06,2026-12-07T00:00Z,6:00 PM CT,pre,False,False,2623,Missouri St,202,Tulsa,67.71,71.07,-3.36,3.36,138.74,38.7,61.3,11.5,141.5,-115.0,-105.0,-109,-111.0,470.0,-650.0,DraftKings,HOME,Missouri St,11.5,-115.0,8.14,False,PASS,,,0.0,PASS,,,0.0,,,,,,,,,,,False
-401918059,2027,2026-12-06,2026-12-07T01:00Z,7:00 PM CT,pre,False,False,25,California,238,Vanderbilt,70.33,77.57,-7.24,7.24,147.53,26.8,73.2,9.5,150.5,-108.0,-112.0,-116,-104.0,360.0,-470.0,DraftKings,PASS,,,,0.0,False,PASS,,,0.0,PASS,,,0.0,,"California: Nojus Indrusaitis (Recent DNP, -1.8p)",,,,,,,,,False
+401906776,2027,2026-12-06,2026-12-06T17:00Z,11:00 AM CT,pre,False,False,57,Florida,261,Vermont,81.25,57.09,24.16,-24.16,143.51,98.1,1.9,-31.5,140.5,-111.0,-109.0,-111,-108.0,,,Draft Kings,PASS,,,,0.0,False,PASS,,,0.0,PASS,,,0.0,,"Vermont: Darrel Yepdo (Recent DNP, -1.7p)",,,,,,,,,False
+401921822,2027,2026-12-06,2026-12-06T17:00Z,11:00 AM CT,pre,False,False,2579,South Carolina,2630,UT Martin,77.34,68.59,8.75,-8.75,138.23,77.3,22.7,-12.5,136.5,-116.0,-104.0,-115,-105.0,-1100.0,700.0,Draft Kings,AWAY,UT Martin,12.5,-104.0,3.75,True,PASS,,,0.0,PASS,,,0.0,,,,,,,,,,,False
+401921881,2027,2026-12-06,2026-12-06T17:00Z,11:00 AM CT,pre,False,False,194,Ohio State,120,Maryland,78.69,70.75,7.94,-7.94,156.72,75.2,24.8,-7.5,154.5,-107.0,-113.0,-107,-113.0,-325.0,260.0,Draft Kings,PASS,,,,0.0,False,PASS,,,0.0,PASS,,,0.0,,,,,,,,,,,False
+401909732,2027,2026-12-06,2026-12-06T18:00Z,12:00 PM CT,pre,False,True,113,UMass,154,Wake Forest,69.61,78.09,-8.48,8.48,144.33,23.4,76.6,10.5,146.5,-112.0,-108.0,-105,-115.0,490.0,-675.0,Draft Kings,PASS,,,,0.0,False,PASS,,,0.0,PASS,,,0.0,,,,,,,,,,,False
+401912217,2027,2026-12-06,2026-12-06T18:00Z,12:00 PM CT,pre,False,False,2116,UCF,44,American,79.98,68.18,11.8,-11.8,156.53,84.4,15.6,-14.5,152.5,-111.0,-109.0,-107,-113.0,-1450.0,850.0,Draft Kings,PASS,,,,0.0,False,OVER,152.5,-107.0,4.03,PASS,,,0.0,,,,,,,,,,,False
+401918078,2027,2026-12-06,2026-12-06T18:00Z,12:00 PM CT,pre,False,False,228,Clemson,2330,Le Moyne,81.47,65.07,16.4,-16.4,145.07,92.0,8.0,-26.5,144.5,-106.0,-114.0,-116,-104.0,-20000.0,3500.0,Draft Kings,PASS,,,,0.0,False,PASS,,,0.0,PASS,,,0.0,,,,,,,,,,,False
+401920282,2027,2026-12-06,2026-12-06T18:00Z,12:00 PM CT,pre,False,False,2099,Canisius,116,Mount St Marys,73.48,74.18,-0.7,0.7,141.12,47.6,52.4,4.5,141.5,-108.0,-112.0,-110,-110.0,170.0,-205.0,Draft Kings,HOME,Canisius,4.5,-108.0,3.8,True,PASS,,,0.0,PASS,,,0.0,,,,,,,,,,,False
+401920749,2027,2026-12-06,2026-12-06T18:00Z,12:00 PM CT,pre,False,False,111,Northeastern,163,Princeton,72.65,75.78,-3.13,3.13,149.32,39.4,60.6,1.5,149.5,-127.0,105.0,-110,-110.0,-105.0,-115.0,Draft Kings,PASS,,,,0.0,False,PASS,,,0.0,PASS,,,0.0,,,,,,,,,,,False
+401921194,2027,2026-12-06,2026-12-06T18:00Z,12:00 PM CT,pre,False,False,314,Iona,2368,Marist,76.49,70.81,5.68,-5.68,130.22,68.7,31.3,-5.5,124.5,-103.0,-117.0,-111,-109.0,-218.0,180.0,Draft Kings,PASS,,,,0.0,False,OVER,124.5,-111.0,5.72,PASS,,,0.0,,,,,,,,,,,False
+401923396,2027,2026-12-06,2026-12-06T18:00Z,12:00 PM CT,pre,False,False,282,Indiana St,88,S Indiana,79.01,68.66,10.35,-10.35,142.95,81.2,18.8,-10.5,143.5,-114.0,-106.0,-111,-109.0,-650.0,470.0,Draft Kings,PASS,,,,0.0,False,PASS,,,0.0,PASS,,,0.0,,"S Indiana: Donovan Hunter (Recent DNP, -1.6p)",,,,,,,,,False
+401924766,2027,2026-12-06,2026-12-06T18:00Z,12:00 PM CT,pre,False,False,2771,Merrimack,2217,Fairfield,75.82,71.93,3.89,-3.89,131.09,63.0,37.0,-7.5,128.5,-106.0,-114.0,-116,-104.0,-285.0,230.0,Draft Kings,AWAY,Fairfield,7.5,-114.0,3.61,True,PASS,,,0.0,PASS,,,0.0,,,,,,,,,,,False
+401911257,2027,2026-12-06,2026-12-06T19:00Z,1:00 PM CT,pre,False,False,139,Saint Louis,2546,SE Missouri,86.96,67.38,19.58,-19.58,162.19,95.3,4.7,-22.5,161.5,-111.0,-108.0,-106,-114.0,-6500.0,2000.0,Draft Kings,PASS,,,,0.0,False,PASS,,,0.0,PASS,,,0.0,,,,,,,,,,,False
+401911340,2027,2026-12-06,2026-12-06T19:00Z,1:00 PM CT,pre,False,False,2005,Air Force,2426,Navy,79.85,68.79,11.06,-11.06,154.77,82.8,17.2,-8.5,150.5,-109.0,-111.0,-105,-115.0,-355.0,280.0,Draft Kings,PASS,,,,0.0,False,OVER,150.5,-105.0,4.27,PASS,,,0.0,,,,,,,,,,,False
+401919009,2027,2026-12-06,2026-12-06T19:00Z,1:00 PM CT,pre,False,False,2655,Tulane,309,Louisiana,77.03,69.61,7.42,-7.42,135.86,73.7,26.3,-4.5,134.5,-111.0,-109.0,-111,-109.0,-205.0,170.0,Draft Kings,PASS,,,,0.0,False,PASS,,,0.0,PASS,,,0.0,,,,,,,,,,,False
+401924846,2027,2026-12-06,2026-12-06T19:00Z,1:00 PM CT,pre,False,False,315,Niagara,2520,Rider,75.8,71.7,4.1,-4.1,146.69,63.7,36.3,-5.5,140.5,-111.0,-109.0,-105,-115.0,-250.0,205.0,Draft Kings,PASS,,,,0.0,False,OVER,140.5,-105.0,6.19,PASS,,,0.0,,,,,,,,,,,False
+401924860,2027,2026-12-06,2026-12-06T19:00Z,1:00 PM CT,pre,False,False,2514,Quinnipiac,2561,Siena,68.84,75.63,-6.79,6.79,163.79,28.1,71.9,4.5,165.5,-105.0,-115.0,-110,-110.0,180.0,-218.0,Draft Kings,PASS,,,,0.0,False,PASS,,,0.0,PASS,,,0.0,,,,,,,,,,,False
+401924878,2027,2026-12-06,2026-12-06T19:00Z,1:00 PM CT,pre,False,False,2612,Saint Peter's,2529,Sacred Heart,73.46,73.97,-0.51,0.51,138.63,48.3,51.7,-1.5,135.5,107.0,-130.0,-108,-112.0,-112.0,-108.0,Draft Kings,PASS,,,,0.0,False,PASS,,,0.0,PASS,,,0.0,,,,,,,,,,,False
+401925776,2027,2026-12-06,2026-12-06T19:00Z,1:00 PM CT,pre,False,False,232,Charleston,2166,Davidson,71.47,75.45,-3.98,3.98,147.36,36.7,63.3,1.5,148.5,-120.0,100.0,-109,-111.0,-102.0,-118.0,Draft Kings,PASS,,,,0.0,False,PASS,,,0.0,PASS,,,0.0,,,,,,,,,,,False
+401925823,2027,2026-12-06,2026-12-06T19:00Z,1:00 PM CT,pre,False,False,2429,Charlotte,2453,North Alabama,80.73,66.82,13.91,-13.91,151.6,88.3,11.7,-15.5,146.5,-118.0,-102.0,-109,-111.0,-1800.0,1000.0,Draft Kings,PASS,,,,0.0,False,OVER,146.5,-109.0,5.1,PASS,,,0.0,,,,,,,,,,,False
+401902284,2027,2026-12-06,2026-12-06T20:00Z,2:00 PM CT,pre,False,False,153,North Carolina,2086,Butler,75.85,72.21,3.64,-3.64,158.36,62.2,37.8,-6.5,156.5,-108.0,-112.0,-110,-110.0,-285.0,230.0,Draft Kings,PASS,,,,0.0,False,PASS,,,0.0,PASS,,,0.0,,,,,,,,,,,False
+401929382,2027,2026-12-06,2026-12-06T20:00Z,2:00 PM CT,pre,False,False,2032,Arkansas St,2031,Little Rock,82.46,68.92,13.54,-13.54,173.36,87.7,12.3,-10.5,170.5,-110.0,-110.0,-108,-112.0,-625.0,455.0,Draft Kings,PASS,,,,0.0,False,PASS,,,0.0,PASS,,,0.0,,,,,,,,,,,False
+401911315,2027,2026-12-06,2026-12-06T20:30Z,2:30 PM CT,pre,False,True,2115,C Connecticut,225,Brown,73.87,75.89,-2.02,2.02,131.11,43.1,56.9,4.5,130.5,-106.0,-114.0,-114,-106.0,164.0,-198.0,Draft Kings,PASS,,,,0.0,False,PASS,,,0.0,PASS,,,0.0,,,,,,,,,,,False
+401917561,2027,2026-12-06,2026-12-06T21:00Z,3:00 PM CT,pre,False,False,24,Stanford,279,Pacific,76.76,69.55,7.21,-7.21,136.08,73.1,26.9,-11.5,134.5,-104.0,-116.0,-110,-110.0,-650.0,470.0,Draft Kings,AWAY,Pacific,11.5,-116.0,4.29,True,PASS,,,0.0,PASS,,,0.0,,,,,,,,,,,False
+401920311,2027,2026-12-06,2026-12-06T21:00Z,3:00 PM CT,pre,False,True,59,Georgia Tech,93,Murray St,62.07,77.49,-15.42,15.42,167.17,9.4,90.6,9.5,169.5,-106.0,-114.0,-106,-114.0,350.0,-455.0,Draft Kings,AWAY,Murray St,-9.5,-114.0,5.92,True,PASS,,,0.0,PASS,,,0.0,,,,,,,,,,,False
+401920800,2027,2026-12-06,2026-12-06T21:00Z,3:00 PM CT,pre,False,False,2,Auburn,2198,E Kentucky,87.14,63.3,23.84,-23.84,148.65,97.9,2.1,-30.5,152.5,-110.0,-110.0,-110,-110.0,-50000.0,4000.0,Draft Kings,PASS,,,,0.0,False,PASS,,,0.0,PASS,,,0.0,,,,,,,,,,,False
+401920812,2027,2026-12-06,2026-12-06T21:00Z,3:00 PM CT,pre,False,False,245,Texas A&M,2029,AR-Pine Bluff,109.89,63.05,46.84,-46.84,164.63,99.0,1.0,-49.5,169.5,-107.0,-114.0,-107,-113.0,,,Draft Kings,PASS,,,,0.0,False,UNDER,169.5,-113.0,4.87,PASS,,,0.0,,,,,,,,,,,False
+401922050,2027,2026-12-06,2026-12-06T21:00Z,3:00 PM CT,pre,False,False,256,James Madison,2344,Longwood,82.5,67.03,15.47,-15.47,158.24,90.7,9.3,-9.5,158.5,-108.0,-111.0,-111,-109.0,-500.0,380.0,Draft Kings,HOME,James Madison,-9.5,-108.0,5.97,True,PASS,,,0.0,PASS,,,0.0,,,,,,,,,,,False
+401925833,2027,2026-12-06,2026-12-06T21:00Z,3:00 PM CT,pre,False,False,249,North Texas,2400,Miss Valley St,81.84,65.0,16.84,-16.84,140.98,92.5,7.5,-22.5,141.5,-111.0,-109.0,-113,-107.0,-8000.0,2200.0,Draft Kings,PASS,,,,0.0,False,PASS,,,0.0,PASS,,,0.0,,,,,,,,,,,False
+401926785,2027,2026-12-06,2026-12-06T21:00Z,3:00 PM CT,pre,False,False,55,Jax State,2348,Louisiana Tech,75.09,73.62,1.47,-1.47,137.47,55.0,45.0,-2.5,133.5,-103.0,-117.0,-106,-114.0,-135.0,114.0,Draft Kings,PASS,,,,0.0,False,PASS,,,0.0,PASS,,,0.0,,,,,,,,,,,False
+401929364,2027,2026-12-06,2026-12-06T21:00Z,3:00 PM CT,pre,False,False,265,Washington St,2449,N Dakota St,79.18,67.98,11.2,-11.2,148.93,83.1,16.9,-10.5,148.5,-112.0,-108.0,-108,-112.0,-625.0,455.0,Draft Kings,PASS,,,,0.0,False,PASS,,,0.0,PASS,,,0.0,,,,,,,,,,,False
+401909791,2027,2026-12-06,2026-12-06T22:00Z,4:00 PM CT,pre,False,True,142,Missouri,2305,Kansas,71.13,74.88,-3.75,3.75,152.37,37.4,62.6,5.5,152.5,-107.0,-113.0,-108,-111.0,205.0,-250.0,Draft Kings,PASS,,,,0.0,False,PASS,,,0.0,PASS,,,0.0,,"Kansas: Tyran Stokes (Recent DNP, -1.8p)",,,,,,,,,False
+401906855,2027,2026-12-06,2026-12-07T00:00Z,6:00 PM CT,pre,False,True,2633,Tennessee,152,NC State,73.34,74.73,-1.39,1.39,142.95,45.3,54.7,-4.5,146.5,-115.0,-105.0,-110,-110.0,-218.0,180.0,Draft Kings,AWAY,NC State,4.5,-105.0,5.89,True,PASS,,,0.0,PASS,,,0.0,,,,,,,,,,,False
+401925868,2027,2026-12-06,2026-12-07T00:00Z,6:00 PM CT,pre,False,False,2623,Missouri St,202,Tulsa,71.05,77.44,-6.39,6.39,138.74,29.2,70.8,11.5,141.5,-115.0,-105.0,-109,-111.0,470.0,-650.0,Draft Kings,HOME,Missouri St,11.5,-115.0,5.11,True,PASS,,,0.0,PASS,,,0.0,,,,,,,,,,,False
+401918059,2027,2026-12-06,2026-12-07T01:00Z,7:00 PM CT,pre,False,False,25,California,238,Vanderbilt,68.83,77.53,-8.7,8.7,147.53,22.8,77.2,9.5,150.5,-108.0,-112.0,-116,-104.0,360.0,-470.0,Draft Kings,PASS,,,,0.0,False,PASS,,,0.0,PASS,,,0.0,,"California: Nojus Indrusaitis (Recent DNP, -1.8p)",,,,,,,,,False
 ```
 
 ## 3. Complete Python Source Code
@@ -244,8 +237,8 @@ from pathlib import Path
 # ==============================================================================
 # 1. VERSION, P&L LEDGER & REPOSITORY PATHS
 # ==============================================================================
-MODEL_VERSION = "3.1-roster"
-LIVE_PNL_START_DATE = "2026-12-06"  # Reset live P&L cleanly for v3.x while preserving CSV history
+MODEL_VERSION = "3.2-institutional"
+LIVE_PNL_START_DATE = "2026-12-06"
 
 BASE_DIR = Path(__file__).resolve().parent
 DATA_DIR = BASE_DIR / "data"
@@ -256,6 +249,7 @@ HISTORICAL_GAMES_FILE = DATA_DIR / "historical_games.parquet"
 DI_TEAMS_FILE = DATA_DIR / "di_teams.json"
 PROJECTIONS_LOG_FILE = DATA_DIR / "historical_projections.csv"
 
+MODEL_MARGIN_FILE = MODELS_DIR / "model_margin.pkl"
 MODEL_HOME_FILE = MODELS_DIR / "model_home.pkl"
 MODEL_AWAY_FILE = MODELS_DIR / "model_away.pkl"
 MODEL_TOTAL_FILE = MODELS_DIR / "model_total.pkl"
@@ -346,38 +340,37 @@ PRIOR_SEASON_CARRYOVER_DECAY = 0.25
 SOS_ITERATIONS = 10
 SOS_HCA_HALF_ORTG = 2.30
 PACE_TEMPO_ADJ_COEF = 0.75
-BLOWOUT_CAP_MARGIN = 32.0  # Preserves 25-32 pt blowouts while damping >32 pt garbage time
+BLOWOUT_CAP_MARGIN = 32.0
 
 ROLLING_WINDOW_10 = 10
 ROLLING_WINDOW_5 = 5
 
-# Spread Horizon: 60% Season + 40% 10G
 SPREAD_SEASON_WEIGHT = 0.60
 SPREAD_RECENT10_WEIGHT = 0.40
 
-# Dedicated Totals Horizon: 45% Season + 35% 10G + 20% 5G
 TOTAL_SEASON_WEIGHT = 0.45
 TOTAL_RECENT10_WEIGHT = 0.35
 TOTAL_RECENT5_WEIGHT = 0.20
 
-# Ridge vs HGBR Ensemble Weights (Spreads rely heavily on linear Ridge extrapolation)
-SPREAD_RIDGE_WEIGHT = 0.85
-TOTAL_RIDGE_WEIGHT = 0.55
-
-# Symmetric shrinkage only on truly extreme blowouts (> 26.0 pts)
-SPREAD_SHRINKAGE_THRESHOLD = 26.0
-SPREAD_SHRINKAGE_FACTOR = 0.90
+# Disable artificial tail compression (keep identity 1.0 so extreme favorites stay exact)
+SPREAD_SHRINKAGE_THRESHOLD = 999.0
+SPREAD_SHRINKAGE_FACTOR = 1.0
 
 MIN_TRAINING_GAMES_PLAYED = 3
 RECENCY_HALF_LIFE_DAYS = 450.0
 
 
 # ==============================================================================
-# 8. ODDS EXTRACTION, MARKET-BLENDED EV & RISK GUARDS
+# 8. ODDS BOUNDS, CONDITIONAL EV & RISK GUARDS
 # ==============================================================================
 MIN_AMERICAN_ODDS_ABS = 100
 DEFAULT_JUICE = -110
+MAX_VALID_SPREAD_ABS = 65.0
+MIN_VALID_TOTAL = 90.0
+MAX_VALID_TOTAL = 220.0
 
+# Conditional sigma-scaled thresholds (~0.30*sigma -> ~3.8pt in Dec, ~3.3pt in Feb)
+SPREAD_EDGE_SIGMA_MULT = 0.30
 SPREAD_EDGE_THRESHOLD = 3.2
 SPREAD_MAX_SANE_EDGE = 8.5
 MAX_ACTIVE_BOOK_SPREAD = 18.0
@@ -386,6 +379,7 @@ SWEET_SPOT_EDGE_MIN = 3.2
 SWEET_SPOT_EDGE_MAX = 6.5
 SWEET_SPOT_MAX_BOOK_SPREAD = 14.0
 
+TOTAL_EDGE_SIGMA_MULT = 0.30
 TOTAL_EDGE_THRESHOLD = 4.0
 TOTAL_MAX_SANE_EDGE = 12.0
 
@@ -396,8 +390,8 @@ ML_MIN_WIN_PROB = 0.50
 ML_MAX_CHALK_ODDS = -165
 ML_DECORR_DOG_MIN_ODDS = 115
 
-DEFAULT_SPREAD_SIGMA = 10.8
-DEFAULT_TOTAL_SIGMA = 13.0
+DEFAULT_SPREAD_SIGMA = 11.2
+DEFAULT_TOTAL_SIGMA = 13.4
 
 # Injuries: ESPN global + per-team /roster + Recent-Game Rotation DNP Detector
 INJURY_ACTIVE_LOOKBACK_DAYS = 14
@@ -410,7 +404,7 @@ RECENT_DNP_MIN_PPG = 6.0
 
 ### File: `data_fetcher.py`
 ```python
-"""ESPN NCAA Division I Men's Basketball data ingestion, rosters & live odds."""
+"""ESPN NCAA Division I Men's Basketball data ingestion, rosters & coherent odds."""
 
 from __future__ import annotations
 
@@ -530,7 +524,7 @@ def utc_iso_to_central_display(utc_str: str) -> str:
 
 
 # ==============================================================================
-# 2. SAFE PRIMITIVE & ODDS PARSING
+# 2. SAFE PRIMITIVE & COHERENT ODDS PARSING
 # ==============================================================================
 def safe_int(val: Any, default: int = 0) -> int:
     """Convert value to int safely."""
@@ -601,7 +595,7 @@ def parse_american_odds(val: Any) -> int | None:
 
 
 def parse_point_spread_value(val: Any) -> float | None:
-    """Parse point spread string/float ('-4.5', '+4.5', 'PK', 'EVEN')."""
+    """Parse point spread line ('-4.5', '+4.5', 'PK', 'EVEN') with strict CBB bounds."""
     if val is None:
         return None
     if isinstance(val, str):
@@ -610,8 +604,20 @@ def parse_point_spread_value(val: Any) -> float | None:
             return None
         if s in ("PK", "PICK", "EVEN", "EV"):
             return 0.0
-        return safe_float(s.replace("+", ""))
-    return safe_float(val)
+        num = safe_float(s.replace("+", ""))
+    else:
+        num = safe_float(val)
+    if num is None or abs(num) > config.MAX_VALID_SPREAD_ABS:
+        return None
+    return float(num)
+
+
+def parse_total_line_value(val: Any) -> float | None:
+    """Parse Over/Under total line with strict NCAA D-I bounds [90, 220]."""
+    num = safe_float(val)
+    if num is None or not (config.MIN_VALID_TOTAL <= num <= config.MAX_VALID_TOTAL):
+        return None
+    return float(num)
 
 
 def _provider_rank(odd_entry: dict[str, Any]) -> tuple[int, int]:
@@ -628,12 +634,136 @@ def _provider_rank(odd_entry: dict[str, Any]) -> tuple[int, int]:
     return (1, priority)
 
 
+def _extract_single_provider_odds(primary_odd: dict[str, Any]) -> dict[str, Any]:
+    """
+    Extract Spread, Total, Juice, and ML from ONE coherent sportsbook entry.
+    Strictly NEVER reads .american fields as spread or total point lines.
+    """
+    home_odds = primary_odd.get("homeTeamOdds") or {}
+    away_odds = primary_odd.get("awayTeamOdds") or {}
+    home_cur = home_odds.get("current") or {}
+    away_cur = away_odds.get("current") or {}
+    odd_cur = primary_odd.get("current") or {}
+
+    nested_ps = primary_odd.get("pointSpread") or {}
+    nested_tot = primary_odd.get("total") or {}
+    nested_ml = primary_odd.get("moneyline") or {}
+
+    # 1. Point Spread line ONLY (.line / spread — NEVER .american)
+    book_spread = None
+    for cand in (
+        primary_odd.get("spread"),
+        ((nested_ps.get("home") or {}).get("close") or {}).get("line"),
+        ((nested_ps.get("home") or {}).get("open") or {}).get("line"),
+        (home_cur.get("pointSpread") or {}).get("alternateDisplayValue"),
+    ):
+        val = parse_point_spread_value(cand)
+        if val is not None:
+            book_spread = val
+            break
+
+    # 2. Total line ONLY (.line / overUnder — NEVER .american)
+    book_total = None
+    for cand in (
+        primary_odd.get("overUnder"),
+        ((nested_tot.get("over") or {}).get("close") or {}).get("line"),
+        ((nested_tot.get("over") or {}).get("open") or {}).get("line"),
+        (odd_cur.get("total") or {}).get("alternateDisplayValue"),
+    ):
+        val = parse_total_line_value(cand)
+        if val is not None:
+            book_total = val
+            break
+
+    # 3. Spread Juice (strictly abs >= 100)
+    home_spread_juice = None
+    for cand in (
+        home_odds.get("spreadOdds"),
+        (home_cur.get("spread") or {}).get("american"),
+        ((nested_ps.get("home") or {}).get("close") or {}).get("odds"),
+    ):
+        odds_val = parse_american_odds(cand)
+        if odds_val is not None:
+            home_spread_juice = odds_val
+            break
+
+    away_spread_juice = None
+    for cand in (
+        away_odds.get("spreadOdds"),
+        (away_cur.get("spread") or {}).get("american"),
+        ((nested_ps.get("away") or {}).get("close") or {}).get("odds"),
+    ):
+        odds_val = parse_american_odds(cand)
+        if odds_val is not None:
+            away_spread_juice = odds_val
+            break
+
+    # 4. Total Juice (strictly abs >= 100)
+    over_juice = None
+    for cand in (
+        primary_odd.get("overOdds"),
+        (odd_cur.get("over") or {}).get("american"),
+        ((nested_tot.get("over") or {}).get("close") or {}).get("odds"),
+    ):
+        odds_val = parse_american_odds(cand)
+        if odds_val is not None:
+            over_juice = odds_val
+            break
+
+    under_juice = None
+    for cand in (
+        primary_odd.get("underOdds"),
+        (odd_cur.get("under") or {}).get("american"),
+        ((nested_tot.get("under") or {}).get("close") or {}).get("odds"),
+    ):
+        odds_val = parse_american_odds(cand)
+        if odds_val is not None:
+            under_juice = odds_val
+            break
+
+    # 5. Moneylines (strictly abs >= 100)
+    home_ml = None
+    for cand in (
+        home_odds.get("moneyLine"),
+        (home_cur.get("moneyLine") or {}).get("american"),
+        ((nested_ml.get("home") or {}).get("close") or {}).get("odds"),
+    ):
+        odds_val = parse_american_odds(cand)
+        if odds_val is not None:
+            home_ml = odds_val
+            break
+
+    away_ml = None
+    for cand in (
+        away_odds.get("moneyLine"),
+        (away_cur.get("moneyLine") or {}).get("american"),
+        ((nested_ml.get("away") or {}).get("close") or {}).get("odds"),
+    ):
+        odds_val = parse_american_odds(cand)
+        if odds_val is not None:
+            away_ml = odds_val
+            break
+
+    provider_name = str((primary_odd.get("provider") or {}).get("name") or "").strip()
+    return {
+        "book_spread": book_spread,
+        "book_total": book_total,
+        "home_spread_juice": home_spread_juice,
+        "away_spread_juice": away_spread_juice,
+        "over_juice": over_juice,
+        "under_juice": under_juice,
+        "home_ml": home_ml,
+        "away_ml": away_ml,
+        "odds_provider": provider_name,
+    }
+
+
 def extract_odds_from_list(odds_list: list[dict[str, Any]] | None) -> dict[str, Any]:
     """
-    Extract consensus Spread, Total, Juice, and Moneylines with None-safety
-    and strict abs(val) >= 100 American odds validation.
+    Select the single highest-priority real sportsbook offering coherent lines,
+    preventing synthetic cross-sportsbook line/juice mixing.
     """
-    result: dict[str, Any] = {
+    empty_res: dict[str, Any] = {
         "book_spread": None,
         "book_total": None,
         "home_spread_juice": None,
@@ -645,126 +775,38 @@ def extract_odds_from_list(odds_list: list[dict[str, Any]] | None) -> dict[str, 
         "odds_provider": None,
     }
     if not odds_list:
-        return result
+        return empty_res
 
     ranked = sorted(
         [o for o in odds_list if isinstance(o, dict)],
         key=_provider_rank,
     )
 
-    for primary_odd in ranked:
-        provider_name = str((primary_odd.get("provider") or {}).get("name") or "").strip()
-        is_simulator = any(sim in provider_name.lower() for sim in _SIMULATOR_PROVIDERS)
+    real_books = [
+        o for o in ranked
+        if not any(sim in str((o.get("provider") or {}).get("name") or "").lower() for sim in _SIMULATOR_PROVIDERS)
+    ]
+    candidates = real_books if real_books else ranked
 
-        if is_simulator and result["book_spread"] is not None and result["book_total"] is not None:
-            continue
+    best_parsed: dict[str, Any] | None = None
+    best_completeness = -1
+    for entry in candidates:
+        parsed = _extract_single_provider_odds(entry)
+        score = (
+            (3 if parsed["book_spread"] is not None else 0)
+            + (3 if parsed["book_total"] is not None else 0)
+            + (2 if parsed["home_ml"] is not None and parsed["away_ml"] is not None else 0)
+            + (1 if parsed["home_spread_juice"] is not None else 0)
+            + (1 if parsed["over_juice"] is not None else 0)
+        )
+        # Take the highest-priority complete book immediately
+        if score >= 8:
+            return parsed
+        if score > best_completeness:
+            best_completeness = score
+            best_parsed = parsed
 
-        home_odds = primary_odd.get("homeTeamOdds") or {}
-        away_odds = primary_odd.get("awayTeamOdds") or {}
-        home_cur = home_odds.get("current") or {}
-        away_cur = away_odds.get("current") or {}
-        odd_cur = primary_odd.get("current") or {}
-
-        nested_ps = primary_odd.get("pointSpread") or {}
-        nested_tot = primary_odd.get("total") or {}
-        nested_ml = primary_odd.get("moneyline") or {}
-
-        if result["book_spread"] is None:
-            spread_candidates = [
-                primary_odd.get("spread"),
-                (home_cur.get("pointSpread") or {}).get("american"),
-                ((nested_ps.get("home") or {}).get("close") or {}).get("line"),
-                ((nested_ps.get("home") or {}).get("open") or {}).get("line"),
-            ]
-            for cand in spread_candidates:
-                val = parse_point_spread_value(cand)
-                if val is not None:
-                    result["book_spread"] = val
-                    break
-
-        if result["book_total"] is None:
-            total_candidates = [
-                primary_odd.get("overUnder"),
-                (odd_cur.get("total") or {}).get("american"),
-                ((nested_tot.get("over") or {}).get("close") or {}).get("line"),
-                ((nested_tot.get("over") or {}).get("open") or {}).get("line"),
-            ]
-            for cand in total_candidates:
-                val = safe_float(cand)
-                if val is not None and val > 40.0:
-                    result["book_total"] = val
-                    break
-
-        if result["home_spread_juice"] is None:
-            for cand in (
-                home_odds.get("spreadOdds"),
-                (home_cur.get("spread") or {}).get("american"),
-                ((nested_ps.get("home") or {}).get("close") or {}).get("odds"),
-            ):
-                odds_val = parse_american_odds(cand)
-                if odds_val is not None:
-                    result["home_spread_juice"] = odds_val
-                    break
-
-        if result["away_spread_juice"] is None:
-            for cand in (
-                away_odds.get("spreadOdds"),
-                (away_cur.get("spread") or {}).get("american"),
-                ((nested_ps.get("away") or {}).get("close") or {}).get("odds"),
-            ):
-                odds_val = parse_american_odds(cand)
-                if odds_val is not None:
-                    result["away_spread_juice"] = odds_val
-                    break
-
-        if result["over_juice"] is None:
-            for cand in (
-                primary_odd.get("overOdds"),
-                (odd_cur.get("over") or {}).get("american"),
-                ((nested_tot.get("over") or {}).get("close") or {}).get("odds"),
-            ):
-                odds_val = parse_american_odds(cand)
-                if odds_val is not None:
-                    result["over_juice"] = odds_val
-                    break
-
-        if result["under_juice"] is None:
-            for cand in (
-                primary_odd.get("underOdds"),
-                (odd_cur.get("under") or {}).get("american"),
-                ((nested_tot.get("under") or {}).get("close") or {}).get("odds"),
-            ):
-                odds_val = parse_american_odds(cand)
-                if odds_val is not None:
-                    result["under_juice"] = odds_val
-                    break
-
-        if result["home_ml"] is None:
-            for cand in (
-                home_odds.get("moneyLine"),
-                (home_cur.get("moneyLine") or {}).get("american"),
-                ((nested_ml.get("home") or {}).get("close") or {}).get("odds"),
-            ):
-                odds_val = parse_american_odds(cand)
-                if odds_val is not None:
-                    result["home_ml"] = odds_val
-                    break
-
-        if result["away_ml"] is None:
-            for cand in (
-                away_odds.get("moneyLine"),
-                (away_cur.get("moneyLine") or {}).get("american"),
-                ((nested_ml.get("away") or {}).get("close") or {}).get("odds"),
-            ):
-                odds_val = parse_american_odds(cand)
-                if odds_val is not None:
-                    result["away_ml"] = odds_val
-                    break
-
-        if not result["odds_provider"] and provider_name and not is_simulator:
-            result["odds_provider"] = provider_name
-
-    return result
+    return best_parsed if best_parsed is not None else empty_res
 
 
 # ==============================================================================
@@ -1494,8 +1536,8 @@ def fetch_todays_slate(
     di_teams: dict[str, dict[str, str]] | None = None,
 ) -> tuple[pd.DataFrame, list[dict[str, str]]]:
     """
-    Fetch today's US Eastern D-I slate with parallel summary/pickcenter odds
-    fallback and embedded injury extraction.
+    Fetch today's US Eastern D-I slate with parallel summary/pickcenter coherent
+    odds fallback and embedded injury extraction.
     """
     session = build_espn_session()
     try:
@@ -1531,6 +1573,7 @@ def fetch_todays_slate(
                         )
 
                     pick_odds = extract_odds_from_list(summ.get("pickcenter"))
+                    # Only replace from pickcenter if scoreboard lacked full lines or pickcenter is more complete
                     for field in (
                         "book_spread",
                         "book_total",
@@ -1739,7 +1782,6 @@ def fetch_injuries(
             raw_df["impact_pts"] = raw_impact.where(~raw_df["is_ghost"], 0.0).round(2)
             inj_df = raw_df
 
-    # Add Recent-Game Rotation DNP alerts not already captured by ESPN injury tags
     if slate_team_ids and not recent.empty:
         dnp_df = _detect_recent_rotation_dnps(recent, slate_team_ids, today_et)
         if not dnp_df.empty:
@@ -1756,7 +1798,7 @@ def fetch_injuries(
 
 ### File: `features.py`
 ```python
-"""Zero-lookahead NCAA D-I feature engineering with Four Factors & KenPom Interactions."""
+"""Zero-lookahead NCAA D-I feature engineering with symmetric Differential Four Factors."""
 
 from __future__ import annotations
 
@@ -1774,26 +1816,19 @@ DEFAULT_FG3A_RATE = 0.365
 DEFAULT_FTA_RATE = 0.310
 DEFAULT_TOV_RATE = 0.178
 
-SPREAD_FEATURE_COLS = [
-    "home_anch_ortg",
-    "home_anch_drtg",
-    "away_anch_ortg",
-    "away_anch_drtg",
-    "exp_anch_pace",
-    "home_kenpom_pts",
-    "away_kenpom_pts",
-    "home_anch_efg",
-    "away_anch_efg",
-    "home_anch_tov",
-    "away_anch_tov",
-    "home_anch_oreb",
-    "away_anch_oreb",
+MARGIN_FEATURE_COLS = [
+    "kenpom_margin",
+    "maturity_x_kenpom",
+    "anch_ortg_diff",
+    "anch_drtg_diff",
+    "efg_diff",
+    "opp_efg_diff",
+    "tov_diff",
+    "oreb_diff",
+    "ftr_diff",
     "is_home_court",
-    "home_rest_days",
-    "away_rest_days",
-    "home_is_b2b",
-    "away_is_b2b",
-    "sample_maturity",
+    "rest_diff",
+    "b2b_diff",
 ]
 
 TOTAL_FEATURE_COLS = [
@@ -1814,6 +1849,9 @@ TOTAL_FEATURE_COLS = [
     "is_home_court",
     "sample_maturity",
 ]
+
+# Legacy alias preserved for inspection compatibility
+SPREAD_FEATURE_COLS = MARGIN_FEATURE_COLS
 
 
 def _infer_season_year(game_date_str: str) -> int:
@@ -1837,7 +1875,7 @@ def _damp_blowout_points(
 def build_team_game_panel(hist_df: pd.DataFrame) -> pd.DataFrame:
     """
     Explode historical games into a two-sided team-game panel keyed by numeric team_id.
-    Computes Four Factors (eFG%, OREB%, TOV%, FTA Rate) and blowout-damped SOS inputs.
+    Computes all Four Factors (eFG%, opp eFG%, OREB%, TOV%, FTA Rate).
     """
     if hist_df.empty:
         return pd.DataFrame()
@@ -2056,7 +2094,6 @@ def compute_team_panel_with_sos(
         sdf["lg_ortg_pre"] = sdf["game_date"].map(lambda d: lg_pre_map[d][0])
         sdf["lg_pace_pre"] = sdf["game_date"].map(lambda d: lg_pre_map[d][1])
 
-        # Pre-game Four Factors (anchored Season + 10G + 5G)
         for col, default_val, short in four_factor_specs:
             cum_col = grp[col].transform(lambda x: x.shift(1).fillna(0.0).cumsum())
             s_pre = (w_prior * default_val + cum_col) / (w_prior + sdf["n_prev"])
@@ -2210,9 +2247,6 @@ def compute_team_panel_with_sos(
 
         enriched_seasons.append(sdf)
 
-        # ------------------------------------------------------------------
-        # FINAL CONVERGED POST-SEASON / CURRENT LIVE SNAPSHOTS
-        # ------------------------------------------------------------------
         end_lg_o = float(daily_lg.loc[daily_lg["game_date"] <= sdf["game_date"].max(), "lg_ortg_post"].iloc[-1])
         end_lg_p = float(daily_lg.loc[daily_lg["game_date"] <= sdf["game_date"].max(), "lg_pace_post"].iloc[-1])
 
@@ -2313,13 +2347,15 @@ def _assemble_matchup_row(
     h_gp: int,
     a_gp: int,
 ) -> dict[str, Any]:
-    """Assemble identical Spread and Totals feature vectors with KenPom interactions."""
+    """Assemble identical symmetric Margin and Totals feature vectors."""
     is_home_court = 0.0 if is_neutral else 1.0
     exp_anch_pace = 0.5 * (float(home_feats["anch_pace"]) + float(away_feats["anch_pace"]))
     tot_exp_pace = 0.5 * (float(home_feats["tot_pace"]) + float(away_feats["tot_pace"]))
 
     h_kp = ((float(home_feats["anch_ortg"]) + float(away_feats["anch_drtg"]) - lg_ortg) / 100.0) * exp_anch_pace
     a_kp = ((float(away_feats["anch_ortg"]) + float(home_feats["anch_drtg"]) - lg_ortg) / 100.0) * exp_anch_pace
+    kenpom_margin = h_kp - a_kp
+
     tot_kp = (
         (
             float(home_feats["tot_ortg"])
@@ -2334,25 +2370,18 @@ def _assemble_matchup_row(
     maturity = min(float(min(h_gp, a_gp)), 15.0) / 15.0
 
     return {
-        "home_anch_ortg": float(home_feats["anch_ortg"]),
-        "home_anch_drtg": float(home_feats["anch_drtg"]),
-        "away_anch_ortg": float(away_feats["anch_ortg"]),
-        "away_anch_drtg": float(away_feats["anch_drtg"]),
-        "exp_anch_pace": exp_anch_pace,
-        "home_kenpom_pts": h_kp,
-        "away_kenpom_pts": a_kp,
-        "home_anch_efg": float(home_feats["efg_anch"]),
-        "away_anch_efg": float(away_feats["efg_anch"]),
-        "home_anch_tov": float(home_feats["tov_anch"]),
-        "away_anch_tov": float(away_feats["tov_anch"]),
-        "home_anch_oreb": float(home_feats["oreb_anch"]),
-        "away_anch_oreb": float(away_feats["oreb_anch"]),
+        "kenpom_margin": kenpom_margin,
+        "maturity_x_kenpom": maturity * kenpom_margin,
+        "anch_ortg_diff": float(home_feats["anch_ortg"]) - float(away_feats["anch_ortg"]),
+        "anch_drtg_diff": float(home_feats["anch_drtg"]) - float(away_feats["anch_drtg"]),
+        "efg_diff": float(home_feats["efg_anch"]) - float(away_feats["efg_anch"]),
+        "opp_efg_diff": float(home_feats["opp_efg_anch"]) - float(away_feats["opp_efg_anch"]),
+        "tov_diff": float(home_feats["tov_anch"]) - float(away_feats["tov_anch"]),
+        "oreb_diff": float(home_feats["oreb_anch"]) - float(away_feats["oreb_anch"]),
+        "ftr_diff": float(home_feats["fta_anch"]) - float(away_feats["fta_anch"]),
         "is_home_court": is_home_court,
-        "home_rest_days": float(home_feats["rest_days"]),
-        "away_rest_days": float(away_feats["rest_days"]),
-        "home_is_b2b": float(home_feats["is_b2b"]),
-        "away_is_b2b": float(away_feats["is_b2b"]),
-        "sample_maturity": maturity,
+        "rest_diff": float(home_feats["rest_days"]) - float(away_feats["rest_days"]),
+        "b2b_diff": float(home_feats["is_b2b"]) - float(away_feats["is_b2b"]),
         "tot_kenpom_sum": tot_kp,
         "tot_exp_pace": tot_exp_pace,
         "home_tot_ortg": float(home_feats["tot_ortg"]),
@@ -2365,6 +2394,9 @@ def _assemble_matchup_row(
         "tot_fta_rate_mean": 0.5 * (float(home_feats["fta_tot"]) + float(away_feats["fta_tot"])),
         "tot_tov_rate_mean": 0.5 * (float(home_feats["tov_tot"]) + float(away_feats["tov_tot"])),
         "tot_oreb_pct_mean": 0.5 * (float(home_feats["oreb_tot"]) + float(away_feats["oreb_tot"])),
+        "home_is_b2b": float(home_feats["is_b2b"]),
+        "away_is_b2b": float(away_feats["is_b2b"]),
+        "sample_maturity": maturity,
     }
 
 
@@ -2386,8 +2418,10 @@ def build_historical_matchup_frame(hist_df: pd.DataFrame) -> pd.DataFrame:
         "tot_drtg_pre": "tot_drtg",
         "tot_pace_pre": "tot_pace",
         "efg_anch_pre": "efg_anch",
+        "opp_efg_anch_pre": "opp_efg_anch",
         "tov_anch_pre": "tov_anch",
         "oreb_anch_pre": "oreb_anch",
+        "fta_anch_pre": "fta_anch",
         "efg_tot_pre": "efg_tot",
         "opp_efg_tot_pre": "opp_efg_tot",
         "fg3_tot_pre": "fg3_tot",
@@ -2416,24 +2450,22 @@ def build_historical_matchup_frame(hist_df: pd.DataFrame) -> pd.DataFrame:
 
     merged = h_sub.merge(a_sub, on="game_id", how="inner")
     merged["is_home_court"] = np.where(merged["is_neutral"].astype(int) == 1, 0.0, 1.0)
-    merged["home_anch_ortg"] = merged["h_anch_ortg"]
-    merged["home_anch_drtg"] = merged["h_anch_drtg"]
-    merged["away_anch_ortg"] = merged["a_anch_ortg"]
-    merged["away_anch_drtg"] = merged["a_anch_drtg"]
-    merged["exp_anch_pace"] = 0.5 * (merged["h_anch_pace"] + merged["a_anch_pace"])
-    merged["home_kenpom_pts"] = ((merged["h_anch_ortg"] + merged["a_anch_drtg"] - merged["lg_ortg_pre"]) / 100.0) * merged["exp_anch_pace"]
-    merged["away_kenpom_pts"] = ((merged["a_anch_ortg"] + merged["h_anch_drtg"] - merged["lg_ortg_pre"]) / 100.0) * merged["exp_anch_pace"]
-    merged["home_anch_efg"] = merged["h_efg_anch"]
-    merged["away_anch_efg"] = merged["a_efg_anch"]
-    merged["home_anch_tov"] = merged["h_tov_anch"]
-    merged["away_anch_tov"] = merged["a_tov_anch"]
-    merged["home_anch_oreb"] = merged["h_oreb_anch"]
-    merged["away_anch_oreb"] = merged["a_oreb_anch"]
-    merged["home_rest_days"] = merged["h_rest_days"]
-    merged["away_rest_days"] = merged["a_rest_days"]
-    merged["home_is_b2b"] = merged["h_is_b2b"]
-    merged["away_is_b2b"] = merged["a_is_b2b"]
+    exp_anch_pace = 0.5 * (merged["h_anch_pace"] + merged["a_anch_pace"])
+    h_kp = ((merged["h_anch_ortg"] + merged["a_anch_drtg"] - merged["lg_ortg_pre"]) / 100.0) * exp_anch_pace
+    a_kp = ((merged["a_anch_ortg"] + merged["h_anch_drtg"] - merged["lg_ortg_pre"]) / 100.0) * exp_anch_pace
+
+    merged["kenpom_margin"] = h_kp - a_kp
     merged["sample_maturity"] = np.minimum(np.minimum(merged["h_n_prev"], merged["a_n_prev"]).astype(float), 15.0) / 15.0
+    merged["maturity_x_kenpom"] = merged["sample_maturity"] * merged["kenpom_margin"]
+    merged["anch_ortg_diff"] = merged["h_anch_ortg"] - merged["a_anch_ortg"]
+    merged["anch_drtg_diff"] = merged["h_anch_drtg"] - merged["a_anch_drtg"]
+    merged["efg_diff"] = merged["h_efg_anch"] - merged["a_efg_anch"]
+    merged["opp_efg_diff"] = merged["h_opp_efg_anch"] - merged["a_opp_efg_anch"]
+    merged["tov_diff"] = merged["h_tov_anch"] - merged["a_tov_anch"]
+    merged["oreb_diff"] = merged["h_oreb_anch"] - merged["a_oreb_anch"]
+    merged["ftr_diff"] = merged["h_fta_anch"] - merged["a_fta_anch"]
+    merged["rest_diff"] = merged["h_rest_days"] - merged["a_rest_days"]
+    merged["b2b_diff"] = merged["h_is_b2b"] - merged["a_is_b2b"]
 
     merged["tot_exp_pace"] = 0.5 * (merged["h_tot_pace"] + merged["a_tot_pace"])
     merged["tot_kenpom_sum"] = (
@@ -2450,6 +2482,8 @@ def build_historical_matchup_frame(hist_df: pd.DataFrame) -> pd.DataFrame:
     merged["tot_fta_rate_mean"] = 0.5 * (merged["h_fta_tot"] + merged["a_fta_tot"])
     merged["tot_tov_rate_mean"] = 0.5 * (merged["h_tov_tot"] + merged["a_tov_tot"])
     merged["tot_oreb_pct_mean"] = 0.5 * (merged["h_oreb_tot"] + merged["a_oreb_tot"])
+    merged["home_is_b2b"] = merged["h_is_b2b"]
+    merged["away_is_b2b"] = merged["a_is_b2b"]
 
     merged["home_n_prev"] = merged["h_n_prev"].astype(int)
     merged["away_n_prev"] = merged["a_n_prev"].astype(int)
@@ -2470,8 +2504,8 @@ def build_historical_matchup_frame(hist_df: pd.DataFrame) -> pd.DataFrame:
         "target_away_pts",
         "target_total_pts",
         "target_home_margin",
-        *SPREAD_FEATURE_COLS,
-        *[c for c in TOTAL_FEATURE_COLS if c not in SPREAD_FEATURE_COLS],
+        *MARGIN_FEATURE_COLS,
+        *[c for c in TOTAL_FEATURE_COLS if c not in MARGIN_FEATURE_COLS],
     ]
     return (
         merged[keep_cols]
@@ -2527,8 +2561,10 @@ def build_slate_features(
                 "tot_drtg": adj_d,
                 "tot_pace": adj_p,
                 "efg_anch": DEFAULT_EFG_PCT,
+                "opp_efg_anch": DEFAULT_EFG_PCT,
                 "tov_anch": DEFAULT_TOV_RATE,
                 "oreb_anch": DEFAULT_OREB_PCT,
+                "fta_anch": DEFAULT_FTA_RATE,
                 "efg_tot": DEFAULT_EFG_PCT,
                 "opp_efg_tot": DEFAULT_EFG_PCT,
                 "fg3_tot": DEFAULT_FG3A_RATE,
@@ -2547,8 +2583,10 @@ def build_slate_features(
             "tot_drtg": lg_ortg,
             "tot_pace": lg_pace,
             "efg_anch": DEFAULT_EFG_PCT,
+            "opp_efg_anch": DEFAULT_EFG_PCT,
             "tov_anch": DEFAULT_TOV_RATE,
             "oreb_anch": DEFAULT_OREB_PCT,
+            "fta_anch": DEFAULT_FTA_RATE,
             "efg_tot": DEFAULT_EFG_PCT,
             "opp_efg_tot": DEFAULT_EFG_PCT,
             "fg3_tot": DEFAULT_FG3A_RATE,
@@ -2566,7 +2604,7 @@ def build_slate_features(
             h_row = hist_by_gid[gid]
             feats = {
                 col: h_row[col]
-                for col in set(SPREAD_FEATURE_COLS) | set(TOTAL_FEATURE_COLS)
+                for col in set(MARGIN_FEATURE_COLS) | set(TOTAL_FEATURE_COLS)
             }
             feats["game_id"] = gid
             feats["home_games_played"] = int(h_row["home_n_prev"])
