@@ -118,7 +118,7 @@ def utc_iso_to_central_display(utc_str: str) -> str:
 
 
 # ==============================================================================
-# 2. SAFE PRIMITIVE & COHERENT ODDS PARSING
+# 2. SAFE PRIMITIVE & SINGLE-SOURCE COHERENT ODDS PARSING
 # ==============================================================================
 def safe_int(val: Any, default: int = 0) -> int:
     """Convert value to int safely."""
@@ -228,10 +228,20 @@ def _provider_rank(odd_entry: dict[str, Any]) -> tuple[int, int]:
     return (1, priority)
 
 
+def _odds_completeness_score(parsed: dict[str, Any]) -> int:
+    return (
+        (3 if parsed.get("book_spread") is not None else 0)
+        + (3 if parsed.get("book_total") is not None else 0)
+        + (2 if parsed.get("home_ml") is not None and parsed.get("away_ml") is not None else 0)
+        + (1 if parsed.get("home_spread_juice") is not None else 0)
+        + (1 if parsed.get("over_juice") is not None else 0)
+    )
+
+
 def _extract_single_provider_odds(primary_odd: dict[str, Any]) -> dict[str, Any]:
     """
     Extract Spread, Total, Juice, and ML from ONE coherent sportsbook entry.
-    Strictly NEVER reads .american fields as spread or total point lines.
+    Strictly NEVER reads .american or unsigned alternateDisplayValue fields as point lines.
     """
     home_odds = primary_odd.get("homeTeamOdds") or {}
     away_odds = primary_odd.get("awayTeamOdds") or {}
@@ -243,26 +253,24 @@ def _extract_single_provider_odds(primary_odd: dict[str, Any]) -> dict[str, Any]
     nested_tot = primary_odd.get("total") or {}
     nested_ml = primary_odd.get("moneyline") or {}
 
-    # 1. Point Spread line ONLY (.line / spread — NEVER .american)
+    # 1. Point Spread line ONLY (.line / spread — NEVER .american or alternateDisplayValue)
     book_spread = None
     for cand in (
         primary_odd.get("spread"),
         ((nested_ps.get("home") or {}).get("close") or {}).get("line"),
         ((nested_ps.get("home") or {}).get("open") or {}).get("line"),
-        (home_cur.get("pointSpread") or {}).get("alternateDisplayValue"),
     ):
         val = parse_point_spread_value(cand)
         if val is not None:
             book_spread = val
             break
 
-    # 2. Total line ONLY (.line / overUnder — NEVER .american)
+    # 2. Total line ONLY (.line / overUnder — NEVER .american or alternateDisplayValue)
     book_total = None
     for cand in (
         primary_odd.get("overUnder"),
         ((nested_tot.get("over") or {}).get("close") or {}).get("line"),
         ((nested_tot.get("over") or {}).get("open") or {}).get("line"),
-        (odd_cur.get("total") or {}).get("alternateDisplayValue"),
     ):
         val = parse_total_line_value(cand)
         if val is not None:
@@ -348,7 +356,7 @@ def _extract_single_provider_odds(primary_odd: dict[str, Any]) -> dict[str, Any]
         "under_juice": under_juice,
         "home_ml": home_ml,
         "away_ml": away_ml,
-        "odds_provider": provider_name,
+        "odds_provider": provider_name or None,
     }
 
 
@@ -380,20 +388,14 @@ def extract_odds_from_list(odds_list: list[dict[str, Any]] | None) -> dict[str, 
         o for o in ranked
         if not any(sim in str((o.get("provider") or {}).get("name") or "").lower() for sim in _SIMULATOR_PROVIDERS)
     ]
-    candidates = real_books if real_books else ranked
+    if not real_books:
+        return empty_res
 
     best_parsed: dict[str, Any] | None = None
     best_completeness = -1
-    for entry in candidates:
+    for entry in real_books:
         parsed = _extract_single_provider_odds(entry)
-        score = (
-            (3 if parsed["book_spread"] is not None else 0)
-            + (3 if parsed["book_total"] is not None else 0)
-            + (2 if parsed["home_ml"] is not None and parsed["away_ml"] is not None else 0)
-            + (1 if parsed["home_spread_juice"] is not None else 0)
-            + (1 if parsed["over_juice"] is not None else 0)
-        )
-        # Take the highest-priority complete book immediately
+        score = _odds_completeness_score(parsed)
         if score >= 8:
             return parsed
         if score > best_completeness:
@@ -494,6 +496,9 @@ def fetch_scoreboard_day(
     Fetch all Division I games for a single Eastern date (YYYY-MM-DD).
     Enforces groups=50&limit=400 so all ~362 D-I games are returned.
     """
+    if not di_teams:
+        logger.warning("fetch_scoreboard_day called without di_teams catalog; falling back to conferenceId filter.")
+
     yyyymmdd = date_iso.replace("-", "")
     payload = fetch_json(
         session,
@@ -748,6 +753,11 @@ def parse_summary_to_game_record(
     ot_periods = max(0, periods - config.REGULATION_HALF_COUNT)
     team_min = config.REGULATION_TEAM_MINUTES + (ot_periods * config.OT_PERIOD_TEAM_MINUTES)
 
+    # Strict team_min invariant: must be {200, 225, 250, ...}
+    if team_min < config.MIN_VALID_TEAM_MINUTES or (int(round(team_min)) - 200) % 25 != 0:
+        logger.debug("Skipping game %s due to invalid team_min=%.1f", event_meta["game_id"], team_min)
+        return None, []
+
     box_teams = (summary_json.get("boxscore") or {}).get("teams") or []
     home_box = None
     away_box = None
@@ -765,11 +775,7 @@ def parse_summary_to_game_record(
     hs = _parse_team_box_stats(home_box)
     aws = _parse_team_box_stats(away_box)
 
-    if (
-        team_min < config.MIN_VALID_TEAM_MINUTES
-        or hs["fga"] < config.MIN_VALID_FGA
-        or aws["fga"] < config.MIN_VALID_FGA
-    ):
+    if hs["fga"] < config.MIN_VALID_FGA or aws["fga"] < config.MIN_VALID_FGA:
         return None, []
 
     home_poss = config.POSSESSION_COEFFICIENT * (
@@ -868,7 +874,7 @@ def _enumerate_season_dates(
 
 def _infer_season_year(game_date_str: str) -> int:
     d = date.fromisoformat(game_date_str)
-    return d.year + 1 if d.month >= 9 else d.year
+    return d.year + 1 if d.month >= 10 else d.year
 
 
 def _save_historical_games(df: pd.DataFrame) -> None:
@@ -907,7 +913,6 @@ def sync_historical_games(
 ) -> pd.DataFrame:
     """
     Sync 100% real completed NCAA D-I games from ESPN across configured seasons.
-    Performs chunked, resumable backfill on first run and fast incremental updates daily.
     """
     config.ensure_directories()
     session = build_espn_session()
@@ -1031,7 +1036,7 @@ def sync_historical_games(
 
 
 # ==============================================================================
-# 6. LIVE SLATE, PICKCENTER FALLBACK & MULTI-SOURCE INJURIES / DNPs
+# 6. LIVE SLATE, SOURCE-FIRST ODDS & MULTI-SOURCE INJURIES / DNPs
 # ==============================================================================
 def _needs_summary_enrichment(game: dict[str, Any]) -> bool:
     """Determine if a slate game needs summary?event= call for odds/injuries."""
@@ -1130,8 +1135,8 @@ def fetch_todays_slate(
     di_teams: dict[str, dict[str, str]] | None = None,
 ) -> tuple[pd.DataFrame, list[dict[str, str]]]:
     """
-    Fetch today's US Eastern D-I slate with parallel summary/pickcenter coherent
-    odds fallback and embedded injury extraction.
+    Fetch today's US Eastern D-I slate with source-first coherent odds selection
+    (never mixes fields across different sportsbooks between scoreboard & pickcenter).
     """
     session = build_espn_session()
     try:
@@ -1144,6 +1149,18 @@ def fetch_todays_slate(
 
         to_enrich = [g for g in games if _needs_summary_enrichment(g)]
         raw_injuries: list[dict[str, str]] = []
+
+        odds_fields = (
+            "book_spread",
+            "book_total",
+            "home_spread_juice",
+            "away_spread_juice",
+            "over_juice",
+            "under_juice",
+            "home_ml",
+            "away_ml",
+            "odds_provider",
+        )
 
         if to_enrich:
             def _fetch_summ(gid: str) -> dict[str, Any] | None:
@@ -1166,21 +1183,13 @@ def fetch_todays_slate(
                             h_comps[0].get("neutralSite", game["is_neutral"])
                         )
 
+                    # Source-first selection: take ALL fields from whichever source is more complete
+                    sb_score = _odds_completeness_score(game)
                     pick_odds = extract_odds_from_list(summ.get("pickcenter"))
-                    # Only replace from pickcenter if scoreboard lacked full lines or pickcenter is more complete
-                    for field in (
-                        "book_spread",
-                        "book_total",
-                        "home_spread_juice",
-                        "away_spread_juice",
-                        "over_juice",
-                        "under_juice",
-                        "home_ml",
-                        "away_ml",
-                        "odds_provider",
-                    ):
-                        if game.get(field) is None and pick_odds.get(field) is not None:
-                            game[field] = pick_odds[field]
+                    pc_score = _odds_completeness_score(pick_odds)
+                    if pc_score > sb_score:
+                        for f in odds_fields:
+                            game[f] = pick_odds[f]
 
                     raw_injuries.extend(_extract_injuries_from_summary(summ))
 
@@ -1205,13 +1214,23 @@ def _detect_recent_rotation_dnps(
     recent_df: pd.DataFrame,
     slate_team_ids: set[str],
     today_et: date,
+    hist_df: pd.DataFrame | None = None,
 ) -> pd.DataFrame:
     """
-    Detect key rotation players (>=18 MPG, >=6 PPG over prior 14d) who sat out
-    (0 mins) in their team's most recent completed game within the last 7 days.
+    Detect key rotation players (>=20 MPG, >=8 PPG over >=3 prior games in 14d)
+    who sat out their team's most recent completed game within 7 days, ONLY when
+    that previous game was competitive (<=15pt margin or OT) to avoid coach rest noise.
     """
     if recent_df.empty or not slate_team_ids:
         return pd.DataFrame()
+
+    game_ctx: dict[str, tuple[float, int]] = {}
+    if hist_df is not None and not hist_df.empty:
+        for r in hist_df[["game_id", "home_pts", "away_pts", "periods"]].to_dict(orient="records"):
+            game_ctx[str(r["game_id"])] = (
+                abs(float(r["home_pts"]) - float(r["away_pts"])),
+                safe_int(r.get("periods"), 2),
+            )
 
     dnp_cutoff = (today_et - timedelta(days=config.RECENT_DNP_LOOKBACK_DAYS)).isoformat()
     sub = recent_df[recent_df["team_id"].isin(slate_team_ids)].copy()
@@ -1225,12 +1244,18 @@ def _detect_recent_rotation_dnps(
             .drop_duplicates()
             .sort_values(["game_date", "game_id"])
         )
-        if len(games_sorted) < 3:
+        if len(games_sorted) < 4:
             continue
         last_gid = str(games_sorted["game_id"].iloc[-1])
         last_gdate = str(games_sorted["game_date"].iloc[-1])
         if last_gdate < dnp_cutoff:
             continue
+
+        # Competitive-game check to skip routine coach rest in blowouts
+        if last_gid in game_ctx:
+            margin_abs, periods_cnt = game_ctx[last_gid]
+            if margin_abs > config.RECENT_DNP_MAX_PREV_MARGIN and periods_cnt <= 2:
+                continue
 
         last_active_ids = set(tgrp[tgrp["game_id"].astype(str) == last_gid]["athlete_id"].astype(str))
         prior_rows = tgrp[tgrp["game_id"].astype(str) != last_gid]
@@ -1245,7 +1270,7 @@ def _detect_recent_rotation_dnps(
         )
         missing = p_agg[
             (~p_agg["athlete_id"].astype(str).isin(last_active_ids))
-            & (p_agg["games_prior"] >= 2)
+            & (p_agg["games_prior"] >= 3)
             & (p_agg["avg_min"] >= config.RECENT_DNP_MIN_MPG)
             & (p_agg["avg_pts"] >= config.RECENT_DNP_MIN_PPG)
         ]
@@ -1277,13 +1302,17 @@ def _detect_recent_rotation_dnps(
 def fetch_injuries(
     slate_team_ids: set[str] | None = None,
     summary_injuries: list[dict[str, str]] | None = None,
+    hist_df: pd.DataFrame | None = None,
 ) -> pd.DataFrame:
     """
     Combine ESPN global /injuries, game summary injuries, per-team /roster
-    injury tags, and Recent-Game Rotation DNP detection with Ghost Player filtering.
+    injury tags, and competitive-game Rotation DNP detection with Ghost Player filtering.
     """
     session = build_espn_session()
-    combined_entries: list[dict[str, str]] = list(summary_injuries or [])
+    global_entries: list[dict[str, str]] = []
+    summary_entries: list[dict[str, str]] = list(summary_injuries or [])
+    roster_entries: list[dict[str, str]] = []
+
     try:
         payload = fetch_json(session, config.ESPN_INJURIES_URL)
         if payload:
@@ -1303,7 +1332,7 @@ def fetch_injuries(
                     ).strip()
                     status = str(inj.get("status") or "").strip()
                     if aid and status:
-                        combined_entries.append(
+                        global_entries.append(
                             {
                                 "team_id": team_id,
                                 "athlete_id": aid,
@@ -1313,12 +1342,11 @@ def fetch_injuries(
                         )
 
         if slate_team_ids:
-            roster_inj = _fetch_team_roster_injuries(session, slate_team_ids)
-            combined_entries.extend(roster_inj)
+            roster_entries = _fetch_team_roster_injuries(session, slate_team_ids)
     finally:
         session.close()
 
-    logger.info("ESPN returned %d raw CBB injury entries (global + summary + rosters).", len(combined_entries))
+    combined_entries = global_entries + summary_entries + roster_entries
 
     today_et = get_eastern_today()
     if RECENT_PLAYER_MINUTES_FILE.exists():
@@ -1376,10 +1404,11 @@ def fetch_injuries(
             raw_df["impact_pts"] = raw_impact.where(~raw_df["is_ghost"], 0.0).round(2)
             inj_df = raw_df
 
+    dnp_count = 0
     if slate_team_ids and not recent.empty:
-        dnp_df = _detect_recent_rotation_dnps(recent, slate_team_ids, today_et)
+        dnp_df = _detect_recent_rotation_dnps(recent, slate_team_ids, today_et, hist_df=hist_df)
         if not dnp_df.empty:
-            logger.info("Detected %d recent-game rotation DNP absences from box scores.", len(dnp_df))
+            dnp_count = len(dnp_df)
             inj_df = (
                 pd.concat([inj_df, dnp_df], ignore_index=True)
                 if not inj_df.empty
@@ -1387,4 +1416,12 @@ def fetch_injuries(
             )
             inj_df = inj_df.drop_duplicates(subset=["team_id", "athlete_id"], keep="first")
 
+    logger.info(
+        "Injury sources -> global=%d, summary=%d, roster=%d, dnp=%d | slate_active=%d",
+        len(global_entries),
+        len(summary_entries),
+        len(roster_entries),
+        dnp_count,
+        len(inj_df) if not inj_df.empty else 0,
+    )
     return inj_df.reset_index(drop=True) if not inj_df.empty else pd.DataFrame()
