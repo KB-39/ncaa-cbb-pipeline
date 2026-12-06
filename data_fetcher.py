@@ -1,4 +1,4 @@
-"""ESPN NCAA Division I Men's Basketball data ingestion & live odds extraction."""
+"""ESPN NCAA Division I Men's Basketball data ingestion, rosters & live odds."""
 
 from __future__ import annotations
 
@@ -983,7 +983,7 @@ def sync_historical_games(
 
 
 # ==============================================================================
-# 6. LIVE SLATE, PICKCENTER FALLBACK & INJURIES
+# 6. LIVE SLATE, PICKCENTER FALLBACK & MULTI-SOURCE INJURIES / DNPs
 # ==============================================================================
 def _needs_summary_enrichment(game: dict[str, Any]) -> bool:
     """Determine if a slate game needs summary?event= call for odds/injuries."""
@@ -1024,6 +1024,56 @@ def _extract_injuries_from_summary(
                         "status": status,
                     }
                 )
+    return entries
+
+
+def _fetch_team_roster_injuries(
+    session: requests.Session,
+    team_ids: set[str],
+) -> list[dict[str, str]]:
+    """Poll ESPN per-team /teams/{id}/roster in parallel for athlete injury tags."""
+    if not team_ids:
+        return []
+
+    entries: list[dict[str, str]] = []
+
+    def _pull_roster(tid: str) -> list[dict[str, str]]:
+        url = f"{config.ESPN_TEAMS_URL}/{tid}/roster"
+        payload = fetch_json(session, url)
+        if not payload:
+            return []
+        raw_athletes = payload.get("athletes") or []
+        players: list[dict[str, Any]] = []
+        for item in raw_athletes:
+            if isinstance(item, dict) and isinstance(item.get("items"), list):
+                players.extend([p for p in item["items"] if isinstance(p, dict)])
+            elif isinstance(item, dict):
+                players.append(item)
+
+        found: list[dict[str, str]] = []
+        for p in players:
+            aid = str(p.get("id") or "").strip()
+            aname = str(p.get("displayName") or p.get("shortName") or "").strip()
+            for inj in p.get("injuries") or []:
+                status = str(inj.get("status") or "").strip()
+                if aid and status:
+                    found.append(
+                        {
+                            "team_id": tid,
+                            "athlete_id": aid,
+                            "athlete_name": aname,
+                            "status": status,
+                        }
+                    )
+        return found
+
+    with ThreadPoolExecutor(max_workers=config.MAX_WORKERS) as pool:
+        futures = [pool.submit(_pull_roster, tid) for tid in sorted(team_ids)]
+        for fut in as_completed(futures):
+            try:
+                entries.extend(fut.result())
+            except Exception:
+                pass
     return entries
 
 
@@ -1102,14 +1152,86 @@ def _normalize_injury_status(raw_status: str) -> str:
     return s
 
 
+def _detect_recent_rotation_dnps(
+    recent_df: pd.DataFrame,
+    slate_team_ids: set[str],
+    today_et: date,
+) -> pd.DataFrame:
+    """
+    Detect key rotation players (>=18 MPG, >=6 PPG over prior 14d) who sat out
+    (0 mins) in their team's most recent completed game within the last 7 days.
+    """
+    if recent_df.empty or not slate_team_ids:
+        return pd.DataFrame()
+
+    dnp_cutoff = (today_et - timedelta(days=config.RECENT_DNP_LOOKBACK_DAYS)).isoformat()
+    sub = recent_df[recent_df["team_id"].isin(slate_team_ids)].copy()
+    if sub.empty:
+        return pd.DataFrame()
+
+    dnp_rows: list[dict[str, Any]] = []
+    for tid, tgrp in sub.groupby("team_id"):
+        games_sorted = (
+            tgrp[["game_id", "game_date"]]
+            .drop_duplicates()
+            .sort_values(["game_date", "game_id"])
+        )
+        if len(games_sorted) < 3:
+            continue
+        last_gid = str(games_sorted["game_id"].iloc[-1])
+        last_gdate = str(games_sorted["game_date"].iloc[-1])
+        if last_gdate < dnp_cutoff:
+            continue
+
+        last_active_ids = set(tgrp[tgrp["game_id"].astype(str) == last_gid]["athlete_id"].astype(str))
+        prior_rows = tgrp[tgrp["game_id"].astype(str) != last_gid]
+        if prior_rows.empty:
+            continue
+
+        p_agg = prior_rows.groupby("athlete_id", as_index=False).agg(
+            athlete_name=("athlete_name", "last"),
+            games_prior=("game_id", "nunique"),
+            avg_min=("minutes", "mean"),
+            avg_pts=("pts", "mean"),
+        )
+        missing = p_agg[
+            (~p_agg["athlete_id"].astype(str).isin(last_active_ids))
+            & (p_agg["games_prior"] >= 2)
+            & (p_agg["avg_min"] >= config.RECENT_DNP_MIN_MPG)
+            & (p_agg["avg_pts"] >= config.RECENT_DNP_MIN_PPG)
+        ]
+        for r in missing.to_dict(orient="records"):
+            mpg = float(r["avg_min"])
+            ppg = float(r["avg_pts"])
+            imp = round((ppg * 0.14 + mpg * 0.03) * 0.70, 2)
+            dnp_rows.append(
+                {
+                    "team_id": str(tid),
+                    "athlete_id": str(r["athlete_id"]),
+                    "athlete_name": str(r["athlete_name"]),
+                    "status": "Recent DNP",
+                    "status_clean": "Recent DNP",
+                    "games_14d": int(r["games_prior"]),
+                    "total_min_14d": round(mpg * int(r["games_prior"]), 1),
+                    "total_pts_14d": round(ppg * int(r["games_prior"]), 1),
+                    "team_games_14d": int(len(games_sorted)),
+                    "is_ghost": False,
+                    "mpg_14d": round(mpg, 1),
+                    "ppg_14d": round(ppg, 1),
+                    "impact_pts": imp,
+                }
+            )
+
+    return pd.DataFrame(dnp_rows) if dnp_rows else pd.DataFrame()
+
+
 def fetch_injuries(
     slate_team_ids: set[str] | None = None,
     summary_injuries: list[dict[str, str]] | None = None,
 ) -> pd.DataFrame:
     """
-    Combine ESPN CBB injury reports with Ghost Player filtering:
-    - Never parses comment text on 'Questionable' players.
-    - Ignores players with 0 minutes in the last 14 days (already baked into team form).
+    Combine ESPN global /injuries, game summary injuries, per-team /roster
+    injury tags, and Recent-Game Rotation DNP detection with Ghost Player filtering.
     """
     session = build_espn_session()
     combined_entries: list[dict[str, str]] = list(summary_injuries or [])
@@ -1140,73 +1262,81 @@ def fetch_injuries(
                                 "status": status,
                             }
                         )
+
+        if slate_team_ids:
+            roster_inj = _fetch_team_roster_injuries(session, slate_team_ids)
+            combined_entries.extend(roster_inj)
     finally:
         session.close()
 
-    logger.info("ESPN returned %d raw CBB injury entries.", len(combined_entries))
-    if not combined_entries:
-        return pd.DataFrame()
+    logger.info("ESPN returned %d raw CBB injury entries (global + summary + rosters).", len(combined_entries))
 
-    inj_df = pd.DataFrame(combined_entries).drop_duplicates(
-        subset=["team_id", "athlete_id"]
-    )
-    if slate_team_ids:
-        inj_df = inj_df[inj_df["team_id"].isin(slate_team_ids)]
-
-    if inj_df.empty:
-        return inj_df
-
-    # Only keep Out / Doubtful; strictly never parse Questionable comment text
-    inj_df["status_clean"] = inj_df["status"].map(_normalize_injury_status)
-    inj_df = inj_df[inj_df["status_clean"].isin(config.INJURY_ALLOWED_STATUSES)].copy()
-    if inj_df.empty:
-        return inj_df
-
+    today_et = get_eastern_today()
     if RECENT_PLAYER_MINUTES_FILE.exists():
         mins_df = pd.read_parquet(RECENT_PLAYER_MINUTES_FILE)
-        cutoff = (
-            get_eastern_today() - timedelta(days=config.INJURY_ACTIVE_LOOKBACK_DAYS)
-        ).isoformat()
+        cutoff = (today_et - timedelta(days=config.INJURY_ACTIVE_LOOKBACK_DAYS)).isoformat()
         recent = mins_df[mins_df["game_date"] >= cutoff].copy()
     else:
         recent = pd.DataFrame()
 
-    if not recent.empty:
-        team_games_14d = recent.groupby("team_id")["game_id"].nunique().to_dict()
-        player_agg = (
-            recent.groupby(["team_id", "athlete_id"], as_index=False)
-            .agg(
-                games_14d=("game_id", "nunique"),
-                total_min_14d=("minutes", "sum"),
-                total_pts_14d=("pts", "sum"),
+    inj_df = pd.DataFrame()
+    if combined_entries:
+        raw_df = pd.DataFrame(combined_entries).drop_duplicates(subset=["team_id", "athlete_id"])
+        if slate_team_ids:
+            raw_df = raw_df[raw_df["team_id"].isin(slate_team_ids)]
+        if not raw_df.empty:
+            raw_df["status_clean"] = raw_df["status"].map(_normalize_injury_status)
+            raw_df = raw_df[raw_df["status_clean"].isin(config.INJURY_ALLOWED_STATUSES)].copy()
+        if not raw_df.empty:
+            if not recent.empty:
+                team_games_14d = recent.groupby("team_id")["game_id"].nunique().to_dict()
+                player_agg = (
+                    recent.groupby(["team_id", "athlete_id"], as_index=False)
+                    .agg(
+                        games_14d=("game_id", "nunique"),
+                        total_min_14d=("minutes", "sum"),
+                        total_pts_14d=("pts", "sum"),
+                    )
+                )
+                raw_df = raw_df.merge(player_agg, on=["team_id", "athlete_id"], how="left")
+                raw_df["games_14d"] = raw_df["games_14d"].fillna(0).astype(int)
+                raw_df["total_min_14d"] = raw_df["total_min_14d"].fillna(0.0)
+                raw_df["total_pts_14d"] = raw_df["total_pts_14d"].fillna(0.0)
+                raw_df["team_games_14d"] = raw_df["team_id"].map(team_games_14d).fillna(0).astype(int)
+
+                raw_df["is_ghost"] = (raw_df["total_min_14d"] <= 0.0) & (raw_df["team_games_14d"] > 0)
+                raw_df["mpg_14d"] = raw_df.apply(
+                    lambda r: (r["total_min_14d"] / r["games_14d"]) if r["games_14d"] > 0 else 0.0,
+                    axis=1,
+                )
+                raw_df["ppg_14d"] = raw_df.apply(
+                    lambda r: (r["total_pts_14d"] / r["games_14d"]) if r["games_14d"] > 0 else 0.0,
+                    axis=1,
+                )
+            else:
+                raw_df["games_14d"] = 0
+                raw_df["total_min_14d"] = 0.0
+                raw_df["total_pts_14d"] = 0.0
+                raw_df["team_games_14d"] = 0
+                raw_df["is_ghost"] = False
+                raw_df["mpg_14d"] = 0.0
+                raw_df["ppg_14d"] = 0.0
+
+            status_mult = raw_df["status_clean"].map({"Out": 1.0, "Doubtful": 0.65}).fillna(0.0)
+            raw_impact = (raw_df["ppg_14d"] * 0.16 + raw_df["mpg_14d"] * 0.04) * status_mult
+            raw_df["impact_pts"] = raw_impact.where(~raw_df["is_ghost"], 0.0).round(2)
+            inj_df = raw_df
+
+    # Add Recent-Game Rotation DNP alerts not already captured by ESPN injury tags
+    if slate_team_ids and not recent.empty:
+        dnp_df = _detect_recent_rotation_dnps(recent, slate_team_ids, today_et)
+        if not dnp_df.empty:
+            logger.info("Detected %d recent-game rotation DNP absences from box scores.", len(dnp_df))
+            inj_df = (
+                pd.concat([inj_df, dnp_df], ignore_index=True)
+                if not inj_df.empty
+                else dnp_df
             )
-        )
-        inj_df = inj_df.merge(player_agg, on=["team_id", "athlete_id"], how="left")
-        inj_df["games_14d"] = inj_df["games_14d"].fillna(0).astype(int)
-        inj_df["total_min_14d"] = inj_df["total_min_14d"].fillna(0.0)
-        inj_df["total_pts_14d"] = inj_df["total_pts_14d"].fillna(0.0)
-        inj_df["team_games_14d"] = inj_df["team_id"].map(team_games_14d).fillna(0).astype(int)
+            inj_df = inj_df.drop_duplicates(subset=["team_id", "athlete_id"], keep="first")
 
-        inj_df["is_ghost"] = (inj_df["total_min_14d"] <= 0.0) & (inj_df["team_games_14d"] > 0)
-        inj_df["mpg_14d"] = inj_df.apply(
-            lambda r: (r["total_min_14d"] / r["games_14d"]) if r["games_14d"] > 0 else 0.0,
-            axis=1,
-        )
-        inj_df["ppg_14d"] = inj_df.apply(
-            lambda r: (r["total_pts_14d"] / r["games_14d"]) if r["games_14d"] > 0 else 0.0,
-            axis=1,
-        )
-    else:
-        inj_df["games_14d"] = 0
-        inj_df["total_min_14d"] = 0.0
-        inj_df["total_pts_14d"] = 0.0
-        inj_df["team_games_14d"] = 0
-        inj_df["is_ghost"] = False
-        inj_df["mpg_14d"] = 0.0
-        inj_df["ppg_14d"] = 0.0
-
-    status_mult = inj_df["status_clean"].map({"Out": 1.0, "Doubtful": 0.65}).fillna(0.0)
-    raw_impact = (inj_df["ppg_14d"] * 0.16 + inj_df["mpg_14d"] * 0.04) * status_mult
-    inj_df["impact_pts"] = raw_impact.where(~inj_df["is_ghost"], 0.0).round(2)
-
-    return inj_df.reset_index(drop=True)
+    return inj_df.reset_index(drop=True) if not inj_df.empty else pd.DataFrame()
