@@ -1,0 +1,646 @@
+# Audit Part 4 — Dashboard UI, CV Metadata & Graded CSV
+Generated: Dec 6, 2026 11:32 AM CST
+
+### File: `signals.py`
+```python
+"""Zero-clutter vertical mobile cockpit renderer for README.md & reports/cbb_signals.md."""
+
+from __future__ import annotations
+
+import logging
+from typing import Any
+
+import joblib
+import pandas as pd
+
+import config
+from data_fetcher import get_central_now_str
+from forward_log import (
+    compute_live_performance_summary,
+    get_previous_slate_results,
+)
+
+logger = logging.getLogger(__name__)
+
+
+def _fmt_odds(val: Any) -> str:
+    if val is None or pd.isna(val) or str(val).strip() == "":
+        return ""
+    iv = int(round(float(val)))
+    if abs(iv) < config.MIN_AMERICAN_ODDS_ABS:
+        return ""
+    return f"+{iv}" if iv > 0 else str(iv)
+
+
+def _fmt_spread(val: Any) -> str:
+    if val is None or pd.isna(val) or str(val).strip() == "":
+        return "—"
+    fv = float(val)
+    if abs(fv) < 0.05:
+        return "PK"
+    return f"+{fv:.1f}" if fv > 0 else f"{fv:.1f}"
+
+
+def _format_matchup_cell(row: dict[str, Any]) -> str:
+    away = str(row["away_team_name"])
+    home = str(row["home_team_name"])
+    sep = "vs" if bool(row.get("is_neutral", False)) else "@"
+    neutral_tag = " (N)" if bool(row.get("is_neutral", False)) else ""
+    state = str(row.get("game_state", "pre")).lower()
+
+    if state == "post" and pd.notna(row.get("home_pts")) and pd.notna(row.get("away_pts")):
+        time_tag = f"Final {int(row['away_pts'])}-{int(row['home_pts'])}"
+    elif state == "in" and pd.notna(row.get("home_pts")) and pd.notna(row.get("away_pts")):
+        time_tag = f"Live {int(row['away_pts'])}-{int(row['home_pts'])}"
+    else:
+        time_tag = str(row.get("tipoff_ct") or "TBD")
+
+    proj_sc = f"{float(row['proj_away_pts']):.0f}-{float(row['proj_home_pts']):.0f}"
+    return f"**{away}** {sep} **{home}**{neutral_tag}<br><sub>{time_tag} · Proj {proj_sc}</sub>"
+
+
+def _format_vertical_active_plays(
+    row: dict[str, Any],
+    graded_info: dict[str, Any] | None = None,
+) -> str:
+    """Stack active Spread, Total, and +EV ML picks vertically for zero horizontal scroll."""
+    parts: list[str] = []
+
+    def _grade_tag(res_key: str, unit_key: str) -> str:
+        if not graded_info or not graded_info.get("graded"):
+            return ""
+        r = str(graded_info.get(res_key) or "")
+        if r not in ("WIN", "LOSS", "PUSH"):
+            return ""
+        u = float(graded_info.get(unit_key) or 0.0)
+        ic = "✅" if r == "WIN" else ("❌" if r == "LOSS" else "➖")
+        return f" {ic} {u:+.2f}u"
+
+    s_side = str(row.get("spread_pick_side") or "PASS")
+    if s_side != "PASS":
+        team = str(row.get("spread_pick_team") or "")
+        line = _fmt_spread(row.get("spread_pick_line"))
+        juice = _fmt_odds(row.get("spread_pick_juice")) or str(config.DEFAULT_JUICE)
+        edge = float(row.get("spread_edge_pts") or 0.0)
+        proj_sp = float(row.get("proj_spread") or 0.0)
+        team_mod = _fmt_spread(proj_sp if s_side == "HOME" else -proj_sp)
+        star = "⭐ " if bool(row.get("is_sweet_spot", False)) else ""
+        gtag = _grade_tag("spread_result", "spread_units")
+        parts.append(
+            f"{star}**{team} {line}** ({juice}){gtag}<br><sub>Mod {team_mod} · +{edge:.1f} pt</sub>"
+        )
+
+    t_side = str(row.get("total_pick_side") or "PASS")
+    if t_side != "PASS":
+        line = float(row.get("total_pick_line") or 0.0)
+        juice = _fmt_odds(row.get("total_pick_juice")) or str(config.DEFAULT_JUICE)
+        edge = float(row.get("total_edge_pts") or 0.0)
+        proj_tot = float(row.get("proj_total_pts") or 0.0)
+        icon = "🔥 " if t_side == "OVER" else "❄️ "
+        gtag = _grade_tag("total_result", "total_units")
+        parts.append(
+            f"{icon}**{t_side} {line:.1f}** ({juice}){gtag}<br><sub>Mod {proj_tot:.1f} · +{edge:.1f} pt</sub>"
+        )
+
+    ml_side = str(row.get("ml_pick_side") or "PASS")
+    if ml_side != "PASS":
+        ml_team = str(row.get("ml_pick_team") or "")
+        ml_odds = _fmt_odds(row.get("ml_pick_odds"))
+        ml_edge = float(row.get("ml_edge_pct") or 0.0)
+        ml_prob = float(
+            row.get("ml_model_prob")
+            or (row.get("home_win_prob") if ml_side == "HOME" else row.get("away_win_prob"))
+            or 50.0
+        )
+        gtag = _grade_tag("ml_result", "ml_units")
+        parts.append(
+            f"💰 **{ml_team} {ml_odds}** (+EV){gtag}<br><sub>{ml_prob:.0f}% blended · +{ml_edge:.1f}% EV</sub>"
+        )
+
+    return "<br>".join(parts) if parts else "Pass"
+
+
+def _build_top_edges_spotlight(upcoming_active_df: pd.DataFrame) -> list[str]:
+    """Return up to 3 crisp single-line spotlight edges for upcoming unstarted games."""
+    if upcoming_active_df.empty:
+        return ["- No unstarted qualifying edges remaining today."]
+
+    candidates: list[tuple[float, str, str]] = []
+    for row in upcoming_active_df.to_dict(orient="records"):
+        gid = str(row["game_id"])
+        matchup = f"{row['away_team_name']} {'vs' if row['is_neutral'] else '@'} {row['home_team_name']}"
+        tip = str(row.get("tipoff_ct") or "TBD")
+
+        s_side = str(row.get("spread_pick_side") or "PASS")
+        if s_side != "PASS":
+            edge = float(row["spread_edge_pts"])
+            sweet = "⭐ Sweet Spot" if bool(row.get("is_sweet_spot")) else "Spread"
+            juice = _fmt_odds(row.get("spread_pick_juice")) or str(config.DEFAULT_JUICE)
+            line = _fmt_spread(row.get("spread_pick_line"))
+            proj_sp = float(row["proj_spread"])
+            team_model_line = proj_sp if s_side == "HOME" else -proj_sp
+            txt = (
+                f"- **{sweet}:** **{row['spread_pick_team']} {line}** ({juice}) · *{matchup}* ({tip}) "
+                f"— Mod `{_fmt_spread(team_model_line)}` vs `{line}` (**+{edge:.1f} pt**)"
+            )
+            candidates.append((edge + (1.5 if bool(row.get("is_sweet_spot")) else 0.0), gid, txt))
+
+        t_side = str(row.get("total_pick_side") or "PASS")
+        if t_side != "PASS":
+            edge = float(row["total_edge_pts"])
+            icon = "🔥" if t_side == "OVER" else "❄️"
+            juice = _fmt_odds(row.get("total_pick_juice")) or str(config.DEFAULT_JUICE)
+            txt = (
+                f"- **{icon} Total:** **{t_side} {float(row['total_pick_line']):.1f}** ({juice}) · *{matchup}* ({tip}) "
+                f"— Mod `{float(row['proj_total_pts']):.1f}` vs `{float(row['book_total']):.1f}` (**+{edge:.1f} pt**)"
+            )
+            candidates.append((edge * 0.85, gid, txt))
+
+        if row.get("ml_pick_side") != "PASS":
+            edge_pct = float(row["ml_edge_pct"])
+            ml_odds = _fmt_odds(row.get("ml_pick_odds"))
+            prob = float(row.get("ml_model_prob") or 50.0)
+            txt = (
+                f"- **💰 +EV ML:** **{row['ml_pick_team']} {ml_odds}** · *{matchup}* ({tip}) "
+                f"— Blended **{prob:.1f}%** (**+{edge_pct:.1f}% EV**)"
+            )
+            candidates.append((edge_pct * 0.65, gid, txt))
+
+    candidates.sort(key=lambda x: x[0], reverse=True)
+
+    chosen: list[str] = []
+    seen_games: set[str] = set()
+    for _, gid, txt in candidates:
+        if gid not in seen_games:
+            chosen.append(txt)
+            seen_games.add(gid)
+        if len(chosen) == 3:
+            return chosen
+
+    for _, _, txt in candidates:
+        if txt not in chosen:
+            chosen.append(txt)
+        if len(chosen) == 3:
+            break
+    return chosen
+
+
+def _format_prev_result_badge(res: Any, units: Any) -> str:
+    r = str(res or "")
+    if r not in ("WIN", "LOSS", "PUSH"):
+        return ""
+    u = float(units) if units is not None and not pd.isna(units) else 0.0
+    icon = "✅" if r == "WIN" else ("❌" if r == "LOSS" else "➖")
+    return f"{icon} {u:+.2f}u"
+
+
+def _summarize_prev_day(prev_df: pd.DataFrame) -> str:
+    if prev_df.empty:
+        return "0-0 · +0.00u"
+    wins = losses = pushes = 0
+    net_u = 0.0
+    for res_col, u_col in (
+        ("spread_result", "spread_units"),
+        ("total_result", "total_units"),
+        ("ml_result", "ml_units"),
+    ):
+        sub = prev_df[prev_df[res_col].isin(["WIN", "LOSS", "PUSH"])]
+        wins += int((sub[res_col] == "WIN").sum())
+        losses += int((sub[res_col] == "LOSS").sum())
+        pushes += int((sub[res_col] == "PUSH").sum())
+        net_u += float(sub[u_col].fillna(0.0).sum())
+    rec = f"{wins}-{losses}-{pushes}" if pushes else f"{wins}-{losses}"
+    return f"{rec} · {net_u:+.2f}u"
+
+
+def render_dashboard(
+    pred_df: pd.DataFrame,
+    log_df: pd.DataFrame,
+    inj_df: pd.DataFrame,
+    slate_date_et: str,
+) -> str:
+    """Build zero-clutter mobile cockpit synced to README.md and reports/cbb_signals.md."""
+    config.ensure_directories()
+    now_ct = get_central_now_str()
+    perf = compute_live_performance_summary(log_df)
+
+    meta: dict[str, Any] = {}
+    if config.MODEL_META_FILE.exists():
+        try:
+            meta = joblib.load(config.MODEL_META_FILE)
+        except Exception:
+            meta = {}
+    cv = meta.get("cv_metrics") or {}
+
+    log_by_gid: dict[str, dict[str, Any]] = {}
+    if not log_df.empty:
+        for r in log_df.to_dict(orient="records"):
+            log_by_gid[str(r["game_id"])] = r
+
+    total_games = int(len(pred_df)) if not pred_df.empty else 0
+
+    if not pred_df.empty:
+        is_pre = pred_df["game_state"].astype(str).str.lower() == "pre"
+        is_active = pred_df["has_active_pick"] == True  # noqa: E712
+
+        upcoming_active_df = (
+            pred_df[is_pre & is_active]
+            .sort_values(["tipoff_utc", "max_edge_score", "game_id"], ascending=[True, False, True])
+            .copy()
+        )
+        live_finished_df = (
+            pred_df[~is_pre]
+            .sort_values(["has_active_pick", "tipoff_utc", "game_id"], ascending=[False, True, True])
+            .copy()
+        )
+        upcoming_pass_df = (
+            pred_df[is_pre & (~is_active)]
+            .sort_values(["tipoff_utc", "game_id"])
+            .copy()
+        )
+    else:
+        upcoming_active_df = pd.DataFrame()
+        live_finished_df = pd.DataFrame()
+        upcoming_pass_df = pd.DataFrame()
+
+    n_sp = int((upcoming_active_df["spread_pick_side"] != "PASS").sum()) if not upcoming_active_df.empty else 0
+    n_tot = int((upcoming_active_df["total_pick_side"] != "PASS").sum()) if not upcoming_active_df.empty else 0
+    n_ml = int((upcoming_active_df["ml_pick_side"] != "PASS").sum()) if not upcoming_active_df.empty else 0
+
+    team_name_map: dict[str, str] = {}
+    if not pred_df.empty:
+        for r in pred_df[["home_team_id", "home_team_name", "away_team_id", "away_team_name"]].to_dict(
+            orient="records"
+        ):
+            team_name_map[str(r["home_team_id"])] = str(r["home_team_name"])
+            team_name_map[str(r["away_team_id"])] = str(r["away_team_name"])
+
+    lines: list[str] = []
+
+    # 1. Header & Status
+    lines.append("# 🏀 NCAA D-I Basketball Quantitative Signals")
+    lines.append(
+        f"🟢 **Live** · `{slate_date_et}` (ET) · {now_ct}<br>"
+        f"<sub>**Slate:** {total_games} games · **{len(upcoming_active_df)} Upcoming Plays** · {len(live_finished_df)} Live/Final</sub>"
+    )
+    lines.append("")
+
+    # 2. Compact Live Performance & P&L
+    lines.append("## 📊 Live Performance & P&L")
+    lines.append("")
+    lines.append("| Bucket | W-L-P | Net (ROI) |")
+    lines.append("| :--- | :---: | :---: |")
+    for label, key in (
+        ("⭐ Sweet Spot", "sweet_spot"),
+        ("All Spreads", "all_spreads"),
+        ("Totals", "totals"),
+        ("💰 +EV MLs", "moneylines"),
+    ):
+        b = perf[key]
+        rec_str = f"{b['record']} ({b['win_pct']})" if b["win_pct"] != "—" else b["record"]
+        net_str = f"{b['units']} ({b['roi']})" if b["roi"] != "—" else b["units"]
+        lines.append(f"| {label} | {rec_str} | {net_str} |")
+    lines.append("")
+
+    live_s_mae = f"{perf['live_spread_mae']:.2f}" if perf["live_spread_mae"] is not None else "—"
+    live_t_mae = f"{perf['live_total_mae']:.2f}" if perf["live_total_mae"] is not None else "—"
+    cv_s_mae = f"{cv['spread_mae']:.2f}" if "spread_mae" in cv else "—"
+    cv_t_mae = f"{cv['total_mae']:.2f}" if "total_mae" in cv else "—"
+    cv_win = f"{cv['winner_acc'] * 100.0:.1f}%" if "winner_acc" in cv else "—"
+    n_train = meta.get("n_train_games", 0)
+    lines.append(
+        f"<sub>**Calibration ({meta.get('model_version', '3.0')}):** Live MAE `{live_s_mae}` / `{live_t_mae}` "
+        f"({perf['n_graded_games']}g) · OOS MAE `{cv_s_mae}` / `{cv_t_mae}` · SU `{cv_win}` (`{n_train:,}` games)</sub>"
+    )
+    lines.append("")
+
+    # 3. Top 3 Upcoming Plays
+    lines.append("## 🎯 Top Upcoming Edges")
+    lines.extend(_build_top_edges_spotlight(upcoming_active_df))
+    lines.append("")
+
+    # 4. Upcoming Action Board (pre-game only — zero live/finished clutter!)
+    lines.append("## ⚡ Upcoming Action Board")
+    lines.append(
+        f"<sub>**Unstarted Plays Only (Chronological CT):** {len(upcoming_active_df)} Games "
+        f"({n_sp} Spread · {n_tot} Total · {n_ml} +EV ML)</sub>"
+    )
+    lines.append("")
+    if upcoming_active_df.empty:
+        lines.append("_No unstarted qualifying plays remaining right now. Check Live & Finished drawer below._")
+    else:
+        lines.append("| Matchup (CT) | Active Plays & Model |")
+        lines.append("| :--- | :--- |")
+        for row in upcoming_active_df.to_dict(orient="records"):
+            lines.append(
+                f"| {_format_matchup_cell(row)} | {_format_vertical_active_plays(row)} |"
+            )
+    lines.append("")
+
+    # 5. Clean Collapsible Drawers (Live/Finished, Yesterday, Injuries, Pass+Math)
+    n_lf_active = int((live_finished_df["has_active_pick"] == True).sum()) if not live_finished_df.empty else 0  # noqa: E712
+    lines.append("<details>")
+    lines.append(
+        f"<summary>🔴 Live & Finished Today ({len(live_finished_df)} games · {n_lf_active} active)</summary>"
+    )
+    lines.append("")
+    if live_finished_df.empty:
+        lines.append("_No games have tipped off yet today._")
+    else:
+        lines.append("| Matchup & Score | Plays / Status |")
+        lines.append("| :--- | :--- |")
+        for row in live_finished_df.to_dict(orient="records"):
+            gid = str(row["game_id"])
+            g_info = log_by_gid.get(gid)
+            if bool(row.get("has_active_pick", False)):
+                status_cell = _format_vertical_active_plays(row, graded_info=g_info)
+            else:
+                b_sp = _fmt_spread(row.get("book_spread"))
+                p_sp = _fmt_spread(row.get("proj_spread"))
+                b_tot = f"{float(row['book_total']):.1f}" if pd.notna(row.get("book_total")) else "—"
+                status_cell = f"Pass<br><sub>Sp {p_sp}/{b_sp} · Tot {float(row['proj_total_pts']):.1f}/{b_tot}</sub>"
+            lines.append(f"| {_format_matchup_cell(row)} | {status_cell} |")
+    lines.append("")
+    lines.append("</details>")
+    lines.append("")
+
+    prev_date, prev_df = get_previous_slate_results(log_df, slate_date_et)
+    lines.append("<details>")
+    if prev_date is None or prev_df.empty:
+        lines.append("<summary>📋 Yesterday's Graded Slate (Pending)</summary>")
+        lines.append("")
+        lines.append("_Awaiting first completed prior-day slate for automated grading._")
+    else:
+        prev_summary = _summarize_prev_day(prev_df)
+        lines.append(f"<summary>📋 Yesterday's Graded Slate ({prev_date} · {prev_summary})</summary>")
+        lines.append("")
+        lines.append("| Matchup & Score | Graded Plays |")
+        lines.append("| :--- | :--- |")
+        for row in prev_df.to_dict(orient="records"):
+            matchup = f"**{row['away_team_name']}** {'vs' if row.get('is_neutral') else '@'} **{row['home_team_name']}**"
+            score = (
+                f"Final {int(row['actual_away_pts'])}-{int(row['actual_home_pts'])}"
+                if pd.notna(row.get("actual_home_pts")) and pd.notna(row.get("actual_away_pts"))
+                else "Pending"
+            )
+            badges: list[str] = []
+            sb = _format_prev_result_badge(row.get("spread_result"), row.get("spread_units"))
+            if sb:
+                badges.append(f"{row['spread_pick_team']} {_fmt_spread(row['spread_pick_line'])} {sb}")
+            tb = _format_prev_result_badge(row.get("total_result"), row.get("total_units"))
+            if tb:
+                badges.append(f"{row['total_pick_side']} {float(row['total_pick_line']):.1f} {tb}")
+            mb = _format_prev_result_badge(row.get("ml_result"), row.get("ml_units"))
+            if mb:
+                badges.append(f"{row['ml_pick_team']} {_fmt_odds(row['ml_pick_odds'])} {mb}")
+            play_txt = "<br>".join(badges) if badges else "Pass"
+            lines.append(f"| {matchup}<br><sub>{score}</sub> | {play_txt} |")
+    lines.append("")
+    lines.append("</details>")
+    lines.append("")
+
+    inj_count = int(len(inj_df)) if inj_df is not None and not inj_df.empty else 0
+    lines.append("<details>")
+    lines.append(f"<summary>🏥 Injury Report & Ghost Filter ({inj_count} listed)</summary>")
+    lines.append("")
+    if inj_df is None or inj_df.empty:
+        lines.append("_No active Out/Doubtful injury reports affecting today's D-I slate._")
+    else:
+        lines.append("| Team / Player | Status | 14d & Impact |")
+        lines.append("| :--- | :---: | :---: |")
+        for r in inj_df.sort_values(["is_ghost", "impact_pts"], ascending=[True, False]).to_dict(
+            orient="records"
+        ):
+            t_id = str(r["team_id"])
+            t_name = team_name_map.get(t_id, t_id)
+            tag = (
+                "Ghost (0m/14d · 0.0)"
+                if r.get("is_ghost")
+                else f"-{float(r.get('impact_pts') or 0.0):.2f} pts"
+            )
+            stats_14d = f"{float(r.get('mpg_14d') or 0.0):.1f}m / {float(r.get('ppg_14d') or 0.0):.1f}p"
+            lines.append(
+                f"| **{t_name}**<br><sub>{r.get('athlete_name', 'Player')}</sub> "
+                f"| {r.get('status_clean', '')} "
+                f"| {tag}<br><sub>{stats_14d}</sub> |"
+            )
+    lines.append("")
+    lines.append("</details>")
+    lines.append("")
+
+    lines.append("<details>")
+    lines.append(f"<summary>📐 Upcoming Pass & Full Math ({len(upcoming_pass_df)} pass · {total_games} total)</summary>")
+    lines.append("")
+    if upcoming_pass_df.empty:
+        lines.append("_No remaining upcoming Pass / Off-Board games today._")
+    else:
+        lines.append("| Matchup (CT) | Spread (Mod/Bk) | Total & ML |")
+        lines.append("| :--- | :---: | :---: |")
+        for row in upcoming_pass_df.to_dict(orient="records"):
+            b_tot = f"{float(row['book_total']):.1f}" if pd.notna(row.get("book_total")) else "—"
+            a_ml = _fmt_odds(row.get("away_ml")) or "—"
+            h_ml = _fmt_odds(row.get("home_ml")) or "—"
+            h_wp = float(row.get("home_win_prob") or 50.0)
+            fnote = f" · {row['filter_note']}" if row.get("filter_note") else ""
+            lines.append(
+                f"| {_format_matchup_cell(row)} "
+                f"| Mod {_fmt_spread(row.get('proj_spread'))}<br><sub>Bk {_fmt_spread(row.get('book_spread'))}{fnote}</sub> "
+                f"| Mod {float(row['proj_total_pts']):.1f} / Bk {b_tot}<br><sub>Home {h_wp:.0f}% · {a_ml}/{h_ml}</sub> |"
+            )
+    lines.append("")
+    lines.append("</details>")
+
+    markdown_text = "\n".join(lines).strip() + "\n"
+    config.SIGNALS_REPORT_FILE.write_text(markdown_text, encoding="utf-8")
+    config.README_FILE.write_text(markdown_text, encoding="utf-8")
+    logger.info(
+        "Synced dashboard to %s and %s (%d upcoming active, %d live/final).",
+        config.README_FILE,
+        config.SIGNALS_REPORT_FILE,
+        len(upcoming_active_df),
+        len(live_finished_df),
+    )
+    return markdown_text
+```
+
+## Model Metadata & Regime-Pure Nested Walk-Forward CV (`models/model_meta.pkl`)
+```json
+{
+  "model_version": "3.3-hardened",
+  "n_train_games": 11175,
+  "latest_game_date": "2026-12-05",
+  "trained_at_ct": "Dec 6, 2026 11:20 AM CST",
+  "margin_feature_cols": [
+    "kenpom_margin",
+    "maturity_x_kenpom",
+    "anch_ortg_diff",
+    "anch_drtg_diff",
+    "efg_diff",
+    "opp_efg_diff",
+    "tov_diff",
+    "oreb_diff",
+    "ftr_diff",
+    "is_home_court",
+    "rest_diff",
+    "b2b_diff"
+  ],
+  "total_feature_cols": [
+    "tot_kenpom_sum",
+    "tot_exp_pace",
+    "home_tot_ortg",
+    "home_tot_drtg",
+    "away_tot_ortg",
+    "away_tot_drtg",
+    "tot_efg_mean",
+    "tot_opp_efg_mean",
+    "tot_fg3a_rate_mean",
+    "tot_fta_rate_mean",
+    "tot_tov_rate_mean",
+    "tot_oreb_pct_mean",
+    "home_is_b2b",
+    "away_is_b2b",
+    "is_home_court",
+    "sample_maturity"
+  ],
+  "margin_ridge_weight": 0.85,
+  "total_ridge_weight": 0.55,
+  "spread_sigma": 11.7613,
+  "total_sigma": 17.0791,
+  "cv_metrics": {
+    "n_oos_games": 5798,
+    "val_start_date": "2025-11-23",
+    "val_end_date": "2026-12-05",
+    "spread_mae": 9.27,
+    "spread_rmse": 11.76,
+    "ridge_only_spread_mae": 9.27,
+    "total_mae": 13.47,
+    "total_rmse": 17.08,
+    "ridge_only_total_mae": 13.51,
+    "winner_acc": 0.7061,
+    "log_loss": 0.5477,
+    "brier_score": 0.1871
+  },
+  "cv_folds": [
+    {
+      "fold": 1,
+      "start_date": "2025-11-23",
+      "end_date": "2025-12-23",
+      "n_train": 5377,
+      "n_val": 1163,
+      "ridge_spread_mae": 9.78,
+      "ridge_total_mae": 13.48,
+      "blend55_total_mae": 13.45
+    },
+    {
+      "fold": 2,
+      "start_date": "2025-12-27",
+      "end_date": "2026-01-25",
+      "n_train": 6540,
+      "n_val": 1387,
+      "ridge_spread_mae": 8.93,
+      "ridge_total_mae": 13.79,
+      "blend55_total_mae": 13.76
+    },
+    {
+      "fold": 3,
+      "start_date": "2026-01-26",
+      "end_date": "2026-02-24",
+      "n_train": 7927,
+      "n_val": 1398,
+      "ridge_spread_mae": 8.84,
+      "ridge_total_mae": 13.68,
+      "blend55_total_mae": 13.63
+    },
+    {
+      "fold": 4,
+      "start_date": "2026-02-25",
+      "end_date": "2026-03-28",
+      "n_train": 9325,
+      "n_val": 884,
+      "ridge_spread_mae": 8.95,
+      "ridge_total_mae": 12.96,
+      "blend55_total_mae": 12.9
+    },
+    {
+      "fold": 5,
+      "start_date": "2026-03-29",
+      "end_date": "2026-12-05",
+      "n_train": 10209,
+      "n_val": 966,
+      "ridge_spread_mae": 10.07,
+      "ridge_total_mae": 13.4,
+      "blend55_total_mae": 13.37
+    }
+  ],
+  "ridge_alphas": {
+    "margin": 1.0,
+    "total": 5.0802180469130205
+  }
+}
+```
+
+## Forward Projections & Graded Logs (`data/historical_projections.csv`)
+Total logged rows: 147 (showing latest 60)
+```csv
+game_date,model_version,game_state,away_team_name,home_team_name,proj_home_margin,proj_total_pts,book_spread,book_total,odds_provider,lines_captured,spread_pick_side,spread_pick_line,spread_edge_pts,is_sweet_spot,total_pick_side,total_pick_line,total_edge_pts,ml_pick_side,ml_pick_odds,ml_edge_pct,ml_model_prob,actual_away_pts,actual_home_pts,spread_result,spread_units,total_result,total_units,ml_result,ml_units,graded
+2026-12-05,,post,Long Beach St,Fullerton,11.6,163.55,-8.5,156.5,Draft Kings,,PASS,,0.0,False,OVER,156.5,7.05,PASS,,0.0,,91.0,84.0,,,WIN,0.885,,,True
+2026-12-05,,post,S Dakota St,Abilene Chrstn,0.8,151.2,-1.5,147.5,Draft Kings,,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,75.0,58.0,,,,,,,True
+2026-12-05,,post,Boise St,Wichita St,7.66,162.58,-4.5,161.5,Draft Kings,,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,75.0,93.0,,,,,,,True
+2026-12-05,,post,Bethune,Marshall,7.57,153.6,-6.5,152.5,Draft Kings,,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,74.0,86.0,,,,,,,True
+2026-12-05,,post,Kansas City,Duquesne,6.8,139.13,-9.5,139.5,Draft Kings,,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,76.0,71.0,,,,,,,True
+2026-12-05,,post,South Dakota,San Francisco,6.79,141.4,-8.5,142.5,Draft Kings,,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,58.0,79.0,,,,,,,True
+2026-12-05,,post,N'Western St,Lamar,15.07,151.81,-13.5,150.5,Draft Kings,,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,70.0,69.0,,,,,,,True
+2026-12-05,,post,Valparaiso,UNC Wilmington,5.92,154.67,-5.5,154.5,Draft Kings,,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,77.0,87.0,,,,,,,True
+2026-12-05,,post,Villanova,Saint Joseph's,-4.82,147.62,9.5,146.5,Draft Kings,,HOME,9.5,4.68,True,PASS,,0.0,PASS,,0.0,,74.0,68.0,WIN,0.9259,,,,,True
+2026-12-05,,post,Xavier,Cincinnati,8.86,152.67,-3.5,153.5,Draft Kings,,HOME,-3.5,5.36,True,PASS,,0.0,HOME,-175.0,13.92,77.6,81.0,95.0,WIN,0.9259,,,WIN,0.5714,True
+2026-12-05,,post,Purdue,Iowa State,6.36,140.36,-9.5,138.5,Draft Kings,,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,43.0,69.0,,,,,,,True
+2026-12-05,,post,Santa Clara,Grand Canyon,6.31,164.43,-7.5,164.5,Draft Kings,,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,78.0,83.0,,,,,,,True
+2026-12-05,,post,Montana St,N Arizona,-8.24,143.76,6.5,139.5,Draft Kings,,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,61.0,80.0,,,,,,,True
+2026-12-05,,post,FGCU,Pepperdine,4.46,152.79,-9.5,149.5,Draft Kings,,AWAY,9.5,5.04,True,PASS,,0.0,PASS,,0.0,,67.0,75.0,WIN,0.9615,,,,,True
+2026-12-05,,post,MTSU,Belmont,4.27,140.25,-6.5,141.5,Draft Kings,,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,65.0,71.0,,,,,,,True
+2026-12-05,,post,East Texas A&M,SF Austin,13.1,149.09,-12.5,142.5,Draft Kings,,PASS,,0.0,False,OVER,142.5,6.59,PASS,,0.0,,66.0,73.0,,,LOSS,-1.0,,,True
+2026-12-05,,post,Weber St,Southern Utah,3.28,158.1,-3.5,160.5,Draft Kings,,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,78.0,77.0,,,,,,,True
+2026-12-05,,post,Southern Miss,Oregon St,18.17,160.8,-17.5,158.5,Draft Kings,,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,85.0,99.0,,,,,,,True
+2026-12-05,,post,Hampton,Howard,8.58,135.83,-7.5,136.5,Draft Kings,,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,60.0,64.0,,,,,,,True
+2026-12-05,,post,Seattle U,San José St,-2.32,148.04,2.5,146.5,DraftKings,,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,73.0,62.0,,,,,,,True
+2026-12-05,,post,Idaho St,Utah Tech,-0.03,150.26,-3.5,152.5,DraftKings,,AWAY,3.5,3.53,False,PASS,,0.0,AWAY,136.0,7.73,50.1,74.0,84.0,LOSS,-1.0,,,LOSS,-1.0,True
+2026-12-05,,post,Cal Poly,Santa Barbara,16.07,156.21,-11.5,159.5,DraftKings,,HOME,-11.5,4.57,True,PASS,,0.0,PASS,,0.0,,56.0,72.0,WIN,0.885,,,,,True
+2026-12-05,,post,CA Baptist,UC Riverside,12.25,151.12,-7.5,139.5,DraftKings,,HOME,-7.5,4.75,True,OVER,139.5,11.62,PASS,,0.0,,73.0,62.0,LOSS,-1.0,LOSS,-1.0,,,True
+2026-12-05,,post,Colorado St,Colorado,6.31,151.27,-3.5,150.5,DraftKings,,PASS,,0.0,False,PASS,,0.0,HOME,-166.0,8.11,70.5,60.0,75.0,,,,,WIN,0.6024,True
+2026-12-05,,post,UC San Diego,UC Irvine,12.65,156.79,-6.5,154.5,DraftKings,,HOME,-6.5,6.15,True,PASS,,0.0,PASS,,0.0,,57.0,77.0,WIN,0.8929,,,,,True
+2026-12-05,,post,Gonzaga,UCLA,3.35,148.5,-1.5,151.5,DraftKings,,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,81.0,89.0,,,,,,,True
+2026-12-06,,in,Vermont,Florida,24.72,143.86,-31.5,140.5,DraftKings,,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,14.0,34.0,,,,,,,False
+2026-12-06,,in,UT Martin,South Carolina,8.71,138.19,-12.5,136.5,DraftKings,,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,16.0,20.0,,,,,,,False
+2026-12-06,,in,Maryland,Ohio State,7.95,156.77,-7.5,154.5,DraftKings,,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,12.0,20.0,,,,,,,False
+2026-12-06,3.3-hardened,pre,Wake Forest,UMass,-8.34,144.86,10.5,146.5,Draft Kings,True,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,,,,,,,,,False
+2026-12-06,3.3-hardened,pre,American,UCF,11.71,156.59,-14.5,151.5,Draft Kings,True,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,,,,,,,,,False
+2026-12-06,3.3-hardened,pre,Le Moyne,Clemson,16.21,145.17,-25.5,144.5,Draft Kings,True,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,,,,,,,,,False
+2026-12-06,3.3-hardened,pre,Mount St Marys,Canisius,-0.74,140.86,4.5,141.5,Draft Kings,True,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,,,,,,,,,False
+2026-12-06,3.3-hardened,pre,Princeton,Northeastern,-3.05,149.25,1.5,149.5,Draft Kings,True,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,,,,,,,,,False
+2026-12-06,3.3-hardened,pre,Marist,Iona,5.72,130.5,-5.5,124.5,Draft Kings,True,PASS,,0.0,False,OVER,124.5,6.0,PASS,,0.0,,,,,,,,,,False
+2026-12-06,3.3-hardened,pre,S Indiana,Indiana St,8.77,143.67,-10.5,143.5,Draft Kings,True,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,,,,,,,,,False
+2026-12-06,3.3-hardened,pre,Fairfield,Merrimack,4.15,131.56,-6.5,128.5,Draft Kings,True,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,,,,,,,,,False
+2026-12-06,3.3-hardened,pre,SE Missouri,Saint Louis,19.23,162.17,-22.5,161.5,Draft Kings,True,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,,,,,,,,,False
+2026-12-06,3.3-hardened,pre,Navy,Air Force,11.1,155.19,-8.5,150.5,Draft Kings,True,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,,,,,,,,,False
+2026-12-06,3.3-hardened,pre,Louisiana,Tulane,7.36,135.97,-4.5,134.5,Draft Kings,True,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,,,,,,,,,False
+2026-12-06,3.3-hardened,pre,Rider,Niagara,3.99,146.67,-5.5,140.5,Draft Kings,True,PASS,,0.0,False,OVER,140.5,6.17,PASS,,0.0,,,,,,,,,,False
+2026-12-06,3.3-hardened,pre,Siena,Quinnipiac,-7.0,163.7,4.5,165.5,Draft Kings,True,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,,,,,,,,,False
+2026-12-06,3.3-hardened,pre,Sacred Heart,Saint Peter's,-0.51,138.98,-1.5,135.5,Draft Kings,True,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,,,,,,,,,False
+2026-12-06,3.3-hardened,pre,Davidson,Charleston,-3.74,147.45,1.5,148.5,Draft Kings,True,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,,,,,,,,,False
+2026-12-06,3.3-hardened,pre,North Alabama,Charlotte,14.13,152.05,-15.5,146.5,Draft Kings,True,PASS,,0.0,False,OVER,146.5,5.55,PASS,,0.0,,,,,,,,,,False
+2026-12-06,3.3-hardened,pre,Butler,North Carolina,3.63,158.55,-6.5,156.5,Draft Kings,True,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,,,,,,,,,False
+2026-12-06,3.3-hardened,pre,Little Rock,Arkansas St,13.72,172.96,-10.5,170.5,Draft Kings,True,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,,,,,,,,,False
+2026-12-06,3.3-hardened,pre,Brown,C Connecticut,-2.31,131.27,4.5,130.5,Draft Kings,True,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,,,,,,,,,False
+2026-12-06,3.3-hardened,pre,Pacific,Stanford,7.24,136.28,-11.5,134.5,Draft Kings,True,AWAY,11.5,4.26,True,PASS,,0.0,PASS,,0.0,,,,,,,,,,False
+2026-12-06,3.3-hardened,pre,Murray St,Georgia Tech,-15.29,166.38,9.5,169.5,Draft Kings,True,AWAY,-9.5,5.79,True,PASS,,0.0,PASS,,0.0,,,,,,,,,,False
+2026-12-06,3.3-hardened,pre,E Kentucky,Auburn,24.01,148.99,-31.5,152.5,Draft Kings,True,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,,,,,,,,,False
+2026-12-06,3.3-hardened,pre,AR-Pine Bluff,Texas A&M,45.92,164.02,-49.5,169.5,Draft Kings,True,PASS,,0.0,False,UNDER,169.5,5.48,PASS,,0.0,,,,,,,,,,False
+2026-12-06,3.3-hardened,pre,Longwood,James Madison,15.58,158.53,-9.5,158.5,Draft Kings,True,HOME,-9.5,6.08,True,PASS,,0.0,PASS,,0.0,,,,,,,,,,False
+2026-12-06,3.3-hardened,pre,Miss Valley St,North Texas,17.0,140.96,-22.5,141.5,Draft Kings,True,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,,,,,,,,,False
+2026-12-06,3.3-hardened,pre,Louisiana Tech,Jax State,1.47,137.57,-2.5,133.5,Draft Kings,True,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,,,,,,,,,False
+2026-12-06,3.3-hardened,pre,N Dakota St,Washington St,11.21,149.41,-10.5,148.5,Draft Kings,True,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,,,,,,,,,False
+2026-12-06,3.3-hardened,pre,Kansas,Missouri,-5.58,153.62,5.5,151.5,Draft Kings,True,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,,,,,,,,,False
+2026-12-06,3.3-hardened,pre,NC State,Tennessee,-1.36,142.86,-4.5,146.5,Draft Kings,True,AWAY,4.5,5.86,True,PASS,,0.0,PASS,,0.0,,,,,,,,,,False
+2026-12-06,3.3-hardened,pre,Tulsa,Missouri St,-6.71,138.86,10.5,141.5,Draft Kings,True,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,,,,,,,,,False
+2026-12-06,3.3-hardened,pre,Vanderbilt,California,-7.09,148.35,9.5,150.5,Draft Kings,True,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,,,,,,,,,False
+```

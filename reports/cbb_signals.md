@@ -1,5 +1,5 @@
 # 🏀 NCAA D-I Basketball Quantitative Signals
-🟢 **Live** · `2026-12-06` (ET) · Dec 6, 2026 11:30 AM CST<br><sub>**Slate:** 34 games · **8 Upcoming Plays** · 3 Live/Final</sub>
+🟢 **Live** · `2026-12-06` (ET) · Dec 6, 2026 11:32 AM CST<br><sub>**Slate:** 34 games · **8 Upcoming Plays** · 3 Live/Final</sub>
 
 ## 📊 Live Performance & P&L
 
@@ -22,7 +22,7 @@
 
 | Matchup (CT) | Active Plays & Model |
 | :--- | :--- |
-| **Marist** @ **Iona**<br><sub>12:00 PM CT · Proj 62-68</sub> | 🔥 **OVER 124.5** (-111)<br><sub>Mod 130.5 · +6.0 pt</sub> |
+| **Marist** @ **Iona**<br><sub>12:00 PM CT · Proj 62-68</sub> | 🔥 **OVER 124.5** (-105)<br><sub>Mod 130.5 · +6.0 pt</sub> |
 | **Rider** @ **Niagara**<br><sub>1:00 PM CT · Proj 71-75</sub> | 🔥 **OVER 140.5** (-105)<br><sub>Mod 146.7 · +6.2 pt</sub> |
 | **North Alabama** @ **Charlotte**<br><sub>1:00 PM CT · Proj 69-83</sub> | 🔥 **OVER 146.5** (-109)<br><sub>Mod 152.1 · +5.5 pt</sub> |
 | **Longwood** @ **James Madison**<br><sub>3:00 PM CT · Proj 71-87</sub> | ⭐ **James Madison -9.5** (-112)<br><sub>Mod -15.6 · +6.1 pt</sub> |
@@ -36,8 +36,8 @@
 
 | Matchup & Score | Plays / Status |
 | :--- | :--- |
-| **Vermont** @ **Florida**<br><sub>Live 14-30 · Proj 60-84</sub> | Pass<br><sub>Sp -24.7/-31.5 · Tot 143.9/140.5</sub> |
-| **UT Martin** @ **South Carolina**<br><sub>Live 14-20 · Proj 65-73</sub> | Pass<br><sub>Sp -8.7/-12.5 · Tot 138.2/136.5</sub> |
+| **Vermont** @ **Florida**<br><sub>Live 14-34 · Proj 60-84</sub> | Pass<br><sub>Sp -24.7/-31.5 · Tot 143.9/140.5</sub> |
+| **UT Martin** @ **South Carolina**<br><sub>Live 16-20 · Proj 65-73</sub> | Pass<br><sub>Sp -8.7/-12.5 · Tot 138.2/136.5</sub> |
 | **Maryland** @ **Ohio State**<br><sub>Live 12-20 · Proj 74-82</sub> | Pass<br><sub>Sp -8.0/-7.5 · Tot 156.8/154.5</sub> |
 
 </details>
