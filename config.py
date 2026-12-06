@@ -5,7 +5,7 @@ from pathlib import Path
 # ==============================================================================
 # 1. VERSION, P&L LEDGER & REPOSITORY PATHS
 # ==============================================================================
-MODEL_VERSION = "3.2-institutional"
+MODEL_VERSION = "3.3-hardened"
 LIVE_PNL_START_DATE = "2026-12-06"
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -16,6 +16,7 @@ REPORTS_DIR = BASE_DIR / "reports"
 HISTORICAL_GAMES_FILE = DATA_DIR / "historical_games.parquet"
 DI_TEAMS_FILE = DATA_DIR / "di_teams.json"
 PROJECTIONS_LOG_FILE = DATA_DIR / "historical_projections.csv"
+PICK_HISTORY_SNAPSHOTS_FILE = DATA_DIR / "pick_history_snapshots.csv"
 
 MODEL_MARGIN_FILE = MODELS_DIR / "model_margin.pkl"
 MODEL_HOME_FILE = MODELS_DIR / "model_home.pkl"
@@ -94,7 +95,7 @@ OT_PERIOD_TEAM_MINUTES = 25.0
 POSSESSION_COEFFICIENT = 0.96
 FTA_POSSESSION_WEIGHT = 0.475
 
-MIN_VALID_TEAM_MINUTES = 190.0
+MIN_VALID_TEAM_MINUTES = 200.0
 MIN_VALID_FGA = 25
 
 
@@ -120,7 +121,7 @@ TOTAL_SEASON_WEIGHT = 0.45
 TOTAL_RECENT10_WEIGHT = 0.35
 TOTAL_RECENT5_WEIGHT = 0.20
 
-# Disable artificial tail compression (keep identity 1.0 so extreme favorites stay exact)
+# Identity shrinkage (no artificial tail compression)
 SPREAD_SHRINKAGE_THRESHOLD = 999.0
 SPREAD_SHRINKAGE_FACTOR = 1.0
 
@@ -137,7 +138,6 @@ MAX_VALID_SPREAD_ABS = 65.0
 MIN_VALID_TOTAL = 90.0
 MAX_VALID_TOTAL = 220.0
 
-# Conditional sigma-scaled thresholds (~0.30*sigma -> ~3.8pt in Dec, ~3.3pt in Feb)
 SPREAD_EDGE_SIGMA_MULT = 0.30
 SPREAD_EDGE_THRESHOLD = 3.2
 SPREAD_MAX_SANE_EDGE = 8.5
@@ -156,15 +156,16 @@ ML_MARKET_BLEND_WEIGHT = 0.45
 ML_EDGE_THRESHOLD = 0.045
 ML_MIN_WIN_PROB = 0.50
 ML_MAX_CHALK_ODDS = -165
-ML_DECORR_DOG_MIN_ODDS = 115
 
 DEFAULT_SPREAD_SIGMA = 11.2
 DEFAULT_TOTAL_SIGMA = 13.4
 
-# Injuries: ESPN global + per-team /roster + Recent-Game Rotation DNP Detector
+# Injuries: ESPN global + per-team /roster + Competitive-Game Rotation DNP Detector
 INJURY_ACTIVE_LOOKBACK_DAYS = 14
 INJURY_ALLOWED_STATUSES = ("Out", "Doubtful")
 INJURY_MAX_GAME_IMPACT_PTS = 3.5
+INJURY_TOTAL_MULT = 0.0  # Uncalibrated total injury adjustment disabled until validated
 RECENT_DNP_LOOKBACK_DAYS = 7
-RECENT_DNP_MIN_MPG = 18.0
-RECENT_DNP_MIN_PPG = 6.0
+RECENT_DNP_MIN_MPG = 20.0
+RECENT_DNP_MIN_PPG = 8.0
+RECENT_DNP_MAX_PREV_MARGIN = 15.0  # Avoid flagging coach rest in >15pt blowouts
