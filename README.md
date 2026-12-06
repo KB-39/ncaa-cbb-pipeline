@@ -1,243 +1,161 @@
 # 🏀 NCAA D-I Basketball Quantitative Signals
-🟢 **Live** · `2026-12-05` (ET) · Dec 5, 2026 9:25 PM CST<br><sub>**D-I Slate:** 113 games (49 active)</sub>
+🟢 **Live** · `2026-12-06` (ET) · Dec 6, 2026 9:35 AM CST<br><sub>**D-I Slate:** 34 games (14 active)</sub>
 
 ## 📊 Live Performance & P&L
 
 | Bucket | W-L-P | Net (ROI) |
 | :--- | :---: | :---: |
-| ⭐ Sweet Spot | 7-12-0 (36.8%) | -5.52u (-29.1%) |
-| All Spreads | 13-17-0 (43.3%) | -5.08u (-16.9%) |
-| Totals | 5-7-0 (41.7%) | -2.52u (-21.0%) |
-| 💰 +EV MLs | 9-12-0 (42.9%) | -3.25u (-15.5%) |
+| ⭐ Sweet Spot | 9-13-0 (40.9%) | -4.74u (-21.6%) |
+| All Spreads | 15-19-0 (44.1%) | -5.30u (-15.6%) |
+| Totals | 5-8-0 (38.5%) | -3.52u (-27.1%) |
+| 💰 +EV MLs | 10-13-0 (43.5%) | -3.64u (-15.8%) |
 
-<sub>**Calibration:** Live MAE `9.73` / `13.08` (102g) · OOS MAE `9.26` / `13.48` · SU `69.3%` (`11,068` games)</sub>
+<sub>**Calibration:** Live MAE `9.47` / `13.29` (113g) · OOS MAE `9.26` / `13.48` · SU `69.3%` (`11,068` games)</sub>
 
 ## 🎯 Today's Top Edges
-- **💰 +EV ML:** **IU Indy +105** in *Oakland @ IU Indy* — Model **71.8%** (**+23.0% EV**)
-- **💰 +EV ML:** **Rhode Island +195** in *Providence @ Rhode Island* — Model **56.3%** (**+22.4% EV**)
-- **💰 +EV ML:** **Drexel -102** in *La Salle @ Drexel* — Model **70.3%** (**+19.9% EV**)
+- **Spread:** **AR-Pine Bluff +50.5** (-116) in *AR-Pine Bluff @ Texas A&M* — Model `+38.4` vs `+50.5` (**+12.1 pts**)
+- **Spread:** **Le Moyne +26.5** (-114) in *Le Moyne @ Clemson* — Model `+15.0` vs `+26.5` (**+11.5 pts**)
+- **Spread:** **E Kentucky +30.5** (-114) in *E Kentucky @ Auburn* — Model `+21.6` vs `+30.5` (**+8.9 pts**)
 
 ## ⚡ Today's Action Board
-<sub>**Chronological CT:** 49 Active (34 Spread · 13 Total · 23 ML) · 64 Pass</sub>
+<sub>**Chronological CT:** 14 Active (10 Spread · 3 Total · 2 ML) · 20 Pass</sub>
 
 | Matchup (CT) | Active Plays & Model |
 | :--- | :--- |
-| **Providence** @ **Rhode Island**<br><sub>Final 71-75 · Proj 69-71</sub> | ⭐ **Rhode Island +5.5** (-115)<br><sub>Mod -1.9 · +7.4 pt</sub><br>❄️ **UNDER 143.5** (-111)<br><sub>Mod 138.8 · +4.7 pt</sub><br>💰 **Rhode Island +195** (+EV)<br><sub>56% win · +22.4% EV</sub> |
-| **Arizona** @ **St John's**<br><sub>Final 62-64 · Proj 82-89</sub> | 💰 **St John's -162** (+EV)<br><sub>70% win · +8.7% EV</sub> |
-| **Arizona St** vs **Oklahoma** (N)<br><sub>Final 59-54 · Proj 73-69</sub> | 💰 **Arizona St -130** (+EV)<br><sub>63% win · +6.9% EV</sub> |
-| **Louisville** vs **Michigan** (N)<br><sub>Final 74-91 · Proj 86-80</sub> | 💰 **Louisville -180** (+EV)<br><sub>71% win · +6.3% EV</sub> |
-| **App State** @ **Kentucky**<br><sub>Final 65-76 · Proj 67-75</sub> | **App State +17.5** (-112)<br><sub>Mod +8.6 · +8.9 pt</sub> |
-| **Stony Brook** @ **Maine**<br><sub>Final 65-50 · Proj 72-68</sub> | 🔥 **OVER 135.5** (-110)<br><sub>Mod 142.1 · +6.6 pt</sub> |
-| **The Citadel** @ **W Carolina**<br><sub>Final 48-69 · Proj 72-77</sub> | ⭐ **The Citadel +9.5** (-113)<br><sub>Mod +5.4 · +4.1 pt</sub> |
-| **E Michigan** @ **Ball State**<br><sub>Final 83-87 · Proj 67-64</sub> | 🔥 **OVER 125.5** (-110)<br><sub>Mod 130.7 · +5.2 pt</sub> |
-| **ETSU** @ **VMI**<br><sub>Final 70-68 · Proj 71-70</sub> | 💰 **VMI +136** (+EV)<br><sub>49% win · +6.8% EV</sub> |
-| **Oakland** @ **IU Indy**<br><sub>Final 101-104 · Proj 73-80</sub> | ⭐ **IU Indy +1.5** (-109)<br><sub>Mod -6.8 · +8.2 pt</sub><br>💰 **IU Indy +105** (+EV)<br><sub>72% win · +23.0% EV</sub> |
-| **La Salle** @ **Drexel**<br><sub>Final 74-64 · Proj 70-77</sub> | ⭐ **Drexel +1.5** (-121)<br><sub>Mod -6.2 · +7.8 pt</sub><br>💰 **Drexel -102** (+EV)<br><sub>70% win · +19.9% EV</sub> |
-| **UMBC** @ **Delaware St**<br><sub>Final 64-60 · Proj 72-75</sub> | ⭐ **Delaware St +3.5** (-112)<br><sub>Mod -3.0 · +6.5 pt</sub><br>💰 **Delaware St +142** (+EV)<br><sub>60% win · +18.7% EV</sub> |
-| **Wright St** @ **Green Bay**<br><sub>Final 75-83 · Proj 80-67</sub> | ⭐ **Wright St -5.5** (-107)<br><sub>Mod -12.6 · +7.1 pt</sub><br>💰 **Wright St -225** (+EV)<br><sub>86% win · +16.7% EV</sub> |
-| **W Michigan** @ **Bowling Green**<br><sub>Final 64-84 · Proj 75-71</sub> | ⭐ **W Michigan +1.5** (-117)<br><sub>Mod -4.6 · +6.1 pt</sub><br>💰 **W Michigan +105** (+EV)<br><sub>65% win · +16.5% EV</sub> |
-| **Yale** @ **Delaware**<br><sub>Final 58-76 · Proj 66-68</sub> | ⭐ **Delaware +2.5** (-107)<br><sub>Mod -2.4 · +4.9 pt</sub><br>💰 **Delaware +120** (+EV)<br><sub>58% win · +12.6% EV</sub> |
-| **SC Upstate** @ **NC Central**<br><sub>Final 56-53 · Proj 69-75</sub> | 💰 **NC Central -135** (+EV)<br><sub>68% win · +10.2% EV</sub> |
-| **Norfolk St** @ **Campbell**<br><sub>Final 72-84 · Proj 65-80</sub> | ⭐ **Campbell -11.5** (-106)<br><sub>Mod -15.6 · +4.1 pt</sub> |
-| **Cornell** @ **Colgate**<br><sub>Final 74-82 · Proj 74-79</sub> | ❄️ **UNDER 156.5** (-112)<br><sub>Mod 150.3 · +6.2 pt</sub> |
-| **Richmond** @ **Old Dominion**<br><sub>Final 59-66 · Proj 70-73</sub> | 💰 **Old Dominion -110** (+EV)<br><sub>60% win · +8.1% EV</sub> |
-| **Incarnate Word** @ **SE Louisiana**<br><sub>Final 63-68 · Proj 71-75</sub> | 🔥 **OVER 139.5** (-108)<br><sub>Mod 144.4 · +4.9 pt</sub> |
-| **Drake** @ **Michigan St**<br><sub>Final 67-77 · Proj 64-84</sub> | **Drake +23.5** (-107)<br><sub>Mod +19.8 · +3.7 pt</sub> |
-| **Ohio** @ **C Michigan**<br><sub>Final 91-77 · Proj 78-82</sub> | ⭐ **C Michigan +3.5** (-117)<br><sub>Mod -3.6 · +7.1 pt</sub><br>💰 **C Michigan +136** (+EV)<br><sub>62% win · +19.8% EV</sub> |
-| **Washington** @ **Utah**<br><sub>Final 67-76 · Proj 72-69</sub> | ⭐ **Washington +1.5** (-107)<br><sub>Mod -3.0 · +4.5 pt</sub><br>💰 **Washington +110** (+EV)<br><sub>60% win · +12.5% EV</sub> |
-| **Oral Roberts** vs **Arkansas** (N)<br><sub>Final 69-80 · Proj 68-82</sub> | **Oral Roberts +22.5** (-113)<br><sub>Mod +14.2 · +8.2 pt</sub> |
-| **San Diego** @ **Wyoming**<br><sub>Final 62-65 · Proj 67-80</sub> | ⭐ **Wyoming -8.5** (-105)<br><sub>Mod -13.3 · +4.8 pt</sub> |
-| **Denver** @ **SIUE**<br><sub>Final 56-58 · Proj 70-67</sub> | ⭐ **Denver +1.5** (-111)<br><sub>Mod -2.8 · +4.3 pt</sub><br>💰 **Denver +100** (+EV)<br><sub>60% win · +9.6% EV</sub> |
-| **Wofford** @ **Mercer**<br><sub>Final 70-74 · Proj 79-87</sub> | **Mercer -4.5** (-108)<br><sub>Mod -8.2 · +3.7 pt</sub><br>💰 **Mercer -205** (+EV)<br><sub>76% win · +8.5% EV</sub> |
-| **Texas A&M-CC** @ **Nicholls**<br><sub>Final 86-66 · Proj 72-69</sub> | 🔥 **OVER 138.5** (-110)<br><sub>Mod 143.4 · +4.9 pt</sub> |
-| **Northwestern** vs **BYU** (N)<br><sub>Final 57-91 · Proj 70-81</sub> | **Northwestern +14.5** (-111)<br><sub>Mod +11.0 · +3.5 pt</sub> |
-| **Virginia Tech** @ **West Virginia**<br><sub>Final 59-64 · Proj 70-80</sub> | 🔥 **OVER 142.5** (-114)<br><sub>Mod 150.9 · +8.4 pt</sub> |
-| **Temple** vs **Penn** (N)<br><sub>Final 88-94 · Proj 77-78</sub> | **Penn +2.5** (-111)<br><sub>Mod -1.1 · +3.6 pt</sub><br>💰 **Penn +120** (+EV)<br><sub>54% win · +8.5% EV</sub> |
-| **CSU Northridge** @ **Bakersfield**<br><sub>Final 90-84 · Proj 79-84</sub> | ⭐ **Bakersfield +1.5** (-112)<br><sub>Mod -5.1 · +6.6 pt</sub><br>💰 **Bakersfield +102** (+EV)<br><sub>67% win · +17.4% EV</sub> |
-| **Stetson** @ **Miami**<br><sub>Final 61-102 · Proj 61-89</sub> | **Stetson +35.5** (-109)<br><sub>Mod +28.4 · +7.1 pt</sub> |
-| **Hou Christian** @ **McNeese**<br><sub>Final 72-92 · Proj 72-77</sub> | ⭐ **Hou Christian +9.5** (-108)<br><sub>Mod +5.1 · +4.4 pt</sub><br>🔥 **OVER 141.5** (-113)<br><sub>Mod 147.2 · +5.7 pt</sub> |
-| **Samford** @ **Tennessee Tech**<br><sub>Final 101-108 · Proj 80-92</sub> | **Tennessee Tech -8.5** (-108)<br><sub>Mod -12.4 · +3.9 pt</sub> |
-| **SMU** @ **DePaul**<br><sub>Final 61-57 · Proj 71-82</sub> | **DePaul -7.5** (-109)<br><sub>Mod -11.5 · +4.0 pt</sub><br>🔥 **OVER 143.5** (-109)<br><sub>Mod 152.7 · +9.2 pt</sub> |
-| **Texas St** @ **Houston**<br><sub>Final 51-73 · Proj 64-82</sub> | **Texas St +23.5** (-113)<br><sub>Mod +17.9 · +5.6 pt</sub><br>🔥 **OVER 136.5** (-105)<br><sub>Mod 141.2 · +4.7 pt</sub> |
-| **Kent State** @ **Toledo**<br><sub>Final 72-56 · Proj 73-79</sub> | ⭐ **Toledo -1.5** (-110)<br><sub>Mod -6.0 · +4.5 pt</sub><br>💰 **Toledo -125** (+EV)<br><sub>69% win · +13.9% EV</sub> |
-| **UMass Lowell** @ **Boston College**<br><sub>Final 59-75 · Proj 65-73</sub> | **UMass Lowell +16.5** (-106)<br><sub>Mod +8.7 · +7.8 pt</sub> |
-| **Long Beach St** @ **Fullerton**<br><sub>Final 91-84 · Proj 76-87</sub> | 🔥 **OVER 156.5** (-113)<br><sub>Mod 163.6 · +7.0 pt</sub> |
-| **Villanova** vs **Saint Joseph's** (N)<br><sub>Final 74-68 · Proj 76-71</sub> | ⭐ **Saint Joseph's +9.5** (-108)<br><sub>Mod +4.8 · +4.7 pt</sub> |
-| **Xavier** @ **Cincinnati**<br><sub>Final 81-95 · Proj 73-81</sub> | ⭐ **Cincinnati -3.5** (-108)<br><sub>Mod -8.9 · +5.4 pt</sub><br>💰 **Cincinnati -175** (+EV)<br><sub>78% win · +13.9% EV</sub> |
-| **FGCU** @ **Pepperdine**<br><sub>Final 67-75 · Proj 75-79</sub> | ⭐ **FGCU +9.5** (-104)<br><sub>Mod +4.5 · +5.0 pt</sub> |
-| **East Texas A&M** @ **SF Austin**<br><sub>Final 66-73 · Proj 68-81</sub> | 🔥 **OVER 142.5** (-108)<br><sub>Mod 149.1 · +6.6 pt</sub> |
-| **CA Baptist** @ **UC Riverside**<br><sub>Live 37-36 · Proj 67-80</sub> | ⭐ **UC Riverside -7.5** (-108)<br><sub>Mod -12.2 · +4.8 pt</sub><br>🔥 **OVER 139.5** (-110)<br><sub>Mod 151.1 · +11.6 pt</sub> |
-| **Cal Poly** @ **Santa Barbara**<br><sub>Live 36-53 · Proj 71-87</sub> | ⭐ **Santa Barbara -11.5** (-113)<br><sub>Mod -16.1 · +4.6 pt</sub> |
-| **Idaho St** @ **Utah Tech**<br><sub>Live 62-64 · Proj 77-77</sub> | **Idaho St +3.5** (-115)<br><sub>Mod PK · +3.5 pt</sub><br>💰 **Idaho St +136** (+EV)<br><sub>50% win · +7.7% EV</sub> |
-| **UC San Diego** @ **UC Irvine**<br><sub>Live 15-19 · Proj 73-86</sub> | ⭐ **UC Irvine -6.5** (-112)<br><sub>Mod -12.7 · +6.2 pt</sub> |
-| **Colorado St** @ **Colorado**<br><sub>Live 12-18 · Proj 73-79</sub> | 💰 **Colorado -166** (+EV)<br><sub>70% win · +8.1% EV</sub> |
+| **Vermont** @ **Florida**<br><sub>11:00 AM CT · Proj 62-86</sub> | **Vermont +31.5** (-115)<br><sub>Mod +24.5 · +7.0 pt</sub> |
+| **Le Moyne** @ **Clemson**<br><sub>12:00 PM CT · Proj 66-81</sub> | **Le Moyne +26.5** (-114)<br><sub>Mod +15.0 · +11.5 pt</sub> |
+| **American** @ **UCF**<br><sub>12:00 PM CT · Proj 73-83</sub> | **American +14.5** (-109)<br><sub>Mod +10.7 · +3.8 pt</sub><br>🔥 **OVER 151.5** (-115)<br><sub>Mod 156.8 · +5.3 pt</sub> |
+| **Mount St Marys** @ **Canisius**<br><sub>12:00 PM CT · Proj 73-72</sub> | **Canisius +4.5** (-108)<br><sub>Mod +0.7 · +3.8 pt</sub> |
+| **North Alabama** @ **Charlotte**<br><sub>1:00 PM CT · Proj 69-83</sub> | 🔥 **OVER 145.5** (-115)<br><sub>Mod 152.8 · +7.3 pt</sub> |
+| **Rider** @ **Niagara**<br><sub>1:00 PM CT · Proj 70-77</sub> | 🔥 **OVER 140.5** (-105)<br><sub>Mod 145.8 · +5.3 pt</sub> |
+| **Louisiana** @ **Tulane**<br><sub>1:00 PM CT · Proj 65-73</sub> | 💰 **Tulane -205** (+EV)<br><sub>75% win · +7.4% EV</sub> |
+| **Davidson** @ **Charleston**<br><sub>1:00 PM CT · Proj 76-73</sub> | 💰 **Davidson -118** (+EV)<br><sub>62% win · +7.4% EV</sub> |
+| **AR-Pine Bluff** @ **Texas A&M**<br><sub>3:00 PM CT · Proj 65-104</sub> | **AR-Pine Bluff +50.5** (-116)<br><sub>Mod +38.4 · +12.1 pt</sub> |
+| **E Kentucky** @ **Auburn**<br><sub>3:00 PM CT · Proj 64-85</sub> | **E Kentucky +30.5** (-114)<br><sub>Mod +21.6 · +8.9 pt</sub> |
+| **Miss Valley St** @ **North Texas**<br><sub>3:00 PM CT · Proj 63-80</sub> | **Miss Valley St +23.5** (-104)<br><sub>Mod +17.5 · +6.0 pt</sub> |
+| **Longwood** @ **James Madison**<br><sub>3:00 PM CT · Proj 71-85</sub> | ⭐ **James Madison -9.5** (-108)<br><sub>Mod -13.6 · +4.1 pt</sub> |
+| **Tulsa** @ **Missouri St**<br><sub>6:00 PM CT · Proj 73-68</sub> | ⭐ **Missouri St +11.5** (-115)<br><sub>Mod +5.5 · +6.0 pt</sub> |
+| **Vanderbilt** @ **California**<br><sub>7:00 PM CT · Proj 79-73</sub> | **California +10.5** (-116)<br><sub>Mod +6.7 · +3.8 pt</sub> |
 
 <details>
-<summary>🎯 Spread Plays Only (34 plays · By Edge)</summary>
+<summary>🎯 Spread Plays Only (10 plays · By Edge)</summary>
 
 | Matchup (CT) | Spread Play & Edge |
 | :--- | :--- |
-| **Oakland** @ **IU Indy**<br><sub>Final 101-104 · Proj 73-80</sub> | ⭐ **IU Indy +1.5** (-109)<br><sub>Mod -6.8 vs +1.5 · **+8.2 pt**</sub> |
-| **La Salle** @ **Drexel**<br><sub>Final 74-64 · Proj 70-77</sub> | ⭐ **Drexel +1.5** (-121)<br><sub>Mod -6.2 vs +1.5 · **+7.8 pt**</sub> |
-| **Providence** @ **Rhode Island**<br><sub>Final 71-75 · Proj 69-71</sub> | ⭐ **Rhode Island +5.5** (-115)<br><sub>Mod -1.9 vs +5.5 · **+7.4 pt**</sub> |
-| **Ohio** @ **C Michigan**<br><sub>Final 91-77 · Proj 78-82</sub> | ⭐ **C Michigan +3.5** (-117)<br><sub>Mod -3.6 vs +3.5 · **+7.1 pt**</sub> |
-| **Wright St** @ **Green Bay**<br><sub>Final 75-83 · Proj 80-67</sub> | ⭐ **Wright St -5.5** (-107)<br><sub>Mod -12.6 vs -5.5 · **+7.1 pt**</sub> |
-| **CSU Northridge** @ **Bakersfield**<br><sub>Final 90-84 · Proj 79-84</sub> | ⭐ **Bakersfield +1.5** (-112)<br><sub>Mod -5.1 vs +1.5 · **+6.6 pt**</sub> |
-| **UMBC** @ **Delaware St**<br><sub>Final 64-60 · Proj 72-75</sub> | ⭐ **Delaware St +3.5** (-112)<br><sub>Mod -3.0 vs +3.5 · **+6.5 pt**</sub> |
-| **UC San Diego** @ **UC Irvine**<br><sub>Live 15-19 · Proj 73-86</sub> | ⭐ **UC Irvine -6.5** (-112)<br><sub>Mod -12.7 vs -6.5 · **+6.2 pt**</sub> |
-| **W Michigan** @ **Bowling Green**<br><sub>Final 64-84 · Proj 75-71</sub> | ⭐ **W Michigan +1.5** (-117)<br><sub>Mod -4.6 vs +1.5 · **+6.1 pt**</sub> |
-| **Xavier** @ **Cincinnati**<br><sub>Final 81-95 · Proj 73-81</sub> | ⭐ **Cincinnati -3.5** (-108)<br><sub>Mod -8.9 vs -3.5 · **+5.4 pt**</sub> |
-| **FGCU** @ **Pepperdine**<br><sub>Final 67-75 · Proj 75-79</sub> | ⭐ **FGCU +9.5** (-104)<br><sub>Mod +4.5 vs +9.5 · **+5.0 pt**</sub> |
-| **Yale** @ **Delaware**<br><sub>Final 58-76 · Proj 66-68</sub> | ⭐ **Delaware +2.5** (-107)<br><sub>Mod -2.4 vs +2.5 · **+4.9 pt**</sub> |
-| **San Diego** @ **Wyoming**<br><sub>Final 62-65 · Proj 67-80</sub> | ⭐ **Wyoming -8.5** (-105)<br><sub>Mod -13.3 vs -8.5 · **+4.8 pt**</sub> |
-| **CA Baptist** @ **UC Riverside**<br><sub>Live 37-36 · Proj 67-80</sub> | ⭐ **UC Riverside -7.5** (-108)<br><sub>Mod -12.2 vs -7.5 · **+4.8 pt**</sub> |
-| **Villanova** vs **Saint Joseph's** (N)<br><sub>Final 74-68 · Proj 76-71</sub> | ⭐ **Saint Joseph's +9.5** (-108)<br><sub>Mod +4.8 vs +9.5 · **+4.7 pt**</sub> |
-| **Cal Poly** @ **Santa Barbara**<br><sub>Live 36-53 · Proj 71-87</sub> | ⭐ **Santa Barbara -11.5** (-113)<br><sub>Mod -16.1 vs -11.5 · **+4.6 pt**</sub> |
-| **Washington** @ **Utah**<br><sub>Final 67-76 · Proj 72-69</sub> | ⭐ **Washington +1.5** (-107)<br><sub>Mod -3.0 vs +1.5 · **+4.5 pt**</sub> |
-| **Kent State** @ **Toledo**<br><sub>Final 72-56 · Proj 73-79</sub> | ⭐ **Toledo -1.5** (-110)<br><sub>Mod -6.0 vs -1.5 · **+4.5 pt**</sub> |
-| **Hou Christian** @ **McNeese**<br><sub>Final 72-92 · Proj 72-77</sub> | ⭐ **Hou Christian +9.5** (-108)<br><sub>Mod +5.1 vs +9.5 · **+4.4 pt**</sub> |
-| **Denver** @ **SIUE**<br><sub>Final 56-58 · Proj 70-67</sub> | ⭐ **Denver +1.5** (-111)<br><sub>Mod -2.8 vs +1.5 · **+4.3 pt**</sub> |
-| **The Citadel** @ **W Carolina**<br><sub>Final 48-69 · Proj 72-77</sub> | ⭐ **The Citadel +9.5** (-113)<br><sub>Mod +5.4 vs +9.5 · **+4.1 pt**</sub> |
-| **Norfolk St** @ **Campbell**<br><sub>Final 72-84 · Proj 65-80</sub> | ⭐ **Campbell -11.5** (-106)<br><sub>Mod -15.6 vs -11.5 · **+4.1 pt**</sub> |
-| **App State** @ **Kentucky**<br><sub>Final 65-76 · Proj 67-75</sub> | **App State +17.5** (-112)<br><sub>Mod +8.6 vs +17.5 · **+8.9 pt**</sub> |
-| **Oral Roberts** vs **Arkansas** (N)<br><sub>Final 69-80 · Proj 68-82</sub> | **Oral Roberts +22.5** (-113)<br><sub>Mod +14.2 vs +22.5 · **+8.2 pt**</sub> |
-| **UMass Lowell** @ **Boston College**<br><sub>Final 59-75 · Proj 65-73</sub> | **UMass Lowell +16.5** (-106)<br><sub>Mod +8.7 vs +16.5 · **+7.8 pt**</sub> |
-| **Stetson** @ **Miami**<br><sub>Final 61-102 · Proj 61-89</sub> | **Stetson +35.5** (-109)<br><sub>Mod +28.4 vs +35.5 · **+7.1 pt**</sub> |
-| **Texas St** @ **Houston**<br><sub>Final 51-73 · Proj 64-82</sub> | **Texas St +23.5** (-113)<br><sub>Mod +17.9 vs +23.5 · **+5.6 pt**</sub> |
-| **SMU** @ **DePaul**<br><sub>Final 61-57 · Proj 71-82</sub> | **DePaul -7.5** (-109)<br><sub>Mod -11.5 vs -7.5 · **+4.0 pt**</sub> |
-| **Samford** @ **Tennessee Tech**<br><sub>Final 101-108 · Proj 80-92</sub> | **Tennessee Tech -8.5** (-108)<br><sub>Mod -12.4 vs -8.5 · **+3.9 pt**</sub> |
-| **Wofford** @ **Mercer**<br><sub>Final 70-74 · Proj 79-87</sub> | **Mercer -4.5** (-108)<br><sub>Mod -8.2 vs -4.5 · **+3.7 pt**</sub> |
-| **Drake** @ **Michigan St**<br><sub>Final 67-77 · Proj 64-84</sub> | **Drake +23.5** (-107)<br><sub>Mod +19.8 vs +23.5 · **+3.7 pt**</sub> |
-| **Temple** vs **Penn** (N)<br><sub>Final 88-94 · Proj 77-78</sub> | **Penn +2.5** (-111)<br><sub>Mod -1.1 vs +2.5 · **+3.6 pt**</sub> |
-| **Northwestern** vs **BYU** (N)<br><sub>Final 57-91 · Proj 70-81</sub> | **Northwestern +14.5** (-111)<br><sub>Mod +11.0 vs +14.5 · **+3.5 pt**</sub> |
-| **Idaho St** @ **Utah Tech**<br><sub>Live 62-64 · Proj 77-77</sub> | **Idaho St +3.5** (-115)<br><sub>Mod PK vs +3.5 · **+3.5 pt**</sub> |
+| **Tulsa** @ **Missouri St**<br><sub>6:00 PM CT · Proj 73-68</sub> | ⭐ **Missouri St +11.5** (-115)<br><sub>Mod +5.5 vs +11.5 · **+6.0 pt**</sub> |
+| **Longwood** @ **James Madison**<br><sub>3:00 PM CT · Proj 71-85</sub> | ⭐ **James Madison -9.5** (-108)<br><sub>Mod -13.6 vs -9.5 · **+4.1 pt**</sub> |
+| **AR-Pine Bluff** @ **Texas A&M**<br><sub>3:00 PM CT · Proj 65-104</sub> | **AR-Pine Bluff +50.5** (-116)<br><sub>Mod +38.4 vs +50.5 · **+12.1 pt**</sub> |
+| **Le Moyne** @ **Clemson**<br><sub>12:00 PM CT · Proj 66-81</sub> | **Le Moyne +26.5** (-114)<br><sub>Mod +15.0 vs +26.5 · **+11.5 pt**</sub> |
+| **E Kentucky** @ **Auburn**<br><sub>3:00 PM CT · Proj 64-85</sub> | **E Kentucky +30.5** (-114)<br><sub>Mod +21.6 vs +30.5 · **+8.9 pt**</sub> |
+| **Vermont** @ **Florida**<br><sub>11:00 AM CT · Proj 62-86</sub> | **Vermont +31.5** (-115)<br><sub>Mod +24.5 vs +31.5 · **+7.0 pt**</sub> |
+| **Miss Valley St** @ **North Texas**<br><sub>3:00 PM CT · Proj 63-80</sub> | **Miss Valley St +23.5** (-104)<br><sub>Mod +17.5 vs +23.5 · **+6.0 pt**</sub> |
+| **Mount St Marys** @ **Canisius**<br><sub>12:00 PM CT · Proj 73-72</sub> | **Canisius +4.5** (-108)<br><sub>Mod +0.7 vs +4.5 · **+3.8 pt**</sub> |
+| **Vanderbilt** @ **California**<br><sub>7:00 PM CT · Proj 79-73</sub> | **California +10.5** (-116)<br><sub>Mod +6.7 vs +10.5 · **+3.8 pt**</sub> |
+| **American** @ **UCF**<br><sub>12:00 PM CT · Proj 73-83</sub> | **American +14.5** (-109)<br><sub>Mod +10.7 vs +14.5 · **+3.8 pt**</sub> |
 
 </details>
 
 <details>
-<summary>🔥❄️ Total Plays Only (13 plays · By Edge)</summary>
+<summary>🔥❄️ Total Plays Only (3 plays · By Edge)</summary>
 
 | Matchup (CT) | Total Play & Edge |
 | :--- | :--- |
-| **CA Baptist** @ **UC Riverside**<br><sub>Live 37-36 · Proj 67-80</sub> | 🔥 **OVER 139.5** (-110)<br><sub>Mod 151.1 vs 139.5 · **+11.6 pt**</sub> |
-| **SMU** @ **DePaul**<br><sub>Final 61-57 · Proj 71-82</sub> | 🔥 **OVER 143.5** (-109)<br><sub>Mod 152.7 vs 143.5 · **+9.2 pt**</sub> |
-| **Virginia Tech** @ **West Virginia**<br><sub>Final 59-64 · Proj 70-80</sub> | 🔥 **OVER 142.5** (-114)<br><sub>Mod 150.9 vs 142.5 · **+8.4 pt**</sub> |
-| **Long Beach St** @ **Fullerton**<br><sub>Final 91-84 · Proj 76-87</sub> | 🔥 **OVER 156.5** (-113)<br><sub>Mod 163.6 vs 156.5 · **+7.0 pt**</sub> |
-| **Stony Brook** @ **Maine**<br><sub>Final 65-50 · Proj 72-68</sub> | 🔥 **OVER 135.5** (-110)<br><sub>Mod 142.1 vs 135.5 · **+6.6 pt**</sub> |
-| **East Texas A&M** @ **SF Austin**<br><sub>Final 66-73 · Proj 68-81</sub> | 🔥 **OVER 142.5** (-108)<br><sub>Mod 149.1 vs 142.5 · **+6.6 pt**</sub> |
-| **Cornell** @ **Colgate**<br><sub>Final 74-82 · Proj 74-79</sub> | ❄️ **UNDER 156.5** (-112)<br><sub>Mod 150.3 vs 156.5 · **+6.2 pt**</sub> |
-| **Hou Christian** @ **McNeese**<br><sub>Final 72-92 · Proj 72-77</sub> | 🔥 **OVER 141.5** (-113)<br><sub>Mod 147.2 vs 141.5 · **+5.7 pt**</sub> |
-| **E Michigan** @ **Ball State**<br><sub>Final 83-87 · Proj 67-64</sub> | 🔥 **OVER 125.5** (-110)<br><sub>Mod 130.7 vs 125.5 · **+5.2 pt**</sub> |
-| **Incarnate Word** @ **SE Louisiana**<br><sub>Final 63-68 · Proj 71-75</sub> | 🔥 **OVER 139.5** (-108)<br><sub>Mod 144.4 vs 139.5 · **+4.9 pt**</sub> |
-| **Texas A&M-CC** @ **Nicholls**<br><sub>Final 86-66 · Proj 72-69</sub> | 🔥 **OVER 138.5** (-110)<br><sub>Mod 143.4 vs 138.5 · **+4.9 pt**</sub> |
-| **Providence** @ **Rhode Island**<br><sub>Final 71-75 · Proj 69-71</sub> | ❄️ **UNDER 143.5** (-111)<br><sub>Mod 138.8 vs 143.5 · **+4.7 pt**</sub> |
-| **Texas St** @ **Houston**<br><sub>Final 51-73 · Proj 64-82</sub> | 🔥 **OVER 136.5** (-105)<br><sub>Mod 141.2 vs 136.5 · **+4.7 pt**</sub> |
+| **North Alabama** @ **Charlotte**<br><sub>1:00 PM CT · Proj 69-83</sub> | 🔥 **OVER 145.5** (-115)<br><sub>Mod 152.8 vs 145.5 · **+7.3 pt**</sub> |
+| **American** @ **UCF**<br><sub>12:00 PM CT · Proj 73-83</sub> | 🔥 **OVER 151.5** (-115)<br><sub>Mod 156.8 vs 151.5 · **+5.3 pt**</sub> |
+| **Rider** @ **Niagara**<br><sub>1:00 PM CT · Proj 70-77</sub> | 🔥 **OVER 140.5** (-105)<br><sub>Mod 145.8 vs 140.5 · **+5.3 pt**</sub> |
 
 </details>
 
 <details>
-<summary>💰 +EV Moneyline Plays Only (23 plays · By EV)</summary>
+<summary>💰 +EV Moneyline Plays Only (2 plays · By EV)</summary>
 
 | Matchup (CT) | ML Play & Edge |
 | :--- | :--- |
-| **Oakland** @ **IU Indy**<br><sub>Final 101-104 · Proj 73-80</sub> | 💰 **IU Indy +105**<br><sub>71.8% win · **+23.0% EV**</sub> |
-| **Providence** @ **Rhode Island**<br><sub>Final 71-75 · Proj 69-71</sub> | 💰 **Rhode Island +195**<br><sub>56.3% win · **+22.4% EV**</sub> |
-| **La Salle** @ **Drexel**<br><sub>Final 74-64 · Proj 70-77</sub> | 💰 **Drexel -102**<br><sub>70.3% win · **+19.9% EV**</sub> |
-| **Ohio** @ **C Michigan**<br><sub>Final 91-77 · Proj 78-82</sub> | 💰 **C Michigan +136**<br><sub>62.2% win · **+19.8% EV**</sub> |
-| **UMBC** @ **Delaware St**<br><sub>Final 64-60 · Proj 72-75</sub> | 💰 **Delaware St +142**<br><sub>60.0% win · **+18.7% EV**</sub> |
-| **CSU Northridge** @ **Bakersfield**<br><sub>Final 90-84 · Proj 79-84</sub> | 💰 **Bakersfield +102**<br><sub>66.9% win · **+17.4% EV**</sub> |
-| **Wright St** @ **Green Bay**<br><sub>Final 75-83 · Proj 80-67</sub> | 💰 **Wright St -225**<br><sub>85.9% win · **+16.7% EV**</sub> |
-| **W Michigan** @ **Bowling Green**<br><sub>Final 64-84 · Proj 75-71</sub> | 💰 **W Michigan +105**<br><sub>65.3% win · **+16.5% EV**</sub> |
-| **Xavier** @ **Cincinnati**<br><sub>Final 81-95 · Proj 73-81</sub> | 💰 **Cincinnati -175**<br><sub>77.6% win · **+13.9% EV**</sub> |
-| **Kent State** @ **Toledo**<br><sub>Final 72-56 · Proj 73-79</sub> | 💰 **Toledo -125**<br><sub>69.4% win · **+13.9% EV**</sub> |
-| **Yale** @ **Delaware**<br><sub>Final 58-76 · Proj 66-68</sub> | 💰 **Delaware +120**<br><sub>58.0% win · **+12.6% EV**</sub> |
-| **Washington** @ **Utah**<br><sub>Final 67-76 · Proj 72-69</sub> | 💰 **Washington +110**<br><sub>60.2% win · **+12.5% EV**</sub> |
-| **SC Upstate** @ **NC Central**<br><sub>Final 56-53 · Proj 69-75</sub> | 💰 **NC Central -135**<br><sub>67.7% win · **+10.2% EV**</sub> |
-| **Denver** @ **SIUE**<br><sub>Final 56-58 · Proj 70-67</sub> | 💰 **Denver +100**<br><sub>59.6% win · **+9.6% EV**</sub> |
-| **Arizona** @ **St John's**<br><sub>Final 62-64 · Proj 82-89</sub> | 💰 **St John's -162**<br><sub>70.5% win · **+8.7% EV**</sub> |
-| **Wofford** @ **Mercer**<br><sub>Final 70-74 · Proj 79-87</sub> | 💰 **Mercer -205**<br><sub>75.8% win · **+8.5% EV**</sub> |
-| **Temple** vs **Penn** (N)<br><sub>Final 88-94 · Proj 77-78</sub> | 💰 **Penn +120**<br><sub>53.9% win · **+8.5% EV**</sub> |
-| **Colorado St** @ **Colorado**<br><sub>Live 12-18 · Proj 73-79</sub> | 💰 **Colorado -166**<br><sub>70.5% win · **+8.1% EV**</sub> |
-| **Richmond** @ **Old Dominion**<br><sub>Final 59-66 · Proj 70-73</sub> | 💰 **Old Dominion -110**<br><sub>60.4% win · **+8.1% EV**</sub> |
-| **Idaho St** @ **Utah Tech**<br><sub>Live 62-64 · Proj 77-77</sub> | 💰 **Idaho St +136**<br><sub>50.1% win · **+7.7% EV**</sub> |
-| **Arizona St** vs **Oklahoma** (N)<br><sub>Final 59-54 · Proj 73-69</sub> | 💰 **Arizona St -130**<br><sub>63.4% win · **+6.9% EV**</sub> |
-| **ETSU** @ **VMI**<br><sub>Final 70-68 · Proj 71-70</sub> | 💰 **VMI +136**<br><sub>49.2% win · **+6.8% EV**</sub> |
-| **Louisville** vs **Michigan** (N)<br><sub>Final 74-91 · Proj 86-80</sub> | 💰 **Louisville -180**<br><sub>70.6% win · **+6.3% EV**</sub> |
+| **Louisiana** @ **Tulane**<br><sub>1:00 PM CT · Proj 65-73</sub> | 💰 **Tulane -205**<br><sub>74.6% win · **+7.4% EV**</sub> |
+| **Davidson** @ **Charleston**<br><sub>1:00 PM CT · Proj 76-73</sub> | 💰 **Davidson -118**<br><sub>61.5% win · **+7.4% EV**</sub> |
 
 </details>
 
 ## 📋 Previous Slate Results
-_Awaiting first completed forward-logged slate for automated grading._
+<sub>**Graded Date (ET):** `2026-12-05`</sub>
+
+| Matchup & Score | Graded Plays |
+| :--- | :--- |
+| **Arizona St** vs **Oklahoma**<br><sub>Final 59-54</sub> | Arizona St -130 ✅ +0.77u |
+| **Providence** @ **Rhode Island**<br><sub>Final 71-75</sub> | Rhode Island +5.5 ✅ +0.87u<br>UNDER 143.5 ❌ -1.00u<br>Rhode Island +195 ✅ +1.95u |
+| **Arizona** @ **St John's**<br><sub>Final 62-64</sub> | St John's -162 ✅ +0.62u |
+| **Louisville** vs **Michigan**<br><sub>Final 74-91</sub> | Louisville -180 ❌ -1.00u |
+| **E Michigan** @ **Ball State**<br><sub>Final 83-87</sub> | OVER 125.5 ✅ +0.91u |
+| **The Citadel** @ **W Carolina**<br><sub>Final 48-69</sub> | The Citadel +9.5 ❌ -1.00u |
+| **ETSU** @ **VMI**<br><sub>Final 70-68</sub> | VMI +136 ❌ -1.00u |
+| **App State** @ **Kentucky**<br><sub>Final 65-76</sub> | App State +17.5 ✅ +0.89u |
+| **Stony Brook** @ **Maine**<br><sub>Final 65-50</sub> | OVER 135.5 ❌ -1.00u |
+| **W Michigan** @ **Bowling Green**<br><sub>Final 64-84</sub> | W Michigan +1.5 ❌ -1.00u<br>W Michigan +105 ❌ -1.00u |
+| **Richmond** @ **Old Dominion**<br><sub>Final 59-66</sub> | Old Dominion -110 ✅ +0.91u |
+| **Wright St** @ **Green Bay**<br><sub>Final 75-83</sub> | Wright St -5.5 ❌ -1.00u<br>Wright St -225 ❌ -1.00u |
+| **Oakland** @ **IU Indy**<br><sub>Final 101-104</sub> | IU Indy +1.5 ✅ +0.92u<br>IU Indy +105 ✅ +1.05u |
+| **Norfolk St** @ **Campbell**<br><sub>Final 72-84</sub> | Campbell -11.5 ✅ +0.94u |
+| **Cornell** @ **Colgate**<br><sub>Final 74-82</sub> | UNDER 156.5 ✅ +0.89u |
+| **Incarnate Word** @ **SE Louisiana**<br><sub>Final 63-68</sub> | OVER 139.5 ❌ -1.00u |
+| **Yale** @ **Delaware**<br><sub>Final 58-76</sub> | Delaware +2.5 ✅ +0.93u<br>Delaware +120 ✅ +1.20u |
+| **UMBC** @ **Delaware St**<br><sub>Final 64-60</sub> | Delaware St +3.5 ❌ -1.00u<br>Delaware St +142 ❌ -1.00u |
+| **SC Upstate** @ **NC Central**<br><sub>Final 56-53</sub> | NC Central -135 ❌ -1.00u |
+| **La Salle** @ **Drexel**<br><sub>Final 74-64</sub> | Drexel +1.5 ❌ -1.00u<br>Drexel -102 ❌ -1.00u |
+| **Drake** @ **Michigan St**<br><sub>Final 67-77</sub> | Drake +23.5 ✅ +0.93u |
+| **Ohio** @ **C Michigan**<br><sub>Final 91-77</sub> | C Michigan +3.5 ❌ -1.00u<br>C Michigan +136 ❌ -1.00u |
+| **Washington** @ **Utah**<br><sub>Final 67-76</sub> | Washington +1.5 ❌ -1.00u<br>Washington +110 ❌ -1.00u |
+| **Wofford** @ **Mercer**<br><sub>Final 70-74</sub> | Mercer -4.5 ❌ -1.00u<br>Mercer -205 ✅ +0.49u |
+| **San Diego** @ **Wyoming**<br><sub>Final 62-65</sub> | Wyoming -8.5 ❌ -1.00u |
+| **Northwestern** vs **BYU**<br><sub>Final 57-91</sub> | Northwestern +14.5 ❌ -1.00u |
+| **Texas A&M-CC** @ **Nicholls**<br><sub>Final 86-66</sub> | OVER 138.5 ✅ +0.91u |
+| **Denver** @ **SIUE**<br><sub>Final 56-58</sub> | Denver +1.5 ❌ -1.00u<br>Denver +100 ❌ -1.00u |
+| **Oral Roberts** vs **Arkansas**<br><sub>Final 69-80</sub> | Oral Roberts +22.5 ✅ +0.89u |
+| **Virginia Tech** @ **West Virginia**<br><sub>Final 59-64</sub> | OVER 142.5 ❌ -1.00u |
+| **Temple** vs **Penn**<br><sub>Final 88-94</sub> | Penn +2.5 ✅ +0.90u<br>Penn +120 ✅ +1.20u |
+| **Samford** @ **Tennessee Tech**<br><sub>Final 101-108</sub> | Tennessee Tech -8.5 ❌ -1.00u |
+| **CSU Northridge** @ **Bakersfield**<br><sub>Final 90-84</sub> | Bakersfield +1.5 ❌ -1.00u<br>Bakersfield +102 ❌ -1.00u |
+| **Stetson** @ **Miami**<br><sub>Final 61-102</sub> | Stetson +35.5 ❌ -1.00u |
+| **Hou Christian** @ **McNeese**<br><sub>Final 72-92</sub> | Hou Christian +9.5 ❌ -1.00u<br>OVER 141.5 ✅ +0.89u |
+| **SMU** @ **DePaul**<br><sub>Final 61-57</sub> | DePaul -7.5 ❌ -1.00u<br>OVER 143.5 ❌ -1.00u |
+| **Texas St** @ **Houston**<br><sub>Final 51-73</sub> | Texas St +23.5 ✅ +0.89u<br>OVER 136.5 ❌ -1.00u |
+| **Kent State** @ **Toledo**<br><sub>Final 72-56</sub> | Toledo -1.5 ❌ -1.00u<br>Toledo -125 ❌ -1.00u |
+| **UMass Lowell** @ **Boston College**<br><sub>Final 59-75</sub> | UMass Lowell +16.5 ✅ +0.94u |
+| **Long Beach St** @ **Fullerton**<br><sub>Final 91-84</sub> | OVER 156.5 ✅ +0.89u |
+| **Villanova** vs **Saint Joseph's**<br><sub>Final 74-68</sub> | Saint Joseph's +9.5 ✅ +0.93u |
+| **Xavier** @ **Cincinnati**<br><sub>Final 81-95</sub> | Cincinnati -3.5 ✅ +0.93u<br>Cincinnati -175 ✅ +0.57u |
+| **FGCU** @ **Pepperdine**<br><sub>Final 67-75</sub> | FGCU +9.5 ✅ +0.96u |
+| **East Texas A&M** @ **SF Austin**<br><sub>Final 66-73</sub> | OVER 142.5 ❌ -1.00u |
+| **Idaho St** @ **Utah Tech**<br><sub>Final 74-84</sub> | Idaho St +3.5 ❌ -1.00u<br>Idaho St +136 ❌ -1.00u |
+| **Cal Poly** @ **Santa Barbara**<br><sub>Final 56-72</sub> | Santa Barbara -11.5 ✅ +0.89u |
+| **CA Baptist** @ **UC Riverside**<br><sub>Final 73-62</sub> | UC Riverside -7.5 ❌ -1.00u<br>OVER 139.5 ❌ -1.00u |
+| **Colorado St** @ **Colorado**<br><sub>Final 60-75</sub> | Colorado -166 ✅ +0.60u |
+| **UC San Diego** @ **UC Irvine**<br><sub>Final 57-77</sub> | UC Irvine -6.5 ✅ +0.89u |
 
 <details>
-<summary>Remaining Pass / Off-Board Games (64 games)</summary>
+<summary>Remaining Pass / Off-Board Games (20 games)</summary>
 
 | Matchup (CT) | Spread | Total / ML |
 | :--- | :---: | :---: |
-| **Dayton** @ **Florida St**<br><sub>Final 81-95 · Proj 73-84</sub> | Mod -10.9<br><sub>Bk -11.5</sub> | Mod 151.7 / Bk 151.5<br><sub>+455 / -625</sub> |
-| **Memphis** @ **Baylor**<br><sub>Final 76-90 · Proj 78-84</sub> | Mod -6.2<br><sub>Bk -9.5</sub> | Mod 154.6 / Bk 157.5<br><sub>+370 / -485</sub> |
-| **FAU** @ **St Bonaventure**<br><sub>Final 72-77 · Proj 73-81</sub> | Mod -8.2<br><sub>Bk -6.5</sub> | Mod 149.6 / Bk 148.5<br><sub>+230 / -285</sub> |
-| **Nebraska** @ **Creighton**<br><sub>Final 78-73 · Proj 78-80</sub> | Mod -1.7<br><sub>Bk -2.5</sub> | Mod 158.9 / Bk 157.5<br><sub>+110 / -130</sub> |
-| **Queens** @ **Gardner-Webb**<br><sub>Final 86-75 · Proj 83-77</sub> | Mod +6.0<br><sub>Bk +7.5</sub> | Mod 154.3 / Bk 158.5<br><sub>-375 / +295</sub> |
-| **N Kentucky** @ **Detroit Mercy**<br><sub>Final 69-63 · Proj 81-76</sub> | Mod +4.5<br><sub>Bk +3.5</sub> | Mod 152.1 / Bk 153.5<br><sub>-175 / +145</sub> |
-| **Youngstown St** @ **Robert Morris**<br><sub>Final 69-59 · Proj 73-72</sub> | Mod +1.9<br><sub>Bk +1.5</sub> | Mod 144.2 / Bk 141.5<br><sub>— / —</sub> |
-| **Holy Cross** @ **Stonehill**<br><sub>Final 68-70 · Proj 70-77</sub> | Mod -7.4<br><sub>Bk -7.5</sub> | Mod 145.8 / Bk 141.5<br><sub>+280 / -355</sub> |
-| **Wisconsin** @ **Marquette**<br><sub>Final 52-85 · Proj 67-76</sub> | Mod -8.8<br><sub>Bk -6.5</sub> | Mod 143.6 / Bk 143.5<br><sub>+225 / -278</sub> |
-| **Furman** @ **UNC Greensboro**<br><sub>Final 78-73 · Proj 79-73</sub> | Mod +5.8<br><sub>Bk +7.5</sub> | Mod 151.0 / Bk 151.5<br><sub>-355 / +280</sub> |
-| **Georgia St** @ **UL Monroe**<br><sub>Final 80-75 · Proj 78-73</sub> | Mod +5.6<br><sub>Bk +6.5</sub> | Mod 150.1 / Bk 153.5<br><sub>-265 / +215</sub> |
-| **Radford** @ **East Carolina**<br><sub>Final 79-85 · Proj 73-73</sub> | Mod +0.3<br><sub>Bk -2.5</sub> | Mod 144.4 / Bk 143.5<br><sub>+114 / -135</sub> |
-| **TCU** @ **Notre Dame**<br><sub>Final 76-73 · Proj 79-80</sub> | Mod -0.5<br><sub>Bk +1.5</sub> | Mod 155.6 / Bk 152.5<br><sub>-115 / -105</sub> |
-| **Cleveland St** @ **Purdue FW**<br><sub>Final 68-67 · Proj 72-78</sub> | Mod -6.5<br><sub>Bk -5.5</sub> | Mod 146.2 / Bk 147.5<br><sub>+185 / -225</sub> |
-| **Illinois St** @ **Chicago St**<br><sub>Final 54-63 · Proj 80-65</sub> | Mod +15.0<br><sub>Bk +15.5</sub> | Mod 140.6 / Bk 139.5<br><sub>-1350 / +800</sub> |
-| **Long Island** @ **G Washington**<br><sub>Final 57-88 · Proj 65-85</sub> | Mod -20.1<br><sub>Bk -20.5</sub> | Mod 153.1 / Bk 149.5<br><sub>+1800 / -5000</sub> |
-| **Mercyhurst** @ **Morgan St**<br><sub>Final 71-69 · Proj 71-68</sub> | Mod +3.0<br><sub>Bk +2.5</sub> | Mod 138.3 / Bk 139.5<br><sub>-142 / +120</sub> |
-| **St Thomas** @ **Bucknell**<br><sub>Final 69-79 · Proj 78-68</sub> | Mod +10.9<br><sub>Bk +9.5</sub> | Mod 149.5 / Bk 145.5<br><sub>-485 / +370</sub> |
-| **Presbyterian** @ **Morehead St**<br><sub>Final 60-69 · Proj 77-73</sub> | Mod +3.7<br><sub>Bk +4.5</sub> | Mod 147.0 / Bk 145.5<br><sub>-225 / +185</sub> |
-| **E Illinois** @ **Bellarmine**<br><sub>Final 71-79 · Proj 62-74</sub> | Mod -11.7<br><sub>Bk -9.5</sub> | Mod 131.6 / Bk 132.5<br><sub>+425 / -575</sub> |
-| **NC A&T** @ **MD Eastern**<br><sub>Final 72-41 · Proj 70-65</sub> | Mod +5.4<br><sub>Bk +5.5</sub> | Mod 134.3 / Bk 132.5<br><sub>-250 / +205</sub> |
-| **Hofstra** @ **LSU**<br><sub>Final 63-86 · Proj 61-82</sub> | Mod -21.2<br><sub>Bk -24.5</sub> | Mod 141.9 / Bk 141.5<br><sub>+2200 / -8000</sub> |
-| **Monmouth** @ **Lehigh**<br><sub>Final 71-74 · Proj 73-74</sub> | Mod -1.1<br><sub>Bk -1.5</sub> | Mod 146.6 / Bk 142.5<br><sub>+100 / -120</sub> |
-| **Western KY** @ **Evansville**<br><sub>Final 65-79 · Proj 81-73</sub> | Mod +7.8<br><sub>Bk +9.5</sub> | Mod 154.9 / Bk 151.5<br><sub>-485 / +370</sub> |
-| **Omaha** @ **Lindenwood**<br><sub>Final 84-71 · Proj 73-74</sub> | Mod -1.7<br><sub>Bk -1.5</sub> | Mod 144.8 / Bk 145.5<br><sub>-112 / -108</sub> |
-| **New Mexico St** @ **New Mexico**<br><sub>Final 64-72 · Proj 67-84</sub> | Mod -17.4<br><sub>Bk -20.5</sub> | Mod 151.1 / Bk 150.5<br><sub>+1500 / -3600</sub> |
-| **Southern** @ **Fresno St**<br><sub>Final 69-87 · Proj 72-86</sub> | Mod -13.8<br><sub>Bk -12.5</sub> | Mod 155.8 / Bk 153.5<br><sub>+575 / -850</sub> |
-| **Tarleton St** @ **Pitt**<br><sub>Final 50-70 · Proj 65-87</sub> | Mod -22.7<br><sub>Bk -21.5</sub> | Mod 151.1 / Bk 147.5<br><sub>+1800 / -5000</sub> |
-| **Milwaukee** @ **N Illinois**<br><sub>Final 66-84 · Proj 72-78</sub> | Mod -6.2<br><sub>Bk -4.5</sub> | Mod 145.0 / Bk 142.5<br><sub>+164 / -198</sub> |
-| **FIU** @ **Jacksonville**<br><sub>Final 79-77 · Proj 81-78</sub> | Mod +3.2<br><sub>Bk +4.5</sub> | Mod 161.6 / Bk 158.5<br><sub>-180 / +150</sub> |
-| **Winthrop** @ **Coastal**<br><sub>Final 80-88 · Proj 79-82</sub> | Mod -2.9<br><sub>Bk -3.5</sub> | Mod 159.6 / Bk 158.5<br><sub>+154 / -185</sub> |
-| **UTSA** @ **South Alabama**<br><sub>Final 65-75 · Proj 71-76</sub> | Mod -4.5<br><sub>Bk -4.5</sub> | Mod 145.4 / Bk 142.5<br><sub>+170 / -205</sub> |
-| **Saint Mary's** @ **Oklahoma St**<br><sub>Final 65-87 · Proj 80-84</sub> | Mod -4.3<br><sub>Bk -7.5</sub> | Mod 160.9 / Bk 158.5<br><sub>+245 / -305</sub> |
-| **North Dakota** @ **UTEP**<br><sub>Final 79-75 · Proj 68-79</sub> | Mod -11.1<br><sub>Bk -11.5</sub> | Mod 144.2 / Bk 145.5<br><sub>+575 / -850</sub> |
-| **E Washington** @ **N Colorado**<br><sub>Final 73-82 · Proj 77-74</sub> | Mod +2.3<br><sub>Bk +1.5</sub> | Mod 149.1 / Bk 153.5<br><sub>-125 / +105</sub> |
-| **Sacramento St** @ **Utah Valley**<br><sub>Final 59-86 · Proj 74-82</sub> | Mod -8.2<br><sub>Bk -7.5</sub> | Mod 153.7 / Bk 154.5<br><sub>+270 / -340</sub> |
-| **USC** @ **Oregon**<br><sub>Final 81-75 · Proj 81-79</sub> | Mod +2.6<br><sub>Bk +5.5</sub> | Mod 153.1 / Bk 153.5<br><sub>-225 / +185</sub> |
-| **New Hampshire** @ **Boston U**<br><sub>Final 77-80 · Proj 64-73</sub> | Mod -8.3<br><sub>Bk -8.5</sub> | Mod 137.8 / Bk 136.5<br><sub>+320 / -410</sub> |
-| **UNLV** @ **San Diego St**<br><sub>Final 62-87 · Proj 75-86</sub> | Mod -10.7<br><sub>Bk -8.5</sub> | Mod 154.7 / Bk 155.5<br><sub>+310 / -395</sub> |
-| **Miami OH** @ **Buffalo**<br><sub>Final 72-75 · Proj 80-75</sub> | Mod +5.1<br><sub>Bk +6.5</sub> | Mod 155.6 / Bk 155.5<br><sub>-278 / +225</sub> |
-| **Idaho** @ **Portland St**<br><sub>Final 71-78 · Proj 72-81</sub> | Mod -9.1<br><sub>Bk -6.5</sub> | Mod 153.5 / Bk 149.5<br><sub>+230 / -285</sub> |
-| **Kennesaw St** @ **Austin Peay**<br><sub>Final 84-66 · Proj 76-78</sub> | Mod -2.8<br><sub>Bk -1.5</sub> | Mod 153.5 / Bk 156.5<br><sub>-102 / -118</sub> |
-| **UAB** @ **Troy**<br><sub>Final 84-75 · Proj 75-75</sub> | Mod PK<br><sub>Bk +2.5</sub> | Mod 147.1 / Bk 148.5<br><sub>-142 / +120</sub> |
-| **Tennessee St** vs **Florida A&M** (N)<br><sub>Final 93-56 · Proj 84-67</sub> | Mod +17.3<br><sub>Bk +18.5</sub> | Mod 148.2 / Bk 150.5<br><sub>-3200 / +1400</sub> |
-| **UT Rio Grande** @ **LSU N Orleans**<br><sub>Final 78-73 · Proj 79-74</sub> | Mod +5.1<br><sub>Bk +3.5</sub> | Mod 149.9 / Bk 148.5<br><sub>-175 / +145</sub> |
-| **Montana** @ **Utah State**<br><sub>Final 47-97 · Proj 64-88</sub> | Mod -23.8<br><sub>Bk -24.5</sub> | Mod 150.2 / Bk 151.5<br><sub>+2500 / -9000</sub> |
-| **Charleston So** @ **SC State**<br><sub>Final 54-59 · Proj 77-75</sub> | Mod +2.3<br><sub>Bk +1.5</sub> | Mod 150.2 / Bk 149.5<br><sub>-122 / +102</sub> |
-| **Army** @ **UAlbany**<br><sub>Final 93-86 · Proj 70-72</sub> | Mod -1.5<br><sub>Bk -2.5</sub> | Mod 143.6 / Bk 141.5<br><sub>+124 / -148</sub> |
-| **S Dakota St** @ **Abilene Chrstn**<br><sub>Final 75-58 · Proj 75-76</sub> | Mod -0.8<br><sub>Bk -1.5</sub> | Mod 151.2 / Bk 147.5<br><sub>+110 / -130</sub> |
-| **Boise St** @ **Wichita St**<br><sub>Final 75-93 · Proj 79-86</sub> | Mod -7.7<br><sub>Bk -4.5</sub> | Mod 162.6 / Bk 161.5<br><sub>+180 / -218</sub> |
-| **Bethune** @ **Marshall**<br><sub>Final 74-86 · Proj 74-82</sub> | Mod -7.6<br><sub>Bk -6.5</sub> | Mod 153.6 / Bk 152.5<br><sub>+225 / -278</sub> |
-| **Kansas City** vs **Duquesne** (N)<br><sub>Final 76-71 · Proj 69-76</sub> | Mod -6.8<br><sub>Bk -9.5</sub> | Mod 139.1 / Bk 139.5<br><sub>+410 / -550</sub> |
-| **South Dakota** @ **San Francisco**<br><sub>Final 58-79 · Proj 70-77</sub> | Mod -6.8<br><sub>Bk -8.5</sub> | Mod 141.4 / Bk 142.5<br><sub>+310 / -395</sub> |
-| **N'Western St** @ **Lamar**<br><sub>Final 70-69 · Proj 69-84</sub> | Mod -15.1<br><sub>Bk -13.5</sub> | Mod 151.8 / Bk 150.5<br><sub>+675 / -1050</sub> |
-| **Valparaiso** @ **UNC Wilmington**<br><sub>Final 77-87 · Proj 75-81</sub> | Mod -5.9<br><sub>Bk -5.5</sub> | Mod 154.7 / Bk 154.5<br><sub>+200 / -245</sub> |
-| **Purdue** @ **Iowa State**<br><sub>Final 43-69 · Proj 66-73</sub> | Mod -6.4<br><sub>Bk -9.5</sub> | Mod 140.4 / Bk 138.5<br><sub>+350 / -455</sub> |
-| **Santa Clara** @ **Grand Canyon**<br><sub>Live 75-79 · Proj 81-88</sub> | Mod -6.3<br><sub>Bk -7.5</sub> | Mod 164.4 / Bk 164.5<br><sub>+260 / -325</sub> |
-| **Montana St** @ **N Arizona**<br><sub>Final 61-80 · Proj 76-68</sub> | Mod +8.2<br><sub>Bk +6.5</sub> | Mod 143.8 / Bk 139.5<br><sub>-305 / +245</sub> |
-| **MTSU** @ **Belmont**<br><sub>Final 65-71 · Proj 70-74</sub> | Mod -4.3<br><sub>Bk -6.5</sub> | Mod 140.2 / Bk 141.5<br><sub>+205 / -250</sub> |
-| **Weber St** @ **Southern Utah**<br><sub>Live 78-74 · Proj 79-82</sub> | Mod -3.3<br><sub>Bk -3.5</sub> | Mod 158.1 / Bk 160.5<br><sub>+142 / -170</sub> |
-| **Southern Miss** @ **Oregon St**<br><sub>Live 63-64 · Proj 73-91</sub> | Mod -18.2<br><sub>Bk -17.5</sub> | Mod 160.8 / Bk 158.5<br><sub>+1200 / -2400</sub> |
-| **Hampton** vs **Howard** (N)<br><sub>Live 53-51 · Proj 65-73</sub> | Mod -8.6<br><sub>Bk -7.5</sub> | Mod 135.8 / Bk 136.5<br><sub>+270 / -340</sub> |
-| **Seattle U** @ **San José St**<br><sub>Live 48-39 · Proj 77-75</sub> | Mod +2.3<br><sub>Bk +2.5</sub> | Mod 148.0 / Bk 146.5<br><sub>-142 / +120</sub> |
-| **Gonzaga** vs **UCLA** (N)<br><sub>10:30 PM CT · Proj 75-78</sub> | Mod -3.4<br><sub>Bk -1.5</sub> | Mod 148.5 / Bk 151.5<br><sub>+110 / -130</sub> |
+| **UT Martin** @ **South Carolina**<br><sub>11:00 AM CT · Proj 66-76</sub> | Mod -10.3<br><sub>Bk -13.5</sub> | Mod 139.0 / Bk 136.5<br><sub>+750 / -1200</sub> |
+| **Maryland** @ **Ohio State**<br><sub>11:00 AM CT · Proj 74-84</sub> | Mod -10.0<br><sub>Bk -7.5</sub> | Mod 155.6 / Bk 153.5<br><sub>+260 / -325</sub> |
+| **Wake Forest** vs **UMass** (N)<br><sub>12:00 PM CT · Proj 76-69</sub> | Mod +7.8<br><sub>Bk +10.5</sub> | Mod 145.5 / Bk 145.5<br><sub>-700 / +500</sub> |
+| **Princeton** @ **Northeastern**<br><sub>12:00 PM CT · Proj 76-74</sub> | Mod +1.6<br><sub>Bk +1.5</sub> | Mod 150.2 / Bk 147.5<br><sub>-115 / -105</sub> |
+| **Marist** @ **Iona**<br><sub>12:00 PM CT · Proj 62-67</sub> | Mod -5.2<br><sub>Bk -4.5</sub> | Mod 128.0 / Bk 125.5<br><sub>+180 / -218</sub> |
+| **S Indiana** @ **Indiana St**<br><sub>12:00 PM CT · Proj 68-77</sub> | Mod -9.8<br><sub>Bk -10.5</sub> | Mod 145.2 / Bk 143.5<br><sub>+490 / -675</sub> |
+| **Fairfield** @ **Merrimack**<br><sub>12:00 PM CT · Proj 62-68</sub> | Mod -6.1<br><sub>Bk -7.5</sub> | Mod 130.9 / Bk 128.5<br><sub>+230 / -285</sub> |
+| **SE Missouri** @ **Saint Louis**<br><sub>1:00 PM CT · Proj 72-93</sub> | Mod -21.3<br><sub>Bk -22.5</sub> | Mod 163.0 / Bk 161.5<br><sub>+2000 / -6500</sub> |
+| **Navy** @ **Air Force**<br><sub>1:00 PM CT · Proj 73-82</sub> | Mod -9.1<br><sub>Bk -8.5</sub> | Mod 151.6 / Bk 149.5<br><sub>+280 / -355</sub> |
+| **Siena** @ **Quinnipiac**<br><sub>1:00 PM CT · Proj 85-80</sub> | Mod +4.4<br><sub>Bk +4.5</sub> | Mod 164.2 / Bk 163.5<br><sub>-205 / +170</sub> |
+| **Sacred Heart** @ **Saint Peter's**<br><sub>1:00 PM CT · Proj 70-68</sub> | Mod +1.2<br><sub>Bk -1.5</sub> | Mod 138.5 / Bk 135.5<br><sub>-108 / -112</sub> |
+| **Butler** @ **North Carolina**<br><sub>2:00 PM CT · Proj 76-83</sub> | Mod -6.8<br><sub>Bk -6.5</sub> | Mod 157.1 / Bk 156.5<br><sub>+230 / -285</sub> |
+| **Little Rock** @ **Arkansas St**<br><sub>2:00 PM CT · Proj 78-91</sub> | Mod -12.2<br><sub>Bk -10.5</sub> | Mod 170.1 / Bk 170.5<br><sub>+455 / -625</sub> |
+| **Brown** vs **C Connecticut** (N)<br><sub>2:30 PM CT · Proj 69-62</sub> | Mod +6.2<br><sub>Bk +4.5</sub> | Mod 130.4 / Bk 130.5<br><sub>-180 / +150</sub> |
+| **Pacific** @ **Stanford**<br><sub>3:00 PM CT · Proj 65-72</sub> | Mod -7.8<br><sub>Bk -10.5</sub> | Mod 136.4 / Bk 133.5<br><sub>+470 / -650</sub> |
+| **Murray St** vs **Georgia Tech** (N)<br><sub>3:00 PM CT · Proj 90-80</sub> | Mod +9.8<br><sub>Bk +9.5</sub> | Mod 168.7 / Bk 168.5<br><sub>-425 / +330</sub> |
+| **Louisiana Tech** @ **Jax State**<br><sub>3:00 PM CT · Proj 69-70</sub> | Mod -1.2<br><sub>Bk -2.5</sub> | Mod 137.2 / Bk 133.5<br><sub>+114 / -135</sub> |
+| **N Dakota St** @ **Washington St**<br><sub>3:00 PM CT · Proj 69-83</sub> | Mod -13.4<br><sub>Bk -10.5</sub> | Mod 149.4 / Bk 148.5<br><sub>+455 / -625</sub> |
+| **Kansas** vs **Missouri** (N)<br><sub>4:00 PM CT · Proj 80-77</sub> | Mod +3.5<br><sub>Bk +6.5</sub> | Mod 150.6 / Bk 152.5<br><sub>-250 / +205</sub> |
+| **NC State** vs **Tennessee** (N)<br><sub>6:00 PM CT · Proj 71-73</sub> | Mod -2.0<br><sub>Bk -4.5</sub> | Mod 143.5 / Bk 146.5<br><sub>+170 / -205</sub> |
 
 </details>
 
@@ -249,122 +167,43 @@ _No active Out/Doubtful injury reports affecting today's D-I slate._
 </details>
 
 <details>
-<summary>Full Math, Model Projections & Book Odds (113 games)</summary>
+<summary>Full Math, Model Projections & Book Odds (34 games)</summary>
 
 | Matchup (CT) | Spread (Mod/Bk) | Total & Win% |
 | :--- | :---: | :---: |
-| **Arizona St** vs **Oklahoma** (N)<br><sub>Final 59-54 · Proj 73-69</sub> | Mod +4.0<br><sub>Bk +2.5</sub> | Mod 142.3 / Bk 144.5<br><sub>Home 37% · -130/+110</sub> |
-| **Providence** @ **Rhode Island**<br><sub>Final 71-75 · Proj 69-71</sub> | Mod -1.9<br><sub>Bk +5.5</sub> | Mod 138.8 / Bk 143.5<br><sub>Home 56% · -238/+195</sub> |
-| **Dayton** @ **Florida St**<br><sub>Final 81-95 · Proj 73-84</sub> | Mod -10.9<br><sub>Bk -11.5</sub> | Mod 151.7 / Bk 151.5<br><sub>Home 82% · +455/-625</sub> |
-| **Arizona** @ **St John's**<br><sub>Final 62-64 · Proj 82-89</sub> | Mod -6.3<br><sub>Bk -3.5</sub> | Mod 169.4 / Bk 167.5<br><sub>Home 70% · +136/-162</sub> |
-| **Memphis** @ **Baylor**<br><sub>Final 76-90 · Proj 78-84</sub> | Mod -6.2<br><sub>Bk -9.5</sub> | Mod 154.6 / Bk 157.5<br><sub>Home 70% · +370/-485</sub> |
-| **Louisville** vs **Michigan** (N)<br><sub>Final 74-91 · Proj 86-80</sub> | Mod +6.3<br><sub>Bk +3.5</sub> | Mod 161.6 / Bk 163.5<br><sub>Home 29% · -180/+150</sub> |
-| **FAU** @ **St Bonaventure**<br><sub>Final 72-77 · Proj 73-81</sub> | Mod -8.2<br><sub>Bk -6.5</sub> | Mod 149.6 / Bk 148.5<br><sub>Home 76% · +230/-285</sub> |
-| **Nebraska** @ **Creighton**<br><sub>Final 78-73 · Proj 78-80</sub> | Mod -1.7<br><sub>Bk -2.5</sub> | Mod 158.9 / Bk 157.5<br><sub>Home 56% · +110/-130</sub> |
-| **E Michigan** @ **Ball State**<br><sub>Final 83-87 · Proj 67-64</sub> | Mod +3.0<br><sub>Bk +2.5</sub> | Mod 130.7 / Bk 125.5<br><sub>Home 40% · -148/+124</sub> |
-| **Queens** @ **Gardner-Webb**<br><sub>Final 86-75 · Proj 83-77</sub> | Mod +6.0<br><sub>Bk +7.5</sub> | Mod 154.3 / Bk 158.5<br><sub>Home 30% · -375/+295</sub> |
-| **The Citadel** @ **W Carolina**<br><sub>Final 48-69 · Proj 72-77</sub> | Mod -5.4<br><sub>Bk -9.5</sub> | Mod 149.6 / Bk 146.5<br><sub>Home 68% · +360/-470</sub> |
-| **ETSU** @ **VMI**<br><sub>Final 70-68 · Proj 71-70</sub> | Mod +0.2<br><sub>Bk +3.5</sub> | Mod 143.7 / Bk 144.5<br><sub>Home 49% · -162/+136</sub> |
-| **N Kentucky** @ **Detroit Mercy**<br><sub>Final 69-63 · Proj 81-76</sub> | Mod +4.5<br><sub>Bk +3.5</sub> | Mod 152.1 / Bk 153.5<br><sub>Home 35% · -175/+145</sub> |
-| **Youngstown St** @ **Robert Morris**<br><sub>Final 69-59 · Proj 73-72</sub> | Mod +1.9<br><sub>Bk +1.5</sub> | Mod 144.2 / Bk 141.5<br><sub>Home 44% · —/—</sub> |
-| **Holy Cross** @ **Stonehill**<br><sub>Final 68-70 · Proj 70-77</sub> | Mod -7.4<br><sub>Bk -7.5</sub> | Mod 145.8 / Bk 141.5<br><sub>Home 74% · +280/-355</sub> |
-| **App State** @ **Kentucky**<br><sub>Final 65-76 · Proj 67-75</sub> | Mod -8.6<br><sub>Bk -17.5</sub> | Mod 144.1 / Bk 143.5<br><sub>Home 77% · +1200/-2400</sub> |
-| **Stony Brook** @ **Maine**<br><sub>Final 65-50 · Proj 72-68</sub> | Mod +4.3<br><sub>Bk +7.5</sub> | Mod 142.1 / Bk 135.5<br><sub>Home 36% · -290/+235</sub> |
-| **Wisconsin** @ **Marquette**<br><sub>Final 52-85 · Proj 67-76</sub> | Mod -8.8<br><sub>Bk -6.5</sub> | Mod 143.6 / Bk 143.5<br><sub>Home 78% · +225/-278</sub> |
-| **W Michigan** @ **Bowling Green**<br><sub>Final 64-84 · Proj 75-71</sub> | Mod +4.6<br><sub>Bk -1.5</sub> | Mod 143.5 / Bk 144.5<br><sub>Home 35% · +105/-125</sub> |
-| **Richmond** @ **Old Dominion**<br><sub>Final 59-66 · Proj 70-73</sub> | Mod -3.1<br><sub>Bk -1.5</sub> | Mod 141.0 / Bk 136.5<br><sub>Home 60% · -110/-110</sub> |
-| **Furman** @ **UNC Greensboro**<br><sub>Final 78-73 · Proj 79-73</sub> | Mod +5.8<br><sub>Bk +7.5</sub> | Mod 151.0 / Bk 151.5<br><sub>Home 31% · -355/+280</sub> |
-| **Georgia St** @ **UL Monroe**<br><sub>Final 80-75 · Proj 78-73</sub> | Mod +5.6<br><sub>Bk +6.5</sub> | Mod 150.1 / Bk 153.5<br><sub>Home 32% · -265/+215</sub> |
-| **Radford** @ **East Carolina**<br><sub>Final 79-85 · Proj 73-73</sub> | Mod +0.3<br><sub>Bk -2.5</sub> | Mod 144.4 / Bk 143.5<br><sub>Home 49% · +114/-135</sub> |
-| **TCU** @ **Notre Dame**<br><sub>Final 76-73 · Proj 79-80</sub> | Mod -0.5<br><sub>Bk +1.5</sub> | Mod 155.6 / Bk 152.5<br><sub>Home 52% · -115/-105</sub> |
-| **Wright St** @ **Green Bay**<br><sub>Final 75-83 · Proj 80-67</sub> | Mod +12.6<br><sub>Bk +5.5</sub> | Mod 143.9 / Bk 145.5<br><sub>Home 14% · -225/+185</sub> |
-| **Oakland** @ **IU Indy**<br><sub>Final 101-104 · Proj 73-80</sub> | Mod -6.8<br><sub>Bk +1.5</sub> | Mod 149.9 / Bk 153.5<br><sub>Home 72% · -125/+105</sub> |
-| **Cleveland St** @ **Purdue FW**<br><sub>Final 68-67 · Proj 72-78</sub> | Mod -6.5<br><sub>Bk -5.5</sub> | Mod 146.2 / Bk 147.5<br><sub>Home 71% · +185/-225</sub> |
-| **Illinois St** @ **Chicago St**<br><sub>Final 54-63 · Proj 80-65</sub> | Mod +15.0<br><sub>Bk +15.5</sub> | Mod 140.6 / Bk 139.5<br><sub>Home 10% · -1350/+800</sub> |
-| **Long Island** @ **G Washington**<br><sub>Final 57-88 · Proj 65-85</sub> | Mod -20.1<br><sub>Bk -20.5</sub> | Mod 153.1 / Bk 149.5<br><sub>Home 96% · +1800/-5000</sub> |
-| **Mercyhurst** @ **Morgan St**<br><sub>Final 71-69 · Proj 71-68</sub> | Mod +3.0<br><sub>Bk +2.5</sub> | Mod 138.3 / Bk 139.5<br><sub>Home 40% · -142/+120</sub> |
-| **Norfolk St** @ **Campbell**<br><sub>Final 72-84 · Proj 65-80</sub> | Mod -15.6<br><sub>Bk -11.5</sub> | Mod 145.1 / Bk 143.5<br><sub>Home 91% · +500/-700</sub> |
-| **Cornell** @ **Colgate**<br><sub>Final 74-82 · Proj 74-79</sub> | Mod -5.5<br><sub>Bk -4.5</sub> | Mod 150.3 / Bk 156.5<br><sub>Home 68% · +164/-198</sub> |
-| **Incarnate Word** @ **SE Louisiana**<br><sub>Final 63-68 · Proj 71-75</sub> | Mod -4.1<br><sub>Bk -6.5</sub> | Mod 144.4 / Bk 139.5<br><sub>Home 64% · +215/-265</sub> |
-| **St Thomas** @ **Bucknell**<br><sub>Final 69-79 · Proj 78-68</sub> | Mod +10.9<br><sub>Bk +9.5</sub> | Mod 149.5 / Bk 145.5<br><sub>Home 18% · -485/+370</sub> |
-| **Yale** @ **Delaware**<br><sub>Final 58-76 · Proj 66-68</sub> | Mod -2.4<br><sub>Bk +2.5</sub> | Mod 132.8 / Bk 136.5<br><sub>Home 58% · -142/+120</sub> |
-| **Presbyterian** @ **Morehead St**<br><sub>Final 60-69 · Proj 77-73</sub> | Mod +3.7<br><sub>Bk +4.5</sub> | Mod 147.0 / Bk 145.5<br><sub>Home 38% · -225/+185</sub> |
-| **UMBC** @ **Delaware St**<br><sub>Final 64-60 · Proj 72-75</sub> | Mod -3.0<br><sub>Bk +3.5</sub> | Mod 146.5 / Bk 144.5<br><sub>Home 60% · -170/+142</sub> |
-| **E Illinois** @ **Bellarmine**<br><sub>Final 71-79 · Proj 62-74</sub> | Mod -11.7<br><sub>Bk -9.5</sub> | Mod 131.6 / Bk 132.5<br><sub>Home 84% · +425/-575</sub> |
-| **NC A&T** @ **MD Eastern**<br><sub>Final 72-41 · Proj 70-65</sub> | Mod +5.4<br><sub>Bk +5.5</sub> | Mod 134.3 / Bk 132.5<br><sub>Home 32% · -250/+205</sub> |
-| **Hofstra** @ **LSU**<br><sub>Final 63-86 · Proj 61-82</sub> | Mod -21.2<br><sub>Bk -24.5</sub> | Mod 141.9 / Bk 141.5<br><sub>Home 96% · +2200/-8000</sub> |
-| **SC Upstate** @ **NC Central**<br><sub>Final 56-53 · Proj 69-75</sub> | Mod -5.4<br><sub>Bk -2.5</sub> | Mod 139.5 / Bk 141.5<br><sub>Home 68% · +114/-135</sub> |
-| **Monmouth** @ **Lehigh**<br><sub>Final 71-74 · Proj 73-74</sub> | Mod -1.1<br><sub>Bk -1.5</sub> | Mod 146.6 / Bk 142.5<br><sub>Home 54% · +100/-120</sub> |
-| **Western KY** @ **Evansville**<br><sub>Final 65-79 · Proj 81-73</sub> | Mod +7.8<br><sub>Bk +9.5</sub> | Mod 154.9 / Bk 151.5<br><sub>Home 25% · -485/+370</sub> |
-| **Omaha** @ **Lindenwood**<br><sub>Final 84-71 · Proj 73-74</sub> | Mod -1.7<br><sub>Bk -1.5</sub> | Mod 144.8 / Bk 145.5<br><sub>Home 56% · -112/-108</sub> |
-| **La Salle** @ **Drexel**<br><sub>Final 74-64 · Proj 70-77</sub> | Mod -6.2<br><sub>Bk +1.5</sub> | Mod 145.8 / Bk 142.5<br><sub>Home 70% · -118/-102</sub> |
-| **New Mexico St** @ **New Mexico**<br><sub>Final 64-72 · Proj 67-84</sub> | Mod -17.4<br><sub>Bk -20.5</sub> | Mod 151.1 / Bk 150.5<br><sub>Home 93% · +1500/-3600</sub> |
-| **Drake** @ **Michigan St**<br><sub>Final 67-77 · Proj 64-84</sub> | Mod -19.8<br><sub>Bk -23.5</sub> | Mod 143.3 / Bk 143.5<br><sub>Home 96% · +2200/-8000</sub> |
-| **Southern** @ **Fresno St**<br><sub>Final 69-87 · Proj 72-86</sub> | Mod -13.8<br><sub>Bk -12.5</sub> | Mod 155.8 / Bk 153.5<br><sub>Home 88% · +575/-850</sub> |
-| **Tarleton St** @ **Pitt**<br><sub>Final 50-70 · Proj 65-87</sub> | Mod -22.7<br><sub>Bk -21.5</sub> | Mod 151.1 / Bk 147.5<br><sub>Home 97% · +1800/-5000</sub> |
-| **Ohio** @ **C Michigan**<br><sub>Final 91-77 · Proj 78-82</sub> | Mod -3.6<br><sub>Bk +3.5</sub> | Mod 155.9 / Bk 159.5<br><sub>Home 62% · -162/+136</sub> |
-| **Milwaukee** @ **N Illinois**<br><sub>Final 66-84 · Proj 72-78</sub> | Mod -6.2<br><sub>Bk -4.5</sub> | Mod 145.0 / Bk 142.5<br><sub>Home 70% · +164/-198</sub> |
-| **FIU** @ **Jacksonville**<br><sub>Final 79-77 · Proj 81-78</sub> | Mod +3.2<br><sub>Bk +4.5</sub> | Mod 161.6 / Bk 158.5<br><sub>Home 39% · -180/+150</sub> |
-| **Washington** @ **Utah**<br><sub>Final 67-76 · Proj 72-69</sub> | Mod +3.0<br><sub>Bk -1.5</sub> | Mod 139.4 / Bk 140.5<br><sub>Home 40% · +110/-130</sub> |
-| **Winthrop** @ **Coastal**<br><sub>Final 80-88 · Proj 79-82</sub> | Mod -2.9<br><sub>Bk -3.5</sub> | Mod 159.6 / Bk 158.5<br><sub>Home 60% · +154/-185</sub> |
-| **UTSA** @ **South Alabama**<br><sub>Final 65-75 · Proj 71-76</sub> | Mod -4.5<br><sub>Bk -4.5</sub> | Mod 145.4 / Bk 142.5<br><sub>Home 65% · +170/-205</sub> |
-| **Saint Mary's** @ **Oklahoma St**<br><sub>Final 65-87 · Proj 80-84</sub> | Mod -4.3<br><sub>Bk -7.5</sub> | Mod 160.9 / Bk 158.5<br><sub>Home 64% · +245/-305</sub> |
-| **North Dakota** @ **UTEP**<br><sub>Final 79-75 · Proj 68-79</sub> | Mod -11.1<br><sub>Bk -11.5</sub> | Mod 144.2 / Bk 145.5<br><sub>Home 83% · +575/-850</sub> |
-| **Wofford** @ **Mercer**<br><sub>Final 70-74 · Proj 79-87</sub> | Mod -8.2<br><sub>Bk -4.5</sub> | Mod 162.2 / Bk 164.5<br><sub>Home 76% · +170/-205</sub> |
-| **E Washington** @ **N Colorado**<br><sub>Final 73-82 · Proj 77-74</sub> | Mod +2.3<br><sub>Bk +1.5</sub> | Mod 149.1 / Bk 153.5<br><sub>Home 42% · -125/+105</sub> |
-| **Sacramento St** @ **Utah Valley**<br><sub>Final 59-86 · Proj 74-82</sub> | Mod -8.2<br><sub>Bk -7.5</sub> | Mod 153.7 / Bk 154.5<br><sub>Home 76% · +270/-340</sub> |
-| **San Diego** @ **Wyoming**<br><sub>Final 62-65 · Proj 67-80</sub> | Mod -13.3<br><sub>Bk -8.5</sub> | Mod 142.9 / Bk 145.5<br><sub>Home 87% · +330/-425</sub> |
-| **Northwestern** vs **BYU** (N)<br><sub>Final 57-91 · Proj 70-81</sub> | Mod -11.0<br><sub>Bk -14.5</sub> | Mod 148.8 / Bk 148.5<br><sub>Home 83% · +800/-1350</sub> |
-| **USC** @ **Oregon**<br><sub>Final 81-75 · Proj 81-79</sub> | Mod +2.6<br><sub>Bk +5.5</sub> | Mod 153.1 / Bk 153.5<br><sub>Home 41% · -225/+185</sub> |
-| **Texas A&M-CC** @ **Nicholls**<br><sub>Final 86-66 · Proj 72-69</sub> | Mod +2.6<br><sub>Bk +1.5</sub> | Mod 143.4 / Bk 138.5<br><sub>Home 41% · -120/+100</sub> |
-| **Denver** @ **SIUE**<br><sub>Final 56-58 · Proj 70-67</sub> | Mod +2.8<br><sub>Bk -1.5</sub> | Mod 133.7 / Bk 135.5<br><sub>Home 40% · +100/-120</sub> |
-| **Oral Roberts** vs **Arkansas** (N)<br><sub>Final 69-80 · Proj 68-82</sub> | Mod -14.2<br><sub>Bk -22.5</sub> | Mod 149.0 / Bk 152.5<br><sub>Home 89% · +2000/-6500</sub> |
-| **Virginia Tech** @ **West Virginia**<br><sub>Final 59-64 · Proj 70-80</sub> | Mod -10.1<br><sub>Bk -7.5</sub> | Mod 150.9 / Bk 142.5<br><sub>Home 80% · +280/-355</sub> |
-| **New Hampshire** @ **Boston U**<br><sub>Final 77-80 · Proj 64-73</sub> | Mod -8.3<br><sub>Bk -8.5</sub> | Mod 137.8 / Bk 136.5<br><sub>Home 76% · +320/-410</sub> |
-| **UNLV** @ **San Diego St**<br><sub>Final 62-87 · Proj 75-86</sub> | Mod -10.7<br><sub>Bk -8.5</sub> | Mod 154.7 / Bk 155.5<br><sub>Home 82% · +310/-395</sub> |
-| **Temple** vs **Penn** (N)<br><sub>Final 88-94 · Proj 77-78</sub> | Mod -1.1<br><sub>Bk +2.5</sub> | Mod 154.8 / Bk 151.5<br><sub>Home 54% · -142/+120</sub> |
-| **Miami OH** @ **Buffalo**<br><sub>Final 72-75 · Proj 80-75</sub> | Mod +5.1<br><sub>Bk +6.5</sub> | Mod 155.6 / Bk 155.5<br><sub>Home 33% · -278/+225</sub> |
-| **Samford** @ **Tennessee Tech**<br><sub>Final 101-108 · Proj 80-92</sub> | Mod -12.4<br><sub>Bk -8.5</sub> | Mod 171.3 / Bk 171.5<br><sub>Home 86% · +280/-355</sub> |
-| **Idaho** @ **Portland St**<br><sub>Final 71-78 · Proj 72-81</sub> | Mod -9.1<br><sub>Bk -6.5</sub> | Mod 153.5 / Bk 149.5<br><sub>Home 78% · +230/-285</sub> |
-| **CSU Northridge** @ **Bakersfield**<br><sub>Final 90-84 · Proj 79-84</sub> | Mod -5.1<br><sub>Bk +1.5</sub> | Mod 158.1 / Bk 161.5<br><sub>Home 67% · -122/+102</sub> |
-| **Stetson** @ **Miami**<br><sub>Final 61-102 · Proj 61-89</sub> | Mod -28.4<br><sub>Bk -35.5</sub> | Mod 151.7 / Bk 153.5<br><sub>Home 99% · —/—</sub> |
-| **Hou Christian** @ **McNeese**<br><sub>Final 72-92 · Proj 72-77</sub> | Mod -5.1<br><sub>Bk -9.5</sub> | Mod 147.2 / Bk 141.5<br><sub>Home 67% · +350/-455</sub> |
-| **SMU** @ **DePaul**<br><sub>Final 61-57 · Proj 71-82</sub> | Mod -11.5<br><sub>Bk -7.5</sub> | Mod 152.7 / Bk 143.5<br><sub>Home 84% · +250/-310</sub> |
-| **Kennesaw St** @ **Austin Peay**<br><sub>Final 84-66 · Proj 76-78</sub> | Mod -2.8<br><sub>Bk -1.5</sub> | Mod 153.5 / Bk 156.5<br><sub>Home 59% · -102/-118</sub> |
-| **Texas St** @ **Houston**<br><sub>Final 51-73 · Proj 64-82</sub> | Mod -17.9<br><sub>Bk -23.5</sub> | Mod 141.2 / Bk 136.5<br><sub>Home 94% · +2000/-6500</sub> |
-| **UAB** @ **Troy**<br><sub>Final 84-75 · Proj 75-75</sub> | Mod PK<br><sub>Bk +2.5</sub> | Mod 147.1 / Bk 148.5<br><sub>Home 50% · -142/+120</sub> |
-| **Kent State** @ **Toledo**<br><sub>Final 72-56 · Proj 73-79</sub> | Mod -6.0<br><sub>Bk -1.5</sub> | Mod 150.2 / Bk 153.5<br><sub>Home 69% · +105/-125</sub> |
-| **Tennessee St** vs **Florida A&M** (N)<br><sub>Final 93-56 · Proj 84-67</sub> | Mod +17.3<br><sub>Bk +18.5</sub> | Mod 148.2 / Bk 150.5<br><sub>Home 7% · -3200/+1400</sub> |
-| **UT Rio Grande** @ **LSU N Orleans**<br><sub>Final 78-73 · Proj 79-74</sub> | Mod +5.1<br><sub>Bk +3.5</sub> | Mod 149.9 / Bk 148.5<br><sub>Home 33% · -175/+145</sub> |
-| **Montana** @ **Utah State**<br><sub>Final 47-97 · Proj 64-88</sub> | Mod -23.8<br><sub>Bk -24.5</sub> | Mod 150.2 / Bk 151.5<br><sub>Home 98% · +2500/-9000</sub> |
-| **UMass Lowell** @ **Boston College**<br><sub>Final 59-75 · Proj 65-73</sub> | Mod -8.7<br><sub>Bk -16.5</sub> | Mod 136.6 / Bk 136.5<br><sub>Home 77% · +1200/-2400</sub> |
-| **Charleston So** @ **SC State**<br><sub>Final 54-59 · Proj 77-75</sub> | Mod +2.3<br><sub>Bk +1.5</sub> | Mod 150.2 / Bk 149.5<br><sub>Home 42% · -122/+102</sub> |
-| **Army** @ **UAlbany**<br><sub>Final 93-86 · Proj 70-72</sub> | Mod -1.5<br><sub>Bk -2.5</sub> | Mod 143.6 / Bk 141.5<br><sub>Home 55% · +124/-148</sub> |
-| **Long Beach St** @ **Fullerton**<br><sub>Final 91-84 · Proj 76-87</sub> | Mod -11.6<br><sub>Bk -8.5</sub> | Mod 163.6 / Bk 156.5<br><sub>Home 84% · +300/-380</sub> |
-| **S Dakota St** @ **Abilene Chrstn**<br><sub>Final 75-58 · Proj 75-76</sub> | Mod -0.8<br><sub>Bk -1.5</sub> | Mod 151.2 / Bk 147.5<br><sub>Home 53% · +110/-130</sub> |
-| **Boise St** @ **Wichita St**<br><sub>Final 75-93 · Proj 79-86</sub> | Mod -7.7<br><sub>Bk -4.5</sub> | Mod 162.6 / Bk 161.5<br><sub>Home 74% · +180/-218</sub> |
-| **Bethune** @ **Marshall**<br><sub>Final 74-86 · Proj 74-82</sub> | Mod -7.6<br><sub>Bk -6.5</sub> | Mod 153.6 / Bk 152.5<br><sub>Home 74% · +225/-278</sub> |
-| **Kansas City** vs **Duquesne** (N)<br><sub>Final 76-71 · Proj 69-76</sub> | Mod -6.8<br><sub>Bk -9.5</sub> | Mod 139.1 / Bk 139.5<br><sub>Home 72% · +410/-550</sub> |
-| **South Dakota** @ **San Francisco**<br><sub>Final 58-79 · Proj 70-77</sub> | Mod -6.8<br><sub>Bk -8.5</sub> | Mod 141.4 / Bk 142.5<br><sub>Home 72% · +310/-395</sub> |
-| **N'Western St** @ **Lamar**<br><sub>Final 70-69 · Proj 69-84</sub> | Mod -15.1<br><sub>Bk -13.5</sub> | Mod 151.8 / Bk 150.5<br><sub>Home 90% · +675/-1050</sub> |
-| **Valparaiso** @ **UNC Wilmington**<br><sub>Final 77-87 · Proj 75-81</sub> | Mod -5.9<br><sub>Bk -5.5</sub> | Mod 154.7 / Bk 154.5<br><sub>Home 69% · +200/-245</sub> |
-| **Villanova** vs **Saint Joseph's** (N)<br><sub>Final 74-68 · Proj 76-71</sub> | Mod +4.8<br><sub>Bk +9.5</sub> | Mod 147.6 / Bk 146.5<br><sub>Home 34% · -520/+390</sub> |
-| **Xavier** @ **Cincinnati**<br><sub>Final 81-95 · Proj 73-81</sub> | Mod -8.9<br><sub>Bk -3.5</sub> | Mod 152.7 / Bk 153.5<br><sub>Home 78% · +145/-175</sub> |
-| **Purdue** @ **Iowa State**<br><sub>Final 43-69 · Proj 66-73</sub> | Mod -6.4<br><sub>Bk -9.5</sub> | Mod 140.4 / Bk 138.5<br><sub>Home 71% · +350/-455</sub> |
-| **Santa Clara** @ **Grand Canyon**<br><sub>Live 75-79 · Proj 81-88</sub> | Mod -6.3<br><sub>Bk -7.5</sub> | Mod 164.4 / Bk 164.5<br><sub>Home 70% · +260/-325</sub> |
-| **Montana St** @ **N Arizona**<br><sub>Final 61-80 · Proj 76-68</sub> | Mod +8.2<br><sub>Bk +6.5</sub> | Mod 143.8 / Bk 139.5<br><sub>Home 24% · -305/+245</sub> |
-| **FGCU** @ **Pepperdine**<br><sub>Final 67-75 · Proj 75-79</sub> | Mod -4.5<br><sub>Bk -9.5</sub> | Mod 152.8 / Bk 149.5<br><sub>Home 65% · +370/-485</sub> |
-| **MTSU** @ **Belmont**<br><sub>Final 65-71 · Proj 70-74</sub> | Mod -4.3<br><sub>Bk -6.5</sub> | Mod 140.2 / Bk 141.5<br><sub>Home 64% · +205/-250</sub> |
-| **East Texas A&M** @ **SF Austin**<br><sub>Final 66-73 · Proj 68-81</sub> | Mod -13.1<br><sub>Bk -12.5</sub> | Mod 149.1 / Bk 142.5<br><sub>Home 87% · +550/-800</sub> |
-| **Weber St** @ **Southern Utah**<br><sub>Live 78-74 · Proj 79-82</sub> | Mod -3.3<br><sub>Bk -3.5</sub> | Mod 158.1 / Bk 160.5<br><sub>Home 61% · +142/-170</sub> |
-| **Southern Miss** @ **Oregon St**<br><sub>Live 63-64 · Proj 73-91</sub> | Mod -18.2<br><sub>Bk -17.5</sub> | Mod 160.8 / Bk 158.5<br><sub>Home 94% · +1200/-2400</sub> |
-| **Hampton** vs **Howard** (N)<br><sub>Live 53-51 · Proj 65-73</sub> | Mod -8.6<br><sub>Bk -7.5</sub> | Mod 135.8 / Bk 136.5<br><sub>Home 77% · +270/-340</sub> |
-| **Seattle U** @ **San José St**<br><sub>Live 48-39 · Proj 77-75</sub> | Mod +2.3<br><sub>Bk +2.5</sub> | Mod 148.0 / Bk 146.5<br><sub>Home 42% · -142/+120</sub> |
-| **Idaho St** @ **Utah Tech**<br><sub>Live 62-64 · Proj 77-77</sub> | Mod PK<br><sub>Bk -3.5</sub> | Mod 150.3 / Bk 152.5<br><sub>Home 50% · +136/-162</sub> |
-| **Cal Poly** @ **Santa Barbara**<br><sub>Live 36-53 · Proj 71-87</sub> | Mod -16.1<br><sub>Bk -11.5</sub> | Mod 156.2 / Bk 159.5<br><sub>Home 92% · +525/-750</sub> |
-| **CA Baptist** @ **UC Riverside**<br><sub>Live 37-36 · Proj 67-80</sub> | Mod -12.2<br><sub>Bk -7.5</sub> | Mod 151.1 / Bk 139.5<br><sub>Home 85% · +250/-310</sub> |
-| **Colorado St** @ **Colorado**<br><sub>Live 12-18 · Proj 73-79</sub> | Mod -6.3<br><sub>Bk -3.5</sub> | Mod 151.3 / Bk 150.5<br><sub>Home 70% · +140/-166</sub> |
-| **UC San Diego** @ **UC Irvine**<br><sub>Live 15-19 · Proj 73-86</sub> | Mod -12.7<br><sub>Bk -6.5</sub> | Mod 156.8 / Bk 154.5<br><sub>Home 86% · +250/-310</sub> |
-| **Gonzaga** vs **UCLA** (N)<br><sub>10:30 PM CT · Proj 75-78</sub> | Mod -3.4<br><sub>Bk -1.5</sub> | Mod 148.5 / Bk 151.5<br><sub>Home 61% · +110/-130</sub> |
+| **Vermont** @ **Florida**<br><sub>11:00 AM CT · Proj 62-86</sub> | Mod -24.5<br><sub>Bk -31.5</sub> | Mod 143.0 / Bk 140.5<br><sub>Home 98% · —/—</sub> |
+| **UT Martin** @ **South Carolina**<br><sub>11:00 AM CT · Proj 66-76</sub> | Mod -10.3<br><sub>Bk -13.5</sub> | Mod 139.0 / Bk 136.5<br><sub>Home 81% · +750/-1200</sub> |
+| **Maryland** @ **Ohio State**<br><sub>11:00 AM CT · Proj 74-84</sub> | Mod -10.0<br><sub>Bk -7.5</sub> | Mod 155.6 / Bk 153.5<br><sub>Home 80% · +260/-325</sub> |
+| **Wake Forest** vs **UMass** (N)<br><sub>12:00 PM CT · Proj 76-69</sub> | Mod +7.8<br><sub>Bk +10.5</sub> | Mod 145.5 / Bk 145.5<br><sub>Home 25% · -700/+500</sub> |
+| **American** @ **UCF**<br><sub>12:00 PM CT · Proj 73-83</sub> | Mod -10.7<br><sub>Bk -14.5</sub> | Mod 156.8 / Bk 151.5<br><sub>Home 82% · +850/-1450</sub> |
+| **Le Moyne** @ **Clemson**<br><sub>12:00 PM CT · Proj 66-81</sub> | Mod -15.0<br><sub>Bk -26.5</sub> | Mod 144.7 / Bk 145.5<br><sub>Home 90% · +3500/-20000</sub> |
+| **Mount St Marys** @ **Canisius**<br><sub>12:00 PM CT · Proj 73-72</sub> | Mod +0.7<br><sub>Bk +4.5</sub> | Mod 142.3 / Bk 141.5<br><sub>Home 48% · -205/+170</sub> |
+| **Princeton** @ **Northeastern**<br><sub>12:00 PM CT · Proj 76-74</sub> | Mod +1.6<br><sub>Bk +1.5</sub> | Mod 150.2 / Bk 147.5<br><sub>Home 45% · -115/-105</sub> |
+| **Marist** @ **Iona**<br><sub>12:00 PM CT · Proj 62-67</sub> | Mod -5.2<br><sub>Bk -4.5</sub> | Mod 128.0 / Bk 125.5<br><sub>Home 67% · +180/-218</sub> |
+| **S Indiana** @ **Indiana St**<br><sub>12:00 PM CT · Proj 68-77</sub> | Mod -9.8<br><sub>Bk -10.5</sub> | Mod 145.2 / Bk 143.5<br><sub>Home 80% · +490/-675</sub> |
+| **Fairfield** @ **Merrimack**<br><sub>12:00 PM CT · Proj 62-68</sub> | Mod -6.1<br><sub>Bk -7.5</sub> | Mod 130.9 / Bk 128.5<br><sub>Home 70% · +230/-285</sub> |
+| **SE Missouri** @ **Saint Louis**<br><sub>1:00 PM CT · Proj 72-93</sub> | Mod -21.3<br><sub>Bk -22.5</sub> | Mod 163.0 / Bk 161.5<br><sub>Home 97% · +2000/-6500</sub> |
+| **Navy** @ **Air Force**<br><sub>1:00 PM CT · Proj 73-82</sub> | Mod -9.1<br><sub>Bk -8.5</sub> | Mod 151.6 / Bk 149.5<br><sub>Home 78% · +280/-355</sub> |
+| **Louisiana** @ **Tulane**<br><sub>1:00 PM CT · Proj 65-73</sub> | Mod -7.8<br><sub>Bk -4.5</sub> | Mod 136.3 / Bk 134.5<br><sub>Home 75% · +170/-205</sub> |
+| **Rider** @ **Niagara**<br><sub>1:00 PM CT · Proj 70-77</sub> | Mod -6.6<br><sub>Bk -5.5</sub> | Mod 145.8 / Bk 140.5<br><sub>Home 71% · +205/-250</sub> |
+| **Siena** @ **Quinnipiac**<br><sub>1:00 PM CT · Proj 85-80</sub> | Mod +4.4<br><sub>Bk +4.5</sub> | Mod 164.2 / Bk 163.5<br><sub>Home 35% · -205/+170</sub> |
+| **Sacred Heart** @ **Saint Peter's**<br><sub>1:00 PM CT · Proj 70-68</sub> | Mod +1.2<br><sub>Bk -1.5</sub> | Mod 138.5 / Bk 135.5<br><sub>Home 46% · -108/-112</sub> |
+| **Davidson** @ **Charleston**<br><sub>1:00 PM CT · Proj 76-73</sub> | Mod +3.4<br><sub>Bk +1.5</sub> | Mod 149.5 / Bk 148.5<br><sub>Home 38% · -118/-102</sub> |
+| **North Alabama** @ **Charlotte**<br><sub>1:00 PM CT · Proj 69-83</sub> | Mod -13.8<br><sub>Bk -16.5</sub> | Mod 152.8 / Bk 145.5<br><sub>Home 88% · +1000/-1800</sub> |
+| **Butler** @ **North Carolina**<br><sub>2:00 PM CT · Proj 76-83</sub> | Mod -6.8<br><sub>Bk -6.5</sub> | Mod 157.1 / Bk 156.5<br><sub>Home 72% · +230/-285</sub> |
+| **Little Rock** @ **Arkansas St**<br><sub>2:00 PM CT · Proj 78-91</sub> | Mod -12.2<br><sub>Bk -10.5</sub> | Mod 170.1 / Bk 170.5<br><sub>Home 85% · +455/-625</sub> |
+| **Brown** vs **C Connecticut** (N)<br><sub>2:30 PM CT · Proj 69-62</sub> | Mod +6.2<br><sub>Bk +4.5</sub> | Mod 130.4 / Bk 130.5<br><sub>Home 30% · -180/+150</sub> |
+| **Pacific** @ **Stanford**<br><sub>3:00 PM CT · Proj 65-72</sub> | Mod -7.8<br><sub>Bk -10.5</sub> | Mod 136.4 / Bk 133.5<br><sub>Home 75% · +470/-650</sub> |
+| **Murray St** vs **Georgia Tech** (N)<br><sub>3:00 PM CT · Proj 90-80</sub> | Mod +9.8<br><sub>Bk +9.5</sub> | Mod 168.7 / Bk 168.5<br><sub>Home 20% · -425/+330</sub> |
+| **E Kentucky** @ **Auburn**<br><sub>3:00 PM CT · Proj 64-85</sub> | Mod -21.6<br><sub>Bk -30.5</sub> | Mod 149.3 / Bk 152.5<br><sub>Home 97% · +4000/-50000</sub> |
+| **AR-Pine Bluff** @ **Texas A&M**<br><sub>3:00 PM CT · Proj 65-104</sub> | Mod -38.4<br><sub>Bk -50.5</sub> | Mod 165.0 / Bk 169.5<br><sub>Home 99% · —/—</sub> |
+| **Longwood** @ **James Madison**<br><sub>3:00 PM CT · Proj 71-85</sub> | Mod -13.6<br><sub>Bk -9.5</sub> | Mod 157.0 / Bk 158.5<br><sub>Home 88% · +380/-500</sub> |
+| **Miss Valley St** @ **North Texas**<br><sub>3:00 PM CT · Proj 63-80</sub> | Mod -17.5<br><sub>Bk -23.5</sub> | Mod 144.4 / Bk 142.5<br><sub>Home 93% · +2200/-8000</sub> |
+| **Louisiana Tech** @ **Jax State**<br><sub>3:00 PM CT · Proj 69-70</sub> | Mod -1.2<br><sub>Bk -2.5</sub> | Mod 137.2 / Bk 133.5<br><sub>Home 54% · +114/-135</sub> |
+| **N Dakota St** @ **Washington St**<br><sub>3:00 PM CT · Proj 69-83</sub> | Mod -13.4<br><sub>Bk -10.5</sub> | Mod 149.4 / Bk 148.5<br><sub>Home 88% · +455/-625</sub> |
+| **Kansas** vs **Missouri** (N)<br><sub>4:00 PM CT · Proj 80-77</sub> | Mod +3.5<br><sub>Bk +6.5</sub> | Mod 150.6 / Bk 152.5<br><sub>Home 38% · -250/+205</sub> |
+| **NC State** vs **Tennessee** (N)<br><sub>6:00 PM CT · Proj 71-73</sub> | Mod -2.0<br><sub>Bk -4.5</sub> | Mod 143.5 / Bk 146.5<br><sub>Home 57% · +170/-205</sub> |
+| **Tulsa** @ **Missouri St**<br><sub>6:00 PM CT · Proj 73-68</sub> | Mod +5.5<br><sub>Bk +11.5</sub> | Mod 139.0 / Bk 141.5<br><sub>Home 32% · -650/+470</sub> |
+| **Vanderbilt** @ **California**<br><sub>7:00 PM CT · Proj 79-73</sub> | Mod +6.7<br><sub>Bk +10.5</sub> | Mod 150.0 / Bk 151.5<br><sub>Home 28% · -500/+380</sub> |
 
 </details>
