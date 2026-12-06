@@ -1,4 +1,4 @@
-"""Symmetric Margin + Totals models with 5-Fold Date-Strict Walk-Forward CV."""
+"""Symmetric Margin + Totals models with Regime-Pure Nested Walk-Forward CV."""
 
 from __future__ import annotations
 
@@ -29,13 +29,13 @@ from features import (
 
 logger = logging.getLogger(__name__)
 
-_RIDGE_ALPHAS = np.logspace(0.0, 4.0, 35)
+_RIDGE_ALPHAS = np.logspace(-2.0, 4.5, 45)
 
 
 class QuantBlendModel:
     """
     Configurable StandardScaler+RidgeCV / HistGradientBoostingRegressor blend
-    supporting recency sample weights without Pipeline metadata routing traps.
+    supporting recency sample weights cleanly.
     """
 
     def __init__(self, ridge_weight: float = 1.0) -> None:
@@ -81,7 +81,7 @@ def apply_spread_shrinkage(
     """
     Symmetric spread adjustment preserving exact mean total and:
         proj_home_pts - proj_away_pts == proj_home_margin == -proj_spread
-    When SPREAD_SHRINKAGE_FACTOR == 1.0, acts as an exact identity transform.
+    When SPREAD_SHRINKAGE_FACTOR >= 1.0, acts as an exact identity transform.
     """
     h = np.asarray(raw_home_pts, dtype=float)
     a = np.asarray(raw_away_pts, dtype=float)
@@ -107,37 +107,87 @@ def _compute_recency_weights(dates: pd.Series) -> np.ndarray:
     return np.exp(-days_ago / float(config.RECENCY_HALF_LIFE_DAYS))
 
 
-def _evaluate_rolling_walk_forward(
-    train_df: pd.DataFrame,
-    n_folds: int = 5,
-) -> dict[str, Any]:
+def _build_regime_pure_folds(train_df: pd.DataFrame) -> list[tuple[int, str, str, str]]:
     """
-    Date-strict rolling-origin walk-forward CV across the second half of history.
-    Zero same-day overlap between train (< fold_start) and val (>= fold_start).
+    Build chronological walk-forward folds strictly within single seasons so NO
+    validation fold ever spans the offseason.
     """
-    unique_dates = sorted(train_df["game_date"].unique().tolist())
-    n_dates = len(unique_dates)
-    eval_start_idx = max(10, n_dates // 2)
-    eval_dates = unique_dates[eval_start_idx:]
-    fold_chunks = np.array_split(eval_dates, n_folds)
+    seasons = sorted(train_df["season"].unique().tolist())
+    folds: list[tuple[int, str, str, str]] = []
+    fold_num = 1
 
-    weight_grid = (1.0, 0.85, 0.55)
-    margin_preds: dict[float, list[np.ndarray]] = {w: [] for w in weight_grid}
-    total_preds: dict[float, list[np.ndarray]] = {w: [] for w in weight_grid}
-    actual_margins: list[np.ndarray] = []
-    actual_totals: list[np.ndarray] = []
+    for s_idx, s_yr in enumerate(seasons):
+        s_dates = sorted(train_df.loc[train_df["season"] == s_yr, "game_date"].unique().tolist())
+        if len(s_dates) < 10:
+            continue
+        if s_idx == 0 and len(seasons) >= 2:
+            # First season serves purely as warm-up training history
+            continue
+        if s_idx < len(seasons) - 1:
+            # Prior complete season: evaluate second half across 4 within-season folds
+            eval_slice = s_dates[len(s_dates) // 2 :]
+            for chunk in np.array_split(eval_slice, 4):
+                if len(chunk) > 0:
+                    folds.append((fold_num, f"S{s_yr} Late", str(chunk[0]), str(chunk[-1])))
+                    fold_num += 1
+        else:
+            # Active season: evaluate in 1 or 2 regime-pure early/mid-season folds
+            n_sub = 2 if len(s_dates) >= 60 else 1
+            for chunk in np.array_split(s_dates, n_sub):
+                if len(chunk) > 0:
+                    folds.append((fold_num, f"S{s_yr} Active", str(chunk[0]), str(chunk[-1])))
+                    fold_num += 1
+
+    # Fallback if only 1 season exists
+    if not folds:
+        all_dates = sorted(train_df["game_date"].unique().tolist())
+        eval_slice = all_dates[max(10, len(all_dates) // 2) :]
+        for idx, chunk in enumerate(np.array_split(eval_slice, 4), start=1):
+            if len(chunk) > 0:
+                folds.append((idx, "SingleSeason", str(chunk[0]), str(chunk[-1])))
+    return folds
+
+
+def _evaluate_nested_walk_forward(train_df: pd.DataFrame) -> dict[str, Any]:
+    """
+    Regime-pure nested walk-forward CV:
+    - Outer fold k evaluates strictly on games after prior folds (< f_start).
+    - Inner history (< f_start) picks blend vs Ridge using a strict >= 0.05 MAE hurdle.
+    - Reports both pure Ridge (w=1.0) and nested-selected side by side.
+    """
+    folds = _build_regime_pure_folds(train_df)
+    weight_grid = (1.0, 0.70, 0.55)
+
+    ridge_m_preds, ridge_t_preds = [], []
+    nested_m_preds, nested_t_preds = [], []
+    actual_margins, actual_totals = [], []
+    hist_m_by_w: dict[float, list[np.ndarray]] = {w: [] for w in weight_grid}
+    hist_t_by_w: dict[float, list[np.ndarray]] = {w: [] for w in weight_grid}
+    hist_m_true: list[np.ndarray] = []
+    hist_t_true: list[np.ndarray] = []
+
     fold_summaries: list[dict[str, Any]] = []
 
-    for f_idx, f_dates in enumerate(fold_chunks, start=1):
-        if len(f_dates) == 0:
-            continue
-        f_start = str(f_dates[0])
-        f_end = str(f_dates[-1])
-
+    for f_idx, regime_lbl, f_start, f_end in folds:
         f_tr = train_df[train_df["game_date"] < f_start]
         f_val = train_df[(train_df["game_date"] >= f_start) & (train_df["game_date"] <= f_end)]
-        if len(f_tr) < 100 or len(f_val) == 0:
+        if len(f_tr) < 120 or len(f_val) == 0:
             continue
+
+        # Inner selection strictly from ALREADY completed prior outer folds (zero leakage)
+        w_m_inner = 1.0
+        w_t_inner = 1.0
+        if hist_m_true:
+            y_prior_m = np.concatenate(hist_m_true)
+            y_prior_t = np.concatenate(hist_t_true)
+            mae_prior_m = {w: float(mean_absolute_error(y_prior_m, np.concatenate(hist_m_by_w[w]))) for w in weight_grid}
+            mae_prior_t = {w: float(mean_absolute_error(y_prior_t, np.concatenate(hist_t_by_w[w]))) for w in weight_grid}
+            best_m = min(weight_grid, key=lambda w: mae_prior_m[w])
+            best_t = min(weight_grid, key=lambda w: mae_prior_t[w])
+            if mae_prior_m[best_m] <= mae_prior_m[1.0] - 0.05:
+                w_m_inner = best_m
+            if mae_prior_t[best_t] <= mae_prior_t[1.0] - 0.05:
+                w_t_inner = best_t
 
         sw = _compute_recency_weights(f_tr["game_date"])
         X_tr_m, y_tr_m = f_tr[MARGIN_FEATURE_COLS].to_numpy(float), f_tr["target_home_margin"].to_numpy(float)
@@ -162,68 +212,106 @@ def _evaluate_rolling_walk_forward(
         pt_r = ridge_t.predict(scaler_t.transform(X_val_t))
         pt_h = hgbr_t.predict(X_val_t)
 
-        for w in weight_grid:
-            margin_preds[w].append(w * pm_r + (1.0 - w) * pm_h)
-            total_preds[w].append(w * pt_r + (1.0 - w) * pt_h)
+        pm_nested = w_m_inner * pm_r + (1.0 - w_m_inner) * pm_h
+        pt_nested = w_t_inner * pt_r + (1.0 - w_t_inner) * pt_h
 
+        ridge_m_preds.append(pm_r)
+        ridge_t_preds.append(pt_r)
+        nested_m_preds.append(pm_nested)
+        nested_t_preds.append(pt_nested)
         actual_margins.append(y_val_m)
         actual_totals.append(y_val_t)
+
+        for w in weight_grid:
+            hist_m_by_w[w].append(w * pm_r + (1.0 - w) * pm_h)
+            hist_t_by_w[w].append(w * pt_r + (1.0 - w) * pt_h)
+        hist_m_true.append(y_val_m)
+        hist_t_true.append(y_val_t)
 
         fold_summaries.append(
             {
                 "fold": f_idx,
+                "regime": regime_lbl,
                 "start_date": f_start,
                 "end_date": f_end,
                 "n_train": int(len(f_tr)),
                 "n_val": int(len(f_val)),
+                "inner_w_m": w_m_inner,
+                "inner_w_t": w_t_inner,
                 "ridge_spread_mae": round(float(mean_absolute_error(y_val_m, pm_r)), 2),
+                "nested_spread_mae": round(float(mean_absolute_error(y_val_m, pm_nested)), 2),
                 "ridge_total_mae": round(float(mean_absolute_error(y_val_t, pt_r)), 2),
-                "blend55_total_mae": round(float(mean_absolute_error(y_val_t, 0.55 * pt_r + 0.45 * pt_h)), 2),
+                "nested_total_mae": round(float(mean_absolute_error(y_val_t, pt_nested)), 2),
             }
         )
 
     y_m_all = np.concatenate(actual_margins)
     y_t_all = np.concatenate(actual_totals)
 
-    margin_maes = {w: float(mean_absolute_error(y_m_all, np.concatenate(margin_preds[w]))) for w in weight_grid}
-    total_maes = {w: float(mean_absolute_error(y_t_all, np.concatenate(total_preds[w]))) for w in weight_grid}
+    pm_ridge_all = np.concatenate(ridge_m_preds)
+    pt_ridge_all = np.concatenate(ridge_t_preds)
+    pm_nested_all = np.concatenate(nested_m_preds)
+    pt_nested_all = np.concatenate(nested_t_preds)
 
-    best_w_m = min(weight_grid, key=lambda w: margin_maes[w])
-    best_w_t = min(weight_grid, key=lambda w: total_maes[w])
+    ridge_s_mae = float(mean_absolute_error(y_m_all, pm_ridge_all))
+    nested_s_mae = float(mean_absolute_error(y_m_all, pm_nested_all))
+    ridge_t_mae = float(mean_absolute_error(y_t_all, pt_ridge_all))
+    nested_t_mae = float(mean_absolute_error(y_t_all, pt_nested_all))
 
-    best_pm = np.concatenate(margin_preds[best_w_m])
-    best_pt = np.concatenate(total_preds[best_w_t])
+    # Production weight chosen strictly if nested blend beats Ridge by >= 0.05 MAE
+    prod_w_m = 1.0
+    if nested_s_mae <= ridge_s_mae - 0.05 and fold_summaries:
+        prod_w_m = float(fold_summaries[-1]["inner_w_m"])
 
-    spread_mae = float(margin_maes[best_w_m])
-    spread_rmse = float(root_mean_squared_error(y_m_all, best_pm))
-    spread_sigma = float(np.clip(spread_rmse, 8.5, 14.5))
+    prod_w_t = 1.0
+    if nested_t_mae <= ridge_t_mae - 0.05 and fold_summaries:
+        prod_w_t = float(fold_summaries[-1]["inner_w_t"])
 
-    total_mae = float(total_maes[best_w_t])
-    total_rmse = float(root_mean_squared_error(y_t_all, best_pt))
-    total_sigma = float(np.clip(total_rmse, 10.0, 17.5))
+    eval_pm = pm_nested_all if prod_w_m < 1.0 else pm_ridge_all
+    eval_pt = pt_nested_all if prod_w_t < 1.0 else pt_ridge_all
+
+    # Separate residual mean and residual std (plus raw unclipped RMSE)
+    m_resid = y_m_all - eval_pm
+    t_resid = y_t_all - eval_pt
+
+    m_resid_mean = float(np.mean(m_resid))
+    m_resid_std = float(np.std(m_resid, ddof=1))
+    m_rmse_raw = float(root_mean_squared_error(y_m_all, eval_pm))
+    spread_sigma = float(np.clip(m_resid_std, 8.5, 14.5))
+
+    t_resid_mean = float(np.mean(t_resid))
+    t_resid_std = float(np.std(t_resid, ddof=1))
+    t_rmse_raw = float(root_mean_squared_error(y_t_all, eval_pt))
+    total_sigma = float(np.clip(t_resid_std, 10.0, 17.5))
 
     non_tie = y_m_all != 0.0
     y_bin = (y_m_all[non_tie] > 0.0).astype(int)
-    p_win = np.clip(norm.cdf(best_pm[non_tie] / spread_sigma), 0.01, 0.99)
-    winner_acc = float(np.mean((best_pm[non_tie] > 0.0) == (y_m_all[non_tie] > 0.0)))
+    p_win = np.clip(norm.cdf((eval_pm[non_tie] + m_resid_mean) / m_resid_std), 0.01, 0.99)
+    winner_acc = float(np.mean((eval_pm[non_tie] > 0.0) == (y_m_all[non_tie] > 0.0)))
     oos_log_loss = float(log_loss(y_bin, p_win, labels=[0, 1]))
     oos_brier = float(brier_score_loss(y_bin, p_win))
 
     return {
-        "best_margin_ridge_weight": float(best_w_m),
-        "best_total_ridge_weight": float(best_w_t),
+        "best_margin_ridge_weight": float(prod_w_m),
+        "best_total_ridge_weight": float(prod_w_t),
+        "spread_resid_mean": round(m_resid_mean, 4),
+        "spread_resid_std": round(m_resid_std, 4),
+        "spread_rmse_raw": round(m_rmse_raw, 4),
         "spread_sigma": round(spread_sigma, 4),
+        "total_resid_mean": round(t_resid_mean, 4),
+        "total_resid_std": round(t_resid_std, 4),
+        "total_rmse_raw": round(t_rmse_raw, 4),
         "total_sigma": round(total_sigma, 4),
         "cv_metrics": {
             "n_oos_games": int(len(y_m_all)),
             "val_start_date": fold_summaries[0]["start_date"],
             "val_end_date": fold_summaries[-1]["end_date"],
-            "spread_mae": round(spread_mae, 2),
-            "spread_rmse": round(spread_rmse, 2),
-            "ridge_only_spread_mae": round(margin_maes[1.0], 2),
-            "total_mae": round(total_mae, 2),
-            "total_rmse": round(total_rmse, 2),
-            "ridge_only_total_mae": round(total_maes[1.0], 2),
+            "spread_mae": round(float(mean_absolute_error(y_m_all, eval_pm)), 2),
+            "ridge_only_spread_mae": round(ridge_s_mae, 2),
+            "nested_spread_mae": round(nested_s_mae, 2),
+            "total_mae": round(float(mean_absolute_error(y_t_all, eval_pt)), 2),
+            "ridge_only_total_mae": round(ridge_t_mae, 2),
+            "nested_total_mae": round(nested_t_mae, 2),
             "winner_acc": round(winner_acc, 4),
             "log_loss": round(oos_log_loss, 4),
             "brier_score": round(oos_brier, 4),
@@ -234,8 +322,8 @@ def _evaluate_rolling_walk_forward(
 
 def train_and_evaluate_models(hist_df: pd.DataFrame) -> dict[str, Any]:
     """
-    Evaluate 5-fold date-strict walk-forward CV, select optimal Ridge vs Ensemble
-    weights per target, and refit production models on all real completed games.
+    Evaluate regime-pure nested walk-forward CV, select optimal Ridge vs Blend
+    weights strictly by OOS improvement, and refit on all completed D-I games.
     """
     config.ensure_directories()
     matchups = build_historical_matchup_frame(hist_df)
@@ -259,7 +347,7 @@ def train_and_evaluate_models(hist_df: pd.DataFrame) -> dict[str, Any]:
     if len(train_df) < 150:
         raise ValueError(f"Insufficient completed training games ({len(train_df)} rows).")
 
-    cv_info = _evaluate_rolling_walk_forward(train_df, n_folds=5)
+    cv_info = _evaluate_nested_walk_forward(train_df)
     w_m = cv_info["best_margin_ridge_weight"]
     w_t = cv_info["best_total_ridge_weight"]
 
@@ -280,13 +368,22 @@ def train_and_evaluate_models(hist_df: pd.DataFrame) -> dict[str, Any]:
         "total_feature_cols": TOTAL_FEATURE_COLS,
         "margin_ridge_weight": w_m,
         "total_ridge_weight": w_t,
+        "spread_resid_mean": cv_info["spread_resid_mean"],
+        "spread_resid_std": cv_info["spread_resid_std"],
+        "spread_rmse_raw": cv_info["spread_rmse_raw"],
         "spread_sigma": cv_info["spread_sigma"],
+        "total_resid_mean": cv_info["total_resid_mean"],
+        "total_resid_std": cv_info["total_resid_std"],
+        "total_rmse_raw": cv_info["total_rmse_raw"],
         "total_sigma": cv_info["total_sigma"],
         "cv_metrics": cv_info["cv_metrics"],
         "cv_folds": cv_info["cv_folds"],
-        "ridge_alphas": {
-            "margin": float(model_margin.ridge.alpha_),
-            "total": float(model_total.ridge.alpha_),
+        "ridge_alpha_grid": {
+            "min_alpha": float(_RIDGE_ALPHAS[0]),
+            "max_alpha": float(_RIDGE_ALPHAS[-1]),
+            "n_grid": int(len(_RIDGE_ALPHAS)),
+            "margin": round(float(model_margin.ridge.alpha_), 4),
+            "total": round(float(model_total.ridge.alpha_), 4),
         },
     }
 
@@ -296,12 +393,12 @@ def train_and_evaluate_models(hist_df: pd.DataFrame) -> dict[str, Any]:
 
     cvm = cv_info["cv_metrics"]
     logger.info(
-        "Trained CBB (%s) on %d games | 5-Fold OOS Spread MAE=%.2f (w_ridge=%.2f, sigma=%.2f) | Total MAE=%.2f (w_ridge=%.2f) | SU=%.1f%% | LogLoss=%.4f",
+        "Trained CBB (%s) on %d games | Nested OOS Spread MAE=%.2f (w=%.2f, resid_std=%.2f) | Total MAE=%.2f (w=%.2f) | SU=%.1f%% | LogLoss=%.4f",
         config.MODEL_VERSION,
         len(train_df),
         cvm["spread_mae"],
         w_m,
-        cv_info["spread_sigma"],
+        cv_info["spread_resid_std"],
         cvm["total_mae"],
         w_t,
         cvm["winner_acc"] * 100.0,
@@ -329,9 +426,9 @@ def models_need_retrain(hist_df: pd.DataFrame) -> bool:
         return True
     try:
         meta = joblib.load(config.MODEL_META_FILE)
-        if meta.get("model_version") != config.MODEL_VERSION:
+        if str(meta.get("model_version", "")) != str(config.MODEL_VERSION):
             return True
         latest_hist = str(hist_df["game_date"].max()) if not hist_df.empty else ""
-        return latest_hist > str(meta.get("latest_game_date", ""))
+        return str(latest_hist) > str(meta.get("latest_game_date", ""))
     except Exception:
         return True
