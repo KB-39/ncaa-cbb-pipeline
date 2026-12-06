@@ -1,9 +1,9 @@
 # Audit Part 2 — Feature Engineering & Walk-Forward Models
-Generated: Dec 6, 2026 11:54 AM CST
+Generated: Dec 6, 2026 11:58 AM CST
 
 ### File: `features.py`
 ```python
-"""Zero-lookahead NCAA D-I feature engineering with unified point-in-time SOS."""
+"""Zero-lookahead NCAA D-I feature engineering with unified single-pass SOS."""
 
 from __future__ import annotations
 
@@ -77,10 +77,7 @@ def _damp_blowout_points(
 
 
 def build_team_game_panel(hist_df: pd.DataFrame) -> pd.DataFrame:
-    """
-    Explode historical games into a two-sided team-game panel keyed by numeric team_id.
-    Computes all Four Factors (eFG%, opp eFG%, OREB%, TOV%, FTA Rate).
-    """
+    """Explode historical games into a two-sided team-game panel keyed by team_id."""
     if hist_df.empty:
         return pd.DataFrame()
 
@@ -253,10 +250,7 @@ def _solve_sos_state(
     lg_o: float,
     n_teams: int,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
-    """
-    Single canonical point-in-time iterative SOS solver shared identically
-    between historical per-day training and live slate snapshot serving.
-    """
+    """Canonical point-in-time iterative SOS solver shared identically between train & serve."""
     w_prior = float(config.PRIOR_GAMES_WEIGHT)
     n_iters = int(config.SOS_ITERATIONS)
     pace_coef = float(config.PACE_TEMPO_ADJ_COEF)
@@ -295,11 +289,7 @@ def compute_team_panel_with_sos(
     hist_df: pd.DataFrame,
     snapshot_before_date: str | None = None,
 ) -> tuple[pd.DataFrame, pd.DataFrame, dict[str, float]]:
-    """
-    Run Point-in-Time 10-Pass HCA-Neutralized Iterative KenPom SOS + Four Factors.
-    When snapshot_before_date is given, snapshots strictly exclude games on/after
-    that date so live serving matches the exact training boundary (< game_date).
-    """
+    """Run Point-in-Time 10-Pass HCA-Neutralized Iterative KenPom SOS + Four Factors."""
     panel = build_team_game_panel(hist_df)
     if panel.empty:
         return pd.DataFrame(), pd.DataFrame(), {
@@ -331,6 +321,9 @@ def compute_team_panel_with_sos(
         ("fta_rate", DEFAULT_FTA_RATE, "fta"),
         ("tov_rate", DEFAULT_TOV_RATE, "tov"),
     )
+
+    end_lg_o = float(config.DEFAULT_LEAGUE_ORTG)
+    end_lg_p = float(config.DEFAULT_LEAGUE_PACE)
 
     for season_yr in seasons:
         sdf = (
@@ -473,7 +466,6 @@ def compute_team_panel_with_sos(
 
         enriched_seasons.append(sdf)
 
-        # Canonical snapshot slice (identical solver, strictly < snapshot_before_date if provided)
         if snapshot_before_date and season_yr == seasons[-1]:
             snap_end = int(np.searchsorted(dates_all, snapshot_before_date, side="left"))
         else:
@@ -628,9 +620,13 @@ def _assemble_matchup_row(
     }
 
 
-def build_historical_matchup_frame(hist_df: pd.DataFrame) -> pd.DataFrame:
+def build_historical_matchup_frame(
+    hist_df: pd.DataFrame,
+    panel: pd.DataFrame | None = None,
+) -> pd.DataFrame:
     """Build strictly pre-game historical game-level feature dataset."""
-    panel, _, _ = compute_team_panel_with_sos(hist_df)
+    if panel is None:
+        panel, _, _ = compute_team_panel_with_sos(hist_df)
     if panel.empty:
         return pd.DataFrame()
 
@@ -746,15 +742,15 @@ def build_slate_features(
     hist_df: pd.DataFrame,
     slate_df: pd.DataFrame,
 ) -> pd.DataFrame:
-    """Build live prediction features strictly < slate_date with identical SOS solver."""
+    """Build live prediction features strictly < slate_date with single SOS computation."""
     if slate_df.empty:
         return pd.DataFrame()
 
     slate_date = str(slate_df["game_date"].min())
-    _, snapshots_df, league_meta = compute_team_panel_with_sos(
+    panel, snapshots_df, league_meta = compute_team_panel_with_sos(
         hist_df, snapshot_before_date=slate_date
     )
-    hist_matchups = build_historical_matchup_frame(hist_df)
+    hist_matchups = build_historical_matchup_frame(hist_df, panel=panel)
 
     hist_by_gid: dict[str, dict[str, Any]] = {}
     if not hist_matchups.empty:
@@ -896,6 +892,7 @@ from features import (
 logger = logging.getLogger(__name__)
 
 _RIDGE_ALPHAS = np.logspace(-2.0, 4.5, 45)
+_MODEL_SCHEMA_REV = 2
 
 
 class QuantBlendModel:
@@ -987,24 +984,20 @@ def _build_regime_pure_folds(train_df: pd.DataFrame) -> list[tuple[int, str, str
         if len(s_dates) < 10:
             continue
         if s_idx == 0 and len(seasons) >= 2:
-            # First season serves purely as warm-up training history
             continue
         if s_idx < len(seasons) - 1:
-            # Prior complete season: evaluate second half across 4 within-season folds
             eval_slice = s_dates[len(s_dates) // 2 :]
             for chunk in np.array_split(eval_slice, 4):
                 if len(chunk) > 0:
                     folds.append((fold_num, f"S{s_yr} Late", str(chunk[0]), str(chunk[-1])))
                     fold_num += 1
         else:
-            # Active season: evaluate in 1 or 2 regime-pure early/mid-season folds
             n_sub = 2 if len(s_dates) >= 60 else 1
             for chunk in np.array_split(s_dates, n_sub):
                 if len(chunk) > 0:
                     folds.append((fold_num, f"S{s_yr} Active", str(chunk[0]), str(chunk[-1])))
                     fold_num += 1
 
-    # Fallback if only 1 season exists
     if not folds:
         all_dates = sorted(train_df["game_date"].unique().tolist())
         eval_slice = all_dates[max(10, len(all_dates) // 2) :]
@@ -1019,7 +1012,7 @@ def _evaluate_nested_walk_forward(train_df: pd.DataFrame) -> dict[str, Any]:
     Regime-pure nested walk-forward CV:
     - Outer fold k evaluates strictly on games after prior folds (< f_start).
     - Inner history (< f_start) picks blend vs Ridge using a strict >= 0.05 MAE hurdle.
-    - Reports both pure Ridge (w=1.0) and nested-selected side by side.
+    - Production weight uses aggregate outer CV winner (not just last fold).
     """
     folds = _build_regime_pure_folds(train_df)
     weight_grid = (1.0, 0.70, 0.55)
@@ -1040,7 +1033,6 @@ def _evaluate_nested_walk_forward(train_df: pd.DataFrame) -> dict[str, Any]:
         if len(f_tr) < 120 or len(f_val) == 0:
             continue
 
-        # Inner selection strictly from ALREADY completed prior outer folds (zero leakage)
         w_m_inner = 1.0
         w_t_inner = 1.0
         if hist_m_true:
@@ -1124,19 +1116,18 @@ def _evaluate_nested_walk_forward(train_df: pd.DataFrame) -> dict[str, Any]:
     ridge_t_mae = float(mean_absolute_error(y_t_all, pt_ridge_all))
     nested_t_mae = float(mean_absolute_error(y_t_all, pt_nested_all))
 
-    # Production weight chosen strictly if nested blend beats Ridge by >= 0.05 MAE
-    prod_w_m = 1.0
-    if nested_s_mae <= ridge_s_mae - 0.05 and fold_summaries:
-        prod_w_m = float(fold_summaries[-1]["inner_w_m"])
+    agg_m_maes = {w: float(mean_absolute_error(y_m_all, np.concatenate(hist_m_by_w[w]))) for w in weight_grid}
+    agg_t_maes = {w: float(mean_absolute_error(y_t_all, np.concatenate(hist_t_by_w[w]))) for w in weight_grid}
 
-    prod_w_t = 1.0
-    if nested_t_mae <= ridge_t_mae - 0.05 and fold_summaries:
-        prod_w_t = float(fold_summaries[-1]["inner_w_t"])
+    best_agg_m = min(weight_grid, key=lambda w: agg_m_maes[w])
+    prod_w_m = best_agg_m if (nested_s_mae <= ridge_s_mae - 0.05 and agg_m_maes[best_agg_m] <= agg_m_maes[1.0] - 0.05) else 1.0
+
+    best_agg_t = min(weight_grid, key=lambda w: agg_t_maes[w])
+    prod_w_t = best_agg_t if (nested_t_mae <= ridge_t_mae - 0.05 and agg_t_maes[best_agg_t] <= agg_t_maes[1.0] - 0.05) else 1.0
 
     eval_pm = pm_nested_all if prod_w_m < 1.0 else pm_ridge_all
     eval_pt = pt_nested_all if prod_w_t < 1.0 else pt_ridge_all
 
-    # Separate residual mean and residual std (plus raw unclipped RMSE)
     m_resid = y_m_all - eval_pm
     t_resid = y_t_all - eval_pt
 
@@ -1189,7 +1180,7 @@ def _evaluate_nested_walk_forward(train_df: pd.DataFrame) -> dict[str, Any]:
 def train_and_evaluate_models(hist_df: pd.DataFrame) -> dict[str, Any]:
     """
     Evaluate regime-pure nested walk-forward CV, select optimal Ridge vs Blend
-    weights strictly by OOS improvement, and refit on all completed D-I games.
+    weights strictly by aggregate OOS improvement, and refit on all completed D-I games.
     """
     config.ensure_directories()
     matchups = build_historical_matchup_frame(hist_df)
@@ -1226,6 +1217,7 @@ def train_and_evaluate_models(hist_df: pd.DataFrame) -> dict[str, Any]:
     )
 
     meta: dict[str, Any] = {
+        "schema_rev": _MODEL_SCHEMA_REV,
         "model_version": config.MODEL_VERSION,
         "n_train_games": int(len(train_df)),
         "latest_game_date": str(train_df["game_date"].max()),
@@ -1248,6 +1240,7 @@ def train_and_evaluate_models(hist_df: pd.DataFrame) -> dict[str, Any]:
             "min_alpha": float(_RIDGE_ALPHAS[0]),
             "max_alpha": float(_RIDGE_ALPHAS[-1]),
             "n_grid": int(len(_RIDGE_ALPHAS)),
+            "sample_alphas": [round(float(x), 4) for x in _RIDGE_ALPHAS[::8]],
             "margin": round(float(model_margin.ridge.alpha_), 4),
             "total": round(float(model_total.ridge.alpha_), 4),
         },
@@ -1259,8 +1252,9 @@ def train_and_evaluate_models(hist_df: pd.DataFrame) -> dict[str, Any]:
 
     cvm = cv_info["cv_metrics"]
     logger.info(
-        "Trained CBB (%s) on %d games | Nested OOS Spread MAE=%.2f (w=%.2f, resid_std=%.2f) | Total MAE=%.2f (w=%.2f) | SU=%.1f%% | LogLoss=%.4f",
+        "Trained CBB (%s, schema=%d) on %d games | Nested OOS Spread MAE=%.2f (w=%.2f, resid_std=%.2f) | Total MAE=%.2f (w=%.2f) | SU=%.1f%% | LogLoss=%.4f",
         config.MODEL_VERSION,
+        _MODEL_SCHEMA_REV,
         len(train_df),
         cvm["spread_mae"],
         w_m,
@@ -1282,7 +1276,7 @@ def load_models() -> tuple[QuantBlendModel, QuantBlendModel, dict[str, Any]]:
 
 
 def models_need_retrain(hist_df: pd.DataFrame) -> bool:
-    """Return True if artifacts missing, model version upgraded, or new games exist."""
+    """Return True if artifacts missing, schema_rev/version bumped, or new games exist."""
     required = (
         config.MODEL_MARGIN_FILE,
         config.MODEL_TOTAL_FILE,
@@ -1292,6 +1286,8 @@ def models_need_retrain(hist_df: pd.DataFrame) -> bool:
         return True
     try:
         meta = joblib.load(config.MODEL_META_FILE)
+        if int(meta.get("schema_rev", 0)) != _MODEL_SCHEMA_REV:
+            return True
         if str(meta.get("model_version", "")) != str(config.MODEL_VERSION):
             return True
         latest_hist = str(hist_df["game_date"].max()) if not hist_df.empty else ""
