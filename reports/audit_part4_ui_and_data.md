@@ -1,9 +1,9 @@
 # Audit Part 4 — Dashboard UI, CV Metadata & Graded CSV
-Generated: Dec 6, 2026 2:58 PM CST
+Generated: Dec 6, 2026 3:01 PM CST
 
 ### File: `signals.py`
 ```python
-"""Zero-clutter vertical mobile cockpit renderer for README.md & reports/cbb_signals.md."""
+"""Zero-clutter vertical mobile cockpit renderer with Cover %, Legend & Cover Margins."""
 
 from __future__ import annotations
 
@@ -59,26 +59,58 @@ def _format_matchup_cell(row: dict[str, Any]) -> str:
     return f"**{away}** {sep} **{home}**{neutral_tag}<br><sub>{time_tag} · Proj {proj_sc}</sub>"
 
 
+def _format_graded_badge(
+    res: Any,
+    units: Any,
+    margin: Any = None,
+    clv: Any = None,
+    is_ml: bool = False,
+) -> str:
+    """Format outcome badge with exact cover margin (bad beat vs easy cover)."""
+    r = str(res or "")
+    if r not in ("WIN", "LOSS", "PUSH"):
+        return ""
+    u = float(units) if units is not None and not pd.isna(units) else 0.0
+    icon = "✅" if r == "WIN" else ("❌" if r == "LOSS" else "➖")
+
+    margin_str = ""
+    if margin is not None and not pd.isna(margin):
+        m_val = float(margin)
+        if is_ml:
+            margin_str = (
+                f" Won by {int(abs(m_val))}"
+                if m_val > 0
+                else (f" Lost by {int(abs(m_val))}" if m_val < 0 else " Tied")
+            )
+        else:
+            margin_str = f" {m_val:+.1f} pt"
+
+    clv_str = ""
+    if clv is not None and not pd.isna(clv):
+        c_val = float(clv)
+        c_suf = "%" if is_ml else "p"
+        clv_str = f" · CLV {c_val:+.2f}{c_suf}"
+
+    return f"{icon}{margin_str} ({u:+.2f}u{clv_str})"
+
+
 def _format_vertical_active_plays(
     row: dict[str, Any],
     graded_info: dict[str, Any] | None = None,
 ) -> str:
-    """Stack active Spread, Total, and +EV ML picks vertically for zero horizontal scroll."""
+    """Stack active Spread, Total, and +EV ML picks vertically with Cover % & Edge %."""
     parts: list[str] = []
 
-    def _grade_tag(res_key: str, unit_key: str, clv_key: str | None = None, clv_suffix: str = "") -> str:
+    def _grade_tag(res_key: str, u_key: str, m_key: str, clv_key: str, is_ml: bool = False) -> str:
         if not graded_info or not graded_info.get("graded"):
             return ""
-        r = str(graded_info.get(res_key) or "")
-        if r not in ("WIN", "LOSS", "PUSH"):
-            return ""
-        u = float(graded_info.get(unit_key) or 0.0)
-        ic = "✅" if r == "WIN" else ("❌" if r == "LOSS" else "➖")
-        clv_str = ""
-        if clv_key and pd.notna(graded_info.get(clv_key)):
-            clv_val = float(graded_info.get(clv_key))
-            clv_str = f" · CLV {clv_val:+.2f}{clv_suffix}"
-        return f" {ic} {u:+.2f}u{clv_str}"
+        return " " + _format_graded_badge(
+            graded_info.get(res_key),
+            graded_info.get(u_key),
+            margin=graded_info.get(m_key),
+            clv=graded_info.get(clv_key),
+            is_ml=is_ml,
+        )
 
     s_side = str(row.get("spread_pick_side") or "PASS")
     if s_side != "PASS":
@@ -88,10 +120,17 @@ def _format_vertical_active_plays(
         edge = float(row.get("spread_edge_pts") or 0.0)
         proj_sp = float(row.get("proj_spread") or 0.0)
         team_mod = _fmt_spread(proj_sp if s_side == "HOME" else -proj_sp)
-        star = "⭐ " if bool(row.get("is_sweet_spot", False)) else ""
-        gtag = _grade_tag("spread_result", "spread_units", clv_key="spread_clv", clv_suffix="p")
+        star = "⭐ " if bool(row.get("is_sweet_spot", False)) else "🎯 "
+        gtag = _grade_tag("spread_result", "spread_units", "spread_cover_margin", "spread_clv", is_ml=False)
+
+        cov_p = row.get("spread_cover_prob")
+        edge_pct = row.get("spread_edge_pct")
+        pct_tag = ""
+        if pd.notna(cov_p) and pd.notna(edge_pct) and float(cov_p) > 0.0:
+            pct_tag = f" · {float(cov_p):.0f}% cov (+{float(edge_pct):.1f}% Edge)"
+
         parts.append(
-            f"{star}**{team} {line}** ({juice}){gtag}<br><sub>Mod {team_mod} · +{edge:.1f} pt</sub>"
+            f"{star}**{team} {line}** ({juice}){gtag}<br><sub>Mod {team_mod} · +{edge:.1f} pt{pct_tag}</sub>"
         )
 
     t_side = str(row.get("total_pick_side") or "PASS")
@@ -101,9 +140,16 @@ def _format_vertical_active_plays(
         edge = float(row.get("total_edge_pts") or 0.0)
         proj_tot = float(row.get("proj_total_pts") or 0.0)
         icon = "🔥 " if t_side == "OVER" else "❄️ "
-        gtag = _grade_tag("total_result", "total_units", clv_key="total_clv", clv_suffix="p")
+        gtag = _grade_tag("total_result", "total_units", "total_cover_margin", "total_clv", is_ml=False)
+
+        cov_p = row.get("total_cover_prob")
+        edge_pct = row.get("total_edge_pct")
+        pct_tag = ""
+        if pd.notna(cov_p) and pd.notna(edge_pct) and float(cov_p) > 0.0:
+            pct_tag = f" · {float(cov_p):.0f}% cov (+{float(edge_pct):.1f}% Edge)"
+
         parts.append(
-            f"{icon}**{t_side} {line:.1f}** ({juice}){gtag}<br><sub>Mod {proj_tot:.1f} · +{edge:.1f} pt</sub>"
+            f"{icon}**{t_side} {line:.1f}** ({juice}){gtag}<br><sub>Mod {proj_tot:.1f} · +{edge:.1f} pt{pct_tag}</sub>"
         )
 
     ml_side = str(row.get("ml_pick_side") or "PASS")
@@ -116,7 +162,7 @@ def _format_vertical_active_plays(
             or (row.get("home_win_prob") if ml_side == "HOME" else row.get("away_win_prob"))
             or 50.0
         )
-        gtag = _grade_tag("ml_result", "ml_units", clv_key="ml_clv", clv_suffix="%")
+        gtag = _grade_tag("ml_result", "ml_units", "ml_win_margin", "ml_clv", is_ml=True)
         parts.append(
             f"💰 **{ml_team} {ml_odds}** (+EV){gtag}<br><sub>{ml_prob:.0f}% blended · +{ml_edge:.1f}% EV</sub>"
         )
@@ -125,7 +171,7 @@ def _format_vertical_active_plays(
 
 
 def _build_top_edges_spotlight(upcoming_active_df: pd.DataFrame) -> list[str]:
-    """Return up to 3 crisp single-line spotlight edges for upcoming unstarted games."""
+    """Return up to 3 crisp single-line spotlight edges with unified Edge %."""
     if upcoming_active_df.empty:
         return ["- No unstarted qualifying edges remaining today."]
 
@@ -143,9 +189,10 @@ def _build_top_edges_spotlight(upcoming_active_df: pd.DataFrame) -> list[str]:
             line = _fmt_spread(row.get("spread_pick_line"))
             proj_sp = float(row["proj_spread"])
             team_model_line = proj_sp if s_side == "HOME" else -proj_sp
+            pct_s = f" (+{float(row['spread_edge_pct']):.1f}% Edge)" if pd.notna(row.get("spread_edge_pct")) else ""
             txt = (
                 f"- **{sweet}:** **{row['spread_pick_team']} {line}** ({juice}) · *{matchup}* ({tip}) "
-                f"— Mod `{_fmt_spread(team_model_line)}` vs `{line}` (**+{edge:.1f} pt**)"
+                f"— Mod `{_fmt_spread(team_model_line)}` vs `{line}` (**+{edge:.1f} pt**{pct_s})"
             )
             candidates.append((edge + (1.5 if bool(row.get("is_sweet_spot")) else 0.0), gid, txt))
 
@@ -154,9 +201,10 @@ def _build_top_edges_spotlight(upcoming_active_df: pd.DataFrame) -> list[str]:
             edge = float(row["total_edge_pts"])
             icon = "🔥" if t_side == "OVER" else "❄️"
             juice = _fmt_odds(row.get("total_pick_juice")) or str(config.DEFAULT_JUICE)
+            pct_s = f" (+{float(row['total_edge_pct']):.1f}% Edge)" if pd.notna(row.get("total_edge_pct")) else ""
             txt = (
                 f"- **{icon} Total:** **{t_side} {float(row['total_pick_line']):.1f}** ({juice}) · *{matchup}* ({tip}) "
-                f"— Mod `{float(row['proj_total_pts']):.1f}` vs `{float(row['book_total']):.1f}` (**+{edge:.1f} pt**)"
+                f"— Mod `{float(row['proj_total_pts']):.1f}` vs `{float(row['book_total']):.1f}` (**+{edge:.1f} pt**{pct_s})"
             )
             candidates.append((edge * 0.85, gid, txt))
 
@@ -187,15 +235,6 @@ def _build_top_edges_spotlight(upcoming_active_df: pd.DataFrame) -> list[str]:
         if len(chosen) == 3:
             break
     return chosen
-
-
-def _format_prev_result_badge(res: Any, units: Any) -> str:
-    r = str(res or "")
-    if r not in ("WIN", "LOSS", "PUSH"):
-        return ""
-    u = float(units) if units is not None and not pd.isna(units) else 0.0
-    icon = "✅" if r == "WIN" else ("❌" if r == "LOSS" else "➖")
-    return f"{icon} {u:+.2f}u"
 
 
 def _summarize_prev_day(prev_df: pd.DataFrame) -> str:
@@ -320,6 +359,27 @@ def render_dashboard(
     )
     lines.append("")
 
+    # 2B. System Glossary & Icon Legend Drawer
+    lines.append("<details>")
+    lines.append("<summary>📖 System Glossary & Icon Legend</summary>")
+    lines.append("")
+    lines.append("| Icon / Term | Definition & Qualification Rule |")
+    lines.append("| :--- | :--- |")
+    lines.append("| ⭐ **Sweet Spot** | Spread edge 3.2–6.5 pts on book lines ≤ 14.0 (optimal historical risk profile). |")
+    lines.append("| 🎯 **Value Spread** | Standard qualifying spread edge ≥ 3.2 pts (maturity-scaled). |")
+    lines.append("| 🔥 **OVER** / ❄️ **UNDER** | Dedicated totals edge ≥ 4.0 pts scaled by sample maturity & pace volatility. |")
+    lines.append("| 💰 **+EV ML** | Positive EV Moneyline with ≥ 50.0% blended win prob and odds ≥ -165 (de-correlated). |")
+    lines.append("| **Cover %** | Model-projected probability of covering the current sportsbook line. |")
+    lines.append("| **Edge %** | Percentage advantage above the book's break-even implied probability (e.g. 52.4% at -110). |")
+    lines.append("| **Avg CLV** | Closing Line Value: line movement in our favor between pick time and pre-tip closing line. |")
+    lines.append("| **Cover Margin** | Actual point margin by which a bet covered (+) or missed (-) the spread or total line. |")
+    lines.append("| **Mod vs Bk** | Model Projected Margin or Total vs. Sportsbook consensus line. |")
+    lines.append("| **Proj Score** | Projected 40-minute regulation score (Away - Home). |")
+    lines.append("| **Recent DNP** | Key rotation player (≥18m / ≥6p) who sat out the team's last competitive game. |")
+    lines.append("")
+    lines.append("</details>")
+    lines.append("")
+
     # 3. Top 3 Upcoming Plays
     lines.append("## 🎯 Top Upcoming Edges")
     lines.extend(_build_top_edges_spotlight(upcoming_active_df))
@@ -390,13 +450,31 @@ def render_dashboard(
                 else "Pending"
             )
             badges: list[str] = []
-            sb = _format_prev_result_badge(row.get("spread_result"), row.get("spread_units"))
+            sb = _format_graded_badge(
+                row.get("spread_result"),
+                row.get("spread_units"),
+                margin=row.get("spread_cover_margin"),
+                clv=row.get("spread_clv"),
+                is_ml=False,
+            )
             if sb:
                 badges.append(f"{row['spread_pick_team']} {_fmt_spread(row['spread_pick_line'])} {sb}")
-            tb = _format_prev_result_badge(row.get("total_result"), row.get("total_units"))
+            tb = _format_graded_badge(
+                row.get("total_result"),
+                row.get("total_units"),
+                margin=row.get("total_cover_margin"),
+                clv=row.get("total_clv"),
+                is_ml=False,
+            )
             if tb:
                 badges.append(f"{row['total_pick_side']} {float(row['total_pick_line']):.1f} {tb}")
-            mb = _format_prev_result_badge(row.get("ml_result"), row.get("ml_units"))
+            mb = _format_graded_badge(
+                row.get("ml_result"),
+                row.get("ml_units"),
+                margin=row.get("ml_win_margin"),
+                clv=row.get("ml_clv"),
+                is_ml=True,
+            )
             if mb:
                 badges.append(f"{row['ml_pick_team']} {_fmt_odds(row['ml_pick_odds'])} {mb}")
             play_txt = "<br>".join(badges) if badges else "Pass"
@@ -664,14 +742,14 @@ game_date,model_version,game_state,away_team_name,home_team_name,proj_home_margi
 2026-12-06,3.3-hardened,post,Marist,Iona,5.86,128.44,-4.5,123.5,Draft Kings,True,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,55.0,57.0,,,,,,,True
 2026-12-06,3.3-hardened,post,S Indiana,Indiana St,8.94,144.28,-11.5,143.5,Draft Kings,True,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,65.0,64.0,,,,,,,True
 2026-12-06,3.3-hardened,post,Fairfield,Merrimack,4.04,130.6,-6.5,129.5,Draft Kings,True,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,60.0,67.0,,,,,,,True
-2026-12-06,3.4-verified,in,SE Missouri,Saint Louis,19.36,162.66,-22.5,160.5,DraftKings,True,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,69.0,88.0,,,,,,,False
+2026-12-06,3.4-verified,in,SE Missouri,Saint Louis,19.36,162.66,-22.5,160.5,DraftKings,True,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,71.0,93.0,,,,,,,False
 2026-12-06,3.4-verified,in,Navy,Air Force,11.18,154.38,-8.5,151.5,DraftKings,True,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,67.0,82.0,,,,,,,False
-2026-12-06,3.4-verified,in,Louisiana,Tulane,7.83,136.64,-5.5,133.5,DraftKings,True,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,70.0,65.0,,,,,,,False
-2026-12-06,3.4-verified,in,Rider,Niagara,4.06,147.21,-5.5,140.5,DraftKings,True,PASS,,0.0,False,OVER,140.5,6.71,PASS,,0.0,,66.0,61.0,,,,,,,False
-2026-12-06,3.4-verified,in,Siena,Quinnipiac,-7.41,165.35,4.5,165.5,DraftKings,True,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,99.0,75.0,,,,,,,False
-2026-12-06,3.4-verified,in,Sacred Heart,Saint Peter's,0.18,137.71,1.5,135.5,DraftKings,True,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,62.0,70.0,,,,,,,False
-2026-12-06,3.4-verified,in,Davidson,Charleston,-3.96,148.45,1.5,148.5,DraftKings,True,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,96.0,79.0,,,,,,,False
-2026-12-06,3.4-verified,in,North Alabama,Charlotte,14.12,151.32,-15.5,146.5,DraftKings,True,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,65.0,77.0,,,,,,,False
+2026-12-06,3.4-verified,in,Louisiana,Tulane,7.83,136.64,-5.5,133.5,DraftKings,True,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,72.0,68.0,,,,,,,False
+2026-12-06,3.4-verified,in,Rider,Niagara,4.06,147.21,-5.5,140.5,DraftKings,True,PASS,,0.0,False,OVER,140.5,6.71,PASS,,0.0,,68.0,64.0,,,,,,,False
+2026-12-06,3.4-verified,post,Siena,Quinnipiac,-7.41,165.35,4.5,165.5,DraftKings,True,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,99.0,78.0,,,,,,,True
+2026-12-06,3.4-verified,in,Sacred Heart,Saint Peter's,0.18,137.71,1.5,135.5,DraftKings,True,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,62.0,72.0,,,,,,,False
+2026-12-06,3.4-verified,post,Davidson,Charleston,-3.96,148.45,1.5,148.5,DraftKings,True,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,98.0,79.0,,,,,,,True
+2026-12-06,3.4-verified,in,North Alabama,Charlotte,14.12,151.32,-15.5,146.5,DraftKings,True,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,73.0,80.0,,,,,,,False
 2026-12-06,3.4-verified,in,Butler,North Carolina,3.63,158.69,-6.5,156.5,DraftKings,True,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,26.0,39.0,,,,,,,False
 2026-12-06,3.4-verified,in,Little Rock,Arkansas St,13.78,169.68,-10.5,169.5,DraftKings,True,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,44.0,44.0,,,,,,,False
 2026-12-06,3.4-verified,in,Brown,C Connecticut,-2.68,129.95,4.5,130.5,DraftKings,True,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,15.0,13.0,,,,,,,False
