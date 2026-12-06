@@ -1,5 +1,5 @@
 # Audit Part 3 — Inference, Guards, Forward Log & Orchestrator
-Generated: Dec 6, 2026 12:06 PM CST
+Generated: Dec 6, 2026 12:16 PM CST
 
 ### File: `predict.py`
 ```python
@@ -300,6 +300,9 @@ def generate_slate_predictions(
         "ml_pick_odds",
         "ml_edge_pct",
         "ml_model_prob",
+        "initial_spread_line",
+        "initial_total_line",
+        "initial_ml_odds",
     )
 
     ml_skip_counts = {
@@ -465,7 +468,7 @@ def generate_slate_predictions(
             abs_tot_diff = round(abs(tot_diff), 2)
             if (
                 median_slate_total is not None
-                and abs(book_total - median_slate_total) > config.TOTAL_PLAUSIBILITY_MAX_DEV
+                and abs(book_total - median_slate_total) >= config.TOTAL_PLAUSIBILITY_MAX_DEV
             ):
                 filter_reasons.append("Implausible total")
             elif abs_tot_diff > config.TOTAL_MAX_SANE_EDGE:
@@ -590,6 +593,9 @@ def generate_slate_predictions(
             "ml_pick_odds": ml_pick_odds,
             "ml_edge_pct": ml_edge_pct,
             "ml_model_prob": ml_model_prob,
+            "initial_spread_line": (prev_logged.get("initial_spread_line") if prev_logged and pd.notna(prev_logged.get("initial_spread_line")) else spread_pick_line),
+            "initial_total_line": (prev_logged.get("initial_total_line") if prev_logged and pd.notna(prev_logged.get("initial_total_line")) else total_pick_line),
+            "initial_ml_odds": (prev_logged.get("initial_ml_odds") if prev_logged and pd.notna(prev_logged.get("initial_ml_odds")) else ml_pick_odds),
         }
         rec["has_active_pick"] = (
             spread_pick_side != "PASS" or total_pick_side != "PASS" or ml_pick_side != "PASS"

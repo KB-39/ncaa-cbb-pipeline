@@ -1,5 +1,5 @@
 # Audit Part 1 — Config & ESPN Ingestion (`v3.3-hardened`)
-Generated: Dec 6, 2026 12:06 PM CST
+Generated: Dec 6, 2026 12:16 PM CST
 
 ## Audit Prompt
 ```text
@@ -160,7 +160,7 @@ DEFAULT_JUICE = -110
 MAX_VALID_SPREAD_ABS = 65.0
 MIN_VALID_TOTAL = 90.0
 MAX_VALID_TOTAL = 220.0
-TOTAL_PLAUSIBILITY_MAX_DEV = 25.0
+TOTAL_PLAUSIBILITY_MAX_DEV = 20.0  # Catches abnormal lines >=20 pts away from slate median
 
 SPREAD_EDGE_SIGMA_MULT = 0.30
 SPREAD_EDGE_THRESHOLD = 3.2
