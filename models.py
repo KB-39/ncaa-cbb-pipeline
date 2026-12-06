@@ -28,11 +28,11 @@ _RIDGE_ALPHAS = np.logspace(-1.0, 4.0, 35)
 
 class QuantBlendModel:
     """
-    Stacked 55% StandardScaler+RidgeCV / 45% HistGradientBoostingRegressor ensemble
-    supporting recency sample weights cleanly without Pipeline metadata routing traps.
+    Stacked StandardScaler+RidgeCV / HistGradientBoostingRegressor ensemble
+    supporting recency sample weights cleanly.
     """
 
-    def __init__(self, ridge_weight: float = 0.55) -> None:
+    def __init__(self, ridge_weight: float = 0.85) -> None:
         self.ridge_weight = float(ridge_weight)
         self.scaler = StandardScaler()
         self.ridge = RidgeCV(alphas=_RIDGE_ALPHAS)
@@ -105,9 +105,8 @@ def _compute_recency_weights(dates: pd.Series) -> np.ndarray:
 
 def train_and_evaluate_models(hist_df: pd.DataFrame) -> dict[str, Any]:
     """
-    Train Spread (Home/Away) and Dedicated Totals ensembles on real ESPN D-I history.
-    Evaluates strictly out-of-sample via chronological time-ordered split before
-    refitting production models on all completed games.
+    Train Spread (85% Ridge / 15% HGBR) and Dedicated Totals (55% Ridge / 45% HGBR)
+    ensembles on real ESPN D-I history with chronological walk-forward validation.
     """
     config.ensure_directories()
     matchups = build_historical_matchup_frame(hist_df)
@@ -131,19 +130,21 @@ def train_and_evaluate_models(hist_df: pd.DataFrame) -> dict[str, Any]:
     if len(train_df) < 100:
         raise ValueError(f"Insufficient completed training games ({len(train_df)} rows).")
 
-    # Chronological 75% / 25% walk-forward validation split (zero future leakage)
+    sp_w = float(getattr(config, "SPREAD_RIDGE_WEIGHT", 0.85))
+    tot_w = float(getattr(config, "TOTAL_RIDGE_WEIGHT", 0.55))
+
     split_idx = int(len(train_df) * 0.75)
     cv_train = train_df.iloc[:split_idx]
     cv_val = train_df.iloc[split_idx:]
     cv_weights = _compute_recency_weights(cv_train["game_date"])
 
-    cv_home = QuantBlendModel().fit(
+    cv_home = QuantBlendModel(ridge_weight=sp_w).fit(
         cv_train[SPREAD_FEATURE_COLS], cv_train["target_home_pts"], sample_weight=cv_weights
     )
-    cv_away = QuantBlendModel().fit(
+    cv_away = QuantBlendModel(ridge_weight=sp_w).fit(
         cv_train[SPREAD_FEATURE_COLS], cv_train["target_away_pts"], sample_weight=cv_weights
     )
-    cv_total = QuantBlendModel().fit(
+    cv_total = QuantBlendModel(ridge_weight=tot_w).fit(
         cv_train[TOTAL_FEATURE_COLS], cv_train["target_total_pts"], sample_weight=cv_weights
     )
 
@@ -173,15 +174,14 @@ def train_and_evaluate_models(hist_df: pd.DataFrame) -> dict[str, Any]:
         np.mean((val_proj_margin[non_tie] > 0.0) == (actual_margin[non_tie] > 0.0))
     ) if non_tie.any() else 0.0
 
-    # Production refit on 100% of completed historical games with recency weighting
     full_weights = _compute_recency_weights(train_df["game_date"])
-    model_home = QuantBlendModel().fit(
+    model_home = QuantBlendModel(ridge_weight=sp_w).fit(
         train_df[SPREAD_FEATURE_COLS], train_df["target_home_pts"], sample_weight=full_weights
     )
-    model_away = QuantBlendModel().fit(
+    model_away = QuantBlendModel(ridge_weight=sp_w).fit(
         train_df[SPREAD_FEATURE_COLS], train_df["target_away_pts"], sample_weight=full_weights
     )
-    model_total = QuantBlendModel().fit(
+    model_total = QuantBlendModel(ridge_weight=tot_w).fit(
         train_df[TOTAL_FEATURE_COLS], train_df["target_total_pts"], sample_weight=full_weights
     )
 
