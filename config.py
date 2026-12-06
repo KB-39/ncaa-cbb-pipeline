@@ -3,9 +3,10 @@
 from pathlib import Path
 
 # ==============================================================================
-# 1. VERSION & REPOSITORY PATHS
+# 1. VERSION, P&L LEDGER & REPOSITORY PATHS
 # ==============================================================================
-MODEL_VERSION = "3.0-quant"
+MODEL_VERSION = "3.1-roster"
+LIVE_PNL_START_DATE = "2026-12-06"  # Reset live P&L cleanly for v3.x while preserving CSV history
 
 BASE_DIR = Path(__file__).resolve().parent
 DATA_DIR = BASE_DIR / "data"
@@ -62,7 +63,10 @@ REQUEST_TIMEOUT = 15
 MAX_RETRIES = 4
 BACKOFF_FACTOR = 0.6
 MAX_WORKERS = 16
-USER_AGENT = "Mozilla/5.0 (compatible; CBBQuantPipeline/3.0)"
+USER_AGENT = (
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+    "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+)
 
 
 # ==============================================================================
@@ -94,16 +98,16 @@ MIN_VALID_FGA = 25
 
 
 # ==============================================================================
-# 7. FEATURE ENGINEERING, ITERATIVE SOS & SHRINKAGE
+# 7. FEATURE ENGINEERING, ITERATIVE SOS & ENSEMBLE WEIGHTS
 # ==============================================================================
 DEFAULT_LEAGUE_ORTG = 104.5
 DEFAULT_LEAGUE_PACE = 68.5
 PRIOR_GAMES_WEIGHT = 1.8
-PRIOR_SEASON_CARRYOVER_DECAY = 0.25  # Realistic NIL / transfer-portal continuity
+PRIOR_SEASON_CARRYOVER_DECAY = 0.25
 SOS_ITERATIONS = 10
 SOS_HCA_HALF_ORTG = 2.30
 PACE_TEMPO_ADJ_COEF = 0.75
-BLOWOUT_CAP_MARGIN = 22.0  # Soft-caps garbage-time padding inside SOS efficiency
+BLOWOUT_CAP_MARGIN = 32.0  # Preserves 25-32 pt blowouts while damping >32 pt garbage time
 
 ROLLING_WINDOW_10 = 10
 ROLLING_WINDOW_5 = 5
@@ -112,10 +116,14 @@ ROLLING_WINDOW_5 = 5
 SPREAD_SEASON_WEIGHT = 0.60
 SPREAD_RECENT10_WEIGHT = 0.40
 
-# Dedicated Totals Horizon: 45% Season + 35% 10G + 20% 5G (prevents noisy mean-reversion bias)
+# Dedicated Totals Horizon: 45% Season + 35% 10G + 20% 5G
 TOTAL_SEASON_WEIGHT = 0.45
 TOTAL_RECENT10_WEIGHT = 0.35
 TOTAL_RECENT5_WEIGHT = 0.20
+
+# Ridge vs HGBR Ensemble Weights (Spreads rely heavily on linear Ridge extrapolation)
+SPREAD_RIDGE_WEIGHT = 0.85
+TOTAL_RIDGE_WEIGHT = 0.55
 
 # Symmetric shrinkage only on truly extreme blowouts (> 26.0 pts)
 SPREAD_SHRINKAGE_THRESHOLD = 26.0
@@ -131,7 +139,6 @@ RECENCY_HALF_LIFE_DAYS = 450.0
 MIN_AMERICAN_ODDS_ABS = 100
 DEFAULT_JUICE = -110
 
-# Spread Guards: eliminates >18pt buy-game lotteries & >8.5pt missing-injury traps
 SPREAD_EDGE_THRESHOLD = 3.2
 SPREAD_MAX_SANE_EDGE = 8.5
 MAX_ACTIVE_BOOK_SPREAD = 18.0
@@ -140,22 +147,23 @@ SWEET_SPOT_EDGE_MIN = 3.2
 SWEET_SPOT_EDGE_MAX = 6.5
 SWEET_SPOT_MAX_BOOK_SPREAD = 14.0
 
-# Dedicated Totals Guards
 TOTAL_EDGE_THRESHOLD = 4.0
 TOTAL_MAX_SANE_EDGE = 12.0
 
-# +EV Moneyline Guards (Market-blended probability + de-correlated spread overlap)
 ML_MODEL_BLEND_WEIGHT = 0.55
 ML_MARKET_BLEND_WEIGHT = 0.45
 ML_EDGE_THRESHOLD = 0.045
 ML_MIN_WIN_PROB = 0.50
 ML_MAX_CHALK_ODDS = -165
-ML_DECORR_DOG_MIN_ODDS = 115  # Only pair ML with Spread bet if dog >= +115
+ML_DECORR_DOG_MIN_ODDS = 115
 
 DEFAULT_SPREAD_SIGMA = 10.8
 DEFAULT_TOTAL_SIGMA = 13.0
 
-# Injuries: ignore chronic Ghost Players (0 mins in last 14 days) & Questionable
+# Injuries: ESPN global + per-team /roster + Recent-Game Rotation DNP Detector
 INJURY_ACTIVE_LOOKBACK_DAYS = 14
 INJURY_ALLOWED_STATUSES = ("Out", "Doubtful")
 INJURY_MAX_GAME_IMPACT_PTS = 3.5
+RECENT_DNP_LOOKBACK_DAYS = 7
+RECENT_DNP_MIN_MPG = 18.0
+RECENT_DNP_MIN_PPG = 6.0
