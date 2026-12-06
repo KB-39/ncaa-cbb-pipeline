@@ -1,5 +1,5 @@
 # 🏀 NCAA D-I Basketball Quantitative Signals
-🟢 **Live** · `2026-12-06` (ET) · Dec 6, 2026 3:24 PM CST<br><sub>**Slate:** 34 games · **1 Upcoming Plays** · 30 Live/Final</sub>
+🟢 **Live** · `2026-12-06` (ET) · Dec 6, 2026 3:42 PM CST<br><sub>**Slate:** 34 games · **1 Upcoming Plays** · 30 Live/Final</sub>
 
 ## 📊 Live Performance & P&L (Paper Trade Gate)
 
@@ -48,9 +48,9 @@
 | :--- | :--- |
 | **Mount St Marys** @ **Canisius**<br><sub>Final 68-65 · Proj 72-71</sub> | ⭐ **Canisius +5.5** (-117) ✅ +2.5 pt (+0.85u · CLV +0.00p)<br><sub>Mod +0.9 · +4.5 pt</sub> |
 | **Rider** @ **Niagara**<br><sub>Final 75-80 · Proj 72-76</sub> | 🔥 **OVER 140.5** (-105) ✅ +14.5 pt (+0.95u · CLV +0.00p)<br><sub>Mod 147.2 · +6.7 pt</sub> |
-| **Pacific** @ **Stanford**<br><sub>Live 14-18 · Proj 64-71</sub> | ⭐ **Pacific +11.5** (-116)<br><sub>Mod +7.7 · +3.9 pt · 60% cov (+6.8% Edge)</sub> |
-| **Murray St** vs **Georgia Tech** (N)<br><sub>Live 22-9 · Proj 93-77</sub> | ⭐ **Murray St -10.5** (-109)<br><sub>Mod -16.5 · +6.0 pt · 67% cov (+14.9% Edge)</sub> |
-| **Longwood** @ **James Madison**<br><sub>Live 28-24 · Proj 71-88</sub> | 🎯 **James Madison -9.5** (-112)<br><sub>Mod -17.8 · +8.2 pt · 73% cov (+20.4% Edge)</sub> |
+| **Pacific** @ **Stanford**<br><sub>Live 22-22 · Proj 64-71</sub> | ⭐ **Pacific +11.5** (-116)<br><sub>Mod +7.7 · +3.9 pt · 60% cov (+6.8% Edge)</sub> |
+| **Murray St** vs **Georgia Tech** (N)<br><sub>Live 29-18 · Proj 93-77</sub> | ⭐ **Murray St -10.5** (-109)<br><sub>Mod -16.5 · +6.0 pt · 67% cov (+14.9% Edge)</sub> |
+| **Longwood** @ **James Madison**<br><sub>Live 31-36 · Proj 71-88</sub> | 🎯 **James Madison -9.5** (-112)<br><sub>Mod -17.8 · +8.2 pt · 73% cov (+20.4% Edge)</sub> |
 | **Vermont** @ **Florida**<br><sub>Final 47-87 · Proj 60-84</sub> | Pass<br><sub>Sp -24.7/-31.5 · Tot 143.9/140.5</sub> |
 | **UT Martin** @ **South Carolina**<br><sub>Final 57-64 · Proj 65-73</sub> | Pass<br><sub>Sp -8.7/-12.5 · Tot 138.2/136.5</sub> |
 | **Maryland** @ **Ohio State**<br><sub>Final 66-65 · Proj 74-82</sub> | Pass<br><sub>Sp -8.0/-7.5 · Tot 156.8/154.5</sub> |
@@ -68,14 +68,14 @@
 | **Sacred Heart** @ **Saint Peter's**<br><sub>Final 64-79 · Proj 69-69</sub> | Pass<br><sub>Sp -0.2/+1.5 · Tot 137.7/135.5</sub> |
 | **Davidson** @ **Charleston**<br><sub>Final 98-79 · Proj 76-72</sub> | Pass<br><sub>Sp +4.0/+1.5 · Tot 148.4/148.5</sub> |
 | **North Alabama** @ **Charlotte**<br><sub>Final 78-89 · Proj 69-83</sub> | Pass<br><sub>Sp -14.1/-15.5 · Tot 151.3/146.5</sub> |
-| **Butler** @ **North Carolina**<br><sub>Live 39-46 · Proj 78-81</sub> | Pass<br><sub>Sp -3.6/-6.5 · Tot 158.7/156.5</sub> |
-| **Little Rock** @ **Arkansas St**<br><sub>Live 50-53 · Proj 78-92</sub> | Pass<br><sub>Sp -13.8/-10.5 · Tot 169.7/169.5</sub> |
-| **Brown** vs **C Connecticut** (N)<br><sub>Live 20-33 · Proj 66-64</sub> | Pass<br><sub>Sp +2.7/+4.5 · Tot 129.9/130.5</sub> |
+| **Butler** @ **North Carolina**<br><sub>Live 50-62 · Proj 78-81</sub> | Pass<br><sub>Sp -3.6/-6.5 · Tot 158.7/156.5</sub> |
+| **Little Rock** @ **Arkansas St**<br><sub>Live 63-70 · Proj 78-92</sub> | Pass<br><sub>Sp -13.8/-10.5 · Tot 169.7/169.5</sub> |
+| **Brown** vs **C Connecticut** (N)<br><sub>Live 31-41 · Proj 66-64</sub> | Pass<br><sub>Sp +2.7/+4.5 · Tot 129.9/130.5</sub> |
 | **E Kentucky** @ **Auburn**<br><sub>Live 6-9 · Proj 62-86</sub> | Pass<br><sub>Sp -24.1/-31.5 · Tot 148.3/153.5</sub> |
-| **AR-Pine Bluff** @ **Texas A&M**<br><sub>Live 6-22 · Proj 59-108</sub> | Pass<br><sub>Sp -48.4/-47.5 · Tot 166.6/168.5</sub> |
-| **Miss Valley St** @ **North Texas**<br><sub>Live 15-18 · Proj 63-79</sub> | Pass<br><sub>Sp -16.7/-22.5 · Tot 141.9/141.5</sub> |
-| **Louisiana Tech** @ **Jax State**<br><sub>Live 14-9 · Proj 68-69</sub> | Pass<br><sub>Sp -1.4/-2.5 · Tot 136.6/134.5</sub> |
-| **N Dakota St** @ **Washington St**<br><sub>Live 16-10 · Proj 69-80</sub> | Pass<br><sub>Sp -11.4/-10.5 · Tot 149.1/148.5</sub> |
+| **AR-Pine Bluff** @ **Texas A&M**<br><sub>Live 19-39 · Proj 59-108</sub> | Pass<br><sub>Sp -48.4/-47.5 · Tot 166.6/168.5</sub> |
+| **Miss Valley St** @ **North Texas**<br><sub>Live 23-37 · Proj 63-79</sub> | Pass<br><sub>Sp -16.7/-22.5 · Tot 141.9/141.5</sub> |
+| **Louisiana Tech** @ **Jax State**<br><sub>Live 23-22 · Proj 68-69</sub> | Pass<br><sub>Sp -1.4/-2.5 · Tot 136.6/134.5</sub> |
+| **N Dakota St** @ **Washington St**<br><sub>Live 25-23 · Proj 69-80</sub> | Pass<br><sub>Sp -11.4/-10.5 · Tot 149.1/148.5</sub> |
 
 </details>
 
