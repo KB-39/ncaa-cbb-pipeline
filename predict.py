@@ -1,4 +1,4 @@
-"""Live slate predictions, injury adjustments, sticky lines, and +EV signals."""
+"""Live slate predictions, market-blended EV, de-correlation, and risk guards."""
 
 from __future__ import annotations
 
@@ -74,8 +74,6 @@ def _load_existing_log_map() -> dict[str, dict[str, Any]]:
 def apply_sticky_pregame_lines(slate_df: pd.DataFrame) -> pd.DataFrame:
     """
     Preserve pre-game book lines so post-tip-off runs never overwrite lines to N/A.
-    - If game_state == 'pre': use freshest non-null lines, falling back to cached values.
-    - If game_state != 'pre': retain logged pre-game lines if present in historical log.
     """
     if slate_df.empty:
         return slate_df
@@ -156,7 +154,7 @@ def _aggregate_team_injury_impacts(
 
 
 # ==============================================================================
-# 4. SLATE INFERENCE & +EV SIGNAL GENERATION
+# 4. SLATE INFERENCE & MARKET-CALIBRATED SIGNAL GENERATION
 # ==============================================================================
 def generate_slate_predictions(
     hist_df: pd.DataFrame,
@@ -164,7 +162,7 @@ def generate_slate_predictions(
     inj_df: pd.DataFrame | None = None,
 ) -> pd.DataFrame:
     """
-    Generate Spread, Dedicated Totals, and +EV Moneyline projections for today's slate.
+    Generate Spread, Dedicated Totals, and Market-Blended +EV Moneyline projections.
     Freezes pre-game predictions/picks once a game enters 'in' or 'post' state.
     """
     if slate_df.empty:
@@ -269,6 +267,7 @@ def generate_slate_predictions(
                 "home_inj_impact": float(h_inj_vec[idx]),
                 "away_inj_impact": float(a_inj_vec[idx]),
                 "injury_notes": inj_summary or str(prev_logged.get("injury_notes") or ""),
+                "filter_note": "",
             }
             for f in frozen_fields:
                 frozen[f] = prev_logged.get(f)
@@ -287,8 +286,8 @@ def generate_slate_predictions(
         p_spread = round(-p_margin, 2)
         p_total = round(float(proj_total_vec[idx]), 2)
 
-        h_prob = float(np.clip(norm.cdf(p_margin / spread_sigma), 0.01, 0.99))
-        a_prob = float(1.0 - h_prob)
+        raw_h_prob = float(np.clip(norm.cdf(p_margin / spread_sigma), 0.01, 0.99))
+        raw_a_prob = float(1.0 - raw_h_prob)
 
         book_spread = _clean_opt_float(row.get("book_spread"))
         book_total = _clean_opt_float(row.get("book_total"))
@@ -299,7 +298,9 @@ def generate_slate_predictions(
         h_ml = _clean_opt_int(row.get("home_ml"))
         a_ml = _clean_opt_int(row.get("away_ml"))
 
-        # --- Spread Play ---
+        filter_reasons: list[str] = []
+
+        # --- 1. Spread Play (Buy-Game Cap <=18.0 & Sane Divergence Guard <=8.5) ---
         spread_pick_side = "PASS"
         spread_pick_team = ""
         spread_pick_line = None
@@ -310,7 +311,12 @@ def generate_slate_predictions(
         if book_spread is not None:
             home_cover_edge = p_margin + book_spread
             best_edge = abs(home_cover_edge)
-            if best_edge >= config.SPREAD_EDGE_THRESHOLD:
+            if abs(book_spread) > config.MAX_ACTIVE_BOOK_SPREAD:
+                if best_edge >= config.SPREAD_EDGE_THRESHOLD:
+                    filter_reasons.append(f"Buy-Game (>{config.MAX_ACTIVE_BOOK_SPREAD:.0f}pt)")
+            elif best_edge > config.SPREAD_MAX_SANE_EDGE:
+                filter_reasons.append(f"Divergence (>{config.SPREAD_MAX_SANE_EDGE:.1f}pt)")
+            elif best_edge >= config.SPREAD_EDGE_THRESHOLD:
                 spread_edge_pts = round(best_edge, 2)
                 if home_cover_edge > 0:
                     spread_pick_side = "HOME"
@@ -327,7 +333,7 @@ def generate_slate_predictions(
                     and abs(book_spread) <= config.SWEET_SPOT_MAX_BOOK_SPREAD
                 )
 
-        # --- Dedicated Totals Play ---
+        # --- 2. Dedicated Totals Play ---
         total_pick_side = "PASS"
         total_pick_line = None
         total_pick_juice = None
@@ -335,8 +341,11 @@ def generate_slate_predictions(
 
         if book_total is not None:
             tot_diff = p_total - book_total
-            if abs(tot_diff) >= config.TOTAL_EDGE_THRESHOLD:
-                total_edge_pts = round(abs(tot_diff), 2)
+            abs_tot_diff = abs(tot_diff)
+            if abs_tot_diff > config.TOTAL_MAX_SANE_EDGE:
+                filter_reasons.append(f"Total Gap (>{config.TOTAL_MAX_SANE_EDGE:.0f}pt)")
+            elif abs_tot_diff >= config.TOTAL_EDGE_THRESHOLD:
+                total_edge_pts = round(abs_tot_diff, 2)
                 total_pick_line = round(book_total, 1)
                 if tot_diff > 0:
                     total_pick_side = "OVER"
@@ -345,9 +354,18 @@ def generate_slate_predictions(
                     total_pick_side = "UNDER"
                     total_pick_juice = u_juice if u_juice is not None else config.DEFAULT_JUICE
 
-        # --- +EV Moneyline Play (Strict >=5% Edge, >=48% Win Prob, & >= -300 Chalk Cap) ---
-        # Note: in American odds, odds >= -300 includes [-300, -100] and all +odds,
-        # while blocking heavy chalk (-305, -675, etc.).
+        # --- 3. Market-Blended +EV Moneyline Play (De-correlated from Spreads) ---
+        imp_h = american_to_implied_prob(h_ml)
+        imp_a = american_to_implied_prob(a_ml)
+        if imp_h is not None and imp_a is not None and (imp_h + imp_a) > 0.0:
+            novig_h = imp_h / (imp_h + imp_a)
+            novig_a = imp_a / (imp_h + imp_a)
+            blend_h = (config.ML_MODEL_BLEND_WEIGHT * raw_h_prob) + (config.ML_MARKET_BLEND_WEIGHT * novig_h)
+            blend_a = (config.ML_MODEL_BLEND_WEIGHT * raw_a_prob) + (config.ML_MARKET_BLEND_WEIGHT * novig_a)
+        else:
+            blend_h = raw_h_prob
+            blend_a = raw_a_prob
+
         ml_pick_side = "PASS"
         ml_pick_team = ""
         ml_pick_odds = None
@@ -355,25 +373,28 @@ def generate_slate_predictions(
         ml_model_prob = None
 
         ml_candidates: list[tuple[float, str, str, int, float]] = []
-        if h_ml is not None and h_ml >= config.ML_MAX_CHALK_ODDS and h_prob >= config.ML_MIN_WIN_PROB:
-            imp_h = american_to_implied_prob(h_ml)
-            if imp_h is not None:
-                edge_h = h_prob - imp_h
-                if edge_h >= config.ML_EDGE_THRESHOLD:
-                    ml_candidates.append((edge_h, "HOME", h_name, h_ml, h_prob))
-
-        if a_ml is not None and a_ml >= config.ML_MAX_CHALK_ODDS and a_prob >= config.ML_MIN_WIN_PROB:
-            imp_a = american_to_implied_prob(a_ml)
-            if imp_a is not None:
-                edge_a = a_prob - imp_a
-                if edge_a >= config.ML_EDGE_THRESHOLD:
-                    ml_candidates.append((edge_a, "AWAY", a_name, a_ml, a_prob))
+        for side_lbl, team_lbl, ml_odds_val, imp_val, blend_p in (
+            ("HOME", h_name, h_ml, imp_h, blend_h),
+            ("AWAY", a_name, a_ml, imp_a, blend_a),
+        ):
+            if ml_odds_val is None or imp_val is None:
+                continue
+            if ml_odds_val < config.ML_MAX_CHALK_ODDS:
+                continue
+            if blend_p < config.ML_MIN_WIN_PROB:
+                continue
+            # De-correlate: if already holding ATS bet on same side, only add ML if true +money dog (>= +115)
+            if spread_pick_side == side_lbl and ml_odds_val < config.ML_DECORR_DOG_MIN_ODDS:
+                continue
+            edge_ev = blend_p - imp_val
+            if edge_ev >= config.ML_EDGE_THRESHOLD:
+                ml_candidates.append((edge_ev, side_lbl, team_lbl, ml_odds_val, blend_p))
 
         if ml_candidates:
             ml_candidates.sort(key=lambda x: x[0], reverse=True)
-            best_ml_edge, ml_pick_side, ml_pick_team, ml_pick_odds, ml_model_prob = ml_candidates[0]
+            best_ml_edge, ml_pick_side, ml_pick_team, ml_pick_odds, ml_blend_p = ml_candidates[0]
             ml_edge_pct = round(best_ml_edge * 100.0, 2)
-            ml_model_prob = round(ml_model_prob * 100.0, 1)
+            ml_model_prob = round(ml_blend_p * 100.0, 1)
 
         rec = {
             "game_id": gid,
@@ -404,13 +425,14 @@ def generate_slate_predictions(
             "home_inj_impact": float(h_inj_vec[idx]),
             "away_inj_impact": float(a_inj_vec[idx]),
             "injury_notes": inj_summary,
+            "filter_note": " · ".join(filter_reasons),
             "proj_home_pts": p_home,
             "proj_away_pts": p_away,
             "proj_home_margin": p_margin,
             "proj_spread": p_spread,
             "proj_total_pts": p_total,
-            "home_win_prob": round(h_prob * 100.0, 1),
-            "away_win_prob": round(a_prob * 100.0, 1),
+            "home_win_prob": round(raw_h_prob * 100.0, 1),
+            "away_win_prob": round(raw_a_prob * 100.0, 1),
             "spread_pick_side": spread_pick_side,
             "spread_pick_team": spread_pick_team,
             "spread_pick_line": spread_pick_line,
