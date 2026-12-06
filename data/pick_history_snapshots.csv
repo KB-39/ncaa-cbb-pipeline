@@ -9,3 +9,4 @@ snapshot_logged_at_ct,game_id,model_version,game_date,game_state,away_team_name,
 "Dec 6, 2026 11:30 AM CST",401920812,3.3-hardened,2026-12-06,pre,AR-Pine Bluff,Texas A&M,-49.5,169.5,DraftKings,PASS,,0.0,UNDER,169.5,5.48,PASS,,0.0
 "Dec 6, 2026 11:54 AM CST",401920282,3.3-hardened,2026-12-06,pre,Mount St Marys,Canisius,5.5,141.5,Draft Kings,HOME,5.5,4.76,PASS,,0.0,PASS,,0.0
 "Dec 6, 2026 11:54 AM CST",401921194,3.3-hardened,2026-12-06,pre,Marist,Iona,-4.5,123.5,Draft Kings,PASS,,0.0,OVER,123.5,7.0,PASS,,0.0
+"Dec 6, 2026 2:58 PM CST",401920311,3.4-verified,2026-12-06,pre,Murray St,Georgia Tech,10.5,169.5,DraftKings,AWAY,-10.5,5.99,PASS,,0.0,PASS,,0.0
