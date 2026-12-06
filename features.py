@@ -1,4 +1,4 @@
-"""Zero-lookahead NCAA D-I feature engineering with unified point-in-time SOS."""
+"""Zero-lookahead NCAA D-I feature engineering with unified single-pass SOS."""
 
 from __future__ import annotations
 
@@ -72,10 +72,7 @@ def _damp_blowout_points(
 
 
 def build_team_game_panel(hist_df: pd.DataFrame) -> pd.DataFrame:
-    """
-    Explode historical games into a two-sided team-game panel keyed by numeric team_id.
-    Computes all Four Factors (eFG%, opp eFG%, OREB%, TOV%, FTA Rate).
-    """
+    """Explode historical games into a two-sided team-game panel keyed by team_id."""
     if hist_df.empty:
         return pd.DataFrame()
 
@@ -248,10 +245,7 @@ def _solve_sos_state(
     lg_o: float,
     n_teams: int,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
-    """
-    Single canonical point-in-time iterative SOS solver shared identically
-    between historical per-day training and live slate snapshot serving.
-    """
+    """Canonical point-in-time iterative SOS solver shared identically between train & serve."""
     w_prior = float(config.PRIOR_GAMES_WEIGHT)
     n_iters = int(config.SOS_ITERATIONS)
     pace_coef = float(config.PACE_TEMPO_ADJ_COEF)
@@ -290,11 +284,7 @@ def compute_team_panel_with_sos(
     hist_df: pd.DataFrame,
     snapshot_before_date: str | None = None,
 ) -> tuple[pd.DataFrame, pd.DataFrame, dict[str, float]]:
-    """
-    Run Point-in-Time 10-Pass HCA-Neutralized Iterative KenPom SOS + Four Factors.
-    When snapshot_before_date is given, snapshots strictly exclude games on/after
-    that date so live serving matches the exact training boundary (< game_date).
-    """
+    """Run Point-in-Time 10-Pass HCA-Neutralized Iterative KenPom SOS + Four Factors."""
     panel = build_team_game_panel(hist_df)
     if panel.empty:
         return pd.DataFrame(), pd.DataFrame(), {
@@ -326,6 +316,9 @@ def compute_team_panel_with_sos(
         ("fta_rate", DEFAULT_FTA_RATE, "fta"),
         ("tov_rate", DEFAULT_TOV_RATE, "tov"),
     )
+
+    end_lg_o = float(config.DEFAULT_LEAGUE_ORTG)
+    end_lg_p = float(config.DEFAULT_LEAGUE_PACE)
 
     for season_yr in seasons:
         sdf = (
@@ -468,7 +461,6 @@ def compute_team_panel_with_sos(
 
         enriched_seasons.append(sdf)
 
-        # Canonical snapshot slice (identical solver, strictly < snapshot_before_date if provided)
         if snapshot_before_date and season_yr == seasons[-1]:
             snap_end = int(np.searchsorted(dates_all, snapshot_before_date, side="left"))
         else:
@@ -623,9 +615,13 @@ def _assemble_matchup_row(
     }
 
 
-def build_historical_matchup_frame(hist_df: pd.DataFrame) -> pd.DataFrame:
+def build_historical_matchup_frame(
+    hist_df: pd.DataFrame,
+    panel: pd.DataFrame | None = None,
+) -> pd.DataFrame:
     """Build strictly pre-game historical game-level feature dataset."""
-    panel, _, _ = compute_team_panel_with_sos(hist_df)
+    if panel is None:
+        panel, _, _ = compute_team_panel_with_sos(hist_df)
     if panel.empty:
         return pd.DataFrame()
 
@@ -741,15 +737,15 @@ def build_slate_features(
     hist_df: pd.DataFrame,
     slate_df: pd.DataFrame,
 ) -> pd.DataFrame:
-    """Build live prediction features strictly < slate_date with identical SOS solver."""
+    """Build live prediction features strictly < slate_date with single SOS computation."""
     if slate_df.empty:
         return pd.DataFrame()
 
     slate_date = str(slate_df["game_date"].min())
-    _, snapshots_df, league_meta = compute_team_panel_with_sos(
+    panel, snapshots_df, league_meta = compute_team_panel_with_sos(
         hist_df, snapshot_before_date=slate_date
     )
-    hist_matchups = build_historical_matchup_frame(hist_df)
+    hist_matchups = build_historical_matchup_frame(hist_df, panel=panel)
 
     hist_by_gid: dict[str, dict[str, Any]] = {}
     if not hist_matchups.empty:
