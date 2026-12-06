@@ -253,7 +253,6 @@ def _extract_single_provider_odds(primary_odd: dict[str, Any]) -> dict[str, Any]
     nested_tot = primary_odd.get("total") or {}
     nested_ml = primary_odd.get("moneyline") or {}
 
-    # 1. Point Spread line ONLY (.line / spread — NEVER .american or alternateDisplayValue)
     book_spread = None
     for cand in (
         primary_odd.get("spread"),
@@ -265,7 +264,6 @@ def _extract_single_provider_odds(primary_odd: dict[str, Any]) -> dict[str, Any]
             book_spread = val
             break
 
-    # 2. Total line ONLY (.line / overUnder — NEVER .american or alternateDisplayValue)
     book_total = None
     for cand in (
         primary_odd.get("overUnder"),
@@ -277,7 +275,6 @@ def _extract_single_provider_odds(primary_odd: dict[str, Any]) -> dict[str, Any]
             book_total = val
             break
 
-    # 3. Spread Juice (strictly abs >= 100)
     home_spread_juice = None
     for cand in (
         home_odds.get("spreadOdds"),
@@ -300,7 +297,6 @@ def _extract_single_provider_odds(primary_odd: dict[str, Any]) -> dict[str, Any]
             away_spread_juice = odds_val
             break
 
-    # 4. Total Juice (strictly abs >= 100)
     over_juice = None
     for cand in (
         primary_odd.get("overOdds"),
@@ -323,7 +319,6 @@ def _extract_single_provider_odds(primary_odd: dict[str, Any]) -> dict[str, Any]
             under_juice = odds_val
             break
 
-    # 5. Moneylines (strictly abs >= 100)
     home_ml = None
     for cand in (
         home_odds.get("moneyLine"),
@@ -753,7 +748,6 @@ def parse_summary_to_game_record(
     ot_periods = max(0, periods - config.REGULATION_HALF_COUNT)
     team_min = config.REGULATION_TEAM_MINUTES + (ot_periods * config.OT_PERIOD_TEAM_MINUTES)
 
-    # Strict team_min invariant: must be {200, 225, 250, ...}
     if team_min < config.MIN_VALID_TEAM_MINUTES or (int(round(team_min)) - 200) % 25 != 0:
         logger.debug("Skipping game %s due to invalid team_min=%.1f", event_meta["game_id"], team_min)
         return None, []
@@ -911,9 +905,7 @@ def sync_historical_games(
     di_teams: dict[str, dict[str, str]] | None = None,
     force_full: bool = False,
 ) -> pd.DataFrame:
-    """
-    Sync 100% real completed NCAA D-I games from ESPN across configured seasons.
-    """
+    """Sync 100% real completed NCAA D-I games from ESPN across configured seasons."""
     config.ensure_directories()
     session = build_espn_session()
     try:
@@ -1135,8 +1127,7 @@ def fetch_todays_slate(
     di_teams: dict[str, dict[str, str]] | None = None,
 ) -> tuple[pd.DataFrame, list[dict[str, str]]]:
     """
-    Fetch today's US Eastern D-I slate with source-first coherent odds selection
-    (never mixes fields across different sportsbooks between scoreboard & pickcenter).
+    Fetch today's US Eastern D-I slate with source-first coherent odds selection.
     """
     session = build_espn_session()
     try:
@@ -1183,7 +1174,6 @@ def fetch_todays_slate(
                             h_comps[0].get("neutralSite", game["is_neutral"])
                         )
 
-                    # Source-first selection: take ALL fields from whichever source is more complete
                     sb_score = _odds_completeness_score(game)
                     pick_odds = extract_odds_from_list(summ.get("pickcenter"))
                     pc_score = _odds_completeness_score(pick_odds)
@@ -1251,7 +1241,6 @@ def _detect_recent_rotation_dnps(
         if last_gdate < dnp_cutoff:
             continue
 
-        # Competitive-game check to skip routine coach rest in blowouts
         if last_gid in game_ctx:
             margin_abs, periods_cnt = game_ctx[last_gid]
             if margin_abs > config.RECENT_DNP_MAX_PREV_MARGIN and periods_cnt <= 2:
@@ -1345,6 +1334,11 @@ def fetch_injuries(
             roster_entries = _fetch_team_roster_injuries(session, slate_team_ids)
     finally:
         session.close()
+
+    if slate_team_ids and not (global_entries or summary_entries or roster_entries):
+        logger.error(
+            "All ESPN injury sources (global/summary/roster) returned 0 entries — verify ESPN API payloads."
+        )
 
     combined_entries = global_entries + summary_entries + roster_entries
 
