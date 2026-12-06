@@ -1,4 +1,4 @@
-"""Zero-lookahead NCAA D-I feature engineering with symmetric Differential Four Factors."""
+"""Zero-lookahead NCAA D-I feature engineering with unified point-in-time SOS."""
 
 from __future__ import annotations
 
@@ -50,13 +50,12 @@ TOTAL_FEATURE_COLS = [
     "sample_maturity",
 ]
 
-# Legacy alias preserved for inspection compatibility
 SPREAD_FEATURE_COLS = MARGIN_FEATURE_COLS
 
 
 def _infer_season_year(game_date_str: str) -> int:
     d = date.fromisoformat(str(game_date_str)[:10])
-    return d.year + 1 if d.month >= 9 else d.year
+    return d.year + 1 if d.month >= 10 else d.year
 
 
 def _damp_blowout_points(
@@ -237,10 +236,65 @@ def _blend_series(
     return pd.Series(blended, index=n_prev.index)
 
 
+def _solve_sos_state(
+    ti_sub: np.ndarray,
+    oi_sub: np.ndarray,
+    og_sub: np.ndarray,
+    dg_sub: np.ndarray,
+    pg_sub: np.ndarray,
+    prior_o: np.ndarray,
+    prior_d: np.ndarray,
+    prior_p: np.ndarray,
+    lg_o: float,
+    n_teams: int,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    """
+    Single canonical point-in-time iterative SOS solver shared identically
+    between historical per-day training and live slate snapshot serving.
+    """
+    w_prior = float(config.PRIOR_GAMES_WEIGHT)
+    n_iters = int(config.SOS_ITERATIONS)
+    pace_coef = float(config.PACE_TEMPO_ADJ_COEF)
+
+    if len(ti_sub) == 0:
+        return (
+            prior_o.copy(),
+            prior_d.copy(),
+            prior_p.copy(),
+            np.empty(0, dtype=float),
+            np.empty(0, dtype=float),
+            np.empty(0, dtype=float),
+        )
+
+    cnt = np.bincount(ti_sub, minlength=n_teams).astype(float)
+    po = prior_o.copy()
+    pd_ = prior_d.copy()
+    pp = prior_p.copy()
+    for _ in range(n_iters):
+        ao = og_sub * np.clip(lg_o / pd_[oi_sub], 0.70, 1.40)
+        ad = dg_sub * np.clip(lg_o / po[oi_sub], 0.70, 1.40)
+        ap = np.clip(pg_sub + pace_coef * (pg_sub - pp[oi_sub]), 48.0, 92.0)
+
+        po = (w_prior * prior_o + np.bincount(ti_sub, weights=ao, minlength=n_teams)) / (w_prior + cnt)
+        pd_ = (w_prior * prior_d + np.bincount(ti_sub, weights=ad, minlength=n_teams)) / (w_prior + cnt)
+        pp_target = (w_prior * prior_p + np.bincount(ti_sub, weights=ap, minlength=n_teams)) / (w_prior + cnt)
+        pp = 0.5 * pp + 0.5 * pp_target
+
+    g_sos_o = og_sub * np.clip(lg_o / pd_[oi_sub], 0.70, 1.40)
+    g_sos_d = dg_sub * np.clip(lg_o / po[oi_sub], 0.70, 1.40)
+    g_sos_p = np.clip(pg_sub + pace_coef * (pg_sub - pp[oi_sub]), 48.0, 92.0)
+    return po, pd_, pp, g_sos_o, g_sos_d, g_sos_p
+
+
 def compute_team_panel_with_sos(
     hist_df: pd.DataFrame,
+    snapshot_before_date: str | None = None,
 ) -> tuple[pd.DataFrame, pd.DataFrame, dict[str, float]]:
-    """Run Point-in-Time 10-Pass HCA-Neutralized Iterative KenPom SOS + Four Factors."""
+    """
+    Run Point-in-Time 10-Pass HCA-Neutralized Iterative KenPom SOS + Four Factors.
+    When snapshot_before_date is given, snapshots strictly exclude games on/after
+    that date so live serving matches the exact training boundary (< game_date).
+    """
     panel = build_team_game_panel(hist_df)
     if panel.empty:
         return pd.DataFrame(), pd.DataFrame(), {
@@ -253,8 +307,6 @@ def compute_team_panel_with_sos(
 
     w_prior = float(config.PRIOR_GAMES_WEIGHT)
     decay = float(config.PRIOR_SEASON_CARRYOVER_DECAY)
-    n_iters = int(config.SOS_ITERATIONS)
-    pace_coef = float(config.PACE_TEMPO_ADJ_COEF)
     w10 = int(config.ROLLING_WINDOW_10)
     w5 = int(config.ROLLING_WINDOW_5)
     seasons = sorted(panel["season"].unique().tolist())
@@ -355,41 +407,10 @@ def compute_team_panel_with_sos(
             d_end = int(day_bounds[d_idx + 1]) if d_idx + 1 < len(unique_days) else n_rows
             lg_o, _ = lg_pre_map[str(d_str)]
 
-            if end == 0:
-                sos_o_s_arr[end:d_end] = prior_o[ti_all[end:d_end]]
-                sos_d_s_arr[end:d_end] = prior_d[ti_all[end:d_end]]
-                sos_p_s_arr[end:d_end] = prior_p[ti_all[end:d_end]]
-                sos_o_10_arr[end:d_end] = sos_o_s_arr[end:d_end]
-                sos_d_10_arr[end:d_end] = sos_d_s_arr[end:d_end]
-                sos_p_10_arr[end:d_end] = sos_p_s_arr[end:d_end]
-                sos_o_5_arr[end:d_end] = sos_o_s_arr[end:d_end]
-                sos_d_5_arr[end:d_end] = sos_d_s_arr[end:d_end]
-                sos_p_5_arr[end:d_end] = sos_p_s_arr[end:d_end]
-                continue
-
-            ti_sub = ti_all[:end]
-            oi_sub = oi_all[:end]
-            og_sub = og_all[:end]
-            dg_sub = dg_all[:end]
-            pg_sub = pg_all[:end]
-            cnt = np.bincount(ti_sub, minlength=n_teams).astype(float)
-
-            po = prior_o.copy()
-            pd_ = prior_d.copy()
-            pp = prior_p.copy()
-            for _ in range(n_iters):
-                ao = og_sub * np.clip(lg_o / pd_[oi_sub], 0.70, 1.40)
-                ad = dg_sub * np.clip(lg_o / po[oi_sub], 0.70, 1.40)
-                ap = np.clip(pg_sub + pace_coef * (pg_sub - pp[oi_sub]), 48.0, 92.0)
-
-                po = (w_prior * prior_o + np.bincount(ti_sub, weights=ao, minlength=n_teams)) / (w_prior + cnt)
-                pd_ = (w_prior * prior_d + np.bincount(ti_sub, weights=ad, minlength=n_teams)) / (w_prior + cnt)
-                pp_target = (w_prior * prior_p + np.bincount(ti_sub, weights=ap, minlength=n_teams)) / (w_prior + cnt)
-                pp = 0.5 * pp + 0.5 * pp_target
-
-            g_sos_o = og_sub * np.clip(lg_o / pd_[oi_sub], 0.70, 1.40)
-            g_sos_d = dg_sub * np.clip(lg_o / po[oi_sub], 0.70, 1.40)
-            g_sos_p = np.clip(pg_sub + pace_coef * (pg_sub - pp[oi_sub]), 48.0, 92.0)
+            po, pd_, pp, g_sos_o, g_sos_d, g_sos_p = _solve_sos_state(
+                ti_all[:end], oi_all[:end], og_all[:end], dg_all[:end], pg_all[:end],
+                prior_o, prior_d, prior_p, lg_o, n_teams,
+            )
 
             for r in range(end, d_end):
                 t = int(ti_all[r])
@@ -447,39 +468,41 @@ def compute_team_panel_with_sos(
 
         enriched_seasons.append(sdf)
 
-        end_lg_o = float(daily_lg.loc[daily_lg["game_date"] <= sdf["game_date"].max(), "lg_ortg_post"].iloc[-1])
-        end_lg_p = float(daily_lg.loc[daily_lg["game_date"] <= sdf["game_date"].max(), "lg_pace_post"].iloc[-1])
+        # Canonical snapshot slice (identical solver, strictly < snapshot_before_date if provided)
+        if snapshot_before_date and season_yr == seasons[-1]:
+            snap_end = int(np.searchsorted(dates_all, snapshot_before_date, side="left"))
+        else:
+            snap_end = n_rows
 
-        cnt_full = np.bincount(ti_all, minlength=n_teams).astype(float)
-        po_full = prior_o.copy()
-        pd_full = prior_d.copy()
-        pp_full = prior_p.copy()
-        for _ in range(n_iters):
-            ao = og_all * np.clip(end_lg_o / pd_full[oi_all], 0.70, 1.40)
-            ad = dg_all * np.clip(end_lg_o / po_full[oi_all], 0.70, 1.40)
-            ap = np.clip(pg_all + pace_coef * (pg_all - pp_full[oi_all]), 48.0, 92.0)
+        if snap_end > 0:
+            max_snap_date = str(dates_all[snap_end - 1])
+            end_lg_o = float(daily_lg.loc[daily_lg["game_date"] <= max_snap_date, "lg_ortg_post"].iloc[-1])
+            end_lg_p = float(daily_lg.loc[daily_lg["game_date"] <= max_snap_date, "lg_pace_post"].iloc[-1])
+        else:
+            end_lg_o = season_start_lg_o
+            end_lg_p = season_start_lg_p
 
-            po_full = (w_prior * prior_o + np.bincount(ti_all, weights=ao, minlength=n_teams)) / (w_prior + cnt_full)
-            pd_full = (w_prior * prior_d + np.bincount(ti_all, weights=ad, minlength=n_teams)) / (w_prior + cnt_full)
-            pp_target = (w_prior * prior_p + np.bincount(ti_all, weights=ap, minlength=n_teams)) / (w_prior + cnt_full)
-            pp_full = 0.5 * pp_full + 0.5 * pp_target
+        po_full, pd_full, pp_full, full_sos_o, full_sos_d, full_sos_p = _solve_sos_state(
+            ti_all[:snap_end], oi_all[:snap_end], og_all[:snap_end], dg_all[:snap_end], pg_all[:snap_end],
+            prior_o, prior_d, prior_p, end_lg_o, n_teams,
+        )
 
-        full_sos_o = og_all * np.clip(end_lg_o / pd_full[oi_all], 0.70, 1.40)
-        full_sos_d = dg_all * np.clip(end_lg_o / po_full[oi_all], 0.70, 1.40)
-        full_sos_p = np.clip(pg_all + pace_coef * (pg_all - pp_full[oi_all]), 48.0, 92.0)
-
+        sdf_snap = sdf.iloc[:snap_end]
         season_end_priors: dict[str, dict[str, float]] = {}
-        for tid, tgrp in sdf.groupby("team_id", sort=False):
+        for tid, tgrp in sdf_snap.groupby("team_id", sort=False):
             t_idx = t_to_idx[tid]
-            t_idxs = team_rows[t_idx]
-            n_tot = len(t_idxs)
+            n_tot = len(tgrp)
+            k_snap = int(np.searchsorted(team_dates[t_idx], dates_all[snap_end - 1], side="right")) if snap_end > 0 else 0
+            t_idxs = team_rows[t_idx][:k_snap]
 
             s_ortg = float(po_full[t_idx])
             s_drtg = float(pd_full[t_idx])
             s_pace = float(pp_full[t_idx])
 
             def _arr_tail_blend(arr: np.ndarray, fb_val: float, win: int) -> float:
-                k = min(n_tot, win)
+                k = min(len(t_idxs), win)
+                if k == 0:
+                    return fb_val
                 tail = float(arr[t_idxs[-win:]].mean())
                 return (k * tail + (win - k) * fb_val) / float(win)
 
@@ -532,8 +555,8 @@ def compute_team_panel_with_sos(
     panel_out = pd.concat(enriched_seasons, ignore_index=True)
     snapshots_df = pd.DataFrame(list(latest_season_snapshots.values()))
     league_meta = {
-        "lg_ortg": float(daily_lg["lg_ortg_post"].iloc[-1]),
-        "lg_pace": float(daily_lg["lg_pace_post"].iloc[-1]),
+        "lg_ortg": float(end_lg_o),
+        "lg_pace": float(end_lg_p),
         "latest_season": int(seasons[-1]),
     }
     return panel_out, snapshots_df, league_meta
@@ -718,11 +741,14 @@ def build_slate_features(
     hist_df: pd.DataFrame,
     slate_df: pd.DataFrame,
 ) -> pd.DataFrame:
-    """Build live prediction features for today's slate with zero train-serve skew."""
+    """Build live prediction features strictly < slate_date with identical SOS solver."""
     if slate_df.empty:
         return pd.DataFrame()
 
-    _, snapshots_df, league_meta = compute_team_panel_with_sos(hist_df)
+    slate_date = str(slate_df["game_date"].min())
+    _, snapshots_df, league_meta = compute_team_panel_with_sos(
+        hist_df, snapshot_before_date=slate_date
+    )
     hist_matchups = build_historical_matchup_frame(hist_df)
 
     hist_by_gid: dict[str, dict[str, Any]] = {}
