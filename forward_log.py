@@ -1,4 +1,4 @@
-"""Append-only forward logging, snapshot history trail & real-juice grading."""
+"""Append-only forward logging, snapshot history trail & version-isolated grading."""
 
 from __future__ import annotations
 
@@ -95,6 +95,15 @@ SNAPSHOT_COLS = [
 ]
 
 
+def _norm_sig_val(val: Any) -> str:
+    if val is None or pd.isna(val) or str(val).strip() == "":
+        return ""
+    try:
+        return f"{float(val):.2f}"
+    except (TypeError, ValueError):
+        return str(val).strip()
+
+
 def load_projections_log() -> pd.DataFrame:
     """Load forward log CSV safely with canonical column order and dtypes."""
     if not config.PROJECTIONS_LOG_FILE.exists():
@@ -130,7 +139,7 @@ def save_projections_log(df: pd.DataFrame) -> None:
 def _append_pick_snapshots(pred_df: pd.DataFrame) -> None:
     """
     Maintain an append-only audit trail of pre-game active picks & line shifts
-    so picks that disappear due to line movement are never silently erased.
+    with normalized numeric signatures to prevent false float-string diffs.
     """
     if pred_df.empty:
         return
@@ -164,14 +173,14 @@ def _append_pick_snapshots(pred_df: pd.DataFrame) -> None:
         "ml_pick_side",
         "ml_pick_odds",
     ]
-    latest_sigs: dict[str, tuple[Any, ...]] = {}
+    latest_sigs: dict[str, tuple[str, ...]] = {}
     if not old_snaps.empty:
         for r in old_snaps.to_dict(orient="records"):
-            latest_sigs[str(r["game_id"])] = tuple(str(r.get(c, "")) for c in sig_cols)
+            latest_sigs[str(r["game_id"])] = tuple(_norm_sig_val(r.get(c)) for c in sig_cols)
 
     changed_rows = [
         r for r in new_snaps.to_dict(orient="records")
-        if latest_sigs.get(str(r["game_id"])) != tuple(str(r.get(c, "")) for c in sig_cols)
+        if latest_sigs.get(str(r["game_id"])) != tuple(_norm_sig_val(r.get(c)) for c in sig_cols)
     ]
     if changed_rows:
         combined = pd.concat([old_snaps, pd.DataFrame(changed_rows)], ignore_index=True)
@@ -391,12 +400,19 @@ def _summarize_bucket(df: pd.DataFrame, res_col: str, unit_col: str) -> dict[str
 
 
 def compute_live_performance_summary(log_df: pd.DataFrame) -> dict[str, Any]:
-    """Aggregate live forward P&L and MAE metrics starting from LIVE_PNL_START_DATE."""
+    """
+    Aggregate live forward P&L and MAE strictly for current MODEL_VERSION and
+    >= LIVE_PNL_START_DATE so prior versions never contaminate live stats.
+    """
     start_date = str(getattr(config, "LIVE_PNL_START_DATE", "") or "")
+    cur_ver = str(config.MODEL_VERSION)
     if log_df.empty:
         graded = pd.DataFrame(columns=LOG_COLUMNS)
     else:
-        mask = log_df["graded"] == True  # noqa: E712
+        mask = (
+            (log_df["graded"] == True)  # noqa: E712
+            & (log_df["model_version"].fillna("").astype(str) == cur_ver)
+        )
         if start_date:
             mask = mask & (log_df["game_date"].astype(str) >= start_date)
         graded = log_df[mask].copy()
