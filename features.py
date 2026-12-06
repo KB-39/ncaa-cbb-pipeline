@@ -1,4 +1,4 @@
-"""Zero-lookahead NCAA D-I feature engineering with Four Factors & KenPom Interactions."""
+"""Zero-lookahead NCAA D-I feature engineering with symmetric Differential Four Factors."""
 
 from __future__ import annotations
 
@@ -16,26 +16,19 @@ DEFAULT_FG3A_RATE = 0.365
 DEFAULT_FTA_RATE = 0.310
 DEFAULT_TOV_RATE = 0.178
 
-SPREAD_FEATURE_COLS = [
-    "home_anch_ortg",
-    "home_anch_drtg",
-    "away_anch_ortg",
-    "away_anch_drtg",
-    "exp_anch_pace",
-    "home_kenpom_pts",
-    "away_kenpom_pts",
-    "home_anch_efg",
-    "away_anch_efg",
-    "home_anch_tov",
-    "away_anch_tov",
-    "home_anch_oreb",
-    "away_anch_oreb",
+MARGIN_FEATURE_COLS = [
+    "kenpom_margin",
+    "maturity_x_kenpom",
+    "anch_ortg_diff",
+    "anch_drtg_diff",
+    "efg_diff",
+    "opp_efg_diff",
+    "tov_diff",
+    "oreb_diff",
+    "ftr_diff",
     "is_home_court",
-    "home_rest_days",
-    "away_rest_days",
-    "home_is_b2b",
-    "away_is_b2b",
-    "sample_maturity",
+    "rest_diff",
+    "b2b_diff",
 ]
 
 TOTAL_FEATURE_COLS = [
@@ -56,6 +49,9 @@ TOTAL_FEATURE_COLS = [
     "is_home_court",
     "sample_maturity",
 ]
+
+# Legacy alias preserved for inspection compatibility
+SPREAD_FEATURE_COLS = MARGIN_FEATURE_COLS
 
 
 def _infer_season_year(game_date_str: str) -> int:
@@ -79,7 +75,7 @@ def _damp_blowout_points(
 def build_team_game_panel(hist_df: pd.DataFrame) -> pd.DataFrame:
     """
     Explode historical games into a two-sided team-game panel keyed by numeric team_id.
-    Computes Four Factors (eFG%, OREB%, TOV%, FTA Rate) and blowout-damped SOS inputs.
+    Computes all Four Factors (eFG%, opp eFG%, OREB%, TOV%, FTA Rate).
     """
     if hist_df.empty:
         return pd.DataFrame()
@@ -298,7 +294,6 @@ def compute_team_panel_with_sos(
         sdf["lg_ortg_pre"] = sdf["game_date"].map(lambda d: lg_pre_map[d][0])
         sdf["lg_pace_pre"] = sdf["game_date"].map(lambda d: lg_pre_map[d][1])
 
-        # Pre-game Four Factors (anchored Season + 10G + 5G)
         for col, default_val, short in four_factor_specs:
             cum_col = grp[col].transform(lambda x: x.shift(1).fillna(0.0).cumsum())
             s_pre = (w_prior * default_val + cum_col) / (w_prior + sdf["n_prev"])
@@ -452,9 +447,6 @@ def compute_team_panel_with_sos(
 
         enriched_seasons.append(sdf)
 
-        # ------------------------------------------------------------------
-        # FINAL CONVERGED POST-SEASON / CURRENT LIVE SNAPSHOTS
-        # ------------------------------------------------------------------
         end_lg_o = float(daily_lg.loc[daily_lg["game_date"] <= sdf["game_date"].max(), "lg_ortg_post"].iloc[-1])
         end_lg_p = float(daily_lg.loc[daily_lg["game_date"] <= sdf["game_date"].max(), "lg_pace_post"].iloc[-1])
 
@@ -555,13 +547,15 @@ def _assemble_matchup_row(
     h_gp: int,
     a_gp: int,
 ) -> dict[str, Any]:
-    """Assemble identical Spread and Totals feature vectors with KenPom interactions."""
+    """Assemble identical symmetric Margin and Totals feature vectors."""
     is_home_court = 0.0 if is_neutral else 1.0
     exp_anch_pace = 0.5 * (float(home_feats["anch_pace"]) + float(away_feats["anch_pace"]))
     tot_exp_pace = 0.5 * (float(home_feats["tot_pace"]) + float(away_feats["tot_pace"]))
 
     h_kp = ((float(home_feats["anch_ortg"]) + float(away_feats["anch_drtg"]) - lg_ortg) / 100.0) * exp_anch_pace
     a_kp = ((float(away_feats["anch_ortg"]) + float(home_feats["anch_drtg"]) - lg_ortg) / 100.0) * exp_anch_pace
+    kenpom_margin = h_kp - a_kp
+
     tot_kp = (
         (
             float(home_feats["tot_ortg"])
@@ -576,25 +570,18 @@ def _assemble_matchup_row(
     maturity = min(float(min(h_gp, a_gp)), 15.0) / 15.0
 
     return {
-        "home_anch_ortg": float(home_feats["anch_ortg"]),
-        "home_anch_drtg": float(home_feats["anch_drtg"]),
-        "away_anch_ortg": float(away_feats["anch_ortg"]),
-        "away_anch_drtg": float(away_feats["anch_drtg"]),
-        "exp_anch_pace": exp_anch_pace,
-        "home_kenpom_pts": h_kp,
-        "away_kenpom_pts": a_kp,
-        "home_anch_efg": float(home_feats["efg_anch"]),
-        "away_anch_efg": float(away_feats["efg_anch"]),
-        "home_anch_tov": float(home_feats["tov_anch"]),
-        "away_anch_tov": float(away_feats["tov_anch"]),
-        "home_anch_oreb": float(home_feats["oreb_anch"]),
-        "away_anch_oreb": float(away_feats["oreb_anch"]),
+        "kenpom_margin": kenpom_margin,
+        "maturity_x_kenpom": maturity * kenpom_margin,
+        "anch_ortg_diff": float(home_feats["anch_ortg"]) - float(away_feats["anch_ortg"]),
+        "anch_drtg_diff": float(home_feats["anch_drtg"]) - float(away_feats["anch_drtg"]),
+        "efg_diff": float(home_feats["efg_anch"]) - float(away_feats["efg_anch"]),
+        "opp_efg_diff": float(home_feats["opp_efg_anch"]) - float(away_feats["opp_efg_anch"]),
+        "tov_diff": float(home_feats["tov_anch"]) - float(away_feats["tov_anch"]),
+        "oreb_diff": float(home_feats["oreb_anch"]) - float(away_feats["oreb_anch"]),
+        "ftr_diff": float(home_feats["fta_anch"]) - float(away_feats["fta_anch"]),
         "is_home_court": is_home_court,
-        "home_rest_days": float(home_feats["rest_days"]),
-        "away_rest_days": float(away_feats["rest_days"]),
-        "home_is_b2b": float(home_feats["is_b2b"]),
-        "away_is_b2b": float(away_feats["is_b2b"]),
-        "sample_maturity": maturity,
+        "rest_diff": float(home_feats["rest_days"]) - float(away_feats["rest_days"]),
+        "b2b_diff": float(home_feats["is_b2b"]) - float(away_feats["is_b2b"]),
         "tot_kenpom_sum": tot_kp,
         "tot_exp_pace": tot_exp_pace,
         "home_tot_ortg": float(home_feats["tot_ortg"]),
@@ -607,6 +594,9 @@ def _assemble_matchup_row(
         "tot_fta_rate_mean": 0.5 * (float(home_feats["fta_tot"]) + float(away_feats["fta_tot"])),
         "tot_tov_rate_mean": 0.5 * (float(home_feats["tov_tot"]) + float(away_feats["tov_tot"])),
         "tot_oreb_pct_mean": 0.5 * (float(home_feats["oreb_tot"]) + float(away_feats["oreb_tot"])),
+        "home_is_b2b": float(home_feats["is_b2b"]),
+        "away_is_b2b": float(away_feats["is_b2b"]),
+        "sample_maturity": maturity,
     }
 
 
@@ -628,8 +618,10 @@ def build_historical_matchup_frame(hist_df: pd.DataFrame) -> pd.DataFrame:
         "tot_drtg_pre": "tot_drtg",
         "tot_pace_pre": "tot_pace",
         "efg_anch_pre": "efg_anch",
+        "opp_efg_anch_pre": "opp_efg_anch",
         "tov_anch_pre": "tov_anch",
         "oreb_anch_pre": "oreb_anch",
+        "fta_anch_pre": "fta_anch",
         "efg_tot_pre": "efg_tot",
         "opp_efg_tot_pre": "opp_efg_tot",
         "fg3_tot_pre": "fg3_tot",
@@ -658,24 +650,22 @@ def build_historical_matchup_frame(hist_df: pd.DataFrame) -> pd.DataFrame:
 
     merged = h_sub.merge(a_sub, on="game_id", how="inner")
     merged["is_home_court"] = np.where(merged["is_neutral"].astype(int) == 1, 0.0, 1.0)
-    merged["home_anch_ortg"] = merged["h_anch_ortg"]
-    merged["home_anch_drtg"] = merged["h_anch_drtg"]
-    merged["away_anch_ortg"] = merged["a_anch_ortg"]
-    merged["away_anch_drtg"] = merged["a_anch_drtg"]
-    merged["exp_anch_pace"] = 0.5 * (merged["h_anch_pace"] + merged["a_anch_pace"])
-    merged["home_kenpom_pts"] = ((merged["h_anch_ortg"] + merged["a_anch_drtg"] - merged["lg_ortg_pre"]) / 100.0) * merged["exp_anch_pace"]
-    merged["away_kenpom_pts"] = ((merged["a_anch_ortg"] + merged["h_anch_drtg"] - merged["lg_ortg_pre"]) / 100.0) * merged["exp_anch_pace"]
-    merged["home_anch_efg"] = merged["h_efg_anch"]
-    merged["away_anch_efg"] = merged["a_efg_anch"]
-    merged["home_anch_tov"] = merged["h_tov_anch"]
-    merged["away_anch_tov"] = merged["a_tov_anch"]
-    merged["home_anch_oreb"] = merged["h_oreb_anch"]
-    merged["away_anch_oreb"] = merged["a_oreb_anch"]
-    merged["home_rest_days"] = merged["h_rest_days"]
-    merged["away_rest_days"] = merged["a_rest_days"]
-    merged["home_is_b2b"] = merged["h_is_b2b"]
-    merged["away_is_b2b"] = merged["a_is_b2b"]
+    exp_anch_pace = 0.5 * (merged["h_anch_pace"] + merged["a_anch_pace"])
+    h_kp = ((merged["h_anch_ortg"] + merged["a_anch_drtg"] - merged["lg_ortg_pre"]) / 100.0) * exp_anch_pace
+    a_kp = ((merged["a_anch_ortg"] + merged["h_anch_drtg"] - merged["lg_ortg_pre"]) / 100.0) * exp_anch_pace
+
+    merged["kenpom_margin"] = h_kp - a_kp
     merged["sample_maturity"] = np.minimum(np.minimum(merged["h_n_prev"], merged["a_n_prev"]).astype(float), 15.0) / 15.0
+    merged["maturity_x_kenpom"] = merged["sample_maturity"] * merged["kenpom_margin"]
+    merged["anch_ortg_diff"] = merged["h_anch_ortg"] - merged["a_anch_ortg"]
+    merged["anch_drtg_diff"] = merged["h_anch_drtg"] - merged["a_anch_drtg"]
+    merged["efg_diff"] = merged["h_efg_anch"] - merged["a_efg_anch"]
+    merged["opp_efg_diff"] = merged["h_opp_efg_anch"] - merged["a_opp_efg_anch"]
+    merged["tov_diff"] = merged["h_tov_anch"] - merged["a_tov_anch"]
+    merged["oreb_diff"] = merged["h_oreb_anch"] - merged["a_oreb_anch"]
+    merged["ftr_diff"] = merged["h_fta_anch"] - merged["a_fta_anch"]
+    merged["rest_diff"] = merged["h_rest_days"] - merged["a_rest_days"]
+    merged["b2b_diff"] = merged["h_is_b2b"] - merged["a_is_b2b"]
 
     merged["tot_exp_pace"] = 0.5 * (merged["h_tot_pace"] + merged["a_tot_pace"])
     merged["tot_kenpom_sum"] = (
@@ -692,6 +682,8 @@ def build_historical_matchup_frame(hist_df: pd.DataFrame) -> pd.DataFrame:
     merged["tot_fta_rate_mean"] = 0.5 * (merged["h_fta_tot"] + merged["a_fta_tot"])
     merged["tot_tov_rate_mean"] = 0.5 * (merged["h_tov_tot"] + merged["a_tov_tot"])
     merged["tot_oreb_pct_mean"] = 0.5 * (merged["h_oreb_tot"] + merged["a_oreb_tot"])
+    merged["home_is_b2b"] = merged["h_is_b2b"]
+    merged["away_is_b2b"] = merged["a_is_b2b"]
 
     merged["home_n_prev"] = merged["h_n_prev"].astype(int)
     merged["away_n_prev"] = merged["a_n_prev"].astype(int)
@@ -712,8 +704,8 @@ def build_historical_matchup_frame(hist_df: pd.DataFrame) -> pd.DataFrame:
         "target_away_pts",
         "target_total_pts",
         "target_home_margin",
-        *SPREAD_FEATURE_COLS,
-        *[c for c in TOTAL_FEATURE_COLS if c not in SPREAD_FEATURE_COLS],
+        *MARGIN_FEATURE_COLS,
+        *[c for c in TOTAL_FEATURE_COLS if c not in MARGIN_FEATURE_COLS],
     ]
     return (
         merged[keep_cols]
@@ -769,8 +761,10 @@ def build_slate_features(
                 "tot_drtg": adj_d,
                 "tot_pace": adj_p,
                 "efg_anch": DEFAULT_EFG_PCT,
+                "opp_efg_anch": DEFAULT_EFG_PCT,
                 "tov_anch": DEFAULT_TOV_RATE,
                 "oreb_anch": DEFAULT_OREB_PCT,
+                "fta_anch": DEFAULT_FTA_RATE,
                 "efg_tot": DEFAULT_EFG_PCT,
                 "opp_efg_tot": DEFAULT_EFG_PCT,
                 "fg3_tot": DEFAULT_FG3A_RATE,
@@ -789,8 +783,10 @@ def build_slate_features(
             "tot_drtg": lg_ortg,
             "tot_pace": lg_pace,
             "efg_anch": DEFAULT_EFG_PCT,
+            "opp_efg_anch": DEFAULT_EFG_PCT,
             "tov_anch": DEFAULT_TOV_RATE,
             "oreb_anch": DEFAULT_OREB_PCT,
+            "fta_anch": DEFAULT_FTA_RATE,
             "efg_tot": DEFAULT_EFG_PCT,
             "opp_efg_tot": DEFAULT_EFG_PCT,
             "fg3_tot": DEFAULT_FG3A_RATE,
@@ -808,7 +804,7 @@ def build_slate_features(
             h_row = hist_by_gid[gid]
             feats = {
                 col: h_row[col]
-                for col in set(SPREAD_FEATURE_COLS) | set(TOTAL_FEATURE_COLS)
+                for col in set(MARGIN_FEATURE_COLS) | set(TOTAL_FEATURE_COLS)
             }
             feats["game_id"] = gid
             feats["home_games_played"] = int(h_row["home_n_prev"])
