@@ -1,5 +1,5 @@
 # NCAA D-I CBB Quant Pipeline — Audit Part 1 (Complete Source Code)
-Generated: Dec 6, 2026 10:53 AM CST
+Generated: Dec 6, 2026 11:20 AM CST
 
 ## Audit Prompt
 ```text
@@ -28,7 +28,7 @@ from pathlib import Path
 # ==============================================================================
 # 1. VERSION, P&L LEDGER & REPOSITORY PATHS
 # ==============================================================================
-MODEL_VERSION = "3.2-institutional"
+MODEL_VERSION = "3.3-hardened"
 LIVE_PNL_START_DATE = "2026-12-06"
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -39,6 +39,7 @@ REPORTS_DIR = BASE_DIR / "reports"
 HISTORICAL_GAMES_FILE = DATA_DIR / "historical_games.parquet"
 DI_TEAMS_FILE = DATA_DIR / "di_teams.json"
 PROJECTIONS_LOG_FILE = DATA_DIR / "historical_projections.csv"
+PICK_HISTORY_SNAPSHOTS_FILE = DATA_DIR / "pick_history_snapshots.csv"
 
 MODEL_MARGIN_FILE = MODELS_DIR / "model_margin.pkl"
 MODEL_HOME_FILE = MODELS_DIR / "model_home.pkl"
@@ -117,7 +118,7 @@ OT_PERIOD_TEAM_MINUTES = 25.0
 POSSESSION_COEFFICIENT = 0.96
 FTA_POSSESSION_WEIGHT = 0.475
 
-MIN_VALID_TEAM_MINUTES = 190.0
+MIN_VALID_TEAM_MINUTES = 200.0
 MIN_VALID_FGA = 25
 
 
@@ -143,7 +144,7 @@ TOTAL_SEASON_WEIGHT = 0.45
 TOTAL_RECENT10_WEIGHT = 0.35
 TOTAL_RECENT5_WEIGHT = 0.20
 
-# Disable artificial tail compression (keep identity 1.0 so extreme favorites stay exact)
+# Identity shrinkage (no artificial tail compression)
 SPREAD_SHRINKAGE_THRESHOLD = 999.0
 SPREAD_SHRINKAGE_FACTOR = 1.0
 
@@ -160,7 +161,6 @@ MAX_VALID_SPREAD_ABS = 65.0
 MIN_VALID_TOTAL = 90.0
 MAX_VALID_TOTAL = 220.0
 
-# Conditional sigma-scaled thresholds (~0.30*sigma -> ~3.8pt in Dec, ~3.3pt in Feb)
 SPREAD_EDGE_SIGMA_MULT = 0.30
 SPREAD_EDGE_THRESHOLD = 3.2
 SPREAD_MAX_SANE_EDGE = 8.5
@@ -179,18 +179,19 @@ ML_MARKET_BLEND_WEIGHT = 0.45
 ML_EDGE_THRESHOLD = 0.045
 ML_MIN_WIN_PROB = 0.50
 ML_MAX_CHALK_ODDS = -165
-ML_DECORR_DOG_MIN_ODDS = 115
 
 DEFAULT_SPREAD_SIGMA = 11.2
 DEFAULT_TOTAL_SIGMA = 13.4
 
-# Injuries: ESPN global + per-team /roster + Recent-Game Rotation DNP Detector
+# Injuries: ESPN global + per-team /roster + Competitive-Game Rotation DNP Detector
 INJURY_ACTIVE_LOOKBACK_DAYS = 14
 INJURY_ALLOWED_STATUSES = ("Out", "Doubtful")
 INJURY_MAX_GAME_IMPACT_PTS = 3.5
+INJURY_TOTAL_MULT = 0.0  # Uncalibrated total injury adjustment disabled until validated
 RECENT_DNP_LOOKBACK_DAYS = 7
-RECENT_DNP_MIN_MPG = 18.0
-RECENT_DNP_MIN_PPG = 6.0
+RECENT_DNP_MIN_MPG = 20.0
+RECENT_DNP_MIN_PPG = 8.0
+RECENT_DNP_MAX_PREV_MARGIN = 15.0  # Avoid flagging coach rest in >15pt blowouts
 ```
 
 ### File: `data_fetcher.py`
@@ -315,7 +316,7 @@ def utc_iso_to_central_display(utc_str: str) -> str:
 
 
 # ==============================================================================
-# 2. SAFE PRIMITIVE & COHERENT ODDS PARSING
+# 2. SAFE PRIMITIVE & SINGLE-SOURCE COHERENT ODDS PARSING
 # ==============================================================================
 def safe_int(val: Any, default: int = 0) -> int:
     """Convert value to int safely."""
@@ -425,10 +426,20 @@ def _provider_rank(odd_entry: dict[str, Any]) -> tuple[int, int]:
     return (1, priority)
 
 
+def _odds_completeness_score(parsed: dict[str, Any]) -> int:
+    return (
+        (3 if parsed.get("book_spread") is not None else 0)
+        + (3 if parsed.get("book_total") is not None else 0)
+        + (2 if parsed.get("home_ml") is not None and parsed.get("away_ml") is not None else 0)
+        + (1 if parsed.get("home_spread_juice") is not None else 0)
+        + (1 if parsed.get("over_juice") is not None else 0)
+    )
+
+
 def _extract_single_provider_odds(primary_odd: dict[str, Any]) -> dict[str, Any]:
     """
     Extract Spread, Total, Juice, and ML from ONE coherent sportsbook entry.
-    Strictly NEVER reads .american fields as spread or total point lines.
+    Strictly NEVER reads .american or unsigned alternateDisplayValue fields as point lines.
     """
     home_odds = primary_odd.get("homeTeamOdds") or {}
     away_odds = primary_odd.get("awayTeamOdds") or {}
@@ -440,26 +451,24 @@ def _extract_single_provider_odds(primary_odd: dict[str, Any]) -> dict[str, Any]
     nested_tot = primary_odd.get("total") or {}
     nested_ml = primary_odd.get("moneyline") or {}
 
-    # 1. Point Spread line ONLY (.line / spread — NEVER .american)
+    # 1. Point Spread line ONLY (.line / spread — NEVER .american or alternateDisplayValue)
     book_spread = None
     for cand in (
         primary_odd.get("spread"),
         ((nested_ps.get("home") or {}).get("close") or {}).get("line"),
         ((nested_ps.get("home") or {}).get("open") or {}).get("line"),
-        (home_cur.get("pointSpread") or {}).get("alternateDisplayValue"),
     ):
         val = parse_point_spread_value(cand)
         if val is not None:
             book_spread = val
             break
 
-    # 2. Total line ONLY (.line / overUnder — NEVER .american)
+    # 2. Total line ONLY (.line / overUnder — NEVER .american or alternateDisplayValue)
     book_total = None
     for cand in (
         primary_odd.get("overUnder"),
         ((nested_tot.get("over") or {}).get("close") or {}).get("line"),
         ((nested_tot.get("over") or {}).get("open") or {}).get("line"),
-        (odd_cur.get("total") or {}).get("alternateDisplayValue"),
     ):
         val = parse_total_line_value(cand)
         if val is not None:
@@ -545,7 +554,7 @@ def _extract_single_provider_odds(primary_odd: dict[str, Any]) -> dict[str, Any]
         "under_juice": under_juice,
         "home_ml": home_ml,
         "away_ml": away_ml,
-        "odds_provider": provider_name,
+        "odds_provider": provider_name or None,
     }
 
 
@@ -577,20 +586,14 @@ def extract_odds_from_list(odds_list: list[dict[str, Any]] | None) -> dict[str, 
         o for o in ranked
         if not any(sim in str((o.get("provider") or {}).get("name") or "").lower() for sim in _SIMULATOR_PROVIDERS)
     ]
-    candidates = real_books if real_books else ranked
+    if not real_books:
+        return empty_res
 
     best_parsed: dict[str, Any] | None = None
     best_completeness = -1
-    for entry in candidates:
+    for entry in real_books:
         parsed = _extract_single_provider_odds(entry)
-        score = (
-            (3 if parsed["book_spread"] is not None else 0)
-            + (3 if parsed["book_total"] is not None else 0)
-            + (2 if parsed["home_ml"] is not None and parsed["away_ml"] is not None else 0)
-            + (1 if parsed["home_spread_juice"] is not None else 0)
-            + (1 if parsed["over_juice"] is not None else 0)
-        )
-        # Take the highest-priority complete book immediately
+        score = _odds_completeness_score(parsed)
         if score >= 8:
             return parsed
         if score > best_completeness:
@@ -691,6 +694,9 @@ def fetch_scoreboard_day(
     Fetch all Division I games for a single Eastern date (YYYY-MM-DD).
     Enforces groups=50&limit=400 so all ~362 D-I games are returned.
     """
+    if not di_teams:
+        logger.warning("fetch_scoreboard_day called without di_teams catalog; falling back to conferenceId filter.")
+
     yyyymmdd = date_iso.replace("-", "")
     payload = fetch_json(
         session,
@@ -945,6 +951,11 @@ def parse_summary_to_game_record(
     ot_periods = max(0, periods - config.REGULATION_HALF_COUNT)
     team_min = config.REGULATION_TEAM_MINUTES + (ot_periods * config.OT_PERIOD_TEAM_MINUTES)
 
+    # Strict team_min invariant: must be {200, 225, 250, ...}
+    if team_min < config.MIN_VALID_TEAM_MINUTES or (int(round(team_min)) - 200) % 25 != 0:
+        logger.debug("Skipping game %s due to invalid team_min=%.1f", event_meta["game_id"], team_min)
+        return None, []
+
     box_teams = (summary_json.get("boxscore") or {}).get("teams") or []
     home_box = None
     away_box = None
@@ -962,11 +973,7 @@ def parse_summary_to_game_record(
     hs = _parse_team_box_stats(home_box)
     aws = _parse_team_box_stats(away_box)
 
-    if (
-        team_min < config.MIN_VALID_TEAM_MINUTES
-        or hs["fga"] < config.MIN_VALID_FGA
-        or aws["fga"] < config.MIN_VALID_FGA
-    ):
+    if hs["fga"] < config.MIN_VALID_FGA or aws["fga"] < config.MIN_VALID_FGA:
         return None, []
 
     home_poss = config.POSSESSION_COEFFICIENT * (
@@ -1065,7 +1072,7 @@ def _enumerate_season_dates(
 
 def _infer_season_year(game_date_str: str) -> int:
     d = date.fromisoformat(game_date_str)
-    return d.year + 1 if d.month >= 9 else d.year
+    return d.year + 1 if d.month >= 10 else d.year
 
 
 def _save_historical_games(df: pd.DataFrame) -> None:
@@ -1104,7 +1111,6 @@ def sync_historical_games(
 ) -> pd.DataFrame:
     """
     Sync 100% real completed NCAA D-I games from ESPN across configured seasons.
-    Performs chunked, resumable backfill on first run and fast incremental updates daily.
     """
     config.ensure_directories()
     session = build_espn_session()
@@ -1228,7 +1234,7 @@ def sync_historical_games(
 
 
 # ==============================================================================
-# 6. LIVE SLATE, PICKCENTER FALLBACK & MULTI-SOURCE INJURIES / DNPs
+# 6. LIVE SLATE, SOURCE-FIRST ODDS & MULTI-SOURCE INJURIES / DNPs
 # ==============================================================================
 def _needs_summary_enrichment(game: dict[str, Any]) -> bool:
     """Determine if a slate game needs summary?event= call for odds/injuries."""
@@ -1327,8 +1333,8 @@ def fetch_todays_slate(
     di_teams: dict[str, dict[str, str]] | None = None,
 ) -> tuple[pd.DataFrame, list[dict[str, str]]]:
     """
-    Fetch today's US Eastern D-I slate with parallel summary/pickcenter coherent
-    odds fallback and embedded injury extraction.
+    Fetch today's US Eastern D-I slate with source-first coherent odds selection
+    (never mixes fields across different sportsbooks between scoreboard & pickcenter).
     """
     session = build_espn_session()
     try:
@@ -1341,6 +1347,18 @@ def fetch_todays_slate(
 
         to_enrich = [g for g in games if _needs_summary_enrichment(g)]
         raw_injuries: list[dict[str, str]] = []
+
+        odds_fields = (
+            "book_spread",
+            "book_total",
+            "home_spread_juice",
+            "away_spread_juice",
+            "over_juice",
+            "under_juice",
+            "home_ml",
+            "away_ml",
+            "odds_provider",
+        )
 
         if to_enrich:
             def _fetch_summ(gid: str) -> dict[str, Any] | None:
@@ -1363,21 +1381,13 @@ def fetch_todays_slate(
                             h_comps[0].get("neutralSite", game["is_neutral"])
                         )
 
+                    # Source-first selection: take ALL fields from whichever source is more complete
+                    sb_score = _odds_completeness_score(game)
                     pick_odds = extract_odds_from_list(summ.get("pickcenter"))
-                    # Only replace from pickcenter if scoreboard lacked full lines or pickcenter is more complete
-                    for field in (
-                        "book_spread",
-                        "book_total",
-                        "home_spread_juice",
-                        "away_spread_juice",
-                        "over_juice",
-                        "under_juice",
-                        "home_ml",
-                        "away_ml",
-                        "odds_provider",
-                    ):
-                        if game.get(field) is None and pick_odds.get(field) is not None:
-                            game[field] = pick_odds[field]
+                    pc_score = _odds_completeness_score(pick_odds)
+                    if pc_score > sb_score:
+                        for f in odds_fields:
+                            game[f] = pick_odds[f]
 
                     raw_injuries.extend(_extract_injuries_from_summary(summ))
 
@@ -1402,13 +1412,23 @@ def _detect_recent_rotation_dnps(
     recent_df: pd.DataFrame,
     slate_team_ids: set[str],
     today_et: date,
+    hist_df: pd.DataFrame | None = None,
 ) -> pd.DataFrame:
     """
-    Detect key rotation players (>=18 MPG, >=6 PPG over prior 14d) who sat out
-    (0 mins) in their team's most recent completed game within the last 7 days.
+    Detect key rotation players (>=20 MPG, >=8 PPG over >=3 prior games in 14d)
+    who sat out their team's most recent completed game within 7 days, ONLY when
+    that previous game was competitive (<=15pt margin or OT) to avoid coach rest noise.
     """
     if recent_df.empty or not slate_team_ids:
         return pd.DataFrame()
+
+    game_ctx: dict[str, tuple[float, int]] = {}
+    if hist_df is not None and not hist_df.empty:
+        for r in hist_df[["game_id", "home_pts", "away_pts", "periods"]].to_dict(orient="records"):
+            game_ctx[str(r["game_id"])] = (
+                abs(float(r["home_pts"]) - float(r["away_pts"])),
+                safe_int(r.get("periods"), 2),
+            )
 
     dnp_cutoff = (today_et - timedelta(days=config.RECENT_DNP_LOOKBACK_DAYS)).isoformat()
     sub = recent_df[recent_df["team_id"].isin(slate_team_ids)].copy()
@@ -1422,12 +1442,18 @@ def _detect_recent_rotation_dnps(
             .drop_duplicates()
             .sort_values(["game_date", "game_id"])
         )
-        if len(games_sorted) < 3:
+        if len(games_sorted) < 4:
             continue
         last_gid = str(games_sorted["game_id"].iloc[-1])
         last_gdate = str(games_sorted["game_date"].iloc[-1])
         if last_gdate < dnp_cutoff:
             continue
+
+        # Competitive-game check to skip routine coach rest in blowouts
+        if last_gid in game_ctx:
+            margin_abs, periods_cnt = game_ctx[last_gid]
+            if margin_abs > config.RECENT_DNP_MAX_PREV_MARGIN and periods_cnt <= 2:
+                continue
 
         last_active_ids = set(tgrp[tgrp["game_id"].astype(str) == last_gid]["athlete_id"].astype(str))
         prior_rows = tgrp[tgrp["game_id"].astype(str) != last_gid]
@@ -1442,7 +1468,7 @@ def _detect_recent_rotation_dnps(
         )
         missing = p_agg[
             (~p_agg["athlete_id"].astype(str).isin(last_active_ids))
-            & (p_agg["games_prior"] >= 2)
+            & (p_agg["games_prior"] >= 3)
             & (p_agg["avg_min"] >= config.RECENT_DNP_MIN_MPG)
             & (p_agg["avg_pts"] >= config.RECENT_DNP_MIN_PPG)
         ]
@@ -1474,13 +1500,17 @@ def _detect_recent_rotation_dnps(
 def fetch_injuries(
     slate_team_ids: set[str] | None = None,
     summary_injuries: list[dict[str, str]] | None = None,
+    hist_df: pd.DataFrame | None = None,
 ) -> pd.DataFrame:
     """
     Combine ESPN global /injuries, game summary injuries, per-team /roster
-    injury tags, and Recent-Game Rotation DNP detection with Ghost Player filtering.
+    injury tags, and competitive-game Rotation DNP detection with Ghost Player filtering.
     """
     session = build_espn_session()
-    combined_entries: list[dict[str, str]] = list(summary_injuries or [])
+    global_entries: list[dict[str, str]] = []
+    summary_entries: list[dict[str, str]] = list(summary_injuries or [])
+    roster_entries: list[dict[str, str]] = []
+
     try:
         payload = fetch_json(session, config.ESPN_INJURIES_URL)
         if payload:
@@ -1500,7 +1530,7 @@ def fetch_injuries(
                     ).strip()
                     status = str(inj.get("status") or "").strip()
                     if aid and status:
-                        combined_entries.append(
+                        global_entries.append(
                             {
                                 "team_id": team_id,
                                 "athlete_id": aid,
@@ -1510,12 +1540,11 @@ def fetch_injuries(
                         )
 
         if slate_team_ids:
-            roster_inj = _fetch_team_roster_injuries(session, slate_team_ids)
-            combined_entries.extend(roster_inj)
+            roster_entries = _fetch_team_roster_injuries(session, slate_team_ids)
     finally:
         session.close()
 
-    logger.info("ESPN returned %d raw CBB injury entries (global + summary + rosters).", len(combined_entries))
+    combined_entries = global_entries + summary_entries + roster_entries
 
     today_et = get_eastern_today()
     if RECENT_PLAYER_MINUTES_FILE.exists():
@@ -1573,10 +1602,11 @@ def fetch_injuries(
             raw_df["impact_pts"] = raw_impact.where(~raw_df["is_ghost"], 0.0).round(2)
             inj_df = raw_df
 
+    dnp_count = 0
     if slate_team_ids and not recent.empty:
-        dnp_df = _detect_recent_rotation_dnps(recent, slate_team_ids, today_et)
+        dnp_df = _detect_recent_rotation_dnps(recent, slate_team_ids, today_et, hist_df=hist_df)
         if not dnp_df.empty:
-            logger.info("Detected %d recent-game rotation DNP absences from box scores.", len(dnp_df))
+            dnp_count = len(dnp_df)
             inj_df = (
                 pd.concat([inj_df, dnp_df], ignore_index=True)
                 if not inj_df.empty
@@ -1584,12 +1614,20 @@ def fetch_injuries(
             )
             inj_df = inj_df.drop_duplicates(subset=["team_id", "athlete_id"], keep="first")
 
+    logger.info(
+        "Injury sources -> global=%d, summary=%d, roster=%d, dnp=%d | slate_active=%d",
+        len(global_entries),
+        len(summary_entries),
+        len(roster_entries),
+        dnp_count,
+        len(inj_df) if not inj_df.empty else 0,
+    )
     return inj_df.reset_index(drop=True) if not inj_df.empty else pd.DataFrame()
 ```
 
 ### File: `features.py`
 ```python
-"""Zero-lookahead NCAA D-I feature engineering with symmetric Differential Four Factors."""
+"""Zero-lookahead NCAA D-I feature engineering with unified point-in-time SOS."""
 
 from __future__ import annotations
 
@@ -1641,13 +1679,12 @@ TOTAL_FEATURE_COLS = [
     "sample_maturity",
 ]
 
-# Legacy alias preserved for inspection compatibility
 SPREAD_FEATURE_COLS = MARGIN_FEATURE_COLS
 
 
 def _infer_season_year(game_date_str: str) -> int:
     d = date.fromisoformat(str(game_date_str)[:10])
-    return d.year + 1 if d.month >= 9 else d.year
+    return d.year + 1 if d.month >= 10 else d.year
 
 
 def _damp_blowout_points(
@@ -1828,10 +1865,65 @@ def _blend_series(
     return pd.Series(blended, index=n_prev.index)
 
 
+def _solve_sos_state(
+    ti_sub: np.ndarray,
+    oi_sub: np.ndarray,
+    og_sub: np.ndarray,
+    dg_sub: np.ndarray,
+    pg_sub: np.ndarray,
+    prior_o: np.ndarray,
+    prior_d: np.ndarray,
+    prior_p: np.ndarray,
+    lg_o: float,
+    n_teams: int,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    """
+    Single canonical point-in-time iterative SOS solver shared identically
+    between historical per-day training and live slate snapshot serving.
+    """
+    w_prior = float(config.PRIOR_GAMES_WEIGHT)
+    n_iters = int(config.SOS_ITERATIONS)
+    pace_coef = float(config.PACE_TEMPO_ADJ_COEF)
+
+    if len(ti_sub) == 0:
+        return (
+            prior_o.copy(),
+            prior_d.copy(),
+            prior_p.copy(),
+            np.empty(0, dtype=float),
+            np.empty(0, dtype=float),
+            np.empty(0, dtype=float),
+        )
+
+    cnt = np.bincount(ti_sub, minlength=n_teams).astype(float)
+    po = prior_o.copy()
+    pd_ = prior_d.copy()
+    pp = prior_p.copy()
+    for _ in range(n_iters):
+        ao = og_sub * np.clip(lg_o / pd_[oi_sub], 0.70, 1.40)
+        ad = dg_sub * np.clip(lg_o / po[oi_sub], 0.70, 1.40)
+        ap = np.clip(pg_sub + pace_coef * (pg_sub - pp[oi_sub]), 48.0, 92.0)
+
+        po = (w_prior * prior_o + np.bincount(ti_sub, weights=ao, minlength=n_teams)) / (w_prior + cnt)
+        pd_ = (w_prior * prior_d + np.bincount(ti_sub, weights=ad, minlength=n_teams)) / (w_prior + cnt)
+        pp_target = (w_prior * prior_p + np.bincount(ti_sub, weights=ap, minlength=n_teams)) / (w_prior + cnt)
+        pp = 0.5 * pp + 0.5 * pp_target
+
+    g_sos_o = og_sub * np.clip(lg_o / pd_[oi_sub], 0.70, 1.40)
+    g_sos_d = dg_sub * np.clip(lg_o / po[oi_sub], 0.70, 1.40)
+    g_sos_p = np.clip(pg_sub + pace_coef * (pg_sub - pp[oi_sub]), 48.0, 92.0)
+    return po, pd_, pp, g_sos_o, g_sos_d, g_sos_p
+
+
 def compute_team_panel_with_sos(
     hist_df: pd.DataFrame,
+    snapshot_before_date: str | None = None,
 ) -> tuple[pd.DataFrame, pd.DataFrame, dict[str, float]]:
-    """Run Point-in-Time 10-Pass HCA-Neutralized Iterative KenPom SOS + Four Factors."""
+    """
+    Run Point-in-Time 10-Pass HCA-Neutralized Iterative KenPom SOS + Four Factors.
+    When snapshot_before_date is given, snapshots strictly exclude games on/after
+    that date so live serving matches the exact training boundary (< game_date).
+    """
     panel = build_team_game_panel(hist_df)
     if panel.empty:
         return pd.DataFrame(), pd.DataFrame(), {
@@ -1844,8 +1936,6 @@ def compute_team_panel_with_sos(
 
     w_prior = float(config.PRIOR_GAMES_WEIGHT)
     decay = float(config.PRIOR_SEASON_CARRYOVER_DECAY)
-    n_iters = int(config.SOS_ITERATIONS)
-    pace_coef = float(config.PACE_TEMPO_ADJ_COEF)
     w10 = int(config.ROLLING_WINDOW_10)
     w5 = int(config.ROLLING_WINDOW_5)
     seasons = sorted(panel["season"].unique().tolist())
@@ -1946,41 +2036,10 @@ def compute_team_panel_with_sos(
             d_end = int(day_bounds[d_idx + 1]) if d_idx + 1 < len(unique_days) else n_rows
             lg_o, _ = lg_pre_map[str(d_str)]
 
-            if end == 0:
-                sos_o_s_arr[end:d_end] = prior_o[ti_all[end:d_end]]
-                sos_d_s_arr[end:d_end] = prior_d[ti_all[end:d_end]]
-                sos_p_s_arr[end:d_end] = prior_p[ti_all[end:d_end]]
-                sos_o_10_arr[end:d_end] = sos_o_s_arr[end:d_end]
-                sos_d_10_arr[end:d_end] = sos_d_s_arr[end:d_end]
-                sos_p_10_arr[end:d_end] = sos_p_s_arr[end:d_end]
-                sos_o_5_arr[end:d_end] = sos_o_s_arr[end:d_end]
-                sos_d_5_arr[end:d_end] = sos_d_s_arr[end:d_end]
-                sos_p_5_arr[end:d_end] = sos_p_s_arr[end:d_end]
-                continue
-
-            ti_sub = ti_all[:end]
-            oi_sub = oi_all[:end]
-            og_sub = og_all[:end]
-            dg_sub = dg_all[:end]
-            pg_sub = pg_all[:end]
-            cnt = np.bincount(ti_sub, minlength=n_teams).astype(float)
-
-            po = prior_o.copy()
-            pd_ = prior_d.copy()
-            pp = prior_p.copy()
-            for _ in range(n_iters):
-                ao = og_sub * np.clip(lg_o / pd_[oi_sub], 0.70, 1.40)
-                ad = dg_sub * np.clip(lg_o / po[oi_sub], 0.70, 1.40)
-                ap = np.clip(pg_sub + pace_coef * (pg_sub - pp[oi_sub]), 48.0, 92.0)
-
-                po = (w_prior * prior_o + np.bincount(ti_sub, weights=ao, minlength=n_teams)) / (w_prior + cnt)
-                pd_ = (w_prior * prior_d + np.bincount(ti_sub, weights=ad, minlength=n_teams)) / (w_prior + cnt)
-                pp_target = (w_prior * prior_p + np.bincount(ti_sub, weights=ap, minlength=n_teams)) / (w_prior + cnt)
-                pp = 0.5 * pp + 0.5 * pp_target
-
-            g_sos_o = og_sub * np.clip(lg_o / pd_[oi_sub], 0.70, 1.40)
-            g_sos_d = dg_sub * np.clip(lg_o / po[oi_sub], 0.70, 1.40)
-            g_sos_p = np.clip(pg_sub + pace_coef * (pg_sub - pp[oi_sub]), 48.0, 92.0)
+            po, pd_, pp, g_sos_o, g_sos_d, g_sos_p = _solve_sos_state(
+                ti_all[:end], oi_all[:end], og_all[:end], dg_all[:end], pg_all[:end],
+                prior_o, prior_d, prior_p, lg_o, n_teams,
+            )
 
             for r in range(end, d_end):
                 t = int(ti_all[r])
@@ -2038,39 +2097,41 @@ def compute_team_panel_with_sos(
 
         enriched_seasons.append(sdf)
 
-        end_lg_o = float(daily_lg.loc[daily_lg["game_date"] <= sdf["game_date"].max(), "lg_ortg_post"].iloc[-1])
-        end_lg_p = float(daily_lg.loc[daily_lg["game_date"] <= sdf["game_date"].max(), "lg_pace_post"].iloc[-1])
+        # Canonical snapshot slice (identical solver, strictly < snapshot_before_date if provided)
+        if snapshot_before_date and season_yr == seasons[-1]:
+            snap_end = int(np.searchsorted(dates_all, snapshot_before_date, side="left"))
+        else:
+            snap_end = n_rows
 
-        cnt_full = np.bincount(ti_all, minlength=n_teams).astype(float)
-        po_full = prior_o.copy()
-        pd_full = prior_d.copy()
-        pp_full = prior_p.copy()
-        for _ in range(n_iters):
-            ao = og_all * np.clip(end_lg_o / pd_full[oi_all], 0.70, 1.40)
-            ad = dg_all * np.clip(end_lg_o / po_full[oi_all], 0.70, 1.40)
-            ap = np.clip(pg_all + pace_coef * (pg_all - pp_full[oi_all]), 48.0, 92.0)
+        if snap_end > 0:
+            max_snap_date = str(dates_all[snap_end - 1])
+            end_lg_o = float(daily_lg.loc[daily_lg["game_date"] <= max_snap_date, "lg_ortg_post"].iloc[-1])
+            end_lg_p = float(daily_lg.loc[daily_lg["game_date"] <= max_snap_date, "lg_pace_post"].iloc[-1])
+        else:
+            end_lg_o = season_start_lg_o
+            end_lg_p = season_start_lg_p
 
-            po_full = (w_prior * prior_o + np.bincount(ti_all, weights=ao, minlength=n_teams)) / (w_prior + cnt_full)
-            pd_full = (w_prior * prior_d + np.bincount(ti_all, weights=ad, minlength=n_teams)) / (w_prior + cnt_full)
-            pp_target = (w_prior * prior_p + np.bincount(ti_all, weights=ap, minlength=n_teams)) / (w_prior + cnt_full)
-            pp_full = 0.5 * pp_full + 0.5 * pp_target
+        po_full, pd_full, pp_full, full_sos_o, full_sos_d, full_sos_p = _solve_sos_state(
+            ti_all[:snap_end], oi_all[:snap_end], og_all[:snap_end], dg_all[:snap_end], pg_all[:snap_end],
+            prior_o, prior_d, prior_p, end_lg_o, n_teams,
+        )
 
-        full_sos_o = og_all * np.clip(end_lg_o / pd_full[oi_all], 0.70, 1.40)
-        full_sos_d = dg_all * np.clip(end_lg_o / po_full[oi_all], 0.70, 1.40)
-        full_sos_p = np.clip(pg_all + pace_coef * (pg_all - pp_full[oi_all]), 48.0, 92.0)
-
+        sdf_snap = sdf.iloc[:snap_end]
         season_end_priors: dict[str, dict[str, float]] = {}
-        for tid, tgrp in sdf.groupby("team_id", sort=False):
+        for tid, tgrp in sdf_snap.groupby("team_id", sort=False):
             t_idx = t_to_idx[tid]
-            t_idxs = team_rows[t_idx]
-            n_tot = len(t_idxs)
+            n_tot = len(tgrp)
+            k_snap = int(np.searchsorted(team_dates[t_idx], dates_all[snap_end - 1], side="right")) if snap_end > 0 else 0
+            t_idxs = team_rows[t_idx][:k_snap]
 
             s_ortg = float(po_full[t_idx])
             s_drtg = float(pd_full[t_idx])
             s_pace = float(pp_full[t_idx])
 
             def _arr_tail_blend(arr: np.ndarray, fb_val: float, win: int) -> float:
-                k = min(n_tot, win)
+                k = min(len(t_idxs), win)
+                if k == 0:
+                    return fb_val
                 tail = float(arr[t_idxs[-win:]].mean())
                 return (k * tail + (win - k) * fb_val) / float(win)
 
@@ -2123,8 +2184,8 @@ def compute_team_panel_with_sos(
     panel_out = pd.concat(enriched_seasons, ignore_index=True)
     snapshots_df = pd.DataFrame(list(latest_season_snapshots.values()))
     league_meta = {
-        "lg_ortg": float(daily_lg["lg_ortg_post"].iloc[-1]),
-        "lg_pace": float(daily_lg["lg_pace_post"].iloc[-1]),
+        "lg_ortg": float(end_lg_o),
+        "lg_pace": float(end_lg_p),
         "latest_season": int(seasons[-1]),
     }
     return panel_out, snapshots_df, league_meta
@@ -2309,11 +2370,14 @@ def build_slate_features(
     hist_df: pd.DataFrame,
     slate_df: pd.DataFrame,
 ) -> pd.DataFrame:
-    """Build live prediction features for today's slate with zero train-serve skew."""
+    """Build live prediction features strictly < slate_date with identical SOS solver."""
     if slate_df.empty:
         return pd.DataFrame()
 
-    _, snapshots_df, league_meta = compute_team_panel_with_sos(hist_df)
+    slate_date = str(slate_df["game_date"].min())
+    _, snapshots_df, league_meta = compute_team_panel_with_sos(
+        hist_df, snapshot_before_date=slate_date
+    )
     hist_matchups = build_historical_matchup_frame(hist_df)
 
     hist_by_gid: dict[str, dict[str, Any]] = {}
