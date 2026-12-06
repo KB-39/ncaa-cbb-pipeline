@@ -1,4 +1,4 @@
-"""Append-only forward logging, CLV tracking, snapshot history & version-isolated grading."""
+"""Append-only forward logging, CLV tracking, cover margins & version-isolated grading."""
 
 from __future__ import annotations
 
@@ -50,11 +50,15 @@ LOG_COLUMNS = [
     "spread_pick_line",
     "spread_pick_juice",
     "spread_edge_pts",
+    "spread_cover_prob",
+    "spread_edge_pct",
     "is_sweet_spot",
     "total_pick_side",
     "total_pick_line",
     "total_pick_juice",
     "total_edge_pts",
+    "total_cover_prob",
+    "total_edge_pct",
     "ml_pick_side",
     "ml_pick_team",
     "ml_pick_odds",
@@ -71,10 +75,13 @@ LOG_COLUMNS = [
     "actual_away_pts",
     "spread_result",
     "spread_units",
+    "spread_cover_margin",
     "total_result",
     "total_units",
+    "total_cover_margin",
     "ml_result",
     "ml_units",
+    "ml_win_margin",
     "graded",
 ]
 
@@ -143,10 +150,7 @@ def save_projections_log(df: pd.DataFrame) -> None:
 
 
 def _append_pick_snapshots(pred_df: pd.DataFrame) -> None:
-    """
-    Maintain an append-only audit trail of pre-game active picks & line shifts
-    with normalized numeric signatures to prevent false float-string diffs.
-    """
+    """Maintain an append-only audit trail of pre-game active picks & line shifts."""
     if pred_df.empty:
         return
     active_pre = pred_df[
@@ -197,7 +201,6 @@ def _compute_row_clv(row: dict[str, Any]) -> dict[str, Any]:
     """Calculate Closing Line Value (CLV) between initial pick line and closing book line."""
     out = dict(row)
 
-    # 1. Spread CLV (Pick Line - Closing Line from picked team perspective)
     s_side = str(out.get("spread_pick_side") or "PASS")
     init_s = out.get("initial_spread_line")
     if pd.isna(init_s) or init_s is None:
@@ -210,7 +213,6 @@ def _compute_row_clv(row: dict[str, Any]) -> dict[str, Any]:
     else:
         out["spread_clv"] = np.nan
 
-    # 2. Total CLV (Closing Total - Pick Line for OVER; Pick Line - Closing Total for UNDER)
     t_side = str(out.get("total_pick_side") or "PASS")
     init_t = out.get("initial_total_line")
     if pd.isna(init_t) or init_t is None:
@@ -225,7 +227,6 @@ def _compute_row_clv(row: dict[str, Any]) -> dict[str, Any]:
     else:
         out["total_clv"] = np.nan
 
-    # 3. Moneyline CLV (Closing Implied Prob - Pick Implied Prob)
     m_side = str(out.get("ml_pick_side") or "PASS")
     init_m = out.get("initial_ml_odds")
     if pd.isna(init_m) or init_m is None:
@@ -246,7 +247,7 @@ def _compute_row_clv(row: dict[str, Any]) -> dict[str, Any]:
 
 
 def _grade_single_row(row: dict[str, Any], actual_h: float, actual_a: float) -> dict[str, Any]:
-    """Grade Spread, Dedicated Total, and +EV ML picks using scraped odds or -110 backfill."""
+    """Grade picks using real juice and compute exact cover margins for Bad Beat analysis."""
     out = _compute_row_clv(row)
     out["actual_home_pts"] = int(round(actual_h))
     out["actual_away_pts"] = int(round(actual_a))
@@ -257,16 +258,19 @@ def _grade_single_row(row: dict[str, Any], actual_h: float, actual_a: float) -> 
     actual_margin = actual_h - actual_a
     actual_total = actual_h + actual_a
 
-    # 1. Spread Grading
+    # 1. Spread Grading + Cover Margin
     s_side = str(out.get("spread_pick_side") or "PASS")
     s_line = out.get("spread_pick_line")
     if s_side in ("HOME", "AWAY") and s_line is not None and not pd.isna(s_line):
         line_val = float(s_line)
         cover_margin = (actual_margin + line_val) if s_side == "HOME" else (-actual_margin + line_val)
+        out["spread_cover_margin"] = round(cover_margin, 1)
+
         juice = out.get("spread_pick_juice")
         if juice is None or pd.isna(juice) or abs(float(juice)) < config.MIN_AMERICAN_ODDS_ABS:
             juice = config.DEFAULT_JUICE
             out["spread_pick_juice"] = config.DEFAULT_JUICE
+
         if cover_margin > 0:
             out["spread_result"] = "WIN"
             out["spread_units"] = round(american_to_profit_per_unit(juice), 4)
@@ -279,17 +283,21 @@ def _grade_single_row(row: dict[str, Any], actual_h: float, actual_a: float) -> 
     else:
         out["spread_result"] = ""
         out["spread_units"] = np.nan
+        out["spread_cover_margin"] = np.nan
 
-    # 2. Total Grading
+    # 2. Total Grading + Cover Margin
     t_side = str(out.get("total_pick_side") or "PASS")
     t_line = out.get("total_pick_line")
     if t_side in ("OVER", "UNDER") and t_line is not None and not pd.isna(t_line):
         line_val = float(t_line)
+        diff = actual_total - line_val if t_side == "OVER" else line_val - actual_total
+        out["total_cover_margin"] = round(diff, 1)
+
         juice = out.get("total_pick_juice")
         if juice is None or pd.isna(juice) or abs(float(juice)) < config.MIN_AMERICAN_ODDS_ABS:
             juice = config.DEFAULT_JUICE
             out["total_pick_juice"] = config.DEFAULT_JUICE
-        diff = actual_total - line_val if t_side == "OVER" else line_val - actual_total
+
         if diff > 0:
             out["total_result"] = "WIN"
             out["total_units"] = round(american_to_profit_per_unit(juice), 4)
@@ -302,14 +310,17 @@ def _grade_single_row(row: dict[str, Any], actual_h: float, actual_a: float) -> 
     else:
         out["total_result"] = ""
         out["total_units"] = np.nan
+        out["total_cover_margin"] = np.nan
 
-    # 3. Moneyline Grading
+    # 3. Moneyline Grading + Margin of Victory
     m_side = str(out.get("ml_pick_side") or "PASS")
     m_odds = out.get("ml_pick_odds")
     if m_side in ("HOME", "AWAY") and m_odds is not None and not pd.isna(m_odds):
         if abs(float(m_odds)) < config.MIN_AMERICAN_ODDS_ABS:
             m_odds = config.DEFAULT_JUICE
         win_margin = actual_margin if m_side == "HOME" else -actual_margin
+        out["ml_win_margin"] = int(round(win_margin))
+
         if win_margin > 0:
             out["ml_result"] = "WIN"
             out["ml_units"] = round(american_to_profit_per_unit(m_odds), 4)
@@ -322,6 +333,7 @@ def _grade_single_row(row: dict[str, Any], actual_h: float, actual_a: float) -> 
     else:
         out["ml_result"] = ""
         out["ml_units"] = np.nan
+        out["ml_win_margin"] = np.nan
 
     return out
 
@@ -351,6 +363,7 @@ def grade_historical_projections(hist_df: pd.DataFrame) -> pd.DataFrame:
                 and str(hist_match["away_team_id"]) == str(row["away_team_id"])
             ):
                 needs_grade = not bool(row.get("graded") is True)
+                needs_margin = pd.isna(row.get("spread_cover_margin")) and (row.get("spread_result") in ("WIN", "LOSS"))
                 needs_clv = pd.isna(row.get("spread_clv")) and (
                     row.get("spread_pick_side") in ("HOME", "AWAY")
                     or row.get("total_pick_side") in ("OVER", "UNDER")
@@ -361,7 +374,7 @@ def grade_historical_projections(hist_df: pd.DataFrame) -> pd.DataFrame:
                     or (row.get("total_result") in ("WIN", "LOSS") and pd.isna(row.get("total_units")))
                     or (row.get("ml_result") in ("WIN", "LOSS") and pd.isna(row.get("ml_units")))
                 )
-                if needs_grade or needs_clv or needs_unit_backfill:
+                if needs_grade or needs_margin or needs_clv or needs_unit_backfill:
                     row = _grade_single_row(
                         row, float(hist_match["home_pts"]), float(hist_match["away_pts"])
                     )
@@ -377,10 +390,7 @@ def grade_historical_projections(hist_df: pd.DataFrame) -> pd.DataFrame:
 
 
 def upsert_todays_projections(pred_df: pd.DataFrame, hist_df: pd.DataFrame) -> pd.DataFrame:
-    """
-    Upsert today's predictions into historical_projections.csv and append pick
-    snapshots to pick_history_snapshots.csv.
-    """
+    """Upsert today's predictions into historical_projections.csv."""
     log_df = load_projections_log()
     if pred_df.empty:
         return grade_historical_projections(hist_df)
@@ -479,10 +489,7 @@ def _summarize_bucket(
 
 
 def compute_live_performance_summary(log_df: pd.DataFrame) -> dict[str, Any]:
-    """
-    Aggregate live forward P&L, CLV, and MAE strictly for current MODEL_VERSION
-    and >= LIVE_PNL_START_DATE so prior versions never contaminate live stats.
-    """
+    """Aggregate live forward P&L and CLV metrics starting from LIVE_PNL_START_DATE."""
     start_date = str(getattr(config, "LIVE_PNL_START_DATE", "") or "")
     cur_ver = str(config.MODEL_VERSION)
     if log_df.empty:
