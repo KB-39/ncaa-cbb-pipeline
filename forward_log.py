@@ -1,4 +1,4 @@
-"""Append-only forward logging, pre-game updates, and real-juice grading."""
+"""Append-only forward logging, snapshot history trail & real-juice grading."""
 
 from __future__ import annotations
 
@@ -9,12 +9,14 @@ import numpy as np
 import pandas as pd
 
 import config
+from data_fetcher import get_central_now_str
 from predict import american_to_profit_per_unit
 
 logger = logging.getLogger(__name__)
 
 LOG_COLUMNS = [
     "game_id",
+    "model_version",
     "season",
     "game_date",
     "tipoff_utc",
@@ -42,6 +44,7 @@ LOG_COLUMNS = [
     "home_ml",
     "away_ml",
     "odds_provider",
+    "lines_captured",
     "spread_pick_side",
     "spread_pick_team",
     "spread_pick_line",
@@ -67,6 +70,28 @@ LOG_COLUMNS = [
     "ml_result",
     "ml_units",
     "graded",
+]
+
+SNAPSHOT_COLS = [
+    "snapshot_logged_at_ct",
+    "game_id",
+    "model_version",
+    "game_date",
+    "game_state",
+    "away_team_name",
+    "home_team_name",
+    "book_spread",
+    "book_total",
+    "odds_provider",
+    "spread_pick_side",
+    "spread_pick_line",
+    "spread_edge_pts",
+    "total_pick_side",
+    "total_pick_line",
+    "total_edge_pts",
+    "ml_pick_side",
+    "ml_pick_odds",
+    "ml_edge_pct",
 ]
 
 
@@ -100,6 +125,57 @@ def save_projections_log(df: pd.DataFrame) -> None:
         .reset_index(drop=True)
     )
     clean[LOG_COLUMNS].to_csv(config.PROJECTIONS_LOG_FILE, index=False)
+
+
+def _append_pick_snapshots(pred_df: pd.DataFrame) -> None:
+    """
+    Maintain an append-only audit trail of pre-game active picks & line shifts
+    so picks that disappear due to line movement are never silently erased.
+    """
+    if pred_df.empty:
+        return
+    active_pre = pred_df[
+        (pred_df["game_state"].astype(str).str.lower() == "pre")
+        & (pred_df["has_active_pick"] == True)  # noqa: E712
+    ].copy()
+    if active_pre.empty:
+        return
+
+    now_ct = get_central_now_str()
+    active_pre["snapshot_logged_at_ct"] = now_ct
+    for col in SNAPSHOT_COLS:
+        if col not in active_pre.columns:
+            active_pre[col] = np.nan
+    new_snaps = active_pre[SNAPSHOT_COLS].copy()
+
+    if config.PICK_HISTORY_SNAPSHOTS_FILE.exists():
+        try:
+            old_snaps = pd.read_csv(config.PICK_HISTORY_SNAPSHOTS_FILE, dtype={"game_id": str})
+        except Exception:
+            old_snaps = pd.DataFrame(columns=SNAPSHOT_COLS)
+    else:
+        old_snaps = pd.DataFrame(columns=SNAPSHOT_COLS)
+
+    sig_cols = [
+        "spread_pick_side",
+        "spread_pick_line",
+        "total_pick_side",
+        "total_pick_line",
+        "ml_pick_side",
+        "ml_pick_odds",
+    ]
+    latest_sigs: dict[str, tuple[Any, ...]] = {}
+    if not old_snaps.empty:
+        for r in old_snaps.to_dict(orient="records"):
+            latest_sigs[str(r["game_id"])] = tuple(str(r.get(c, "")) for c in sig_cols)
+
+    changed_rows = [
+        r for r in new_snaps.to_dict(orient="records")
+        if latest_sigs.get(str(r["game_id"])) != tuple(str(r.get(c, "")) for c in sig_cols)
+    ]
+    if changed_rows:
+        combined = pd.concat([old_snaps, pd.DataFrame(changed_rows)], ignore_index=True)
+        combined[SNAPSHOT_COLS].to_csv(config.PICK_HISTORY_SNAPSHOTS_FILE, index=False)
 
 
 def _grade_single_row(row: dict[str, Any], actual_h: float, actual_a: float) -> dict[str, Any]:
@@ -184,10 +260,7 @@ def _grade_single_row(row: dict[str, Any], actual_h: float, actual_a: float) -> 
 
 
 def grade_historical_projections(hist_df: pd.DataFrame) -> pd.DataFrame:
-    """
-    Grade any completed games in historical_projections.csv using authoritative
-    ESPN D-I results keyed by game_id and numeric team IDs.
-    """
+    """Grade any completed games in historical_projections.csv using ESPN results."""
     log_df = load_projections_log()
     if log_df.empty or hist_df.empty:
         return log_df
@@ -233,13 +306,14 @@ def grade_historical_projections(hist_df: pd.DataFrame) -> pd.DataFrame:
 
 def upsert_todays_projections(pred_df: pd.DataFrame, hist_df: pd.DataFrame) -> pd.DataFrame:
     """
-    Upsert today's predictions into historical_projections.csv:
-    - Morning 'pre' rows are overwritten by afternoon pre-tip updates.
-    - Once a game is 'in' or 'post', its pre-game lines & picks remain frozen.
+    Upsert today's predictions into historical_projections.csv and append pick
+    snapshots to pick_history_snapshots.csv.
     """
     log_df = load_projections_log()
     if pred_df.empty:
         return grade_historical_projections(hist_df)
+
+    _append_pick_snapshots(pred_df)
 
     existing_map: dict[str, dict[str, Any]] = {}
     if not log_df.empty:
@@ -317,9 +391,7 @@ def _summarize_bucket(df: pd.DataFrame, res_col: str, unit_col: str) -> dict[str
 
 
 def compute_live_performance_summary(log_df: pd.DataFrame) -> dict[str, Any]:
-    """
-    Aggregate live forward P&L and MAE metrics starting from LIVE_PNL_START_DATE.
-    """
+    """Aggregate live forward P&L and MAE metrics starting from LIVE_PNL_START_DATE."""
     start_date = str(getattr(config, "LIVE_PNL_START_DATE", "") or "")
     if log_df.empty:
         graded = pd.DataFrame(columns=LOG_COLUMNS)
