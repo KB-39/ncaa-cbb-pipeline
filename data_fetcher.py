@@ -1,4 +1,4 @@
-"""ESPN NCAA Division I Men's Basketball data ingestion, rosters & live odds."""
+"""ESPN NCAA Division I Men's Basketball data ingestion, rosters & coherent odds."""
 
 from __future__ import annotations
 
@@ -118,7 +118,7 @@ def utc_iso_to_central_display(utc_str: str) -> str:
 
 
 # ==============================================================================
-# 2. SAFE PRIMITIVE & ODDS PARSING
+# 2. SAFE PRIMITIVE & COHERENT ODDS PARSING
 # ==============================================================================
 def safe_int(val: Any, default: int = 0) -> int:
     """Convert value to int safely."""
@@ -189,7 +189,7 @@ def parse_american_odds(val: Any) -> int | None:
 
 
 def parse_point_spread_value(val: Any) -> float | None:
-    """Parse point spread string/float ('-4.5', '+4.5', 'PK', 'EVEN')."""
+    """Parse point spread line ('-4.5', '+4.5', 'PK', 'EVEN') with strict CBB bounds."""
     if val is None:
         return None
     if isinstance(val, str):
@@ -198,8 +198,20 @@ def parse_point_spread_value(val: Any) -> float | None:
             return None
         if s in ("PK", "PICK", "EVEN", "EV"):
             return 0.0
-        return safe_float(s.replace("+", ""))
-    return safe_float(val)
+        num = safe_float(s.replace("+", ""))
+    else:
+        num = safe_float(val)
+    if num is None or abs(num) > config.MAX_VALID_SPREAD_ABS:
+        return None
+    return float(num)
+
+
+def parse_total_line_value(val: Any) -> float | None:
+    """Parse Over/Under total line with strict NCAA D-I bounds [90, 220]."""
+    num = safe_float(val)
+    if num is None or not (config.MIN_VALID_TOTAL <= num <= config.MAX_VALID_TOTAL):
+        return None
+    return float(num)
 
 
 def _provider_rank(odd_entry: dict[str, Any]) -> tuple[int, int]:
@@ -216,12 +228,136 @@ def _provider_rank(odd_entry: dict[str, Any]) -> tuple[int, int]:
     return (1, priority)
 
 
+def _extract_single_provider_odds(primary_odd: dict[str, Any]) -> dict[str, Any]:
+    """
+    Extract Spread, Total, Juice, and ML from ONE coherent sportsbook entry.
+    Strictly NEVER reads .american fields as spread or total point lines.
+    """
+    home_odds = primary_odd.get("homeTeamOdds") or {}
+    away_odds = primary_odd.get("awayTeamOdds") or {}
+    home_cur = home_odds.get("current") or {}
+    away_cur = away_odds.get("current") or {}
+    odd_cur = primary_odd.get("current") or {}
+
+    nested_ps = primary_odd.get("pointSpread") or {}
+    nested_tot = primary_odd.get("total") or {}
+    nested_ml = primary_odd.get("moneyline") or {}
+
+    # 1. Point Spread line ONLY (.line / spread — NEVER .american)
+    book_spread = None
+    for cand in (
+        primary_odd.get("spread"),
+        ((nested_ps.get("home") or {}).get("close") or {}).get("line"),
+        ((nested_ps.get("home") or {}).get("open") or {}).get("line"),
+        (home_cur.get("pointSpread") or {}).get("alternateDisplayValue"),
+    ):
+        val = parse_point_spread_value(cand)
+        if val is not None:
+            book_spread = val
+            break
+
+    # 2. Total line ONLY (.line / overUnder — NEVER .american)
+    book_total = None
+    for cand in (
+        primary_odd.get("overUnder"),
+        ((nested_tot.get("over") or {}).get("close") or {}).get("line"),
+        ((nested_tot.get("over") or {}).get("open") or {}).get("line"),
+        (odd_cur.get("total") or {}).get("alternateDisplayValue"),
+    ):
+        val = parse_total_line_value(cand)
+        if val is not None:
+            book_total = val
+            break
+
+    # 3. Spread Juice (strictly abs >= 100)
+    home_spread_juice = None
+    for cand in (
+        home_odds.get("spreadOdds"),
+        (home_cur.get("spread") or {}).get("american"),
+        ((nested_ps.get("home") or {}).get("close") or {}).get("odds"),
+    ):
+        odds_val = parse_american_odds(cand)
+        if odds_val is not None:
+            home_spread_juice = odds_val
+            break
+
+    away_spread_juice = None
+    for cand in (
+        away_odds.get("spreadOdds"),
+        (away_cur.get("spread") or {}).get("american"),
+        ((nested_ps.get("away") or {}).get("close") or {}).get("odds"),
+    ):
+        odds_val = parse_american_odds(cand)
+        if odds_val is not None:
+            away_spread_juice = odds_val
+            break
+
+    # 4. Total Juice (strictly abs >= 100)
+    over_juice = None
+    for cand in (
+        primary_odd.get("overOdds"),
+        (odd_cur.get("over") or {}).get("american"),
+        ((nested_tot.get("over") or {}).get("close") or {}).get("odds"),
+    ):
+        odds_val = parse_american_odds(cand)
+        if odds_val is not None:
+            over_juice = odds_val
+            break
+
+    under_juice = None
+    for cand in (
+        primary_odd.get("underOdds"),
+        (odd_cur.get("under") or {}).get("american"),
+        ((nested_tot.get("under") or {}).get("close") or {}).get("odds"),
+    ):
+        odds_val = parse_american_odds(cand)
+        if odds_val is not None:
+            under_juice = odds_val
+            break
+
+    # 5. Moneylines (strictly abs >= 100)
+    home_ml = None
+    for cand in (
+        home_odds.get("moneyLine"),
+        (home_cur.get("moneyLine") or {}).get("american"),
+        ((nested_ml.get("home") or {}).get("close") or {}).get("odds"),
+    ):
+        odds_val = parse_american_odds(cand)
+        if odds_val is not None:
+            home_ml = odds_val
+            break
+
+    away_ml = None
+    for cand in (
+        away_odds.get("moneyLine"),
+        (away_cur.get("moneyLine") or {}).get("american"),
+        ((nested_ml.get("away") or {}).get("close") or {}).get("odds"),
+    ):
+        odds_val = parse_american_odds(cand)
+        if odds_val is not None:
+            away_ml = odds_val
+            break
+
+    provider_name = str((primary_odd.get("provider") or {}).get("name") or "").strip()
+    return {
+        "book_spread": book_spread,
+        "book_total": book_total,
+        "home_spread_juice": home_spread_juice,
+        "away_spread_juice": away_spread_juice,
+        "over_juice": over_juice,
+        "under_juice": under_juice,
+        "home_ml": home_ml,
+        "away_ml": away_ml,
+        "odds_provider": provider_name,
+    }
+
+
 def extract_odds_from_list(odds_list: list[dict[str, Any]] | None) -> dict[str, Any]:
     """
-    Extract consensus Spread, Total, Juice, and Moneylines with None-safety
-    and strict abs(val) >= 100 American odds validation.
+    Select the single highest-priority real sportsbook offering coherent lines,
+    preventing synthetic cross-sportsbook line/juice mixing.
     """
-    result: dict[str, Any] = {
+    empty_res: dict[str, Any] = {
         "book_spread": None,
         "book_total": None,
         "home_spread_juice": None,
@@ -233,126 +369,38 @@ def extract_odds_from_list(odds_list: list[dict[str, Any]] | None) -> dict[str, 
         "odds_provider": None,
     }
     if not odds_list:
-        return result
+        return empty_res
 
     ranked = sorted(
         [o for o in odds_list if isinstance(o, dict)],
         key=_provider_rank,
     )
 
-    for primary_odd in ranked:
-        provider_name = str((primary_odd.get("provider") or {}).get("name") or "").strip()
-        is_simulator = any(sim in provider_name.lower() for sim in _SIMULATOR_PROVIDERS)
+    real_books = [
+        o for o in ranked
+        if not any(sim in str((o.get("provider") or {}).get("name") or "").lower() for sim in _SIMULATOR_PROVIDERS)
+    ]
+    candidates = real_books if real_books else ranked
 
-        if is_simulator and result["book_spread"] is not None and result["book_total"] is not None:
-            continue
+    best_parsed: dict[str, Any] | None = None
+    best_completeness = -1
+    for entry in candidates:
+        parsed = _extract_single_provider_odds(entry)
+        score = (
+            (3 if parsed["book_spread"] is not None else 0)
+            + (3 if parsed["book_total"] is not None else 0)
+            + (2 if parsed["home_ml"] is not None and parsed["away_ml"] is not None else 0)
+            + (1 if parsed["home_spread_juice"] is not None else 0)
+            + (1 if parsed["over_juice"] is not None else 0)
+        )
+        # Take the highest-priority complete book immediately
+        if score >= 8:
+            return parsed
+        if score > best_completeness:
+            best_completeness = score
+            best_parsed = parsed
 
-        home_odds = primary_odd.get("homeTeamOdds") or {}
-        away_odds = primary_odd.get("awayTeamOdds") or {}
-        home_cur = home_odds.get("current") or {}
-        away_cur = away_odds.get("current") or {}
-        odd_cur = primary_odd.get("current") or {}
-
-        nested_ps = primary_odd.get("pointSpread") or {}
-        nested_tot = primary_odd.get("total") or {}
-        nested_ml = primary_odd.get("moneyline") or {}
-
-        if result["book_spread"] is None:
-            spread_candidates = [
-                primary_odd.get("spread"),
-                (home_cur.get("pointSpread") or {}).get("american"),
-                ((nested_ps.get("home") or {}).get("close") or {}).get("line"),
-                ((nested_ps.get("home") or {}).get("open") or {}).get("line"),
-            ]
-            for cand in spread_candidates:
-                val = parse_point_spread_value(cand)
-                if val is not None:
-                    result["book_spread"] = val
-                    break
-
-        if result["book_total"] is None:
-            total_candidates = [
-                primary_odd.get("overUnder"),
-                (odd_cur.get("total") or {}).get("american"),
-                ((nested_tot.get("over") or {}).get("close") or {}).get("line"),
-                ((nested_tot.get("over") or {}).get("open") or {}).get("line"),
-            ]
-            for cand in total_candidates:
-                val = safe_float(cand)
-                if val is not None and val > 40.0:
-                    result["book_total"] = val
-                    break
-
-        if result["home_spread_juice"] is None:
-            for cand in (
-                home_odds.get("spreadOdds"),
-                (home_cur.get("spread") or {}).get("american"),
-                ((nested_ps.get("home") or {}).get("close") or {}).get("odds"),
-            ):
-                odds_val = parse_american_odds(cand)
-                if odds_val is not None:
-                    result["home_spread_juice"] = odds_val
-                    break
-
-        if result["away_spread_juice"] is None:
-            for cand in (
-                away_odds.get("spreadOdds"),
-                (away_cur.get("spread") or {}).get("american"),
-                ((nested_ps.get("away") or {}).get("close") or {}).get("odds"),
-            ):
-                odds_val = parse_american_odds(cand)
-                if odds_val is not None:
-                    result["away_spread_juice"] = odds_val
-                    break
-
-        if result["over_juice"] is None:
-            for cand in (
-                primary_odd.get("overOdds"),
-                (odd_cur.get("over") or {}).get("american"),
-                ((nested_tot.get("over") or {}).get("close") or {}).get("odds"),
-            ):
-                odds_val = parse_american_odds(cand)
-                if odds_val is not None:
-                    result["over_juice"] = odds_val
-                    break
-
-        if result["under_juice"] is None:
-            for cand in (
-                primary_odd.get("underOdds"),
-                (odd_cur.get("under") or {}).get("american"),
-                ((nested_tot.get("under") or {}).get("close") or {}).get("odds"),
-            ):
-                odds_val = parse_american_odds(cand)
-                if odds_val is not None:
-                    result["under_juice"] = odds_val
-                    break
-
-        if result["home_ml"] is None:
-            for cand in (
-                home_odds.get("moneyLine"),
-                (home_cur.get("moneyLine") or {}).get("american"),
-                ((nested_ml.get("home") or {}).get("close") or {}).get("odds"),
-            ):
-                odds_val = parse_american_odds(cand)
-                if odds_val is not None:
-                    result["home_ml"] = odds_val
-                    break
-
-        if result["away_ml"] is None:
-            for cand in (
-                away_odds.get("moneyLine"),
-                (away_cur.get("moneyLine") or {}).get("american"),
-                ((nested_ml.get("away") or {}).get("close") or {}).get("odds"),
-            ):
-                odds_val = parse_american_odds(cand)
-                if odds_val is not None:
-                    result["away_ml"] = odds_val
-                    break
-
-        if not result["odds_provider"] and provider_name and not is_simulator:
-            result["odds_provider"] = provider_name
-
-    return result
+    return best_parsed if best_parsed is not None else empty_res
 
 
 # ==============================================================================
@@ -1082,8 +1130,8 @@ def fetch_todays_slate(
     di_teams: dict[str, dict[str, str]] | None = None,
 ) -> tuple[pd.DataFrame, list[dict[str, str]]]:
     """
-    Fetch today's US Eastern D-I slate with parallel summary/pickcenter odds
-    fallback and embedded injury extraction.
+    Fetch today's US Eastern D-I slate with parallel summary/pickcenter coherent
+    odds fallback and embedded injury extraction.
     """
     session = build_espn_session()
     try:
@@ -1119,6 +1167,7 @@ def fetch_todays_slate(
                         )
 
                     pick_odds = extract_odds_from_list(summ.get("pickcenter"))
+                    # Only replace from pickcenter if scoreboard lacked full lines or pickcenter is more complete
                     for field in (
                         "book_spread",
                         "book_total",
@@ -1327,7 +1376,6 @@ def fetch_injuries(
             raw_df["impact_pts"] = raw_impact.where(~raw_df["is_ghost"], 0.0).round(2)
             inj_df = raw_df
 
-    # Add Recent-Game Rotation DNP alerts not already captured by ESPN injury tags
     if slate_team_ids and not recent.empty:
         dnp_df = _detect_recent_rotation_dnps(recent, slate_team_ids, today_et)
         if not dnp_df.empty:
