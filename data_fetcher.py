@@ -239,10 +239,7 @@ def _odds_completeness_score(parsed: dict[str, Any]) -> int:
 
 
 def _extract_single_provider_odds(primary_odd: dict[str, Any]) -> dict[str, Any]:
-    """
-    Extract Spread, Total, Juice, and ML from ONE coherent sportsbook entry.
-    Strictly NEVER reads .american or unsigned alternateDisplayValue fields as point lines.
-    """
+    """Extract Spread, Total, Juice, and ML from ONE coherent sportsbook entry."""
     home_odds = primary_odd.get("homeTeamOdds") or {}
     away_odds = primary_odd.get("awayTeamOdds") or {}
     home_cur = home_odds.get("current") or {}
@@ -356,10 +353,7 @@ def _extract_single_provider_odds(primary_odd: dict[str, Any]) -> dict[str, Any]
 
 
 def extract_odds_from_list(odds_list: list[dict[str, Any]] | None) -> dict[str, Any]:
-    """
-    Select the single highest-priority real sportsbook offering coherent lines,
-    preventing synthetic cross-sportsbook line/juice mixing.
-    """
+    """Select single highest-priority real sportsbook offering coherent lines."""
     empty_res: dict[str, Any] = {
         "book_spread": None,
         "book_total": None,
@@ -404,10 +398,7 @@ def extract_odds_from_list(odds_list: list[dict[str, Any]] | None) -> dict[str, 
 # 3. DIVISION I TEAM DIRECTORY (KEYED BY NUMERIC TEAM ID)
 # ==============================================================================
 def fetch_di_teams(session: requests.Session | None = None) -> dict[str, dict[str, str]]:
-    """
-    Fetch official NCAA Division I Men's Basketball team catalog from ESPN.
-    Keys strictly by ESPN numeric team['id'] (never 3-letter abbreviations).
-    """
+    """Fetch official NCAA Division I team catalog from ESPN."""
     config.ensure_directories()
     own_session = session is None
     sess = session or build_espn_session()
@@ -487,10 +478,7 @@ def fetch_scoreboard_day(
     date_iso: str,
     di_teams: dict[str, dict[str, str]] | None = None,
 ) -> list[dict[str, Any]]:
-    """
-    Fetch all Division I games for a single Eastern date (YYYY-MM-DD).
-    Enforces groups=50&limit=400 so all ~362 D-I games are returned.
-    """
+    """Fetch all Division I games for a single Eastern date (YYYY-MM-DD)."""
     if not di_teams:
         logger.warning("fetch_scoreboard_day called without di_teams catalog; falling back to conferenceId filter.")
 
@@ -710,10 +698,7 @@ def parse_summary_to_game_record(
     summary_json: dict[str, Any],
     collect_player_minutes: bool = False,
 ) -> tuple[dict[str, Any] | None, list[dict[str, Any]]]:
-    """
-    Parse ESPN summary JSON into a validated 40-min/OT-adjusted game box score.
-    Returns (game_record_or_None, player_minutes_rows).
-    """
+    """Parse ESPN summary JSON into a validated 40-min/OT-adjusted game box score."""
     header_comps = (summary_json.get("header") or {}).get("competitions") or []
     if not header_comps:
         return None, []
@@ -934,40 +919,49 @@ def sync_historical_games(
             incremental_from = latest_saved - timedelta(days=config.INCREMENTAL_LOOKBACK_DAYS)
 
         dates_to_scan = _enumerate_season_dates(today_et, incremental_from=incremental_from)
-        if not dates_to_scan:
-            logger.info("Historical game cache is already up to date (%d games).", len(hist_df))
-            return hist_df
-
-        logger.info("Scanning %d ESPN scoreboard dates for completed D-I games...", len(dates_to_scan))
-
         completed_candidates: list[dict[str, Any]] = []
-        with ThreadPoolExecutor(max_workers=config.MAX_WORKERS) as pool:
-            future_map = {
-                pool.submit(fetch_scoreboard_day, session, d_str, di_map): (s_yr, d_str)
-                for s_yr, d_str in dates_to_scan
-            }
-            for fut in as_completed(future_map):
-                s_yr, _ = future_map[fut]
-                try:
-                    day_events = fut.result()
-                except Exception:
-                    day_events = []
-                for ev in day_events:
-                    if ev["completed"] and ev["game_id"] not in existing_ids:
-                        if not ev["season"]:
-                            ev["season"] = s_yr or _infer_season_year(ev["game_date"])
-                        completed_candidates.append(ev)
+
+        if dates_to_scan:
+            logger.info("Scanning %d ESPN scoreboard dates for completed D-I games...", len(dates_to_scan))
+            with ThreadPoolExecutor(max_workers=config.MAX_WORKERS) as pool:
+                future_map = {
+                    pool.submit(fetch_scoreboard_day, session, d_str, di_map): (s_yr, d_str)
+                    for s_yr, d_str in dates_to_scan
+                }
+                for fut in as_completed(future_map):
+                    s_yr, _ = future_map[fut]
+                    try:
+                        day_events = fut.result()
+                    except Exception:
+                        day_events = []
+                    for ev in day_events:
+                        if ev["completed"] and ev["game_id"] not in existing_ids:
+                            if not ev["season"]:
+                                ev["season"] = s_yr or _infer_season_year(ev["game_date"])
+                            completed_candidates.append(ev)
+
+        # Backfill check: ensure games within last 21 days have player minutes cached
+        if not hist_df.empty:
+            recent_hist_games = hist_df[hist_df["game_date"] >= minutes_cutoff].to_dict(orient="records")
+            cached_minutes_gids = set(mins_df["game_id"].astype(str).tolist()) if not mins_df.empty else set()
+            missing_mins_games = [
+                g for g in recent_hist_games
+                if str(g["game_id"]) not in cached_minutes_gids
+            ]
+            if missing_mins_games:
+                logger.info("Found %d recent games missing player minutes; fetching box scores...", len(missing_mins_games))
+                completed_candidates.extend(missing_mins_games)
 
         seen_candidates: dict[str, dict[str, Any]] = {}
         for ev in completed_candidates:
-            seen_candidates[ev["game_id"]] = ev
+            seen_candidates[str(ev["game_id"])] = ev
         to_fetch = list(seen_candidates.values())
 
         if not to_fetch:
-            logger.info("No new completed D-I games to fetch (total cached: %d).", len(hist_df))
+            logger.info("Historical game cache is already up to date (%d games).", len(hist_df))
             return hist_df
 
-        logger.info("Fetching %d new completed D-I box scores in parallel...", len(to_fetch))
+        logger.info("Fetching %d D-I box scores in parallel...", len(to_fetch))
 
         chunk_size = config.BACKFILL_CHECKPOINT_INTERVAL
         total_added = 0
@@ -995,7 +989,7 @@ def sync_historical_games(
                         rec, p_rows = fut.result()
                     except Exception:
                         rec, p_rows = None, []
-                    if rec is not None:
+                    if rec is not None and str(rec["game_id"]) not in existing_ids:
                         new_records.append(rec)
                     if p_rows:
                         new_player_mins.extend(p_rows)
@@ -1009,15 +1003,15 @@ def sync_historical_games(
                 )
                 _save_historical_games(hist_df)
                 total_added += len(new_records)
+                existing_ids.update(chunk_df["game_id"].tolist())
 
             if new_player_mins or not mins_df.empty:
                 mins_df = _save_recent_player_minutes(mins_df, new_player_mins, minutes_cutoff)
 
             logger.info(
-                "Historical checkpoint: +%d games saved (%d/%d processed, total=%d).",
+                "Historical checkpoint: +%d games, +%d player minute rows (total_games=%d).",
                 len(new_records),
-                min(start_idx + chunk_size, len(to_fetch)),
-                len(to_fetch),
+                len(new_player_mins),
                 len(hist_df),
             )
 
@@ -1072,48 +1066,40 @@ def _extract_injuries_from_summary(
     return entries
 
 
-def _fetch_team_roster_injuries(
+def _fetch_team_endpoint_injuries(
     session: requests.Session,
     team_ids: set[str],
 ) -> list[dict[str, str]]:
-    """Poll ESPN per-team /teams/{id}/roster in parallel for athlete injury tags."""
+    """Poll ESPN per-team /teams/{id}/injuries endpoint in parallel."""
     if not team_ids:
         return []
 
     entries: list[dict[str, str]] = []
 
-    def _pull_roster(tid: str) -> list[dict[str, str]]:
-        url = f"{config.ESPN_TEAMS_URL}/{tid}/roster"
+    def _pull_injuries(tid: str) -> list[dict[str, str]]:
+        url = f"{config.ESPN_TEAMS_URL}/{tid}/injuries"
         payload = fetch_json(session, url)
         if not payload:
             return []
-        raw_athletes = payload.get("athletes") or []
-        players: list[dict[str, Any]] = []
-        for item in raw_athletes:
-            if isinstance(item, dict) and isinstance(item.get("items"), list):
-                players.extend([p for p in item["items"] if isinstance(p, dict)])
-            elif isinstance(item, dict):
-                players.append(item)
-
         found: list[dict[str, str]] = []
-        for p in players:
-            aid = str(p.get("id") or "").strip()
-            aname = str(p.get("displayName") or p.get("shortName") or "").strip()
-            for inj in p.get("injuries") or []:
-                status = str(inj.get("status") or "").strip()
-                if aid and status:
-                    found.append(
-                        {
-                            "team_id": tid,
-                            "athlete_id": aid,
-                            "athlete_name": aname,
-                            "status": status,
-                        }
-                    )
+        for item in payload.get("injuries") or []:
+            athlete = item.get("athlete") or {}
+            aid = str(athlete.get("id") or "").strip()
+            aname = str(athlete.get("displayName") or athlete.get("shortName") or "").strip()
+            status = str(item.get("status") or "").strip()
+            if aid and status:
+                found.append(
+                    {
+                        "team_id": tid,
+                        "athlete_id": aid,
+                        "athlete_name": aname,
+                        "status": status,
+                    }
+                )
         return found
 
     with ThreadPoolExecutor(max_workers=config.MAX_WORKERS) as pool:
-        futures = [pool.submit(_pull_roster, tid) for tid in sorted(team_ids)]
+        futures = [pool.submit(_pull_injuries, tid) for tid in sorted(team_ids)]
         for fut in as_completed(futures):
             try:
                 entries.extend(fut.result())
@@ -1126,9 +1112,7 @@ def fetch_todays_slate(
     target_date: str | None = None,
     di_teams: dict[str, dict[str, str]] | None = None,
 ) -> tuple[pd.DataFrame, list[dict[str, str]]]:
-    """
-    Fetch today's US Eastern D-I slate with source-first coherent odds selection.
-    """
+    """Fetch today's US Eastern D-I slate with source-first coherent odds selection."""
     session = build_espn_session()
     try:
         di_map = di_teams or fetch_di_teams(session)
@@ -1207,9 +1191,9 @@ def _detect_recent_rotation_dnps(
     hist_df: pd.DataFrame | None = None,
 ) -> pd.DataFrame:
     """
-    Detect key rotation players (>=20 MPG, >=8 PPG over >=3 prior games in 14d)
-    who sat out their team's most recent completed game within 7 days, ONLY when
-    that previous game was competitive (<=15pt margin or OT) to avoid coach rest noise.
+    Detect key rotation players (>=18 MPG, >=6 PPG over prior games in 14d)
+    who sat out (0 mins) in their team's most recent completed game within 7 days,
+    calibrated for early-December game spacing.
     """
     if recent_df.empty or not slate_team_ids:
         return pd.DataFrame()
@@ -1234,7 +1218,7 @@ def _detect_recent_rotation_dnps(
             .drop_duplicates()
             .sort_values(["game_date", "game_id"])
         )
-        if len(games_sorted) < 4:
+        if len(games_sorted) < 2:
             continue
         last_gid = str(games_sorted["game_id"].iloc[-1])
         last_gdate = str(games_sorted["game_date"].iloc[-1])
@@ -1259,7 +1243,7 @@ def _detect_recent_rotation_dnps(
         )
         missing = p_agg[
             (~p_agg["athlete_id"].astype(str).isin(last_active_ids))
-            & (p_agg["games_prior"] >= 3)
+            & (p_agg["games_prior"] >= 1)
             & (p_agg["avg_min"] >= config.RECENT_DNP_MIN_MPG)
             & (p_agg["avg_pts"] >= config.RECENT_DNP_MIN_PPG)
         ]
@@ -1294,13 +1278,13 @@ def fetch_injuries(
     hist_df: pd.DataFrame | None = None,
 ) -> pd.DataFrame:
     """
-    Combine ESPN global /injuries, game summary injuries, per-team /roster
-    injury tags, and competitive-game Rotation DNP detection with Ghost Player filtering.
+    Combine ESPN global /injuries, game summary injuries, per-team /injuries
+    endpoints, and calibrated Rotation DNP detection with Ghost Player filtering.
     """
     session = build_espn_session()
     global_entries: list[dict[str, str]] = []
     summary_entries: list[dict[str, str]] = list(summary_injuries or [])
-    roster_entries: list[dict[str, str]] = []
+    team_endpoint_entries: list[dict[str, str]] = []
 
     try:
         payload = fetch_json(session, config.ESPN_INJURIES_URL)
@@ -1331,16 +1315,11 @@ def fetch_injuries(
                         )
 
         if slate_team_ids:
-            roster_entries = _fetch_team_roster_injuries(session, slate_team_ids)
+            team_endpoint_entries = _fetch_team_endpoint_injuries(session, slate_team_ids)
     finally:
         session.close()
 
-    if slate_team_ids and not (global_entries or summary_entries or roster_entries):
-        logger.error(
-            "All ESPN injury sources (global/summary/roster) returned 0 entries — verify ESPN API payloads."
-        )
-
-    combined_entries = global_entries + summary_entries + roster_entries
+    combined_entries = global_entries + summary_entries + team_endpoint_entries
 
     today_et = get_eastern_today()
     if RECENT_PLAYER_MINUTES_FILE.exists():
@@ -1411,10 +1390,10 @@ def fetch_injuries(
             inj_df = inj_df.drop_duplicates(subset=["team_id", "athlete_id"], keep="first")
 
     logger.info(
-        "Injury sources -> global=%d, summary=%d, roster=%d, dnp=%d | slate_active=%d",
+        "Injury sources -> global=%d, summary=%d, team_endpoint=%d, dnp=%d | slate_active=%d",
         len(global_entries),
         len(summary_entries),
-        len(roster_entries),
+        len(team_endpoint_entries),
         dnp_count,
         len(inj_df) if not inj_df.empty else 0,
     )
