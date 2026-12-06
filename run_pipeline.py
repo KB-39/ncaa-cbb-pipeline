@@ -49,6 +49,7 @@ def main(force_retrain: bool = False, force_backfill: bool = False) -> None:
 
     slate_df, summary_injuries = fetch_todays_slate(target_date=today_et, di_teams=di_teams)
 
+    pipeline_alert: str | None = None
     if slate_df.empty:
         inj_df = pd.DataFrame()
         pred_df = pd.DataFrame()
@@ -62,10 +63,21 @@ def main(force_retrain: bool = False, force_backfill: bool = False) -> None:
             summary_injuries=summary_injuries,
             hist_df=hist_df,
         )
-        pred_df = generate_slate_predictions(hist_df, slate_df, inj_df=inj_df)
-        log_df = upsert_todays_projections(pred_df, hist_df)
+        try:
+            pred_df = generate_slate_predictions(hist_df, slate_df, inj_df=inj_df)
+            log_df = upsert_todays_projections(pred_df, hist_df)
+        except RuntimeError as exc:
+            logger.critical("Guard audit failure: %s", exc)
+            pipeline_alert = f"Guard Audit Alert: {exc}"
+            pred_df = pd.DataFrame()
 
-    render_dashboard(pred_df=pred_df, log_df=log_df, inj_df=inj_df, slate_date_et=today_et)
+    render_dashboard(
+        pred_df=pred_df,
+        log_df=log_df,
+        inj_df=inj_df,
+        slate_date_et=today_et,
+        pipeline_alert=pipeline_alert,
+    )
 
     try:
         export_audit_bundle()
