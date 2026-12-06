@@ -61,7 +61,7 @@ def _format_vertical_active_plays(
     """Stack active Spread, Total, and +EV ML picks vertically for zero horizontal scroll."""
     parts: list[str] = []
 
-    def _grade_tag(res_key: str, unit_key: str) -> str:
+    def _grade_tag(res_key: str, unit_key: str, clv_key: str | None = None, clv_suffix: str = "") -> str:
         if not graded_info or not graded_info.get("graded"):
             return ""
         r = str(graded_info.get(res_key) or "")
@@ -69,7 +69,11 @@ def _format_vertical_active_plays(
             return ""
         u = float(graded_info.get(unit_key) or 0.0)
         ic = "✅" if r == "WIN" else ("❌" if r == "LOSS" else "➖")
-        return f" {ic} {u:+.2f}u"
+        clv_str = ""
+        if clv_key and pd.notna(graded_info.get(clv_key)):
+            clv_val = float(graded_info.get(clv_key))
+            clv_str = f" · CLV {clv_val:+.2f}{clv_suffix}"
+        return f" {ic} {u:+.2f}u{clv_str}"
 
     s_side = str(row.get("spread_pick_side") or "PASS")
     if s_side != "PASS":
@@ -80,7 +84,7 @@ def _format_vertical_active_plays(
         proj_sp = float(row.get("proj_spread") or 0.0)
         team_mod = _fmt_spread(proj_sp if s_side == "HOME" else -proj_sp)
         star = "⭐ " if bool(row.get("is_sweet_spot", False)) else ""
-        gtag = _grade_tag("spread_result", "spread_units")
+        gtag = _grade_tag("spread_result", "spread_units", clv_key="spread_clv", clv_suffix="p")
         parts.append(
             f"{star}**{team} {line}** ({juice}){gtag}<br><sub>Mod {team_mod} · +{edge:.1f} pt</sub>"
         )
@@ -92,7 +96,7 @@ def _format_vertical_active_plays(
         edge = float(row.get("total_edge_pts") or 0.0)
         proj_tot = float(row.get("proj_total_pts") or 0.0)
         icon = "🔥 " if t_side == "OVER" else "❄️ "
-        gtag = _grade_tag("total_result", "total_units")
+        gtag = _grade_tag("total_result", "total_units", clv_key="total_clv", clv_suffix="p")
         parts.append(
             f"{icon}**{t_side} {line:.1f}** ({juice}){gtag}<br><sub>Mod {proj_tot:.1f} · +{edge:.1f} pt</sub>"
         )
@@ -107,7 +111,7 @@ def _format_vertical_active_plays(
             or (row.get("home_win_prob") if ml_side == "HOME" else row.get("away_win_prob"))
             or 50.0
         )
-        gtag = _grade_tag("ml_result", "ml_units")
+        gtag = _grade_tag("ml_result", "ml_units", clv_key="ml_clv", clv_suffix="%")
         parts.append(
             f"💰 **{ml_team} {ml_odds}** (+EV){gtag}<br><sub>{ml_prob:.0f}% blended · +{ml_edge:.1f}% EV</sub>"
         )
@@ -213,6 +217,7 @@ def render_dashboard(
     log_df: pd.DataFrame,
     inj_df: pd.DataFrame,
     slate_date_et: str,
+    pipeline_alert: str | None = None,
 ) -> str:
     """Build zero-clutter mobile cockpit synced to README.md and reports/cbb_signals.md."""
     config.ensure_directories()
@@ -274,17 +279,18 @@ def render_dashboard(
 
     # 1. Header & Status
     lines.append("# 🏀 NCAA D-I Basketball Quantitative Signals")
+    status_tag = f"⚠️ **Alert:** {pipeline_alert}" if pipeline_alert else "🟢 **Live**"
     lines.append(
-        f"🟢 **Live** · `{slate_date_et}` (ET) · {now_ct}<br>"
+        f"{status_tag} · `{slate_date_et}` (ET) · {now_ct}<br>"
         f"<sub>**Slate:** {total_games} games · **{len(upcoming_active_df)} Upcoming Plays** · {len(live_finished_df)} Live/Final</sub>"
     )
     lines.append("")
 
-    # 2. Compact Live Performance & P&L
-    lines.append("## 📊 Live Performance & P&L")
+    # 2. Compact Live Performance, P&L & Real CLV Table
+    lines.append("## 📊 Live Performance & P&L (Paper Trade Gate)")
     lines.append("")
-    lines.append("| Bucket | W-L-P | Net (ROI) |")
-    lines.append("| :--- | :---: | :---: |")
+    lines.append("| Bucket | W-L-P | Net (ROI) | Avg CLV |")
+    lines.append("| :--- | :---: | :---: | :---: |")
     for label, key in (
         ("⭐ Sweet Spot", "sweet_spot"),
         ("All Spreads", "all_spreads"),
@@ -294,7 +300,7 @@ def render_dashboard(
         b = perf[key]
         rec_str = f"{b['record']} ({b['win_pct']})" if b["win_pct"] != "—" else b["record"]
         net_str = f"{b['units']} ({b['roi']})" if b["roi"] != "—" else b["units"]
-        lines.append(f"| {label} | {rec_str} | {net_str} |")
+        lines.append(f"| {label} | {rec_str} | {net_str} | {b.get('avg_clv', '—')} |")
     lines.append("")
 
     live_s_mae = f"{perf['live_spread_mae']:.2f}" if perf["live_spread_mae"] is not None else "—"
@@ -304,7 +310,7 @@ def render_dashboard(
     cv_win = f"{cv['winner_acc'] * 100.0:.1f}%" if "winner_acc" in cv else "—"
     n_train = meta.get("n_train_games", 0)
     lines.append(
-        f"<sub>**Calibration ({meta.get('model_version', '3.0')}):** Live MAE `{live_s_mae}` / `{live_t_mae}` "
+        f"<sub>**Calibration ({meta.get('model_version', '3.4')}):** Live MAE `{live_s_mae}` / `{live_t_mae}` "
         f"({perf['n_graded_games']}g) · OOS MAE `{cv_s_mae}` / `{cv_t_mae}` · SU `{cv_win}` (`{n_train:,}` games)</sub>"
     )
     lines.append("")
@@ -314,7 +320,7 @@ def render_dashboard(
     lines.extend(_build_top_edges_spotlight(upcoming_active_df))
     lines.append("")
 
-    # 4. Upcoming Action Board (pre-game only — zero live/finished clutter!)
+    # 4. Upcoming Action Board (pre-game only — zero clutter)
     lines.append("## ⚡ Upcoming Action Board")
     lines.append(
         f"<sub>**Unstarted Plays Only (Chronological CT):** {len(upcoming_active_df)} Games "
@@ -332,7 +338,7 @@ def render_dashboard(
             )
     lines.append("")
 
-    # 5. Clean Collapsible Drawers (Live/Finished, Yesterday, Injuries, Pass+Math)
+    # 5. Clean Collapsible Drawers
     n_lf_active = int((live_finished_df["has_active_pick"] == True).sum()) if not live_finished_df.empty else 0  # noqa: E712
     lines.append("<details>")
     lines.append(
