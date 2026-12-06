@@ -152,12 +152,12 @@ def _aggregate_team_injury_impacts(
 
 
 # ==============================================================================
-# 4. AUTOMATED RUNTIME GUARD AUDIT
+# 4. FULL-SURFACE RUNTIME GUARD AUDIT
 # ==============================================================================
 def audit_active_picks(pred_df: pd.DataFrame) -> None:
     """
-    Scan every active pre-game signal and raise RuntimeError if any risk guard
-    is ever violated in production.
+    Scan every active pre-game signal across the full guard surface and raise
+    RuntimeError immediately if any risk or consistency rule is violated.
     """
     if pred_df.empty:
         return
@@ -179,14 +179,26 @@ def audit_active_picks(pred_df: pd.DataFrame) -> None:
         if s_side != "PASS":
             b_sp = float(row.get("book_spread"))
             s_edge = float(row.get("spread_edge_pts") or 0.0)
+            min_s_edge = float(row.get("min_spread_edge") or config.SPREAD_EDGE_THRESHOLD)
             if abs(b_sp) > config.MAX_ACTIVE_BOOK_SPREAD:
                 violations.append(f"{gid}: |book_spread|={abs(b_sp)} > {config.MAX_ACTIVE_BOOK_SPREAD}")
+            if s_edge < min_s_edge - 0.01:
+                violations.append(f"{gid}: spread_edge={s_edge} < min_spread_edge={min_s_edge}")
             if s_edge > config.SPREAD_MAX_SANE_EDGE:
                 violations.append(f"{gid}: spread_edge={s_edge} > {config.SPREAD_MAX_SANE_EDGE}")
+            exp_sweet = (
+                config.SWEET_SPOT_EDGE_MIN <= s_edge <= config.SWEET_SPOT_EDGE_MAX
+                and abs(b_sp) <= config.SWEET_SPOT_MAX_BOOK_SPREAD
+            )
+            if bool(row.get("is_sweet_spot")) != exp_sweet:
+                violations.append(f"{gid}: is_sweet_spot={row.get('is_sweet_spot')} != expected={exp_sweet}")
 
         t_side = str(row.get("total_pick_side") or "PASS")
         if t_side != "PASS":
             t_edge = float(row.get("total_edge_pts") or 0.0)
+            min_t_edge = float(row.get("min_total_edge") or config.TOTAL_EDGE_THRESHOLD)
+            if t_edge < min_t_edge - 0.01:
+                violations.append(f"{gid}: total_edge={t_edge} < min_total_edge={min_t_edge}")
             if t_edge > config.TOTAL_MAX_SANE_EDGE:
                 violations.append(f"{gid}: total_edge={t_edge} > {config.TOTAL_MAX_SANE_EDGE}")
 
@@ -194,10 +206,13 @@ def audit_active_picks(pred_df: pd.DataFrame) -> None:
         if m_side != "PASS":
             m_odds = int(row.get("ml_pick_odds"))
             m_prob = float(row.get("ml_model_prob") or 0.0) / 100.0
+            m_edge = float(row.get("ml_edge_pct") or 0.0)
             if m_odds < config.ML_MAX_CHALK_ODDS:
                 violations.append(f"{gid}: ml_odds={m_odds} < {config.ML_MAX_CHALK_ODDS}")
             if m_prob < config.ML_MIN_WIN_PROB:
                 violations.append(f"{gid}: ml_prob={m_prob:.3f} < {config.ML_MIN_WIN_PROB}")
+            if m_edge < (config.ML_EDGE_THRESHOLD * 100.0) - 0.01:
+                violations.append(f"{gid}: ml_edge_pct={m_edge} < {config.ML_EDGE_THRESHOLD * 100.0}")
             if s_side == m_side:
                 violations.append(f"{gid}: correlated same-side spread+ML ({s_side})")
 
@@ -215,7 +230,7 @@ def generate_slate_predictions(
 ) -> pd.DataFrame:
     """
     Generate symmetric Margin, Dedicated Totals, and strictly de-correlated
-    market-blended +EV signals with OOD cold-start protection.
+    market-blended +EV signals with OOD cold-start & plausibility protection.
     """
     if slate_df.empty:
         return pd.DataFrame()
@@ -224,9 +239,16 @@ def generate_slate_predictions(
     feat_df = build_slate_features(hist_df, sticky_slate)
     model_margin, model_total, meta = load_models()
 
+    has_calibrated_resid = ("spread_resid_std" in meta) and ("spread_resid_mean" in meta)
+    if not has_calibrated_resid:
+        logger.warning(
+            "model_meta.pkl missing spread_resid_std/spread_resid_mean; falling back to sigma and blocking ML picks."
+        )
+
     base_spread_std = float(meta.get("spread_resid_std", meta.get("spread_sigma", config.DEFAULT_SPREAD_SIGMA)))
     spread_resid_mean = float(meta.get("spread_resid_mean", 0.0))
     base_total_std = float(meta.get("total_resid_std", meta.get("total_sigma", config.DEFAULT_TOTAL_SIGMA)))
+
     team_impacts, team_inj_notes = _aggregate_team_injury_impacts(
         inj_df if inj_df is not None else pd.DataFrame()
     )
@@ -245,6 +267,9 @@ def generate_slate_predictions(
     proj_home_vec, proj_away_vec = apply_spread_shrinkage(raw_home, raw_away)
 
     maturity_vec = feat_df.get("sample_maturity", pd.Series(0.5, index=feat_df.index)).fillna(0.5).to_numpy(float)
+
+    valid_totals = [float(t) for t in feat_df["book_total"] if pd.notna(t)]
+    median_slate_total = float(np.median(valid_totals)) if len(valid_totals) >= 5 else None
 
     log_map = _load_existing_log_map()
     frozen_fields = (
@@ -275,6 +300,7 @@ def generate_slate_predictions(
     ml_skip_counts = {
         "missing_odds": 0,
         "ood_early": 0,
+        "uncalibrated_meta": 0,
         "chalk_guard": 0,
         "prob_guard": 0,
         "decorr_guard": 0,
@@ -304,7 +330,6 @@ def generate_slate_predictions(
             inj_note_parts.append(f"{h_name}: {', '.join(h_notes)}")
         inj_summary = " | ".join(inj_note_parts)
 
-        # Freeze pre-game projection & picks once game starts/finishes
         if state != "pre" and prev_logged and pd.notna(prev_logged.get("proj_home_pts")):
             frozen = {
                 "game_id": gid,
@@ -338,6 +363,8 @@ def generate_slate_predictions(
                 "away_inj_impact": float(a_inj_vec[idx]),
                 "injury_notes": inj_summary or str(prev_logged.get("injury_notes") or ""),
                 "filter_note": "",
+                "min_spread_edge": config.SPREAD_EDGE_THRESHOLD,
+                "min_total_edge": config.TOTAL_EDGE_THRESHOLD,
             }
             for f in frozen_fields:
                 frozen[f] = prev_logged.get(f)
@@ -360,8 +387,12 @@ def generate_slate_predictions(
         eff_spread_std = float(np.clip(base_spread_std * (1.0 + 0.16 * (1.0 - mat)), 8.5, 16.5))
         eff_total_std = float(np.clip(base_total_std * (1.0 + 0.12 * (1.0 - mat)), 10.0, 19.5))
 
-        min_spread_edge = max(config.SPREAD_EDGE_THRESHOLD, config.SPREAD_EDGE_SIGMA_MULT * eff_spread_std)
-        min_total_edge = max(config.TOTAL_EDGE_THRESHOLD, config.TOTAL_EDGE_SIGMA_MULT * eff_total_std)
+        min_spread_edge = round(
+            max(config.SPREAD_EDGE_THRESHOLD, config.SPREAD_EDGE_SIGMA_MULT * eff_spread_std), 2
+        )
+        min_total_edge = round(
+            max(config.TOTAL_EDGE_THRESHOLD, config.TOTAL_EDGE_SIGMA_MULT * eff_total_std), 2
+        )
 
         raw_h_prob = float(np.clip(norm.cdf((p_margin + spread_resid_mean) / eff_spread_std), 0.01, 0.99))
         raw_a_prob = float(1.0 - raw_h_prob)
@@ -395,14 +426,14 @@ def generate_slate_predictions(
 
         if not is_ood_early and book_spread is not None:
             home_cover_edge = p_margin + book_spread
-            best_edge = abs(home_cover_edge)
+            best_edge = round(abs(home_cover_edge), 2)
             if abs(book_spread) > config.MAX_ACTIVE_BOOK_SPREAD:
                 if best_edge >= min_spread_edge:
                     filter_reasons.append(f"Buy-Game (>{config.MAX_ACTIVE_BOOK_SPREAD:.0f}pt)")
             elif best_edge > config.SPREAD_MAX_SANE_EDGE:
                 filter_reasons.append(f"Divergence (>{config.SPREAD_MAX_SANE_EDGE:.1f}pt)")
             elif best_edge >= min_spread_edge:
-                spread_edge_pts = round(best_edge, 2)
+                spread_edge_pts = best_edge
                 if home_cover_edge > 0:
                     spread_pick_side = "HOME"
                     spread_pick_team = h_name
@@ -418,7 +449,7 @@ def generate_slate_predictions(
                     and abs(book_spread) <= config.SWEET_SPOT_MAX_BOOK_SPREAD
                 )
 
-        # --- 2. Dedicated Totals Play ---
+        # --- 2. Dedicated Totals Play (with Plausibility Guard) ---
         total_pick_side = "PASS"
         total_pick_line = None
         total_pick_juice = None
@@ -426,11 +457,16 @@ def generate_slate_predictions(
 
         if not is_ood_early and book_total is not None:
             tot_diff = p_total - book_total
-            abs_tot_diff = abs(tot_diff)
-            if abs_tot_diff > config.TOTAL_MAX_SANE_EDGE:
+            abs_tot_diff = round(abs(tot_diff), 2)
+            if (
+                median_slate_total is not None
+                and abs(book_total - median_slate_total) > config.TOTAL_PLAUSIBILITY_MAX_DEV
+            ):
+                filter_reasons.append("Implausible total")
+            elif abs_tot_diff > config.TOTAL_MAX_SANE_EDGE:
                 filter_reasons.append(f"Total Gap (>{config.TOTAL_MAX_SANE_EDGE:.0f}pt)")
             elif abs_tot_diff >= min_total_edge:
-                total_edge_pts = round(abs_tot_diff, 2)
+                total_edge_pts = abs_tot_diff
                 total_pick_line = round(book_total, 1)
                 if tot_diff > 0:
                     total_pick_side = "OVER"
@@ -459,6 +495,8 @@ def generate_slate_predictions(
 
         if is_ood_early:
             ml_skip_counts["ood_early"] += 1
+        elif not has_calibrated_resid:
+            ml_skip_counts["uncalibrated_meta"] += 1
         elif imp_h is None or imp_a is None:
             ml_skip_counts["missing_odds"] += 1
         else:
@@ -475,11 +513,11 @@ def generate_slate_predictions(
                 if ml_odds_val < config.ML_MAX_CHALK_ODDS:
                     ml_skip_counts["chalk_guard"] += 1
                     continue
-                if blend_p < config.ML_MIN_WIN_PROB:
+                if round(blend_p, 3) < config.ML_MIN_WIN_PROB:
                     ml_skip_counts["prob_guard"] += 1
                     continue
                 edge_ev = blend_p - imp_val
-                if edge_ev >= config.ML_EDGE_THRESHOLD:
+                if round(edge_ev * 100.0, 2) >= round(config.ML_EDGE_THRESHOLD * 100.0, 2):
                     ml_candidates.append((edge_ev, side_lbl, team_lbl, ml_odds_val, blend_p))
                 else:
                     ml_skip_counts["edge_below_thresh"] += 1
@@ -523,6 +561,8 @@ def generate_slate_predictions(
             "away_inj_impact": float(a_inj_vec[idx]),
             "injury_notes": inj_summary,
             "filter_note": " · ".join(filter_reasons),
+            "min_spread_edge": min_spread_edge,
+            "min_total_edge": min_total_edge,
             "proj_home_pts": p_home,
             "proj_away_pts": p_away,
             "proj_home_margin": p_margin,
