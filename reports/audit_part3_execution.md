@@ -1,9 +1,9 @@
 # Audit Part 3 — Inference, Guards, Forward Log & Orchestrator
-Generated: Dec 7, 2026 10:53 AM CST
+Generated: Dec 7, 2026 11:02 AM CST
 
 ### File: `predict.py`
 ```python
-"""Live slate predictions, OOD cold-start guard, cover probabilities & guard audit."""
+"""Live slate predictions, OOD cold-start guard, calibrated cover % & guard audit."""
 
 from __future__ import annotations
 
@@ -20,6 +20,9 @@ from features import MARGIN_FEATURE_COLS, TOTAL_FEATURE_COLS, build_slate_featur
 from models import apply_spread_shrinkage, load_models
 
 logger = logging.getLogger(__name__)
+
+# Market-precision weight for realistic Spread/Total cover probabilities
+_COVER_MODEL_PRECISION_WEIGHT = 0.45
 
 
 # ==============================================================================
@@ -230,7 +233,7 @@ def generate_slate_predictions(
     slate_df: pd.DataFrame,
     inj_df: pd.DataFrame | None = None,
 ) -> pd.DataFrame:
-    """Generate symmetric Margin, Dedicated Totals, and Cover Probability metrics."""
+    """Generate symmetric Margin, Dedicated Totals, and calibrated Cover Probability metrics."""
     if slate_df.empty:
         return pd.DataFrame()
 
@@ -421,7 +424,7 @@ def generate_slate_predictions(
         if is_ood_early:
             filter_reasons.append(f"OOD (<{config.MIN_TRAINING_GAMES_PLAYED}g)")
 
-        # --- 1. Spread Play with Cover Probability & Edge % ---
+        # --- 1. Spread Play with Market-Blended Cover Probability & Edge % ---
         spread_pick_side = "PASS"
         spread_pick_team = ""
         spread_pick_line = None
@@ -446,15 +449,16 @@ def generate_slate_predictions(
                     spread_pick_team = h_name
                     spread_pick_line = round(book_spread, 1)
                     spread_pick_juice = h_s_juice if h_s_juice is not None else config.DEFAULT_JUICE
-                    picked_cov_margin = home_cover_edge
+                    picked_adj_cov_margin = (p_margin + spread_resid_mean) + book_spread
                 else:
                     spread_pick_side = "AWAY"
                     spread_pick_team = a_name
                     spread_pick_line = round(-book_spread, 1)
                     spread_pick_juice = a_s_juice if a_s_juice is not None else config.DEFAULT_JUICE
-                    picked_cov_margin = -home_cover_edge
+                    picked_adj_cov_margin = -((p_margin + spread_resid_mean) + book_spread)
 
-                cov_p = float(np.clip(norm.cdf((picked_cov_margin + spread_resid_mean) / eff_spread_std), 0.01, 0.99))
+                blended_cov_margin = _COVER_MODEL_PRECISION_WEIGHT * picked_adj_cov_margin
+                cov_p = float(np.clip(norm.cdf(blended_cov_margin / eff_spread_std), 0.01, 0.99))
                 s_imp = american_to_implied_prob(spread_pick_juice) or 0.5238
                 spread_cover_prob = round(cov_p * 100.0, 1)
                 spread_edge_pct = round((cov_p - s_imp) * 100.0, 1)
@@ -464,7 +468,7 @@ def generate_slate_predictions(
                     and abs(book_spread) <= config.SWEET_SPOT_MAX_BOOK_SPREAD
                 )
 
-        # --- 2. Dedicated Totals Play with Cover Probability & Edge % ---
+        # --- 2. Dedicated Totals Play with Market-Blended Cover Probability & Edge % ---
         total_pick_side = "PASS"
         total_pick_line = None
         total_pick_juice = None
@@ -485,16 +489,18 @@ def generate_slate_predictions(
             elif abs_tot_diff >= min_total_edge:
                 total_edge_pts = abs_tot_diff
                 total_pick_line = round(book_total, 1)
+                adj_tot_diff = (p_total + total_resid_mean) - book_total
                 if tot_diff > 0:
                     total_pick_side = "OVER"
                     total_pick_juice = o_juice if o_juice is not None else config.DEFAULT_JUICE
-                    picked_tot_diff = tot_diff
+                    picked_adj_tot_diff = adj_tot_diff
                 else:
                     total_pick_side = "UNDER"
                     total_pick_juice = u_juice if u_juice is not None else config.DEFAULT_JUICE
-                    picked_tot_diff = -tot_diff
+                    picked_adj_tot_diff = -adj_tot_diff
 
-                tot_cov_p = float(np.clip(norm.cdf((picked_tot_diff + total_resid_mean) / eff_total_std), 0.01, 0.99))
+                blended_tot_margin = _COVER_MODEL_PRECISION_WEIGHT * picked_adj_tot_diff
+                tot_cov_p = float(np.clip(norm.cdf(blended_tot_margin / eff_total_std), 0.01, 0.99))
                 t_imp = american_to_implied_prob(total_pick_juice) or 0.5238
                 total_cover_prob = round(tot_cov_p * 100.0, 1)
                 total_edge_pct = round((tot_cov_p - t_imp) * 100.0, 1)

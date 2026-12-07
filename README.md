@@ -1,5 +1,5 @@
 # 🏀 NCAA D-I Basketball Quantitative Signals
-🟢 **Live** · `2026-12-07` (ET) · Dec 7, 2026 10:53 AM CST<br><sub>**Slate:** 14 games · **3 Upcoming Plays** · 0 Live/Final</sub>
+🟢 **Live** · `2026-12-07` (ET) · Dec 7, 2026 11:02 AM CST<br><sub>**Slate:** 14 games · **3 Upcoming Plays** · 0 Live/Final</sub>
 
 ## 📊 Live Performance & P&L (Paper Trade Gate)
 
@@ -32,18 +32,18 @@
 </details>
 
 ## 🎯 Top Upcoming Edges
-- **⭐ Sweet Spot:** **Coppin St +2.5** (-114) · *Mercyhurst @ Coppin St* (6:00 PM CT) — Mod `-2.2` vs `+2.5` (**+4.7 pt** (+9.8% Edge))
-- **⭐ Sweet Spot:** **Texas A&M-CC -3.5** (-111) · *Texas A&M-CC @ LSU N Orleans* (6:30 PM CT) — Mod `-7.5` vs `-3.5` (**+4.0 pt** (+8.4% Edge))
-- **Spread:** **FDU +17.5** (-118) · *FDU @ Fordham* (6:00 PM CT) — Mod `+13.6` vs `+17.5` (**+3.9 pt** (+6.6% Edge))
+- **⭐ Sweet Spot:** **Coppin St +2.5** (-114) · *Mercyhurst @ Coppin St* (6:00 PM CT) — Mod `-2.2` vs `+2.5` (**+4.7 pt** (+2.7% Edge))
+- **⭐ Sweet Spot:** **Texas A&M-CC -3.5** (-111) · *Texas A&M-CC @ LSU N Orleans* (6:30 PM CT) — Mod `-7.5` vs `-3.5` (**+4.0 pt** (+3.9% Edge))
+- **Spread:** **FDU +17.5** (-118) · *FDU @ Fordham* (6:00 PM CT) — Mod `+13.6` vs `+17.5` (**+3.9 pt** (+2.2% Edge))
 
 ## ⚡ Upcoming Action Board
 <sub>**Unstarted Plays Only (Chronological CT):** 3 Games (3 Spread · 0 Total · 0 +EV ML)</sub>
 
 | Matchup (CT) | Active Plays & Model |
 | :--- | :--- |
-| **Mercyhurst** @ **Coppin St**<br><sub>6:00 PM CT · Proj 65-67</sub> | ⭐ **Coppin St +2.5** (-114)<br><sub>Mod -2.2 · +4.7 pt · 63% cov (+9.8% Edge)</sub> |
-| **FDU** @ **Fordham**<br><sub>6:00 PM CT · Proj 64-77</sub> | 🎯 **FDU +17.5** (-118)<br><sub>Mod +13.6 · +3.9 pt · 61% cov (+6.6% Edge)</sub> |
-| **Texas A&M-CC** @ **LSU N Orleans**<br><sub>6:30 PM CT · Proj 78-70</sub> | ⭐ **Texas A&M-CC -3.5** (-111)<br><sub>Mod -7.5 · +4.0 pt · 61% cov (+8.4% Edge)</sub> |
+| **Mercyhurst** @ **Coppin St**<br><sub>6:00 PM CT · Proj 65-67</sub> | ⭐ **Coppin St +2.5** (-114)<br><sub>Mod -2.2 · +4.7 pt · 56% cov (+2.7% Edge)</sub> |
+| **FDU** @ **Fordham**<br><sub>6:00 PM CT · Proj 64-77</sub> | 🎯 **FDU +17.5** (-118)<br><sub>Mod +13.6 · +3.9 pt · 56% cov (+2.2% Edge)</sub> |
+| **Texas A&M-CC** @ **LSU N Orleans**<br><sub>6:30 PM CT · Proj 78-70</sub> | ⭐ **Texas A&M-CC -3.5** (-111)<br><sub>Mod -7.5 · +4.0 pt · 56% cov (+3.9% Edge)</sub> |
 
 <details>
 <summary>🔴 Live & Finished Today (0 games · 0 active)</summary>
