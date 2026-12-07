@@ -1,5 +1,5 @@
 # Audit Part 4 — Dashboard UI, CV Metadata & Graded CSV
-Generated: Dec 6, 2026 9:46 PM CST
+Generated: Dec 7, 2026 10:53 AM CST
 
 ### File: `signals.py`
 ```python
@@ -702,23 +702,9 @@ def render_dashboard(
 ```
 
 ## Forward Projections & Graded Logs (`data/historical_projections.csv`)
-Total logged rows: 147 (showing latest 60)
+Total logged rows: 161 (showing latest 60)
 ```csv
 game_date,model_version,game_state,away_team_name,home_team_name,proj_home_margin,proj_total_pts,book_spread,book_total,odds_provider,lines_captured,spread_pick_side,spread_pick_line,spread_edge_pts,is_sweet_spot,total_pick_side,total_pick_line,total_edge_pts,ml_pick_side,ml_pick_odds,ml_edge_pct,ml_model_prob,actual_away_pts,actual_home_pts,spread_result,spread_units,total_result,total_units,ml_result,ml_units,graded
-2026-12-05,,post,Long Beach St,Fullerton,11.6,163.55,-8.5,156.5,Draft Kings,,PASS,,0.0,False,OVER,156.5,7.05,PASS,,0.0,,91.0,84.0,,,WIN,0.885,,,True
-2026-12-05,,post,S Dakota St,Abilene Chrstn,0.8,151.2,-1.5,147.5,Draft Kings,,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,75.0,58.0,,,,,,,True
-2026-12-05,,post,Boise St,Wichita St,7.66,162.58,-4.5,161.5,Draft Kings,,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,75.0,93.0,,,,,,,True
-2026-12-05,,post,Bethune,Marshall,7.57,153.6,-6.5,152.5,Draft Kings,,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,74.0,86.0,,,,,,,True
-2026-12-05,,post,Kansas City,Duquesne,6.8,139.13,-9.5,139.5,Draft Kings,,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,76.0,71.0,,,,,,,True
-2026-12-05,,post,South Dakota,San Francisco,6.79,141.4,-8.5,142.5,Draft Kings,,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,58.0,79.0,,,,,,,True
-2026-12-05,,post,N'Western St,Lamar,15.07,151.81,-13.5,150.5,Draft Kings,,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,70.0,69.0,,,,,,,True
-2026-12-05,,post,Valparaiso,UNC Wilmington,5.92,154.67,-5.5,154.5,Draft Kings,,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,77.0,87.0,,,,,,,True
-2026-12-05,,post,Villanova,Saint Joseph's,-4.82,147.62,9.5,146.5,Draft Kings,,HOME,9.5,4.68,True,PASS,,0.0,PASS,,0.0,,74.0,68.0,WIN,0.9259,,,,,True
-2026-12-05,,post,Xavier,Cincinnati,8.86,152.67,-3.5,153.5,Draft Kings,,HOME,-3.5,5.36,True,PASS,,0.0,HOME,-175.0,13.92,77.6,81.0,95.0,WIN,0.9259,,,WIN,0.5714,True
-2026-12-05,,post,Purdue,Iowa State,6.36,140.36,-9.5,138.5,Draft Kings,,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,43.0,69.0,,,,,,,True
-2026-12-05,,post,Santa Clara,Grand Canyon,6.31,164.43,-7.5,164.5,Draft Kings,,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,78.0,83.0,,,,,,,True
-2026-12-05,,post,Montana St,N Arizona,-8.24,143.76,6.5,139.5,Draft Kings,,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,61.0,80.0,,,,,,,True
-2026-12-05,,post,FGCU,Pepperdine,4.46,152.79,-9.5,149.5,Draft Kings,,AWAY,9.5,5.04,True,PASS,,0.0,PASS,,0.0,,67.0,75.0,WIN,0.9615,,,,,True
 2026-12-05,,post,MTSU,Belmont,4.27,140.25,-6.5,141.5,Draft Kings,,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,65.0,71.0,,,,,,,True
 2026-12-05,,post,East Texas A&M,SF Austin,13.1,149.09,-12.5,142.5,Draft Kings,,PASS,,0.0,False,OVER,142.5,6.59,PASS,,0.0,,66.0,73.0,,,LOSS,-1.0,,,True
 2026-12-05,,post,Weber St,Southern Utah,3.28,158.1,-3.5,160.5,Draft Kings,,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,78.0,77.0,,,,,,,True
@@ -765,4 +751,18 @@ game_date,model_version,game_state,away_team_name,home_team_name,proj_home_margi
 2026-12-06,3.4-verified,post,NC State,Tennessee,-1.85,143.17,-5.5,146.5,DraftKings,True,AWAY,5.5,7.35,False,PASS,,0.0,PASS,,0.0,,79.0,78.0,WIN,0.8696,,,,,True
 2026-12-06,3.4-verified,post,Tulsa,Missouri St,-6.9,137.92,10.5,141.5,DraftKings,True,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,75.0,50.0,,,,,,,True
 2026-12-06,3.4-verified,post,Vanderbilt,California,-8.94,149.57,9.5,150.5,DraftKings,True,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,87.0,70.0,,,,,,,True
+2026-12-07,3.4-verified,pre,Alabama A&M,Mississippi St,20.26,144.48,-25.5,145.5,DraftKings,True,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,,,,,,,,,False
+2026-12-07,3.4-verified,pre,FDU,Fordham,13.59,140.88,-17.5,139.5,DraftKings,True,AWAY,17.5,3.91,False,PASS,,0.0,PASS,,0.0,,,,,,,,,,False
+2026-12-07,3.4-verified,pre,Mercyhurst,Coppin St,2.2,132.08,2.5,128.5,DraftKings,True,HOME,2.5,4.7,True,PASS,,0.0,PASS,,0.0,,,,,,,,,,False
+2026-12-07,3.4-verified,pre,NC Central,VCU,22.02,139.4,-30.5,140.5,DraftKings,True,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,,,,,,,,,False
+2026-12-07,3.4-verified,pre,Hou Christian,SE Louisiana,-2.27,143.95,1.5,140.5,DraftKings,True,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,,,,,,,,,False
+2026-12-07,3.4-verified,pre,NJIT,Seton Hall,24.36,141.37,-25.5,136.5,DraftKings,True,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,,,,,,,,,False
+2026-12-07,3.4-verified,pre,East Texas A&M,Lamar,13.24,154.6,-10.5,151.5,DraftKings,True,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,,,,,,,,,False
+2026-12-07,3.4-verified,pre,Penn,Lafayette,-1.41,156.49,4.5,151.5,DraftKings,True,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,,,,,,,,,False
+2026-12-07,3.4-verified,pre,Indiana,Iowa,0.85,141.1,-1.5,137.5,DraftKings,True,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,,,,,,,,,False
+2026-12-07,3.4-verified,pre,FGCU,LMU,4.25,149.11,-7.5,146.5,DraftKings,True,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,,,,,,,,,False
+2026-12-07,3.4-verified,pre,Incarnate Word,McNeese,19.11,145.46,-17.5,143.5,DraftKings,True,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,,,,,,,,,False
+2026-12-07,3.4-verified,pre,Texas A&M-CC,LSU N Orleans,-7.55,148.42,3.5,146.5,DraftKings,True,AWAY,-3.5,4.05,True,PASS,,0.0,PASS,,0.0,,,,,,,,,,False
+2026-12-07,3.4-verified,pre,William & Mary,Ole Miss,21.85,156.6,-21.5,156.5,DraftKings,True,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,,,,,,,,,False
+2026-12-07,3.4-verified,pre,Alabama St,Oklahoma,14.74,141.48,-24.5,140.5,DraftKings,True,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,,,,,,,,,False
 ```
