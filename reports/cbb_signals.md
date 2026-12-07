@@ -1,16 +1,16 @@
 # 🏀 NCAA D-I Basketball Quantitative Signals
-🟢 **Live** · `2026-12-06` (ET) · Dec 6, 2026 6:16 PM CST<br><sub>**Slate:** 34 games · **0 Upcoming Plays** · 33 Live/Final</sub>
+🟢 **Live** · `2026-12-06` (ET) · Dec 6, 2026 8:27 PM CST<br><sub>**Slate:** 34 games · **0 Upcoming Plays** · 34 Live/Final</sub>
 
 ## 📊 Live Performance & P&L (Paper Trade Gate)
 
 | Bucket | W-L-P | Net (ROI) | Avg CLV |
 | :--- | :---: | :---: | :---: |
 | ⭐ Sweet Spot | 1-1-0 (50.0%) | -0.08u (-4.1%) | +0.50 pt |
-| All Spreads | 1-2-0 (33.3%) | -1.08u (-36.1%) | +0.33 pt |
+| All Spreads | 2-2-0 (50.0%) | -0.21u (-5.3%) | +0.00 pt |
 | Totals | 1-0-0 (100.0%) | +0.95u (+95.2%) | +0.00 pt |
 | 💰 +EV MLs | 0-0-0 | +0.00u | — |
 
-<sub>**Calibration (3.4-verified):** Live MAE `11.71` / `11.23` (20g) · OOS MAE `9.20` / `13.38` · SU `69.5%` (`11,176` games)</sub>
+<sub>**Calibration (3.4-verified):** Live MAE `11.50` / `11.43` (22g) · OOS MAE `9.20` / `13.38` · SU `69.5%` (`11,176` games)</sub>
 
 <details>
 <summary>📖 System Glossary & Icon Legend</summary>
@@ -40,7 +40,7 @@
 _No unstarted qualifying plays remaining right now. Check Live & Finished drawer below._
 
 <details>
-<summary>🔴 Live & Finished Today (33 games · 6 active)</summary>
+<summary>🔴 Live & Finished Today (34 games · 6 active)</summary>
 
 | Matchup & Score | Plays / Status |
 | :--- | :--- |
@@ -49,7 +49,7 @@ _No unstarted qualifying plays remaining right now. Check Live & Finished drawer
 | **Pacific** @ **Stanford**<br><sub>Final 49-62 · Proj 64-71</sub> | ⭐ **Pacific +11.5** (-116) ❌ -1.5 pt (-1.00u · CLV +0.00p)<br><sub>Mod +7.7 · +3.9 pt · 60% cov (+6.8% Edge)</sub> |
 | **Murray St** vs **Georgia Tech** (N)<br><sub>Final 88-77 · Proj 93-77</sub> | ⭐ **Murray St -10.5** (-109) ✅ +0.5 pt (+0.92u · CLV +1.00p)<br><sub>Mod -16.5 · +6.0 pt · 67% cov (+14.9% Edge)</sub> |
 | **Longwood** @ **James Madison**<br><sub>Final 81-79 · Proj 71-88</sub> | 🎯 **James Madison -9.5** (-112) ❌ -11.5 pt (-1.00u · CLV +0.00p)<br><sub>Mod -17.8 · +8.2 pt · 73% cov (+20.4% Edge)</sub> |
-| **NC State** vs **Tennessee** (N)<br><sub>Live 3-6 · Proj 73-71</sub> | 🎯 **NC State +5.5** (-115)<br><sub>Mod -1.9 · +7.3 pt · 71% cov (+17.5% Edge)</sub> |
+| **NC State** vs **Tennessee** (N)<br><sub>Final 79-78 · Proj 73-71</sub> | 🎯 **NC State +5.5** (-115) ✅ +6.5 pt (+0.87u · CLV -1.00p)<br><sub>Mod -1.9 · +7.3 pt · 71% cov (+17.5% Edge)</sub> |
 | **Vermont** @ **Florida**<br><sub>Final 47-87 · Proj 60-84</sub> | Pass<br><sub>Sp -24.7/-31.5 · Tot 143.9/140.5</sub> |
 | **UT Martin** @ **South Carolina**<br><sub>Final 57-64 · Proj 65-73</sub> | Pass<br><sub>Sp -8.7/-12.5 · Tot 138.2/136.5</sub> |
 | **Maryland** @ **Ohio State**<br><sub>Final 66-65 · Proj 74-82</sub> | Pass<br><sub>Sp -8.0/-7.5 · Tot 156.8/154.5</sub> |
@@ -76,7 +76,8 @@ _No unstarted qualifying plays remaining right now. Check Live & Finished drawer
 | **Louisiana Tech** @ **Jax State**<br><sub>Final 74-55 · Proj 68-69</sub> | Pass<br><sub>Sp -1.4/-2.5 · Tot 136.6/134.5</sub> |
 | **N Dakota St** @ **Washington St**<br><sub>Final 95-86 · Proj 69-80</sub> | Pass<br><sub>Sp -11.4/-10.5 · Tot 149.1/148.5</sub> |
 | **Kansas** vs **Missouri** (N)<br><sub>Final 97-64 · Proj 79-73</sub> | Pass<br><sub>Sp +6.1/+5.5 · Tot 152.8/150.5</sub> |
-| **Tulsa** @ **Missouri St**<br><sub>Live 13-9 · Proj 72-66</sub> | Pass<br><sub>Sp +6.9/+10.5 · Tot 137.9/141.5</sub> |
+| **Tulsa** @ **Missouri St**<br><sub>Final 75-50 · Proj 72-66</sub> | Pass<br><sub>Sp +6.9/+10.5 · Tot 137.9/141.5</sub> |
+| **Vanderbilt** @ **California**<br><sub>Live 54-46 · Proj 79-70</sub> | Pass<br><sub>Sp +8.9/+9.5 · Tot 149.6/150.5</sub> |
 
 </details>
 
@@ -156,10 +157,8 @@ _No unstarted qualifying plays remaining right now. Check Live & Finished drawer
 </details>
 
 <details>
-<summary>📐 Upcoming Pass & Full Math (1 pass · 34 total)</summary>
+<summary>📐 Upcoming Pass & Full Math (0 pass · 34 total)</summary>
 
-| Matchup (CT) | Spread (Mod/Bk) | Total & ML |
-| :--- | :---: | :---: |
-| **Vanderbilt** @ **California**<br><sub>7:00 PM CT · Proj 79-70</sub> | Mod +8.9<br><sub>Bk +9.5</sub> | Mod 149.6 / Bk 150.5<br><sub>Home 22% · -470/+360</sub> |
+_No remaining upcoming Pass / Off-Board games today._
 
 </details>
