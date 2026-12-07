@@ -1,5 +1,5 @@
 # 🏀 NCAA D-I Basketball Quantitative Signals
-🟢 **Live** · `2026-12-06` (ET) · Dec 6, 2026 8:27 PM CST<br><sub>**Slate:** 34 games · **0 Upcoming Plays** · 34 Live/Final</sub>
+🟢 **Live** · `2026-12-06` (ET) · Dec 6, 2026 9:46 PM CST<br><sub>**Slate:** 34 games · **0 Upcoming Plays** · 34 Live/Final</sub>
 
 ## 📊 Live Performance & P&L (Paper Trade Gate)
 
@@ -10,7 +10,7 @@
 | Totals | 1-0-0 (100.0%) | +0.95u (+95.2%) | +0.00 pt |
 | 💰 +EV MLs | 0-0-0 | +0.00u | — |
 
-<sub>**Calibration (3.4-verified):** Live MAE `11.50` / `11.43` (22g) · OOS MAE `9.20` / `13.38` · SU `69.5%` (`11,176` games)</sub>
+<sub>**Calibration (3.4-verified):** Live MAE `11.35` / `11.25` (23g) · OOS MAE `9.20` / `13.38` · SU `69.5%` (`11,176` games)</sub>
 
 <details>
 <summary>📖 System Glossary & Icon Legend</summary>
@@ -77,7 +77,7 @@ _No unstarted qualifying plays remaining right now. Check Live & Finished drawer
 | **N Dakota St** @ **Washington St**<br><sub>Final 95-86 · Proj 69-80</sub> | Pass<br><sub>Sp -11.4/-10.5 · Tot 149.1/148.5</sub> |
 | **Kansas** vs **Missouri** (N)<br><sub>Final 97-64 · Proj 79-73</sub> | Pass<br><sub>Sp +6.1/+5.5 · Tot 152.8/150.5</sub> |
 | **Tulsa** @ **Missouri St**<br><sub>Final 75-50 · Proj 72-66</sub> | Pass<br><sub>Sp +6.9/+10.5 · Tot 137.9/141.5</sub> |
-| **Vanderbilt** @ **California**<br><sub>Live 54-46 · Proj 79-70</sub> | Pass<br><sub>Sp +8.9/+9.5 · Tot 149.6/150.5</sub> |
+| **Vanderbilt** @ **California**<br><sub>Final 87-70 · Proj 79-70</sub> | Pass<br><sub>Sp +8.9/+9.5 · Tot 149.6/150.5</sub> |
 
 </details>
 
@@ -139,7 +139,7 @@ _No unstarted qualifying plays remaining right now. Check Live & Finished drawer
 </details>
 
 <details>
-<summary>🏥 Injury Report & Ghost Filter (10 listed)</summary>
+<summary>🏥 Injury Report & Ghost Filter (9 listed)</summary>
 
 | Team / Player | Status | 14d & Impact |
 | :--- | :---: | :---: |
@@ -147,7 +147,6 @@ _No unstarted qualifying plays remaining right now. Check Live & Finished drawer
 | **Fairfield**<br><sub>Declan Wucherpfennig</sub> | Recent DNP | -2.25 pts<br><sub>32.5m / 16.0p</sub> |
 | **Louisiana**<br><sub>Jamyron Keller</sub> | Recent DNP | -2.04 pts<br><sub>28.7m / 14.7p</sub> |
 | **Longwood**<br><sub>Kany Musungay</sub> | Recent DNP | -1.89 pts<br><sub>20.0m / 15.0p</sub> |
-| **California**<br><sub>Nojus Indrusaitis</sub> | Recent DNP | -1.82 pts<br><sub>28.5m / 12.5p</sub> |
 | **Maryland**<br><sub>DJ Wagner</sub> | Recent DNP | -1.79 pts<br><sub>32.8m / 11.2p</sub> |
 | **Sacred Heart**<br><sub>Jaylen Robinson</sub> | Recent DNP | -1.69 pts<br><sub>34.0m / 10.0p</sub> |
 | **Merrimack**<br><sub>Todd Brogna</sub> | Recent DNP | -1.60 pts<br><sub>35.5m / 8.8p</sub> |

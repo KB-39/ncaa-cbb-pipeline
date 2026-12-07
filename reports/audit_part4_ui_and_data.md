@@ -1,5 +1,5 @@
 # Audit Part 4 — Dashboard UI, CV Metadata & Graded CSV
-Generated: Dec 6, 2026 8:27 PM CST
+Generated: Dec 6, 2026 9:46 PM CST
 
 ### File: `signals.py`
 ```python
@@ -764,5 +764,5 @@ game_date,model_version,game_state,away_team_name,home_team_name,proj_home_margi
 2026-12-06,3.4-verified,post,Kansas,Missouri,-6.08,152.81,5.5,150.5,DraftKings,True,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,97.0,64.0,,,,,,,True
 2026-12-06,3.4-verified,post,NC State,Tennessee,-1.85,143.17,-5.5,146.5,DraftKings,True,AWAY,5.5,7.35,False,PASS,,0.0,PASS,,0.0,,79.0,78.0,WIN,0.8696,,,,,True
 2026-12-06,3.4-verified,post,Tulsa,Missouri St,-6.9,137.92,10.5,141.5,DraftKings,True,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,75.0,50.0,,,,,,,True
-2026-12-06,3.4-verified,in,Vanderbilt,California,-8.94,149.57,9.5,150.5,DraftKings,True,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,54.0,46.0,,,,,,,False
+2026-12-06,3.4-verified,post,Vanderbilt,California,-8.94,149.57,9.5,150.5,DraftKings,True,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,87.0,70.0,,,,,,,True
 ```
