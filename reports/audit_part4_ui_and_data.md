@@ -1,5 +1,5 @@
 # Audit Part 4 — Dashboard UI, CV Metadata & Graded CSV
-Generated: Dec 7, 2026 5:42 PM CST
+Generated: Dec 7, 2026 9:26 PM CST
 
 ### File: `signals.py`
 ```python
@@ -552,9 +552,9 @@ def render_dashboard(
 {
   "schema_rev": 2,
   "model_version": "3.4-verified",
-  "n_train_games": 11176,
-  "latest_game_date": "2026-12-06",
-  "trained_at_ct": "Dec 6, 2026 12:49 PM CST",
+  "n_train_games": 11222,
+  "latest_game_date": "2026-12-07",
+  "trained_at_ct": "Dec 7, 2026 9:26 PM CST",
   "margin_feature_cols": [
     "kenpom_margin",
     "maturity_x_kenpom",
@@ -589,27 +589,27 @@ def render_dashboard(
   ],
   "margin_ridge_weight": 1.0,
   "total_ridge_weight": 1.0,
-  "spread_resid_mean": -0.5239,
-  "spread_resid_std": 11.6173,
-  "spread_rmse_raw": 11.6274,
-  "spread_sigma": 11.6173,
-  "total_resid_mean": -0.1819,
-  "total_resid_std": 16.8896,
-  "total_rmse_raw": 16.8881,
-  "total_sigma": 16.8896,
+  "spread_resid_mean": -0.5493,
+  "spread_resid_std": 11.6248,
+  "spread_rmse_raw": 11.6361,
+  "spread_sigma": 11.6248,
+  "total_resid_mean": -0.1667,
+  "total_resid_std": 16.8954,
+  "total_rmse_raw": 16.8937,
+  "total_sigma": 16.8954,
   "cv_metrics": {
-    "n_oos_games": 3411,
+    "n_oos_games": 3457,
     "val_start_date": "2026-01-23",
-    "val_end_date": "2026-12-06",
-    "spread_mae": 9.2,
-    "ridge_only_spread_mae": 9.2,
-    "nested_spread_mae": 9.2,
+    "val_end_date": "2026-12-07",
+    "spread_mae": 9.21,
+    "ridge_only_spread_mae": 9.21,
+    "nested_spread_mae": 9.21,
     "total_mae": 13.38,
     "ridge_only_total_mae": 13.38,
     "nested_total_mae": 13.38,
-    "winner_acc": 0.6948,
-    "log_loss": 0.5642,
-    "brier_score": 0.1935
+    "winner_acc": 0.6957,
+    "log_loss": 0.5632,
+    "brier_score": 0.1931
   },
   "cv_folds": [
     {
@@ -672,15 +672,15 @@ def render_dashboard(
       "fold": 5,
       "regime": "S2027 Active",
       "start_date": "2026-11-12",
-      "end_date": "2026-12-06",
+      "end_date": "2026-12-07",
       "n_train": 10224,
-      "n_val": 952,
+      "n_val": 998,
       "inner_w_m": 1.0,
       "inner_w_t": 1.0,
-      "ridge_spread_mae": 10.06,
-      "nested_spread_mae": 10.06,
-      "ridge_total_mae": 13.36,
-      "nested_total_mae": 13.36
+      "ridge_spread_mae": 10.04,
+      "nested_spread_mae": 10.04,
+      "ridge_total_mae": 13.37,
+      "nested_total_mae": 13.37
     }
   ],
   "ridge_alpha_grid": {
@@ -695,8 +695,8 @@ def render_dashboard(
       533.6699,
       8111.3083
     ],
-    "margin": 0.3001,
-    "total": 6.4094
+    "margin": 0.2136,
+    "total": 4.5613
   }
 }
 ```
@@ -751,18 +751,18 @@ game_date,model_version,game_state,away_team_name,home_team_name,proj_home_margi
 2026-12-06,3.4-verified,post,NC State,Tennessee,-1.85,143.17,-5.5,146.5,DraftKings,True,AWAY,5.5,7.35,False,PASS,,0.0,PASS,,0.0,,79.0,78.0,WIN,0.8696,,,,,True
 2026-12-06,3.4-verified,post,Tulsa,Missouri St,-6.9,137.92,10.5,141.5,DraftKings,True,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,75.0,50.0,,,,,,,True
 2026-12-06,3.4-verified,post,Vanderbilt,California,-8.94,149.57,9.5,150.5,DraftKings,True,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,87.0,70.0,,,,,,,True
-2026-12-07,3.4-verified,pre,Alabama A&M,Mississippi St,20.26,144.48,-25.5,145.5,DraftKings,True,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,,,,,,,,,False
-2026-12-07,3.4-verified,pre,FDU,Fordham,13.59,140.88,-17.5,143.5,DraftKings,True,AWAY,17.5,3.91,False,PASS,,0.0,PASS,,0.0,,,,,,,,,,False
-2026-12-07,3.4-verified,pre,Mercyhurst,Coppin St,2.2,132.08,1.5,127.5,DraftKings,True,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,,,,,,,,,False
-2026-12-07,3.4-verified,pre,NC Central,VCU,22.02,139.4,-30.5,141.5,DraftKings,True,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,,,,,,,,,False
-2026-12-07,3.4-verified,pre,Hou Christian,SE Louisiana,-2.27,143.95,1.5,137.5,DraftKings,True,PASS,,0.0,False,OVER,137.5,6.45,PASS,,0.0,,,,,,,,,,False
-2026-12-07,3.4-verified,pre,NJIT,Seton Hall,24.36,141.37,-24.5,136.5,DraftKings,True,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,,,,,,,,,False
-2026-12-07,3.4-verified,pre,East Texas A&M,Lamar,13.24,154.6,-10.5,152.5,DraftKings,True,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,,,,,,,,,False
-2026-12-07,3.4-verified,pre,Penn,Lafayette,-1.41,156.49,5.5,152.5,DraftKings,True,HOME,5.5,4.09,True,PASS,,0.0,PASS,,0.0,,,,,,,,,,False
-2026-12-07,3.4-verified,pre,Indiana,Iowa,0.85,141.1,-1.5,140.5,DraftKings,True,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,,,,,,,,,False
-2026-12-07,3.4-verified,pre,FGCU,LMU,4.25,149.11,-7.5,146.5,DraftKings,True,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,,,,,,,,,False
-2026-12-07,3.4-verified,pre,Incarnate Word,McNeese,19.11,145.46,-17.5,143.5,DraftKings,True,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,,,,,,,,,False
-2026-12-07,3.4-verified,pre,Texas A&M-CC,LSU N Orleans,-7.55,148.42,4.5,146.5,DraftKings,True,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,,,,,,,,,False
-2026-12-07,3.4-verified,pre,William & Mary,Ole Miss,21.85,156.6,-21.5,157.5,DraftKings,True,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,,,,,,,,,False
-2026-12-07,3.4-verified,pre,Alabama St,Oklahoma,14.74,141.48,-24.5,139.5,DraftKings,True,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,,,,,,,,,False
+2026-12-07,3.4-verified,post,Alabama A&M,Mississippi St,20.26,144.48,-25.5,145.5,DraftKings,True,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,57.0,89.0,,,,,,,True
+2026-12-07,3.4-verified,post,FDU,Fordham,13.59,140.88,-17.5,143.5,DraftKings,True,AWAY,17.5,3.91,False,PASS,,0.0,PASS,,0.0,,88.0,89.0,WIN,0.8696,,,,,True
+2026-12-07,3.4-verified,post,Mercyhurst,Coppin St,2.2,132.08,1.5,127.5,DraftKings,True,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,89.0,87.0,,,,,,,True
+2026-12-07,3.4-verified,post,NC Central,VCU,22.02,139.4,-30.5,141.5,DraftKings,True,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,63.0,93.0,,,,,,,True
+2026-12-07,3.4-verified,post,Hou Christian,SE Louisiana,-2.27,143.95,1.5,137.5,DraftKings,True,PASS,,0.0,False,OVER,137.5,6.45,PASS,,0.0,,77.0,84.0,,,WIN,0.885,,,True
+2026-12-07,3.4-verified,post,NJIT,Seton Hall,24.36,141.37,-24.5,136.5,DraftKings,True,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,33.0,70.0,,,,,,,True
+2026-12-07,3.4-verified,post,East Texas A&M,Lamar,13.24,154.6,-10.5,152.5,DraftKings,True,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,74.0,90.0,,,,,,,True
+2026-12-07,3.4-verified,post,Penn,Lafayette,-1.41,156.49,5.5,152.5,DraftKings,True,HOME,5.5,4.09,True,PASS,,0.0,PASS,,0.0,,82.0,75.0,LOSS,-1.0,,,,,True
+2026-12-07,3.4-verified,post,Indiana,Iowa,0.85,141.1,-1.5,140.5,DraftKings,True,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,91.0,71.0,,,,,,,True
+2026-12-07,3.4-verified,post,FGCU,LMU,4.25,149.11,-7.5,146.5,DraftKings,True,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,69.0,73.0,,,,,,,True
+2026-12-07,3.4-verified,post,Incarnate Word,McNeese,19.11,145.46,-17.5,143.5,DraftKings,True,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,64.0,70.0,,,,,,,True
+2026-12-07,3.4-verified,post,Texas A&M-CC,LSU N Orleans,-7.55,148.42,4.5,146.5,DraftKings,True,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,86.0,77.0,,,,,,,True
+2026-12-07,3.4-verified,post,William & Mary,Ole Miss,21.85,156.6,-21.5,157.5,DraftKings,True,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,72.0,93.0,,,,,,,True
+2026-12-07,3.4-verified,in,Alabama St,Oklahoma,14.74,141.48,-24.5,139.5,DraftKings,True,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,28.0,49.0,,,,,,,False
 ```
