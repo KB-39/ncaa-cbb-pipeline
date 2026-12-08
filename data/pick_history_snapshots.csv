@@ -28,3 +28,10 @@ snapshot_logged_at_ct,game_id,model_version,game_date,game_state,away_team_name,
 "Dec 8, 2026 1:51 AM CST",401927359,3.4-verified,2026-12-08,pre,Green Bay,Bradley,-1.5,133.5,DraftKings,AWAY,1.5,3.87,PASS,,0.0,PASS,,0.0
 "Dec 8, 2026 1:51 AM CST",401909721,3.4-verified,2026-12-08,pre,Colgate,Syracuse,-14.5,140.5,DraftKings,AWAY,14.5,5.08,PASS,,0.0,PASS,,0.0
 "Dec 8, 2026 3:48 AM CST",401924707,3.4-verified,2026-12-08,pre,Hofstra,Columbia,-4.5,135.5,DraftKings,HOME,-4.5,7.26,PASS,,0.0,PASS,,0.0
+"Dec 8, 2026 5:11 PM CST",401924707,3.4-verified,2026-12-08,pre,Hofstra,Columbia,-5.5,133.5,DraftKings,HOME,-5.5,6.26,PASS,,0.0,PASS,,0.0
+"Dec 8, 2026 5:11 PM CST",401909509,3.4-verified,2026-12-08,pre,Maine,DePaul,-28.5,133.5,DraftKings,PASS,,0.0,OVER,133.5,7.64,PASS,,0.0
+"Dec 8, 2026 5:11 PM CST",401923318,3.4-verified,2026-12-08,pre,UAlbany,Cornell,-9.5,160.5,DraftKings,HOME,-9.5,4.47,PASS,,0.0,PASS,,0.0
+"Dec 8, 2026 5:11 PM CST",401919024,3.4-verified,2026-12-08,pre,Belmont,UAB,-6.5,147.5,DraftKings,HOME,-6.5,4.18,PASS,,0.0,PASS,,0.0
+"Dec 8, 2026 5:11 PM CST",401909721,3.4-verified,2026-12-08,pre,Colgate,Syracuse,-13.5,141.5,DraftKings,AWAY,13.5,4.08,PASS,,0.0,PASS,,0.0
+"Dec 8, 2026 5:11 PM CST",401920198,3.4-verified,2026-12-08,pre,Boston U,Saint Joseph's,-9.5,144.5,DraftKings,PASS,,0.0,OVER,144.5,6.11,PASS,,0.0
+"Dec 8, 2026 5:11 PM CST",401926108,3.4-verified,2026-12-08,pre,Presbyterian,ETSU,-6.5,132.5,DraftKings,PASS,,0.0,OVER,132.5,5.89,PASS,,0.0
