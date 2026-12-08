@@ -1,5 +1,5 @@
 # 🏀 NCAA D-I Basketball Quantitative Signals
-🟢 **Live** · `2026-12-08` (ET) · Dec 8, 2026 1:51 AM CST<br><sub>**Slate:** 43 games · **11 Upcoming Plays** · 0 Live/Final</sub>
+🟢 **Live** · `2026-12-08` (ET) · Dec 8, 2026 3:48 AM CST<br><sub>**Slate:** 43 games · **11 Upcoming Plays** · 0 Live/Final</sub>
 
 ## 📊 Live Performance & P&L (Paper Trade Gate)
 
@@ -33,8 +33,8 @@
 
 ## 🎯 Top Upcoming Edges
 - **Spread:** **Houston -11.5** (-107) · *Alabama vs Houston* (5:30 PM CT) — Mod `-19.9` vs `-11.5` (**+8.4 pt** (+9.5% Edge))
-- **⭐ Sweet Spot:** **Columbia -5.5** (-104) · *Hofstra @ Columbia* (6:00 PM CT) — Mod `-11.8` vs `-5.5` (**+6.3 pt** (+7.2% Edge))
 - **🔥 Total:** **OVER 132.5** (-115) · *Maine @ DePaul* (8:00 PM CT) — Mod `141.1` vs `132.5` (**+8.6 pt** (+5.0% Edge))
+- **Spread:** **Columbia -4.5** (-114) · *Hofstra @ Columbia* (6:00 PM CT) — Mod `-11.8` vs `-4.5` (**+7.3 pt** (+6.4% Edge))
 
 ## ⚡ Upcoming Action Board
 <sub>**Unstarted Plays Only (Chronological CT):** 11 Games (9 Spread · 2 Total · 0 +EV ML)</sub>
@@ -42,7 +42,7 @@
 | Matchup (CT) | Active Plays & Model |
 | :--- | :--- |
 | **Alabama** vs **Houston** (N)<br><sub>5:30 PM CT · Proj 70-90</sub> | 🎯 **Houston -11.5** (-107)<br><sub>Mod -19.9 · +8.4 pt · 61% cov (+9.5% Edge)</sub> |
-| **Hofstra** @ **Columbia**<br><sub>6:00 PM CT · Proj 61-73</sub> | ⭐ **Columbia -5.5** (-104)<br><sub>Mod -11.8 · +6.3 pt · 58% cov (+7.2% Edge)</sub> |
+| **Hofstra** @ **Columbia**<br><sub>6:00 PM CT · Proj 61-73</sub> | 🎯 **Columbia -4.5** (-114)<br><sub>Mod -11.8 · +7.3 pt · 60% cov (+6.4% Edge)</sub> |
 | **Evansville** @ **Ball State**<br><sub>6:00 PM CT · Proj 71-69</sub> | ⭐ **Evansville +3.5** (-117)<br><sub>Mod -1.8 · +5.3 pt · 58% cov (+4.3% Edge)</sub> |
 | **Belmont** @ **UAB**<br><sub>6:00 PM CT · Proj 68-79</sub> | ⭐ **UAB -5.5** (-111)<br><sub>Mod -10.7 · +5.2 pt · 57% cov (+4.0% Edge)</sub> |
 | **Illinois** @ **Minnesota**<br><sub>6:00 PM CT · Proj 90-76</sub> | 🔥 **OVER 159.5** (-109)<br><sub>Mod 165.8 · +6.3 pt · 56% cov (+4.1% Edge)</sub> |
@@ -103,7 +103,7 @@ _No games have tipped off yet today._
 | **Bethune** @ **Virginia**<br><sub>6:00 PM CT · Proj 64-91</sub> | Mod -27.0<br><sub>Bk -33.5 · Buy-Game (>18pt)</sub> | Mod 156.0 / Bk 153.5<br><sub>Home 98% · —/—</sub> |
 | **Miss Valley St** @ **UConn**<br><sub>6:00 PM CT · Proj 58-87</sub> | Mod -28.8<br><sub>Bk -43.5 · Buy-Game (>18pt)</sub> | Mod 145.3 / Bk 141.5<br><sub>Home 99% · —/—</sub> |
 | **Loyola MD** @ **Manhattan**<br><sub>6:00 PM CT · Proj 69-76</sub> | Mod -6.5<br><sub>Bk -5.5</sub> | Mod 144.6 / Bk 144.5<br><sub>Home 68% · +185/-225</sub> |
-| **UAlbany** @ **Cornell**<br><sub>6:00 PM CT · Proj 73-87</sub> | Mod -14.0<br><sub>Bk -10.5</sub> | Mod 159.4 / Bk 159.5<br><sub>Home 86% · +455/-625</sub> |
+| **UAlbany** @ **Cornell**<br><sub>6:00 PM CT · Proj 73-87</sub> | Mod -14.0<br><sub>Bk -10.5</sub> | Mod 159.4 / Bk 157.5<br><sub>Home 86% · +455/-625</sub> |
 | **La Salle** @ **Monmouth**<br><sub>6:00 PM CT · Proj 74-75</sub> | Mod -1.3<br><sub>Bk +1.5</sub> | Mod 148.8 / Bk 147.5<br><sub>Home 52% · -122/+102</sub> |
 | **Presbyterian** @ **ETSU**<br><sub>6:00 PM CT · Proj 66-72</sub> | Mod -6.5<br><sub>Bk -5.5</sub> | Mod 138.4 / Bk 137.5<br><sub>Home 68% · +215/-265</sub> |
 | **Binghamton** @ **Delaware St**<br><sub>6:30 PM CT · Proj 68-67</sub> | Mod +0.7<br><sub>Bk +1.5</sub> | Mod 135.6 / Bk 134.5<br><sub>Home 46% · -118/-102</sub> |
@@ -112,7 +112,7 @@ _No games have tipped off yet today._
 | **Jackson St** @ **Texas**<br><sub>7:00 PM CT · Proj 58-95</sub> | Mod -36.6<br><sub>Bk -40.5 · Buy-Game (>18pt)</sub> | Mod 153.4 / Bk 155.5<br><sub>Home 99% · —/—</sub> |
 | **UTSA** @ **SMU**<br><sub>7:00 PM CT · Proj 71-90</sub> | Mod -18.7<br><sub>Bk -18.5</sub> | Mod 160.7 / Bk 158.5<br><sub>Home 93% · +1300/-2800</sub> |
 | **Alabama St** @ **TCU**<br><sub>7:00 PM CT · Proj 58-89</sub> | Mod -31.3<br><sub>Bk -31.5</sub> | Mod 147.6 / Bk 146.5<br><sub>Home 99% · —/—</sub> |
-| **UT Rio Grande** @ **Texas St**<br><sub>7:00 PM CT · Proj 63-78</sub> | Mod -15.0<br><sub>Bk -13.5</sub> | Mod 141.7 / Bk 139.5<br><sub>Home 87% · —/—</sub> |
+| **UT Rio Grande** @ **Texas St**<br><sub>7:00 PM CT · Proj 63-78</sub> | Mod -15.0<br><sub>Bk -13.5</sub> | Mod 141.7 / Bk 139.5<br><sub>Home 87% · +675/-1050</sub> |
 | **Milwaukee** @ **S Dakota St**<br><sub>7:00 PM CT · Proj 70-77</sub> | Mod -7.3<br><sub>Bk -5.5</sub> | Mod 147.0 / Bk 146.5<br><sub>Home 71% · +200/-245</sub> |
 | **Georgia** vs **Duke** (N)<br><sub>8:00 PM CT · Proj 73-82</sub> | Mod -9.4<br><sub>Bk -11.5</sub> | Mod 155.5 / Bk 156.5<br><sub>Home 76% · +550/-800</sub> |
 | **N'Western St** @ **Grand Canyon**<br><sub>8:00 PM CT · Proj 65-83</sub> | Mod -18.1<br><sub>Bk -24.5 · Buy-Game (>18pt)</sub> | Mod 148.5 / Bk 144.5<br><sub>Home 92% · +3000/-10000</sub> |

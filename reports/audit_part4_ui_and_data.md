@@ -1,5 +1,5 @@
 # Audit Part 4 — Dashboard UI, CV Metadata & Graded CSV
-Generated: Dec 8, 2026 1:51 AM CST
+Generated: Dec 8, 2026 3:48 AM CST
 
 ### File: `signals.py`
 ```python
@@ -723,7 +723,7 @@ game_date,model_version,game_state,away_team_name,home_team_name,proj_home_margi
 2026-12-07,3.4-verified,post,William & Mary,Ole Miss,21.85,156.6,-21.5,157.5,DraftKings,True,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,72.0,93.0,,,,,,,True
 2026-12-07,3.4-verified,post,Alabama St,Oklahoma,14.74,141.48,-24.5,139.5,DraftKings,True,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,45.0,86.0,,,,,,,True
 2026-12-08,3.4-verified,pre,Bucknell,UMBC,2.73,147.34,-4.5,143.5,DraftKings,True,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,,,,,,,,,False
-2026-12-08,3.4-verified,pre,Alabama,Houston,19.88,159.32,-11.5,156.5,DraftKings,True,HOME,-11.5,8.38,False,PASS,,0.0,PASS,,0.0,,,,,,,,,,False
+2026-12-08,3.4-verified,pre,Alabama,Houston,19.88,159.32,-11.5,157.5,DraftKings,True,HOME,-11.5,8.38,False,PASS,,0.0,PASS,,0.0,,,,,,,,,,False
 2026-12-08,3.4-verified,pre,Wagner,St John's,38.14,144.76,-40.5,144.5,DraftKings,True,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,,,,,,,,,False
 2026-12-08,3.4-verified,pre,Denver,Kansas City,1.3,140.22,-2.5,142.5,DraftKings,True,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,,,,,,,,,False
 2026-12-08,3.4-verified,pre,Fairfield,Providence,17.4,138.06,-23.5,140.5,DraftKings,True,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,,,,,,,,,False
@@ -737,8 +737,8 @@ game_date,model_version,game_state,away_team_name,home_team_name,proj_home_margi
 2026-12-08,3.4-verified,pre,Miss Valley St,UConn,28.77,145.28,-43.5,141.5,DraftKings,True,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,,,,,,,,,False
 2026-12-08,3.4-verified,pre,Loyola MD,Manhattan,6.49,144.63,-5.5,144.5,DraftKings,True,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,,,,,,,,,False
 2026-12-08,3.4-verified,pre,Illinois,Minnesota,-13.59,165.83,10.5,159.5,DraftKings,True,PASS,,0.0,False,OVER,159.5,6.33,PASS,,0.0,,,,,,,,,,False
-2026-12-08,3.4-verified,pre,UAlbany,Cornell,13.97,159.43,-10.5,159.5,DraftKings,True,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,,,,,,,,,False
-2026-12-08,3.4-verified,pre,Hofstra,Columbia,11.76,134.38,-5.5,135.5,DraftKings,True,HOME,-5.5,6.26,True,PASS,,0.0,PASS,,0.0,,,,,,,,,,False
+2026-12-08,3.4-verified,pre,UAlbany,Cornell,13.97,159.43,-10.5,157.5,DraftKings,True,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,,,,,,,,,False
+2026-12-08,3.4-verified,pre,Hofstra,Columbia,11.76,134.38,-4.5,135.5,DraftKings,True,HOME,-4.5,7.26,False,PASS,,0.0,PASS,,0.0,,,,,,,,,,False
 2026-12-08,3.4-verified,pre,La Salle,Monmouth,1.3,148.83,1.5,147.5,DraftKings,True,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,,,,,,,,,False
 2026-12-08,3.4-verified,pre,Presbyterian,ETSU,6.51,138.39,-5.5,137.5,DraftKings,True,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,,,,,,,,,False
 2026-12-08,3.4-verified,pre,Evansville,Ball State,-1.8,140.75,-3.5,138.5,DraftKings,True,AWAY,3.5,5.3,True,PASS,,0.0,PASS,,0.0,,,,,,,,,,False
@@ -758,7 +758,7 @@ game_date,model_version,game_state,away_team_name,home_team_name,proj_home_margi
 2026-12-08,3.4-verified,pre,N'Western St,Grand Canyon,18.08,148.47,-24.5,144.5,DraftKings,True,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,,,,,,,,,False
 2026-12-08,3.4-verified,pre,Purdue,Wisconsin,3.85,140.62,-2.5,140.5,DraftKings,True,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,,,,,,,,,False
 2026-12-08,3.4-verified,pre,South Dakota,Montana,5.08,141.31,-3.5,144.5,DraftKings,True,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,,,,,,,,,False
-2026-12-08,3.4-verified,pre,Queens,Colorado St,7.23,162.07,-11.5,165.5,DraftKings,True,AWAY,11.5,4.27,True,PASS,,0.0,PASS,,0.0,,,,,,,,,,False
+2026-12-08,3.4-verified,pre,Queens,Colorado St,7.23,162.07,-11.5,166.5,DraftKings,True,AWAY,11.5,4.27,True,PASS,,0.0,PASS,,0.0,,,,,,,,,,False
 2026-12-08,3.4-verified,pre,N Dakota St,Idaho,1.0,153.8,-1.5,149.5,DraftKings,True,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,,,,,,,,,False
 2026-12-08,3.4-verified,pre,Oakland,Arkansas,21.79,147.95,-24.5,151.5,DraftKings,True,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,,,,,,,,,False
 2026-12-08,3.4-verified,pre,USC,San Diego,-7.96,149.53,10.5,149.5,DraftKings,True,PASS,,0.0,False,PASS,,0.0,PASS,,0.0,,,,,,,,,,False
