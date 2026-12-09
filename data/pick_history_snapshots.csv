@@ -51,3 +51,7 @@ snapshot_logged_at_ct,game_id,model_version,game_date,game_state,away_team_name,
 "Dec 9, 2026 12:59 PM CST",401926736,3.4-verified,2026-12-09,pre,UT Martin,North Alabama,5.5,144.5,DraftKings,PASS,,0.0,OVER,144.5,5.81,PASS,,0.0
 "Dec 9, 2026 12:59 PM CST",401920312,3.4-verified,2026-12-09,pre,The Citadel,Georgia Tech,-15.5,154.5,DraftKings,AWAY,15.5,4.26,PASS,,0.0,PASS,,0.0
 "Dec 9, 2026 12:59 PM CST",401920872,3.4-verified,2026-12-09,pre,NJIT,New Haven,-1.5,131.5,DraftKings,PASS,,0.0,PASS,,0.0,HOME,-115.0,4.65
+"Dec 9, 2026 5:36 PM CST",401921743,3.4-verified,2026-12-09,pre,Utah State,BYU,-5.5,163.5,Draft Kings,AWAY,5.5,6.52,PASS,,0.0,PASS,,0.0
+"Dec 9, 2026 5:36 PM CST",401911047,3.4-verified,2026-12-09,pre,Kent State,C Michigan,3.5,149.5,Draft Kings,HOME,3.5,4.55,PASS,,0.0,PASS,,0.0
+"Dec 9, 2026 5:36 PM CST",401921161,3.4-verified,2026-12-09,pre,James Madison,NC A&T,4.5,147.5,Draft Kings,HOME,4.5,4.43,PASS,,0.0,PASS,,0.0
+"Dec 9, 2026 5:36 PM CST",401920872,3.4-verified,2026-12-09,pre,NJIT,New Haven,-1.5,131.5,Draft Kings,PASS,,0.0,PASS,,0.0,HOME,-110.0,5.31
