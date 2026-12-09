@@ -36,3 +36,12 @@ snapshot_logged_at_ct,game_id,model_version,game_date,game_state,away_team_name,
 "Dec 8, 2026 5:11 PM CST",401920198,3.4-verified,2026-12-08,pre,Boston U,Saint Joseph's,-9.5,144.5,DraftKings,PASS,,0.0,OVER,144.5,6.11,PASS,,0.0
 "Dec 8, 2026 5:11 PM CST",401926108,3.4-verified,2026-12-08,pre,Presbyterian,ETSU,-6.5,132.5,DraftKings,PASS,,0.0,OVER,132.5,5.89,PASS,,0.0
 "Dec 8, 2026 6:36 PM CST",401921884,3.4-verified,2026-12-08,pre,Nebraska,Penn State,8.5,154.5,DraftKings,HOME,8.5,5.97,PASS,,0.0,PASS,,0.0
+"Dec 9, 2026 1:02 AM CST",401923326,3.4-verified,2026-12-09,pre,UMass Lowell,Sacred Heart,2.5,148.5,DraftKings,AWAY,-2.5,8.48,PASS,,0.0,PASS,,0.0
+"Dec 9, 2026 1:02 AM CST",401911047,3.4-verified,2026-12-09,pre,Kent State,C Michigan,4.5,151.5,DraftKings,HOME,4.5,5.54,PASS,,0.0,PASS,,0.0
+"Dec 9, 2026 1:02 AM CST",401909712,3.4-verified,2026-12-09,pre,West Virginia,Pitt,2.5,135.5,DraftKings,PASS,,0.0,OVER,135.5,8.26,PASS,,0.0
+"Dec 9, 2026 1:02 AM CST",401921161,3.4-verified,2026-12-09,pre,James Madison,NC A&T,5.5,144.5,DraftKings,HOME,5.5,5.42,PASS,,0.0,PASS,,0.0
+"Dec 9, 2026 1:02 AM CST",401921743,3.4-verified,2026-12-09,pre,Utah State,BYU,-5.5,164.5,DraftKings,AWAY,5.5,6.52,PASS,,0.0,PASS,,0.0
+"Dec 9, 2026 1:02 AM CST",401921034,3.4-verified,2026-12-09,pre,GA Southern,Wofford,-5.5,164.5,DraftKings,AWAY,5.5,4.62,PASS,,0.0,PASS,,0.0
+"Dec 9, 2026 1:02 AM CST",401925090,3.4-verified,2026-12-09,pre,UT Arlington,SF Austin,-8.5,148.5,DraftKings,PASS,,0.0,OVER,148.5,6.26,PASS,,0.0
+"Dec 9, 2026 1:02 AM CST",401921013,3.4-verified,2026-12-09,pre,E Illinois,Kansas City,-10.5,142.5,DraftKings,AWAY,10.5,3.73,PASS,,0.0,PASS,,0.0
+"Dec 9, 2026 1:02 AM CST",401926120,3.4-verified,2026-12-09,pre,Prairie View,Pepperdine,-16.5,145.5,DraftKings,AWAY,16.5,4.36,PASS,,0.0,PASS,,0.0
