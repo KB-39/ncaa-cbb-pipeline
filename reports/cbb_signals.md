@@ -1,5 +1,5 @@
 # 🏀 NCAA D-I Basketball Quantitative Signals
-🟢 **Live** · `2026-12-08` (ET) · Dec 8, 2026 5:11 PM CST<br><sub>**Slate:** 43 games · **13 Upcoming Plays** · 1 Live/Final</sub>
+🟢 **Live** · `2026-12-08` (ET) · Dec 8, 2026 6:36 PM CST<br><sub>**Slate:** 43 games · **5 Upcoming Plays** · 23 Live/Final</sub>
 
 ## 📊 Live Performance & P&L (Paper Trade Gate)
 
@@ -32,35 +32,49 @@
 </details>
 
 ## 🎯 Top Upcoming Edges
-- **Spread:** **Houston -11.5** (-102) · *Alabama vs Houston* (5:30 PM CT) — Mod `-19.9` vs `-11.5` (**+8.4 pt** (+10.7% Edge))
-- **⭐ Sweet Spot:** **Columbia -5.5** (-103) · *Hofstra @ Columbia* (6:00 PM CT) — Mod `-11.8` vs `-5.5` (**+6.3 pt** (+7.5% Edge))
+- **⭐ Sweet Spot:** **Penn State +8.5** (-117) · *Nebraska @ Penn State* (7:00 PM CT) — Mod `+2.5` vs `+8.5` (**+6.0 pt** (+3.9% Edge))
 - **Spread:** **IU Indy +15.5** (-111) · *IU Indy @ Kansas St* (8:00 PM CT) — Mod `+8.5` vs `+15.5` (**+7.0 pt** (+8.2% Edge))
+- **🔥 Total:** **OVER 133.5** (-108) · *Maine @ DePaul* (8:00 PM CT) — Mod `141.1` vs `133.5` (**+7.6 pt** (+5.6% Edge))
 
 ## ⚡ Upcoming Action Board
-<sub>**Unstarted Plays Only (Chronological CT):** 13 Games (10 Spread · 3 Total · 0 +EV ML)</sub>
+<sub>**Unstarted Plays Only (Chronological CT):** 5 Games (4 Spread · 1 Total · 0 +EV ML)</sub>
 
 | Matchup (CT) | Active Plays & Model |
 | :--- | :--- |
-| **Alabama** vs **Houston** (N)<br><sub>5:30 PM CT · Proj 70-90</sub> | 🎯 **Houston -11.5** (-102)<br><sub>Mod -19.9 · +8.4 pt · 61% cov (+10.7% Edge)</sub> |
-| **Hofstra** @ **Columbia**<br><sub>6:00 PM CT · Proj 61-73</sub> | ⭐ **Columbia -5.5** (-103)<br><sub>Mod -11.8 · +6.3 pt · 58% cov (+7.5% Edge)</sub> |
-| **Evansville** @ **Ball State**<br><sub>6:00 PM CT · Proj 71-69</sub> | ⭐ **Evansville +3.5** (-115)<br><sub>Mod -1.8 · +5.3 pt · 58% cov (+4.8% Edge)</sub> |
-| **UAlbany** @ **Cornell**<br><sub>6:00 PM CT · Proj 73-87</sub> | ⭐ **Cornell -9.5** (-112)<br><sub>Mod -14.0 · +4.5 pt · 56% cov (+2.8% Edge)</sub> |
-| **Belmont** @ **UAB**<br><sub>6:00 PM CT · Proj 68-79</sub> | ⭐ **UAB -6.5** (-115)<br><sub>Mod -10.7 · +4.2 pt · 55% cov (+1.7% Edge)</sub> |
-| **Colgate** @ **Syracuse**<br><sub>6:00 PM CT · Proj 67-77</sub> | ⭐ **Colgate +13.5** (-115)<br><sub>Mod +9.4 · +4.1 pt · 57% cov (+3.1% Edge)</sub> |
-| **Boston U** @ **Saint Joseph's**<br><sub>6:00 PM CT · Proj 71-80</sub> | 🔥 **OVER 144.5** (-108)<br><sub>Mod 150.6 · +6.1 pt · 56% cov (+4.0% Edge)</sub> |
-| **Presbyterian** @ **ETSU**<br><sub>6:00 PM CT · Proj 66-72</sub> | 🔥 **OVER 132.5** (-116)<br><sub>Mod 138.4 · +5.9 pt · 56% cov (+2.0% Edge)</sub> |
-| **Nebraska** @ **Penn State**<br><sub>7:00 PM CT · Proj 77-74</sub> | ⭐ **Penn State +7.5** (-103)<br><sub>Mod +2.5 · +5.0 pt · 56% cov (+5.6% Edge)</sub> |
+| **Nebraska** @ **Penn State**<br><sub>7:00 PM CT · Proj 77-74</sub> | ⭐ **Penn State +8.5** (-117)<br><sub>Mod +2.5 · +6.0 pt · 58% cov (+3.9% Edge)</sub> |
 | **Green Bay** @ **Bradley**<br><sub>7:00 PM CT · Proj 69-67</sub> | ⭐ **Green Bay +1.5** (-107)<br><sub>Mod -2.4 · +3.9 pt · 56% cov (+4.6% Edge)</sub> |
 | **IU Indy** @ **Kansas St**<br><sub>8:00 PM CT · Proj 78-86</sub> | 🎯 **IU Indy +15.5** (-111)<br><sub>Mod +8.5 · +7.0 pt · 61% cov (+8.2% Edge)</sub> |
 | **Maine** @ **DePaul**<br><sub>8:00 PM CT · Proj 56-85</sub> | 🔥 **OVER 133.5** (-108)<br><sub>Mod 141.1 · +7.6 pt · 58% cov (+5.6% Edge)</sub> |
 | **Queens** @ **Colorado St**<br><sub>8:00 PM CT · Proj 77-85</sub> | ⭐ **Queens +11.5** (-107)<br><sub>Mod +7.2 · +4.3 pt · 57% cov (+5.3% Edge)</sub> |
 
 <details>
-<summary>🔴 Live & Finished Today (1 games · 0 active)</summary>
+<summary>🔴 Live & Finished Today (23 games · 8 active)</summary>
 
 | Matchup & Score | Plays / Status |
 | :--- | :--- |
-| **Bucknell** @ **UMBC**<br><sub>Live 8-4 · Proj 72-75</sub> | Pass<br><sub>Sp -2.7/-4.5 · Tot 147.3/143.5</sub> |
+| **Alabama** vs **Houston** (N)<br><sub>Live 31-34 · Proj 70-90</sub> | 🎯 **Houston -11.5** (-102)<br><sub>Mod -19.9 · +8.4 pt · 61% cov (+10.7% Edge)</sub> |
+| **Colgate** @ **Syracuse**<br><sub>Live 20-31 · Proj 67-77</sub> | ⭐ **Colgate +13.5** (-115)<br><sub>Mod +9.4 · +4.1 pt · 57% cov (+3.1% Edge)</sub> |
+| **Belmont** @ **UAB**<br><sub>Live 23-22 · Proj 68-79</sub> | ⭐ **UAB -6.5** (-115)<br><sub>Mod -10.7 · +4.2 pt · 55% cov (+1.7% Edge)</sub> |
+| **Boston U** @ **Saint Joseph's**<br><sub>Live 21-27 · Proj 71-80</sub> | 🔥 **OVER 144.5** (-108)<br><sub>Mod 150.6 · +6.1 pt · 56% cov (+4.0% Edge)</sub> |
+| **UAlbany** @ **Cornell**<br><sub>Live 23-31 · Proj 73-87</sub> | ⭐ **Cornell -9.5** (-112)<br><sub>Mod -14.0 · +4.5 pt · 56% cov (+2.8% Edge)</sub> |
+| **Hofstra** @ **Columbia**<br><sub>Live 26-34 · Proj 61-73</sub> | ⭐ **Columbia -5.5** (-103)<br><sub>Mod -11.8 · +6.3 pt · 58% cov (+7.5% Edge)</sub> |
+| **Presbyterian** @ **ETSU**<br><sub>Live 22-21 · Proj 66-72</sub> | 🔥 **OVER 132.5** (-116)<br><sub>Mod 138.4 · +5.9 pt · 56% cov (+2.0% Edge)</sub> |
+| **Evansville** @ **Ball State**<br><sub>Live 24-27 · Proj 71-69</sub> | ⭐ **Evansville +3.5** (-115)<br><sub>Mod -1.8 · +5.3 pt · 58% cov (+4.8% Edge)</sub> |
+| **Bucknell** @ **UMBC**<br><sub>Live 45-43 · Proj 72-75</sub> | Pass<br><sub>Sp -2.7/-4.5 · Tot 147.3/143.5</sub> |
+| **Wagner** @ **St John's**<br><sub>Live 25-46 · Proj 53-91</sub> | Pass<br><sub>Sp -38.1/-37.5 · Tot 144.8/142.5</sub> |
+| **Denver** @ **Kansas City**<br><sub>Live 35-35 · Proj 69-71</sub> | Pass<br><sub>Sp -1.3/-3.5 · Tot 140.2/143.5</sub> |
+| **Fairfield** @ **Providence**<br><sub>Live 23-39 · Proj 60-78</sub> | Pass<br><sub>Sp -17.4/-23.5 · Tot 138.1/140.5</sub> |
+| **Hampton** @ **Wake Forest**<br><sub>Live 19-48 · Proj 60-85</sub> | Pass<br><sub>Sp -24.8/-22.5 · Tot 144.9/141.5</sub> |
+| **Long Island** @ **Notre Dame**<br><sub>Live 22-30 · Proj 64-88</sub> | Pass<br><sub>Sp -23.9/-24.5 · Tot 151.4/146.5</sub> |
+| **Morgan St** @ **George Mason**<br><sub>Live 17-30 · Proj 57-83</sub> | Pass<br><sub>Sp -26.5/-28.5 · Tot 140.4/142.5</sub> |
+| **Bethune** @ **Virginia**<br><sub>Live 14-23 · Proj 64-91</sub> | Pass<br><sub>Sp -27.0/-31.5 · Tot 156.0/153.5</sub> |
+| **Miss Valley St** @ **UConn**<br><sub>Live 16-39 · Proj 58-87</sub> | Pass<br><sub>Sp -28.8/-42.5 · Tot 145.3/141.5</sub> |
+| **Loyola MD** @ **Manhattan**<br><sub>Live 29-25 · Proj 69-76</sub> | Pass<br><sub>Sp -6.5/-4.5 · Tot 144.6/143.5</sub> |
+| **Illinois** @ **Minnesota**<br><sub>Live 44-30 · Proj 90-76</sub> | Pass<br><sub>Sp +13.6/+11.5 · Tot 165.8/162.5</sub> |
+| **La Salle** @ **Monmouth**<br><sub>Live 23-23 · Proj 74-75</sub> | Pass<br><sub>Sp -1.3/+1.5 · Tot 148.8/148.5</sub> |
+| **Binghamton** @ **Delaware St**<br><sub>Live 0-0 · Proj 68-67</sub> | Pass<br><sub>Sp +0.7/-1.5 · Tot 135.6/136.5</sub> |
+| **Omaha** @ **Texas Tech**<br><sub>Live 0-4 · Proj 57-84</sub> | Pass<br><sub>Sp -26.1/-32.5 · Tot 140.9/144.5</sub> |
+| **Bryant** @ **Kentucky**<br><sub>Live 6-6 · Proj 64-82</sub> | Pass<br><sub>Sp -18.5/-23.5 · Tot 146.0/145.5</sub> |
 
 </details>
 
@@ -92,38 +106,24 @@
 </details>
 
 <details>
-<summary>📐 Upcoming Pass & Full Math (29 pass · 43 total)</summary>
+<summary>📐 Upcoming Pass & Full Math (15 pass · 43 total)</summary>
 
 | Matchup (CT) | Spread (Mod/Bk) | Total & ML |
 | :--- | :---: | :---: |
-| **Wagner** @ **St John's**<br><sub>5:30 PM CT · Proj 53-91</sub> | Mod -38.1<br><sub>Bk -37.5</sub> | Mod 144.8 / Bk 142.5<br><sub>Home 99% · —/—</sub> |
-| **Denver** @ **Kansas City**<br><sub>5:30 PM CT · Proj 69-71</sub> | Mod -1.3<br><sub>Bk -3.5</sub> | Mod 140.2 / Bk 143.5<br><sub>Home 52% · +140/-166</sub> |
-| **Fairfield** @ **Providence**<br><sub>6:00 PM CT · Proj 60-78</sub> | Mod -17.4<br><sub>Bk -23.5 · Buy-Game (>18pt)</sub> | Mod 138.1 / Bk 140.5<br><sub>Home 91% · +2000/-6500</sub> |
-| **Hampton** @ **Wake Forest**<br><sub>6:00 PM CT · Proj 60-85</sub> | Mod -24.8<br><sub>Bk -22.5</sub> | Mod 144.9 / Bk 141.5<br><sub>Home 97% · +1800/-5000</sub> |
-| **Long Island** @ **Notre Dame**<br><sub>6:00 PM CT · Proj 64-88</sub> | Mod -23.9<br><sub>Bk -24.5</sub> | Mod 151.4 / Bk 146.5<br><sub>Home 97% · +2200/-8000</sub> |
-| **Morgan St** @ **George Mason**<br><sub>6:00 PM CT · Proj 57-83</sub> | Mod -26.5<br><sub>Bk -28.5</sub> | Mod 140.4 / Bk 142.5<br><sub>Home 98% · —/—</sub> |
-| **Bethune** @ **Virginia**<br><sub>6:00 PM CT · Proj 64-91</sub> | Mod -27.0<br><sub>Bk -31.5 · Buy-Game (>18pt)</sub> | Mod 156.0 / Bk 153.5<br><sub>Home 98% · —/—</sub> |
-| **Miss Valley St** @ **UConn**<br><sub>6:00 PM CT · Proj 58-87</sub> | Mod -28.8<br><sub>Bk -42.5 · Buy-Game (>18pt)</sub> | Mod 145.3 / Bk 141.5<br><sub>Home 99% · —/—</sub> |
-| **Loyola MD** @ **Manhattan**<br><sub>6:00 PM CT · Proj 69-76</sub> | Mod -6.5<br><sub>Bk -4.5</sub> | Mod 144.6 / Bk 143.5<br><sub>Home 68% · +180/-218</sub> |
-| **Illinois** @ **Minnesota**<br><sub>6:00 PM CT · Proj 90-76</sub> | Mod +13.6<br><sub>Bk +11.5</sub> | Mod 165.8 / Bk 162.5<br><sub>Home 13% · -750/+525</sub> |
-| **La Salle** @ **Monmouth**<br><sub>6:00 PM CT · Proj 74-75</sub> | Mod -1.3<br><sub>Bk +1.5</sub> | Mod 148.8 / Bk 148.5<br><sub>Home 52% · -122/+102</sub> |
-| **Binghamton** @ **Delaware St**<br><sub>6:30 PM CT · Proj 68-67</sub> | Mod +0.7<br><sub>Bk -1.5</sub> | Mod 135.6 / Bk 136.5<br><sub>Home 46% · +102/-122</sub> |
-| **Omaha** @ **Texas Tech**<br><sub>6:30 PM CT · Proj 57-84</sub> | Mod -26.1<br><sub>Bk -32.5 · Buy-Game (>18pt)</sub> | Mod 140.9 / Bk 144.5<br><sub>Home 98% · —/—</sub> |
-| **Bryant** @ **Kentucky**<br><sub>6:30 PM CT · Proj 64-82</sub> | Mod -18.5<br><sub>Bk -23.5 · Buy-Game (>18pt)</sub> | Mod 146.0 / Bk 145.5<br><sub>Home 93% · +2200/-8000</sub> |
 | **Jackson St** @ **Texas**<br><sub>7:00 PM CT · Proj 58-95</sub> | Mod -36.6<br><sub>Bk -38.5</sub> | Mod 153.4 / Bk 156.5<br><sub>Home 99% · —/—</sub> |
 | **UTSA** @ **SMU**<br><sub>7:00 PM CT · Proj 71-90</sub> | Mod -18.7<br><sub>Bk -17.5</sub> | Mod 160.7 / Bk 159.5<br><sub>Home 93% · +1400/-3200</sub> |
 | **Alabama St** @ **TCU**<br><sub>7:00 PM CT · Proj 58-89</sub> | Mod -31.3<br><sub>Bk -32.5</sub> | Mod 147.6 / Bk 144.5<br><sub>Home 99% · —/—</sub> |
 | **UT Rio Grande** @ **Texas St**<br><sub>7:00 PM CT · Proj 63-78</sub> | Mod -15.0<br><sub>Bk -12.5</sub> | Mod 141.7 / Bk 138.5<br><sub>Home 87% · +650/-1000</sub> |
 | **Milwaukee** @ **S Dakota St**<br><sub>7:00 PM CT · Proj 70-77</sub> | Mod -7.3<br><sub>Bk -5.5</sub> | Mod 147.0 / Bk 147.5<br><sub>Home 71% · +205/-250</sub> |
-| **Georgia** vs **Duke** (N)<br><sub>8:00 PM CT · Proj 73-82</sub> | Mod -9.4<br><sub>Bk -12.5</sub> | Mod 155.5 / Bk 154.5<br><sub>Home 76% · +550/-800</sub> |
-| **N'Western St** @ **Grand Canyon**<br><sub>8:00 PM CT · Proj 65-83</sub> | Mod -18.1<br><sub>Bk -23.5 · Buy-Game (>18pt)</sub> | Mod 148.5 / Bk 145.5<br><sub>Home 92% · +2500/-9000</sub> |
+| **Georgia** vs **Duke** (N)<br><sub>8:00 PM CT · Proj 73-82</sub> | Mod -9.4<br><sub>Bk -12.5</sub> | Mod 155.5 / Bk 154.5<br><sub>Home 76% · +575/-850</sub> |
+| **N'Western St** @ **Grand Canyon**<br><sub>8:00 PM CT · Proj 65-83</sub> | Mod -18.1<br><sub>Bk -23.5 · Buy-Game (>18pt)</sub> | Mod 148.5 / Bk 144.5<br><sub>Home 92% · +2500/-9000</sub> |
 | **Purdue** @ **Wisconsin**<br><sub>8:00 PM CT · Proj 68-72</sub> | Mod -3.9<br><sub>Bk -3.5</sub> | Mod 140.6 / Bk 139.5<br><sub>Home 60% · +136/-162</sub> |
-| **South Dakota** @ **Montana**<br><sub>8:00 PM CT · Proj 68-73</sub> | Mod -5.1<br><sub>Bk -5.5</sub> | Mod 141.3 / Bk 139.5<br><sub>Home 64% · +180/-218</sub> |
+| **South Dakota** @ **Montana**<br><sub>8:00 PM CT · Proj 68-73</sub> | Mod -5.1<br><sub>Bk -5.5</sub> | Mod 141.3 / Bk 140.5<br><sub>Home 64% · +180/-218</sub> |
 | **N Dakota St** @ **Idaho**<br><sub>8:00 PM CT · Proj 76-77</sub> | Mod -1.0<br><sub>Bk -1.5</sub> | Mod 153.8 / Bk 150.5<br><sub>Home 51% · +102/-122</sub> |
 | **Oakland** @ **Arkansas**<br><sub>8:00 PM CT · Proj 63-85</sub> | Mod -21.8<br><sub>Bk -24.5</sub> | Mod 147.9 / Bk 151.5<br><sub>Home 96% · +2200/-8000</sub> |
 | **USC** @ **San Diego**<br><sub>8:30 PM CT · Proj 79-71</sub> | Mod +8.0<br><sub>Bk +10.5</sub> | Mod 149.5 / Bk 148.5<br><sub>Home 25% · -625/+455</sub> |
-| **Long Beach St** @ **San José St**<br><sub>9:00 PM CT · Proj 70-78</sub> | Mod -7.3<br><sub>Bk -8.5</sub> | Mod 148.0 / Bk 144.5<br><sub>Home 71% · +340/-440</sub> |
-| **Mercer** @ **Arizona St**<br><sub>9:00 PM CT · Proj 71-82</sub> | Mod -11.4<br><sub>Bk -19.5 · Buy-Game (>18pt)</sub> | Mod 153.1 / Bk 152.5<br><sub>Home 81% · +1500/-3600</sub> |
-| **Southern Utah** @ **Washington**<br><sub>9:00 PM CT · Proj 66-81</sub> | Mod -15.1<br><sub>Bk -18.5</sub> | Mod 146.6 / Bk 149.5<br><sub>Home 88% · +1300/-2800</sub> |
+| **Long Beach St** @ **San José St**<br><sub>9:00 PM CT · Proj 70-78</sub> | Mod -7.3<br><sub>Bk -7.5</sub> | Mod 148.0 / Bk 144.5<br><sub>Home 71% · +310/-395</sub> |
+| **Mercer** @ **Arizona St**<br><sub>9:00 PM CT · Proj 71-82</sub> | Mod -11.4<br><sub>Bk -19.5 · Buy-Game (>18pt)</sub> | Mod 153.1 / Bk 151.5<br><sub>Home 81% · +1500/-3600</sub> |
+| **Southern Utah** @ **Washington**<br><sub>9:00 PM CT · Proj 66-81</sub> | Mod -15.1<br><sub>Bk -18.5</sub> | Mod 146.6 / Bk 148.5<br><sub>Home 88% · +1300/-2800</sub> |
 
 </details>
