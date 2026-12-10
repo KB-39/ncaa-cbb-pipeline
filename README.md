@@ -1,5 +1,5 @@
 # 🏀 NCAA D-I Basketball Quantitative Signals
-🟢 **Live** · `2026-12-10` (ET) · Dec 10, 2026 9:32 AM CST<br><sub>**Slate:** 15 games · **5 Upcoming Plays** · 0 Live/Final</sub>
+🟢 **Live** · `2026-12-10` (ET) · Dec 10, 2026 4:51 PM CST<br><sub>**Slate:** 15 games · **4 Upcoming Plays** · 1 Live/Final</sub>
 
 ## 📊 Live Performance & P&L (Paper Trade Gate)
 
@@ -32,25 +32,26 @@
 </details>
 
 ## 🎯 Top Upcoming Edges
-- **⭐ Sweet Spot:** **Lamar -1.5** (+106) · *Lamar @ Portland* (3:00 PM CT) — Mod `-6.9` vs `-1.5` (**+5.4 pt** (+9.8% Edge))
 - **⭐ Sweet Spot:** **Coppin St +1.5** (-123) · *Mount St Marys @ Coppin St* (6:00 PM CT) — Mod `-3.8` vs `+1.5` (**+5.3 pt** (+1.7% Edge))
-- **⭐ Sweet Spot:** **Rice -11.5** (-113) · *Nicholls @ Rice* (7:00 PM CT) — Mod `-16.4` vs `-11.5` (**+4.9 pt** (+3.3% Edge))
+- **⭐ Sweet Spot:** **Long Beach St +13.5** (-104) · *Long Beach St @ Illinois St* (6:00 PM CT) — Mod `+9.4` vs `+13.5` (**+4.0 pt** (+5.5% Edge))
+- **⭐ Sweet Spot:** **Iowa +1.5** (-109) · *Iowa State @ Iowa* (6:00 PM CT) — Mod `-2.5` vs `+1.5` (**+4.0 pt** (+3.0% Edge))
 
 ## ⚡ Upcoming Action Board
-<sub>**Unstarted Plays Only (Chronological CT):** 5 Games (5 Spread · 0 Total · 0 +EV ML)</sub>
+<sub>**Unstarted Plays Only (Chronological CT):** 4 Games (4 Spread · 0 Total · 0 +EV ML)</sub>
 
 | Matchup (CT) | Active Plays & Model |
 | :--- | :--- |
-| **Lamar** @ **Portland**<br><sub>3:00 PM CT · Proj 82-75</sub> | ⭐ **Lamar -1.5** (+106)<br><sub>Mod -6.9 · +5.4 pt · 58% cov (+9.8% Edge)</sub> |
 | **Mount St Marys** @ **Coppin St**<br><sub>6:00 PM CT · Proj 67-71</sub> | ⭐ **Coppin St +1.5** (-123)<br><sub>Mod -3.8 · +5.3 pt · 57% cov (+1.7% Edge)</sub> |
+| **Long Beach St** @ **Illinois St**<br><sub>6:00 PM CT · Proj 66-76</sub> | ⭐ **Long Beach St +13.5** (-104)<br><sub>Mod +9.4 · +4.0 pt · 56% cov (+5.5% Edge)</sub> |
 | **Iowa State** @ **Iowa**<br><sub>6:00 PM CT · Proj 67-69</sub> | ⭐ **Iowa +1.5** (-109)<br><sub>Mod -2.5 · +4.0 pt · 55% cov (+3.0% Edge)</sub> |
-| **Long Beach St** @ **Illinois St**<br><sub>6:00 PM CT · Proj 66-76</sub> | 🎯 **Long Beach St +14.5** (-115)<br><sub>Mod +9.4 · +5.0 pt · 58% cov (+4.4% Edge)</sub> |
-| **Nicholls** @ **Rice**<br><sub>7:00 PM CT · Proj 66-83</sub> | ⭐ **Rice -11.5** (-113)<br><sub>Mod -16.4 · +4.9 pt · 56% cov (+3.3% Edge)</sub> |
+| **Nicholls** @ **Rice**<br><sub>7:00 PM CT · Proj 66-83</sub> | ⭐ **Rice -12.5** (-107)<br><sub>Mod -16.4 · +3.9 pt · 55% cov (+3.2% Edge)</sub> |
 
 <details>
-<summary>🔴 Live & Finished Today (0 games · 0 active)</summary>
+<summary>🔴 Live & Finished Today (1 games · 1 active)</summary>
 
-_No games have tipped off yet today._
+| Matchup & Score | Plays / Status |
+| :--- | :--- |
+| **Lamar** @ **Portland**<br><sub>Live 69-70 · Proj 82-75</sub> | ⭐ **Lamar -1.5** (+106)<br><sub>Mod -6.9 · +5.4 pt · 58% cov (+9.8% Edge)</sub> |
 
 </details>
 
@@ -85,15 +86,15 @@ _No games have tipped off yet today._
 
 | Matchup (CT) | Spread (Mod/Bk) | Total & ML |
 | :--- | :---: | :---: |
-| **Bryant** @ **Fordham**<br><sub>6:00 PM CT · Proj 64-79</sub> | Mod -14.2<br><sub>Bk -13.5</sub> | Mod 143.0 / Bk 139.5<br><sub>Home 87% · +680/-960</sub> |
-| **William & Mary** @ **Delaware**<br><sub>6:00 PM CT · Proj 76-77</sub> | Mod -0.6<br><sub>Bk +2.5</sub> | Mod 153.2 / Bk 155.5<br><sub>Home 50% · -148/+122</sub> |
-| **MD Eastern** @ **Virginia Tech**<br><sub>6:00 PM CT · Proj 53-83</sub> | Mod -29.9<br><sub>Bk -34.5 · Buy-Game (>18pt)</sub> | Mod 136.8 / Bk 132.5<br><sub>Home 99% · —/—</sub> |
-| **Vermont** @ **Merrimack**<br><sub>6:00 PM CT · Proj 63-67</sub> | Mod -3.9<br><sub>Bk -4.5</sub> | Mod 130.1 / Bk 126.5<br><sub>Home 61% · +163/-199</sub> |
-| **Southern Miss** @ **McNeese**<br><sub>6:30 PM CT · Proj 72-83</sub> | Mod -10.9<br><sub>Bk -11.5</sub> | Mod 154.9 / Bk 150.5<br><sub>Home 79% · +543/-740</sub> |
-| **Air Force** @ **Austin Peay**<br><sub>7:00 PM CT · Proj 79-85</sub> | Mod -6.3<br><sub>Bk -7.5 · Implausible total</sub> | Mod 164.5 / Bk 167.5<br><sub>Home 68% · +261/-325</sub> |
-| **UNC Asheville** @ **St Thomas**<br><sub>7:00 PM CT · Proj 71-80</sub> | Mod -8.6<br><sub>Bk -11.5</sub> | Mod 151.4 / Bk 151.5<br><sub>Home 74% · +500/-670</sub> |
-| **Loyola Chicago** @ **Howard**<br><sub>7:00 PM CT · Proj 74-72</sub> | Mod +1.5<br><sub>Bk +1.5</sub> | Mod 145.6 / Bk 144.5<br><sub>Home 44% · -127/+106</sub> |
-| **Fullerton** @ **Idaho St**<br><sub>8:00 PM CT · Proj 84-83</sub> | Mod +0.7<br><sub>Bk +2.5 · Implausible total</sub> | Mod 166.4 / Bk 166.5<br><sub>Home 46% · -132/+109</sub> |
-| **SE Louisiana** @ **California**<br><sub>9:00 PM CT · Proj 63-82</sub> | Mod -19.2<br><sub>Bk -20.5</sub> | Mod 144.6 / Bk 143.5<br><sub>Home 93% · +1780/-3600</sub> |
+| **Bryant** @ **Fordham**<br><sub>6:00 PM CT · Proj 64-79</sub> | Mod -14.2<br><sub>Bk -13.5</sub> | Mod 143.0 / Bk 139.5<br><sub>Home 87% · +700/-1000</sub> |
+| **William & Mary** @ **Delaware**<br><sub>6:00 PM CT · Proj 76-77</sub> | Mod -0.6<br><sub>Bk +1.5</sub> | Mod 153.2 / Bk 155.5<br><sub>Home 50% · -139/+115</sub> |
+| **MD Eastern** @ **Virginia Tech**<br><sub>6:00 PM CT · Proj 53-83</sub> | Mod -29.9<br><sub>Bk -33.5</sub> | Mod 136.8 / Bk 132.5<br><sub>Home 99% · —/—</sub> |
+| **Vermont** @ **Merrimack**<br><sub>6:00 PM CT · Proj 63-67</sub> | Mod -3.9<br><sub>Bk -4.5 · Implausible total</sub> | Mod 130.1 / Bk 126.5<br><sub>Home 61% · +163/-199</sub> |
+| **Southern Miss** @ **McNeese**<br><sub>6:30 PM CT · Proj 72-83</sub> | Mod -10.9<br><sub>Bk -12.5</sub> | Mod 154.9 / Bk 150.5<br><sub>Home 79% · +543/-740</sub> |
+| **Air Force** @ **Austin Peay**<br><sub>7:00 PM CT · Proj 79-85</sub> | Mod -6.3<br><sub>Bk -7.5 · Implausible total</sub> | Mod 164.5 / Bk 168.5<br><sub>Home 68% · +271/-340</sub> |
+| **UNC Asheville** @ **St Thomas**<br><sub>7:00 PM CT · Proj 71-80</sub> | Mod -8.6<br><sub>Bk -10.5</sub> | Mod 151.4 / Bk 151.5<br><sub>Home 74% · +489/-650</sub> |
+| **Loyola Chicago** @ **Howard**<br><sub>7:00 PM CT · Proj 74-72</sub> | Mod +1.5<br><sub>Bk +1.5</sub> | Mod 145.6 / Bk 146.5<br><sub>Home 44% · -132/+109</sub> |
+| **Fullerton** @ **Idaho St**<br><sub>8:00 PM CT · Proj 84-83</sub> | Mod +0.7<br><sub>Bk -1.5 · Implausible total</sub> | Mod 166.4 / Bk 166.5<br><sub>Home 46% · -108/-112</sub> |
+| **SE Louisiana** @ **California**<br><sub>9:00 PM CT · Proj 63-82</sub> | Mod -19.2<br><sub>Bk -19.5</sub> | Mod 144.6 / Bk 143.5<br><sub>Home 93% · +1540/-2900</sub> |
 
 </details>

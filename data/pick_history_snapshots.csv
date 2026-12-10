@@ -60,3 +60,5 @@ snapshot_logged_at_ct,game_id,model_version,game_date,game_state,away_team_name,
 "Dec 10, 2026 4:43 AM CST",401921100,3.4-verified,2026-12-10,pre,Nicholls,Rice,-11.5,147.5,DraftKings,HOME,-11.5,4.89,PASS,,0.0,PASS,,0.0
 "Dec 10, 2026 4:43 AM CST",401909778,3.4-verified,2026-12-10,pre,Iowa State,Iowa,1.5,133.5,DraftKings,HOME,1.5,4.04,PASS,,0.0,PASS,,0.0
 "Dec 10, 2026 4:43 AM CST",401924269,3.4-verified,2026-12-10,pre,Long Beach St,Illinois St,-14.5,141.5,DraftKings,AWAY,14.5,5.05,PASS,,0.0,PASS,,0.0
+"Dec 10, 2026 4:51 PM CST",401924269,3.4-verified,2026-12-10,pre,Long Beach St,Illinois St,-13.5,139.5,Draft Kings,AWAY,13.5,4.05,PASS,,0.0,PASS,,0.0
+"Dec 10, 2026 4:51 PM CST",401921100,3.4-verified,2026-12-10,pre,Nicholls,Rice,-12.5,147.5,Draft Kings,HOME,-12.5,3.89,PASS,,0.0,PASS,,0.0
