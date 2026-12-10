@@ -55,3 +55,8 @@ snapshot_logged_at_ct,game_id,model_version,game_date,game_state,away_team_name,
 "Dec 9, 2026 5:36 PM CST",401911047,3.4-verified,2026-12-09,pre,Kent State,C Michigan,3.5,149.5,Draft Kings,HOME,3.5,4.55,PASS,,0.0,PASS,,0.0
 "Dec 9, 2026 5:36 PM CST",401921161,3.4-verified,2026-12-09,pre,James Madison,NC A&T,4.5,147.5,Draft Kings,HOME,4.5,4.43,PASS,,0.0,PASS,,0.0
 "Dec 9, 2026 5:36 PM CST",401920872,3.4-verified,2026-12-09,pre,NJIT,New Haven,-1.5,131.5,Draft Kings,PASS,,0.0,PASS,,0.0,HOME,-110.0,5.31
+"Dec 10, 2026 4:43 AM CST",401917565,3.4-verified,2026-12-10,pre,Lamar,Portland,1.5,162.5,DraftKings,AWAY,-1.5,5.43,PASS,,0.0,PASS,,0.0
+"Dec 10, 2026 4:43 AM CST",401920926,3.4-verified,2026-12-10,pre,Mount St Marys,Coppin St,1.5,134.5,DraftKings,HOME,1.5,5.29,PASS,,0.0,PASS,,0.0
+"Dec 10, 2026 4:43 AM CST",401921100,3.4-verified,2026-12-10,pre,Nicholls,Rice,-11.5,147.5,DraftKings,HOME,-11.5,4.89,PASS,,0.0,PASS,,0.0
+"Dec 10, 2026 4:43 AM CST",401909778,3.4-verified,2026-12-10,pre,Iowa State,Iowa,1.5,133.5,DraftKings,HOME,1.5,4.04,PASS,,0.0,PASS,,0.0
+"Dec 10, 2026 4:43 AM CST",401924269,3.4-verified,2026-12-10,pre,Long Beach St,Illinois St,-14.5,141.5,DraftKings,AWAY,14.5,5.05,PASS,,0.0,PASS,,0.0
