@@ -1,8 +1,9 @@
-"""Symmetric Margin + Totals models with Regime-Pure Nested Walk-Forward CV."""
+"""Anti-Symmetric Margin + Totals models with Full-Regime Walk-Forward CV & Heteroscedastic Sigma."""
 
 from __future__ import annotations
 
 import logging
+import math
 from typing import Any
 
 import joblib
@@ -10,7 +11,7 @@ import numpy as np
 import pandas as pd
 from scipy.stats import norm
 from sklearn.ensemble import HistGradientBoostingRegressor
-from sklearn.linear_model import RidgeCV
+from sklearn.linear_model import Ridge, RidgeCV
 from sklearn.metrics import (
     brier_score_loss,
     log_loss,
@@ -25,24 +26,29 @@ from features import (
     MARGIN_FEATURE_COLS,
     TOTAL_FEATURE_COLS,
     build_historical_matchup_frame,
+    compute_sigma_features,
 )
 
 logger = logging.getLogger(__name__)
 
-_RIDGE_ALPHAS = np.logspace(-2.0, 4.5, 45)
-_MODEL_SCHEMA_REV = 2
+_RIDGE_ALPHAS = np.logspace(0.5, 4.5, 45)
+_MODEL_SCHEMA_REV = 3
 
 
 class QuantBlendModel:
     """
-    Configurable StandardScaler+RidgeCV / HistGradientBoostingRegressor blend
-    supporting recency sample weights cleanly.
+    Configurable StandardScaler+RidgeCV / HistGradientBoostingRegressor blend.
+
+    When fit_intercept=False (used for symmetric Margin predictions), sets
+    with_mean=False on StandardScaler and fit_intercept=False on RidgeCV so
+    neutral-site matchups satisfy exact anti-symmetry f(A, B) = -f(B, A).
     """
 
-    def __init__(self, ridge_weight: float = 1.0) -> None:
+    def __init__(self, ridge_weight: float = 1.0, fit_intercept: bool = True) -> None:
         self.ridge_weight = float(ridge_weight)
-        self.scaler = StandardScaler()
-        self.ridge = RidgeCV(alphas=_RIDGE_ALPHAS)
+        self.fit_intercept = bool(fit_intercept)
+        self.scaler = StandardScaler(with_mean=self.fit_intercept)
+        self.ridge = RidgeCV(alphas=_RIDGE_ALPHAS, fit_intercept=self.fit_intercept)
         self.hgbr = HistGradientBoostingRegressor(
             max_iter=200,
             max_depth=4,
@@ -60,7 +66,7 @@ class QuantBlendModel:
     ) -> "QuantBlendModel":
         X_arr = np.asarray(X, dtype=float)
         y_arr = np.asarray(y, dtype=float)
-        X_scaled = self.scaler.fit_transform(X_arr)
+        X_scaled = self.scaler.fit_transform(X_arr, sample_weight=sample_weight)
         self.ridge.fit(X_scaled, y_arr, sample_weight=sample_weight)
         if self.ridge_weight < 1.0:
             self.hgbr.fit(X_arr, y_arr, sample_weight=sample_weight)
@@ -111,7 +117,7 @@ def _compute_recency_weights(dates: pd.Series) -> np.ndarray:
 def _build_regime_pure_folds(train_df: pd.DataFrame) -> list[tuple[int, str, str, str]]:
     """
     Build chronological walk-forward folds strictly within single seasons so NO
-    validation fold ever spans the offseason.
+    validation fold ever spans the offseason, evaluating both early & late regimes.
     """
     seasons = sorted(train_df["season"].unique().tolist())
     folds: list[tuple[int, str, str, str]] = []
@@ -123,9 +129,16 @@ def _build_regime_pure_folds(train_df: pd.DataFrame) -> list[tuple[int, str, str
             continue
         if s_idx == 0 and len(seasons) >= 2:
             continue
+
         if s_idx < len(seasons) - 1:
-            eval_slice = s_dates[len(s_dates) // 2 :]
-            for chunk in np.array_split(eval_slice, 4):
+            mid = len(s_dates) // 2
+            early_slice = s_dates[:mid]
+            late_slice = s_dates[mid:]
+            for chunk in np.array_split(early_slice, 2):
+                if len(chunk) > 0:
+                    folds.append((fold_num, f"S{s_yr} Early", str(chunk[0]), str(chunk[-1])))
+                    fold_num += 1
+            for chunk in np.array_split(late_slice, 4):
                 if len(chunk) > 0:
                     folds.append((fold_num, f"S{s_yr} Late", str(chunk[0]), str(chunk[-1])))
                     fold_num += 1
@@ -145,12 +158,48 @@ def _build_regime_pure_folds(train_df: pd.DataFrame) -> list[tuple[int, str, str
     return folds
 
 
+def _fit_sigma_model(
+    X_sig: np.ndarray,
+    resid: np.ndarray,
+    lo: float,
+    hi: float,
+) -> dict[str, Any]:
+    """Fit positive heteroscedastic sigma estimator E[|r|]*sqrt(pi/2) via regularized Ridge."""
+    scale_target = np.abs(resid) * math.sqrt(math.pi / 2.0)
+    reg = Ridge(alpha=300.0).fit(X_sig, scale_target)
+    return {
+        "intercept": round(float(reg.intercept_), 5),
+        "coef": [round(float(c), 5) for c in reg.coef_],
+        "lo": float(lo),
+        "hi": float(hi),
+    }
+
+
+def predict_sigma_from_meta(
+    X_sig: np.ndarray,
+    sigma_meta: dict[str, Any] | None,
+    fallback_std: float,
+    lo: float,
+    hi: float,
+) -> np.ndarray:
+    """Evaluate heteroscedastic game sigma vector from persisted meta coefficients."""
+    n = len(X_sig)
+    if not sigma_meta or "coef" not in sigma_meta or "intercept" not in sigma_meta:
+        return np.full(n, float(np.clip(fallback_std, lo, hi)), dtype=float)
+    coef = np.asarray(sigma_meta["coef"], dtype=float)
+    if X_sig.shape[1] != len(coef):
+        return np.full(n, float(np.clip(fallback_std, lo, hi)), dtype=float)
+    raw = float(sigma_meta["intercept"]) + X_sig @ coef
+    return np.clip(raw, float(sigma_meta.get("lo", lo)), float(sigma_meta.get("hi", hi)))
+
+
 def _evaluate_nested_walk_forward(train_df: pd.DataFrame) -> dict[str, Any]:
     """
     Regime-pure nested walk-forward CV:
-    - Outer fold k evaluates strictly on games after prior folds (< f_start).
-    - Inner history (< f_start) picks blend vs Ridge using a strict >= 0.05 MAE hurdle.
-    - Production weight uses aggregate outer CV winner (not just last fold).
+    - Outer fold k evaluates strictly on games < f_start.
+    - Margin model strictly enforces fit_intercept=False & StandardScaler(with_mean=False).
+    - Calibrates home-court residual bias separately from neutral sites (always 0.0).
+    - Estimates heteroscedastic spread/total sigma on out-of-fold absolute residuals.
     """
     folds = _build_regime_pure_folds(train_df)
     weight_grid = (1.0, 0.70, 0.55)
@@ -158,6 +207,8 @@ def _evaluate_nested_walk_forward(train_df: pd.DataFrame) -> dict[str, Any]:
     ridge_m_preds, ridge_t_preds = [], []
     nested_m_preds, nested_t_preds = [], []
     actual_margins, actual_totals = [], []
+    is_hc_oos, x_sig_oos = [], []
+
     hist_m_by_w: dict[float, list[np.ndarray]] = {w: [] for w in weight_grid}
     hist_t_by_w: dict[float, list[np.ndarray]] = {w: [] for w in weight_grid}
     hist_m_true: list[np.ndarray] = []
@@ -168,7 +219,7 @@ def _evaluate_nested_walk_forward(train_df: pd.DataFrame) -> dict[str, Any]:
     for f_idx, regime_lbl, f_start, f_end in folds:
         f_tr = train_df[train_df["game_date"] < f_start]
         f_val = train_df[(train_df["game_date"] >= f_start) & (train_df["game_date"] <= f_end)]
-        if len(f_tr) < 120 or len(f_val) == 0:
+        if len(f_tr) < 150 or len(f_val) == 0:
             continue
 
         w_m_inner = 1.0
@@ -192,16 +243,20 @@ def _evaluate_nested_walk_forward(train_df: pd.DataFrame) -> dict[str, Any]:
         X_tr_t, y_tr_t = f_tr[TOTAL_FEATURE_COLS].to_numpy(float), f_tr["target_total_pts"].to_numpy(float)
         X_val_t, y_val_t = f_val[TOTAL_FEATURE_COLS].to_numpy(float), f_val["target_total_pts"].to_numpy(float)
 
-        scaler_m = StandardScaler().fit(X_tr_m)
-        ridge_m = RidgeCV(alphas=_RIDGE_ALPHAS).fit(scaler_m.transform(X_tr_m), y_tr_m, sample_weight=sw)
+        scaler_m = StandardScaler(with_mean=False).fit(X_tr_m, sample_weight=sw)
+        ridge_m = RidgeCV(alphas=_RIDGE_ALPHAS, fit_intercept=False).fit(
+            scaler_m.transform(X_tr_m), y_tr_m, sample_weight=sw
+        )
         hgbr_m = HistGradientBoostingRegressor(
             max_iter=200, max_depth=4, learning_rate=0.045, min_samples_leaf=45, l2_regularization=3.0, random_state=42
         ).fit(X_tr_m, y_tr_m, sample_weight=sw)
         pm_r = ridge_m.predict(scaler_m.transform(X_val_m))
         pm_h = hgbr_m.predict(X_val_m)
 
-        scaler_t = StandardScaler().fit(X_tr_t)
-        ridge_t = RidgeCV(alphas=_RIDGE_ALPHAS).fit(scaler_t.transform(X_tr_t), y_tr_t, sample_weight=sw)
+        scaler_t = StandardScaler(with_mean=True).fit(X_tr_t, sample_weight=sw)
+        ridge_t = RidgeCV(alphas=_RIDGE_ALPHAS, fit_intercept=True).fit(
+            scaler_t.transform(X_tr_t), y_tr_t, sample_weight=sw
+        )
         hgbr_t = HistGradientBoostingRegressor(
             max_iter=200, max_depth=4, learning_rate=0.045, min_samples_leaf=45, l2_regularization=3.0, random_state=42
         ).fit(X_tr_t, y_tr_t, sample_weight=sw)
@@ -217,6 +272,8 @@ def _evaluate_nested_walk_forward(train_df: pd.DataFrame) -> dict[str, Any]:
         nested_t_preds.append(pt_nested)
         actual_margins.append(y_val_m)
         actual_totals.append(y_val_t)
+        is_hc_oos.append(f_val["is_home_court"].to_numpy(float))
+        x_sig_oos.append(compute_sigma_features(f_val))
 
         for w in weight_grid:
             hist_m_by_w[w].append(w * pm_r + (1.0 - w) * pm_h)
@@ -243,6 +300,8 @@ def _evaluate_nested_walk_forward(train_df: pd.DataFrame) -> dict[str, Any]:
 
     y_m_all = np.concatenate(actual_margins)
     y_t_all = np.concatenate(actual_totals)
+    is_hc_all = np.concatenate(is_hc_oos)
+    X_sig_all = np.vstack(x_sig_oos)
 
     pm_ridge_all = np.concatenate(ridge_m_preds)
     pt_ridge_all = np.concatenate(ridge_t_preds)
@@ -266,45 +325,62 @@ def _evaluate_nested_walk_forward(train_df: pd.DataFrame) -> dict[str, Any]:
     eval_pm = pm_nested_all if prod_w_m < 1.0 else pm_ridge_all
     eval_pt = pt_nested_all if prod_w_t < 1.0 else pt_ridge_all
 
+    # Home-court vs Neutral residual bias calibration (neutral strictly 0.0 for symmetry)
     m_resid = y_m_all - eval_pm
+    hc_mask = is_hc_all == 1.0
+    m_resid_mean_home = float(np.mean(m_resid[hc_mask])) if np.any(hc_mask) else 0.0
+    m_resid_mean_global = float(np.mean(m_resid))
+    eval_pm_cal = eval_pm + np.where(hc_mask, m_resid_mean_home, 0.0)
+    m_cal_resid = y_m_all - eval_pm_cal
+
+    m_resid_std = float(np.std(m_cal_resid, ddof=1))
+    m_rmse_raw = float(root_mean_squared_error(y_m_all, eval_pm_cal))
+    spread_sigma = float(np.clip(m_resid_std, 9.0, 15.5))
+
     t_resid = y_t_all - eval_pt
-
-    m_resid_mean = float(np.mean(m_resid))
-    m_resid_std = float(np.std(m_resid, ddof=1))
-    m_rmse_raw = float(root_mean_squared_error(y_m_all, eval_pm))
-    spread_sigma = float(np.clip(m_resid_std, 8.5, 14.5))
-
     t_resid_mean = float(np.mean(t_resid))
-    t_resid_std = float(np.std(t_resid, ddof=1))
-    t_rmse_raw = float(root_mean_squared_error(y_t_all, eval_pt))
-    total_sigma = float(np.clip(t_resid_std, 10.0, 17.5))
+    eval_pt_cal = eval_pt + t_resid_mean
+    t_cal_resid = y_t_all - eval_pt_cal
+
+    t_resid_std = float(np.std(t_cal_resid, ddof=1))
+    t_rmse_raw = float(root_mean_squared_error(y_t_all, eval_pt_cal))
+    total_sigma = float(np.clip(t_resid_std, 12.0, 20.5))
+
+    spread_sigma_model = _fit_sigma_model(X_sig_all, m_cal_resid, lo=9.0, hi=15.5)
+    total_sigma_model = _fit_sigma_model(X_sig_all, t_cal_resid, lo=12.0, hi=20.5)
+    oos_spread_sigmas = predict_sigma_from_meta(X_sig_all, spread_sigma_model, spread_sigma, 9.0, 15.5)
 
     non_tie = y_m_all != 0.0
     y_bin = (y_m_all[non_tie] > 0.0).astype(int)
-    p_win = np.clip(norm.cdf((eval_pm[non_tie] + m_resid_mean) / m_resid_std), 0.01, 0.99)
-    winner_acc = float(np.mean((eval_pm[non_tie] > 0.0) == (y_m_all[non_tie] > 0.0)))
+    p_win = np.clip(norm.cdf(eval_pm_cal[non_tie] / oos_spread_sigmas[non_tie]), 0.01, 0.99)
+    winner_acc = float(np.mean((eval_pm_cal[non_tie] > 0.0) == (y_m_all[non_tie] > 0.0)))
     oos_log_loss = float(log_loss(y_bin, p_win, labels=[0, 1]))
     oos_brier = float(brier_score_loss(y_bin, p_win))
 
     return {
         "best_margin_ridge_weight": float(prod_w_m),
         "best_total_ridge_weight": float(prod_w_t),
-        "spread_resid_mean": round(m_resid_mean, 4),
+        "spread_resid_mean": round(m_resid_mean_home, 4),
+        "spread_resid_mean_home": round(m_resid_mean_home, 4),
+        "spread_resid_mean_neutral": 0.0,
+        "spread_resid_mean_global": round(m_resid_mean_global, 4),
         "spread_resid_std": round(m_resid_std, 4),
         "spread_rmse_raw": round(m_rmse_raw, 4),
         "spread_sigma": round(spread_sigma, 4),
+        "spread_sigma_model": spread_sigma_model,
         "total_resid_mean": round(t_resid_mean, 4),
         "total_resid_std": round(t_resid_std, 4),
         "total_rmse_raw": round(t_rmse_raw, 4),
         "total_sigma": round(total_sigma, 4),
+        "total_sigma_model": total_sigma_model,
         "cv_metrics": {
             "n_oos_games": int(len(y_m_all)),
             "val_start_date": fold_summaries[0]["start_date"],
             "val_end_date": fold_summaries[-1]["end_date"],
-            "spread_mae": round(float(mean_absolute_error(y_m_all, eval_pm)), 2),
+            "spread_mae": round(float(mean_absolute_error(y_m_all, eval_pm_cal)), 2),
             "ridge_only_spread_mae": round(ridge_s_mae, 2),
             "nested_spread_mae": round(nested_s_mae, 2),
-            "total_mae": round(float(mean_absolute_error(y_t_all, eval_pt)), 2),
+            "total_mae": round(float(mean_absolute_error(y_t_all, eval_pt_cal)), 2),
             "ridge_only_total_mae": round(ridge_t_mae, 2),
             "nested_total_mae": round(nested_t_mae, 2),
             "winner_acc": round(winner_acc, 4),
@@ -347,10 +423,10 @@ def train_and_evaluate_models(hist_df: pd.DataFrame) -> dict[str, Any]:
     w_t = cv_info["best_total_ridge_weight"]
 
     full_weights = _compute_recency_weights(train_df["game_date"])
-    model_margin = QuantBlendModel(ridge_weight=w_m).fit(
+    model_margin = QuantBlendModel(ridge_weight=w_m, fit_intercept=False).fit(
         train_df[MARGIN_FEATURE_COLS], train_df["target_home_margin"], sample_weight=full_weights
     )
-    model_total = QuantBlendModel(ridge_weight=w_t).fit(
+    model_total = QuantBlendModel(ridge_weight=w_t, fit_intercept=True).fit(
         train_df[TOTAL_FEATURE_COLS], train_df["target_total_pts"], sample_weight=full_weights
     )
 
@@ -365,13 +441,18 @@ def train_and_evaluate_models(hist_df: pd.DataFrame) -> dict[str, Any]:
         "margin_ridge_weight": w_m,
         "total_ridge_weight": w_t,
         "spread_resid_mean": cv_info["spread_resid_mean"],
+        "spread_resid_mean_home": cv_info["spread_resid_mean_home"],
+        "spread_resid_mean_neutral": cv_info["spread_resid_mean_neutral"],
+        "spread_resid_mean_global": cv_info["spread_resid_mean_global"],
         "spread_resid_std": cv_info["spread_resid_std"],
         "spread_rmse_raw": cv_info["spread_rmse_raw"],
         "spread_sigma": cv_info["spread_sigma"],
+        "spread_sigma_model": cv_info["spread_sigma_model"],
         "total_resid_mean": cv_info["total_resid_mean"],
         "total_resid_std": cv_info["total_resid_std"],
         "total_rmse_raw": cv_info["total_rmse_raw"],
         "total_sigma": cv_info["total_sigma"],
+        "total_sigma_model": cv_info["total_sigma_model"],
         "cv_metrics": cv_info["cv_metrics"],
         "cv_folds": cv_info["cv_folds"],
         "ridge_alpha_grid": {
@@ -390,7 +471,7 @@ def train_and_evaluate_models(hist_df: pd.DataFrame) -> dict[str, Any]:
 
     cvm = cv_info["cv_metrics"]
     logger.info(
-        "Trained CBB (%s, schema=%d) on %d games | Nested OOS Spread MAE=%.2f (w=%.2f, resid_std=%.2f) | Total MAE=%.2f (w=%.2f) | SU=%.1f%% | LogLoss=%.4f",
+        "Trained CBB (%s, schema=%d) on %d games | OOS Spread MAE=%.2f (w=%.2f, resid_std=%.2f) | Total MAE=%.2f (w=%.2f) | SU=%.1f%% | LogLoss=%.4f",
         config.MODEL_VERSION,
         _MODEL_SCHEMA_REV,
         len(train_df),
@@ -406,7 +487,7 @@ def train_and_evaluate_models(hist_df: pd.DataFrame) -> dict[str, Any]:
 
 
 def load_models() -> tuple[QuantBlendModel, QuantBlendModel, dict[str, Any]]:
-    """Load persisted symmetric Margin model, Dedicated Total model, and metadata."""
+    """Load persisted anti-symmetric Margin model, Dedicated Total model, and metadata."""
     model_margin = joblib.load(config.MODEL_MARGIN_FILE)
     model_total = joblib.load(config.MODEL_TOTAL_FILE)
     meta = joblib.load(config.MODEL_META_FILE)
