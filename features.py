@@ -1,4 +1,4 @@
-"""Zero-lookahead NCAA D-I feature engineering with unified single-pass SOS."""
+"""Zero-lookahead NCAA D-I feature engineering with unified SOS & SOS Four Factors."""
 
 from __future__ import annotations
 
@@ -15,6 +15,7 @@ DEFAULT_OREB_PCT = 0.285
 DEFAULT_FG3A_RATE = 0.365
 DEFAULT_FTA_RATE = 0.310
 DEFAULT_TOV_RATE = 0.178
+DEFAULT_FT_PCT = 0.715
 
 MARGIN_FEATURE_COLS = [
     "kenpom_margin",
@@ -24,8 +25,10 @@ MARGIN_FEATURE_COLS = [
     "efg_diff",
     "opp_efg_diff",
     "tov_diff",
+    "opp_tov_diff",
     "oreb_diff",
     "ftr_diff",
+    "ft_pct_diff",
     "is_home_court",
     "rest_diff",
     "b2b_diff",
@@ -44,6 +47,7 @@ TOTAL_FEATURE_COLS = [
     "tot_fta_rate_mean",
     "tot_tov_rate_mean",
     "tot_oreb_pct_mean",
+    "tot_ft_pct_mean",
     "home_is_b2b",
     "away_is_b2b",
     "is_home_court",
@@ -69,6 +73,15 @@ def _damp_blowout_points(
     excess = np.maximum(0.0, abs_diff - cap)
     adj = np.sign(diff) * 0.25 * excess
     return pts_for - adj, pts_against + adj
+
+
+def compute_sigma_features(df: pd.DataFrame) -> np.ndarray:
+    """Compute canonical game-level volatility features for heteroscedastic sigma."""
+    early_unc = 1.0 - np.clip(df["sample_maturity"].to_numpy(dtype=float), 0.0, 1.0)
+    pace_dev = (df["tot_exp_pace"].to_numpy(dtype=float) - float(config.DEFAULT_LEAGUE_PACE)) / 10.0
+    fg3_dev = (df["tot_fg3a_rate_mean"].to_numpy(dtype=float) - DEFAULT_FG3A_RATE) / 0.05
+    abs_kp = np.abs(df["kenpom_margin"].to_numpy(dtype=float)) / 15.0
+    return np.column_stack([early_unc, pace_dev, fg3_dev, abs_kp])
 
 
 def build_team_game_panel(hist_df: pd.DataFrame) -> pd.DataFrame:
@@ -103,6 +116,8 @@ def build_team_game_panel(hist_df: pd.DataFrame) -> pd.DataFrame:
     a_fg3m = df["away_fg3m"].astype(float)
     h_fg3a = df["home_fg3a"].astype(float)
     a_fg3a = df["away_fg3a"].astype(float)
+    h_ftm = df["home_ftm"].astype(float)
+    a_ftm = df["away_ftm"].astype(float)
     h_fta = df["home_fta"].astype(float)
     a_fta = df["away_fta"].astype(float)
     h_oreb = df["home_oreb"].astype(float)
@@ -118,6 +133,10 @@ def build_team_game_panel(hist_df: pd.DataFrame) -> pd.DataFrame:
     a_efg = ((a_fgm + 0.5 * a_fg3m) / a_fga).clip(0.25, 0.80)
     h_oreb_pct = (h_oreb / (h_oreb + a_dreb).clip(lower=1.0)).clip(0.05, 0.65)
     a_oreb_pct = (a_oreb / (a_oreb + h_dreb).clip(lower=1.0)).clip(0.05, 0.65)
+    h_tov_rate = (h_tov / h_poss).clip(0.04, 0.40)
+    a_tov_rate = (a_tov / a_poss).clip(0.04, 0.40)
+    h_fta_rate = (h_fta / h_fga).clip(0.05, 0.90)
+    a_fta_rate = (a_fta / a_fga).clip(0.05, 0.90)
 
     home_side = pd.DataFrame(
         {
@@ -136,9 +155,14 @@ def build_team_game_panel(hist_df: pd.DataFrame) -> pd.DataFrame:
             "efg_pct": h_efg,
             "opp_efg_pct": a_efg,
             "oreb_pct": h_oreb_pct,
+            "opp_oreb_pct": a_oreb_pct,
             "fg3a_rate": (h_fg3a / h_fga).clip(0.05, 0.75),
-            "fta_rate": (h_fta / h_fga).clip(0.05, 0.90),
-            "tov_rate": (h_tov / h_poss).clip(0.04, 0.40),
+            "fta_rate": h_fta_rate,
+            "opp_fta_rate": a_fta_rate,
+            "tov_rate": h_tov_rate,
+            "opp_tov_rate": a_tov_rate,
+            "ftm": h_ftm.clip(lower=0.0),
+            "fta": h_fta.clip(lower=0.0),
             "game_poss": df["game_poss"].astype(float).clip(lower=10.0),
             "game_pace": df["game_pace"].astype(float).clip(lower=40.0, upper=100.0),
         }
@@ -161,9 +185,14 @@ def build_team_game_panel(hist_df: pd.DataFrame) -> pd.DataFrame:
             "efg_pct": a_efg,
             "opp_efg_pct": h_efg,
             "oreb_pct": a_oreb_pct,
+            "opp_oreb_pct": h_oreb_pct,
             "fg3a_rate": (a_fg3a / a_fga).clip(0.05, 0.75),
-            "fta_rate": (a_fta / a_fga).clip(0.05, 0.90),
-            "tov_rate": (a_tov / a_poss).clip(0.04, 0.40),
+            "fta_rate": a_fta_rate,
+            "opp_fta_rate": h_fta_rate,
+            "tov_rate": a_tov_rate,
+            "opp_tov_rate": h_tov_rate,
+            "ftm": a_ftm.clip(lower=0.0),
+            "fta": a_fta.clip(lower=0.0),
             "game_poss": df["game_poss"].astype(float).clip(lower=10.0),
             "game_pace": df["game_pace"].astype(float).clip(lower=40.0, upper=100.0),
         }
@@ -188,32 +217,68 @@ def build_team_game_panel(hist_df: pd.DataFrame) -> pd.DataFrame:
 
 
 def _compute_trailing_league_baselines(panel: pd.DataFrame) -> pd.DataFrame:
-    """Compute strictly pre-date trailing league-average ORtg and Pace."""
-    daily = (
-        panel.groupby("game_date", as_index=False)
-        .agg(
-            n_obs=("raw_ortg", "count"),
-            sum_ortg=("raw_ortg", "sum"),
-            sum_pace=("game_pace", "sum"),
-        )
-        .sort_values("game_date")
-        .reset_index(drop=True)
-    )
+    """Compute strictly pre-date seasonal trailing league baselines anchored to prior season."""
+    seasons = sorted(panel["season"].unique().tolist())
     prior_n = 200.0
-    cum_n = daily["n_obs"].shift(1).fillna(0.0).cumsum()
-    cum_ortg = daily["sum_ortg"].shift(1).fillna(0.0).cumsum()
-    cum_pace = daily["sum_pace"].shift(1).fillna(0.0).cumsum()
+    anchors = {
+        "lg_ortg": float(config.DEFAULT_LEAGUE_ORTG),
+        "lg_pace": float(config.DEFAULT_LEAGUE_PACE),
+        "lg_efg": DEFAULT_EFG_PCT,
+        "lg_tov": DEFAULT_TOV_RATE,
+        "lg_oreb": DEFAULT_OREB_PCT,
+        "lg_ftr": DEFAULT_FTA_RATE,
+        "lg_ft_pct": DEFAULT_FT_PCT,
+    }
 
-    daily["lg_ortg_pre"] = (prior_n * config.DEFAULT_LEAGUE_ORTG + cum_ortg) / (prior_n + cum_n)
-    daily["lg_pace_pre"] = (prior_n * config.DEFAULT_LEAGUE_PACE + cum_pace) / (prior_n + cum_n)
+    parts: list[pd.DataFrame] = []
+    for s_yr in seasons:
+        sub = panel[panel["season"] == s_yr]
+        daily = (
+            sub.groupby("game_date", as_index=False)
+            .agg(
+                n_obs=("raw_ortg", "count"),
+                sum_ortg=("raw_ortg", "sum"),
+                sum_pace=("game_pace", "sum"),
+                sum_efg=("efg_pct", "sum"),
+                sum_tov=("tov_rate", "sum"),
+                sum_oreb=("oreb_pct", "sum"),
+                sum_ftr=("fta_rate", "sum"),
+                sum_ftm=("ftm", "sum"),
+                sum_fta=("fta", "sum"),
+            )
+            .sort_values("game_date")
+            .reset_index(drop=True)
+        )
+        daily["season"] = s_yr
+        cum_n_pre = daily["n_obs"].shift(1).fillna(0.0).cumsum()
+        cum_n_post = daily["n_obs"].cumsum()
 
-    cum_n_post = daily["n_obs"].cumsum()
-    cum_ortg_post = daily["sum_ortg"].cumsum()
-    cum_pace_post = daily["sum_pace"].cumsum()
-    daily["lg_ortg_post"] = (prior_n * config.DEFAULT_LEAGUE_ORTG + cum_ortg_post) / (prior_n + cum_n_post)
-    daily["lg_pace_post"] = (prior_n * config.DEFAULT_LEAGUE_PACE + cum_pace_post) / (prior_n + cum_n_post)
+        for sum_col, name in (
+            ("sum_ortg", "lg_ortg"),
+            ("sum_pace", "lg_pace"),
+            ("sum_efg", "lg_efg"),
+            ("sum_tov", "lg_tov"),
+            ("sum_oreb", "lg_oreb"),
+            ("sum_ftr", "lg_ftr"),
+        ):
+            s_pre = daily[sum_col].shift(1).fillna(0.0).cumsum()
+            s_post = daily[sum_col].cumsum()
+            daily[f"{name}_pre"] = (prior_n * anchors[name] + s_pre) / (prior_n + cum_n_pre)
+            daily[f"{name}_post"] = (prior_n * anchors[name] + s_post) / (prior_n + cum_n_post)
 
-    return daily[["game_date", "lg_ortg_pre", "lg_pace_pre", "lg_ortg_post", "lg_pace_post"]]
+        prior_fta = 4000.0
+        ftm_pre = daily["sum_ftm"].shift(1).fillna(0.0).cumsum()
+        fta_pre = daily["sum_fta"].shift(1).fillna(0.0).cumsum()
+        ftm_post = daily["sum_ftm"].cumsum()
+        fta_post = daily["sum_fta"].cumsum()
+        daily["lg_ft_pct_pre"] = (prior_fta * anchors["lg_ft_pct"] + ftm_pre) / (prior_fta + fta_pre)
+        daily["lg_ft_pct_post"] = (prior_fta * anchors["lg_ft_pct"] + ftm_post) / (prior_fta + fta_post)
+
+        for name in anchors:
+            anchors[name] = float(daily[f"{name}_post"].iloc[-1])
+        parts.append(daily)
+
+    return pd.concat(parts, ignore_index=True)
 
 
 def _blend_series(
@@ -245,7 +310,7 @@ def _solve_sos_state(
     lg_o: float,
     n_teams: int,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
-    """Canonical point-in-time iterative SOS solver shared identically between train & serve."""
+    """Canonical point-in-time iterative efficiency & pace SOS solver."""
     w_prior = float(config.PRIOR_GAMES_WEIGHT)
     n_iters = int(config.SOS_ITERATIONS)
     pace_coef = float(config.PACE_TEMPO_ADJ_COEF)
@@ -280,11 +345,49 @@ def _solve_sos_state(
     return po, pd_, pp, g_sos_o, g_sos_d, g_sos_p
 
 
+def _solve_factor_sos_state(
+    ti_sub: np.ndarray,
+    oi_sub: np.ndarray,
+    off_sub: np.ndarray,
+    def_sub: np.ndarray,
+    prior_off: np.ndarray,
+    prior_def: np.ndarray,
+    lg_val: float,
+    lo: float,
+    hi: float,
+    n_teams: int,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    """Point-in-time additive opponent-adjusted Four Factor solver."""
+    w_prior = float(config.FOUR_FACTOR_PRIOR_WEIGHT)
+    n_iters = int(config.FOUR_FACTOR_SOS_ITERATIONS)
+
+    if len(ti_sub) == 0:
+        return (
+            prior_off.copy(),
+            prior_def.copy(),
+            np.empty(0, dtype=float),
+            np.empty(0, dtype=float),
+        )
+
+    cnt = np.bincount(ti_sub, minlength=n_teams).astype(float)
+    po = prior_off.copy()
+    pd_ = prior_def.copy()
+    for _ in range(n_iters):
+        ao = np.clip(off_sub - (pd_[oi_sub] - lg_val), lo, hi)
+        ad = np.clip(def_sub - (po[oi_sub] - lg_val), lo, hi)
+        po = (w_prior * prior_off + np.bincount(ti_sub, weights=ao, minlength=n_teams)) / (w_prior + cnt)
+        pd_ = (w_prior * prior_def + np.bincount(ti_sub, weights=ad, minlength=n_teams)) / (w_prior + cnt)
+
+    g_off = np.clip(off_sub - (pd_[oi_sub] - lg_val), lo, hi)
+    g_def = np.clip(def_sub - (po[oi_sub] - lg_val), lo, hi)
+    return po, pd_, g_off, g_def
+
+
 def compute_team_panel_with_sos(
     hist_df: pd.DataFrame,
     snapshot_before_date: str | None = None,
 ) -> tuple[pd.DataFrame, pd.DataFrame, dict[str, float]]:
-    """Run Point-in-Time 10-Pass HCA-Neutralized Iterative KenPom SOS + Four Factors."""
+    """Run Point-in-Time HCA-Neutralized Iterative KenPom SOS + SOS Four Factors."""
     panel = build_team_game_panel(hist_df)
     if panel.empty:
         return pd.DataFrame(), pd.DataFrame(), {
@@ -293,29 +396,48 @@ def compute_team_panel_with_sos(
         }
 
     daily_lg = _compute_trailing_league_baselines(panel)
-    lg_pre_map = dict(zip(daily_lg["game_date"], zip(daily_lg["lg_ortg_pre"], daily_lg["lg_pace_pre"])))
+    lg_pre_cols = [
+        "lg_ortg_pre",
+        "lg_pace_pre",
+        "lg_efg_pre",
+        "lg_tov_pre",
+        "lg_oreb_pre",
+        "lg_ftr_pre",
+        "lg_ft_pct_pre",
+    ]
+    lg_pre_map = {
+        str(r["game_date"]): {c: float(r[c]) for c in lg_pre_cols}
+        for r in daily_lg[["game_date", *lg_pre_cols]].to_dict(orient="records")
+    }
 
-    w_prior = float(config.PRIOR_GAMES_WEIGHT)
-    decay = float(config.PRIOR_SEASON_CARRYOVER_DECAY)
+    eff_decay = float(config.PRIOR_SEASON_CARRYOVER_DECAY)
+    ff_decay = float(config.FOUR_FACTOR_CARRYOVER_DECAY)
+    ff_prior_w = float(config.FOUR_FACTOR_PRIOR_WEIGHT)
+    fta_prior_w = float(config.PRIOR_FTA_WEIGHT)
     w10 = int(config.ROLLING_WINDOW_10)
     w5 = int(config.ROLLING_WINDOW_5)
     seasons = sorted(panel["season"].unique().tolist())
 
     prev_team_priors: dict[str, dict[str, float]] = {}
-    prev_lg_ortg = float(config.DEFAULT_LEAGUE_ORTG)
-    prev_lg_pace = float(config.DEFAULT_LEAGUE_PACE)
+    prev_lg = {
+        "ortg": float(config.DEFAULT_LEAGUE_ORTG),
+        "pace": float(config.DEFAULT_LEAGUE_PACE),
+        "efg": DEFAULT_EFG_PCT,
+        "tov": DEFAULT_TOV_RATE,
+        "oreb": DEFAULT_OREB_PCT,
+        "ftr": DEFAULT_FTA_RATE,
+        "ft_pct": DEFAULT_FT_PCT,
+    }
+
+    sos_factor_specs = (
+        ("efg", "efg_pct", "opp_efg_pct", "lg_efg_pre", 0.35, 0.68),
+        ("tov", "tov_rate", "opp_tov_rate", "lg_tov_pre", 0.08, 0.30),
+        ("oreb", "oreb_pct", "opp_oreb_pct", "lg_oreb_pre", 0.14, 0.46),
+        ("ftr", "fta_rate", "opp_fta_rate", "lg_ftr_pre", 0.12, 0.58),
+    )
 
     enriched_seasons: list[pd.DataFrame] = []
     latest_season_snapshots: dict[str, dict[str, Any]] = {}
-
-    four_factor_specs = (
-        ("efg_pct", DEFAULT_EFG_PCT, "efg"),
-        ("opp_efg_pct", DEFAULT_EFG_PCT, "opp_efg"),
-        ("oreb_pct", DEFAULT_OREB_PCT, "oreb"),
-        ("fg3a_rate", DEFAULT_FG3A_RATE, "fg3"),
-        ("fta_rate", DEFAULT_FTA_RATE, "fta"),
-        ("tov_rate", DEFAULT_TOV_RATE, "tov"),
-    )
 
     end_lg_o = float(config.DEFAULT_LEAGUE_ORTG)
     end_lg_p = float(config.DEFAULT_LEAGUE_PACE)
@@ -336,22 +458,38 @@ def compute_team_panel_with_sos(
         sdf["rest_days_pre"] = raw_rest.clip(lower=1, upper=14).fillna(7.0)
         sdf["is_b2b_pre"] = np.where(raw_rest.notna() & (raw_rest <= 1), 1.0, 0.0)
 
-        sdf["lg_ortg_pre"] = sdf["game_date"].map(lambda d: lg_pre_map[d][0])
-        sdf["lg_pace_pre"] = sdf["game_date"].map(lambda d: lg_pre_map[d][1])
+        sdf["lg_ortg_pre"] = sdf["game_date"].map(lambda d: lg_pre_map[d]["lg_ortg_pre"])
+        sdf["lg_pace_pre"] = sdf["game_date"].map(lambda d: lg_pre_map[d]["lg_pace_pre"])
+        sdf["lg_ft_pct_pre"] = sdf["game_date"].map(lambda d: lg_pre_map[d]["lg_ft_pct_pre"])
 
-        for col, default_val, short in four_factor_specs:
-            cum_col = grp[col].transform(lambda x: x.shift(1).fillna(0.0).cumsum())
-            s_pre = (w_prior * default_val + cum_col) / (w_prior + sdf["n_prev"])
-            r10 = grp[col].transform(lambda x: x.shift(1).rolling(w10, min_periods=1).mean())
-            r5 = grp[col].transform(lambda x: x.shift(1).rolling(w5, min_periods=1).mean())
-            p10 = _blend_series(sdf["n_prev"], r10, s_pre, w10)
-            p5 = _blend_series(sdf["n_prev"], r5, p10, w5)
-            sdf[f"{short}_anch_pre"] = config.SPREAD_SEASON_WEIGHT * s_pre + config.SPREAD_RECENT10_WEIGHT * p10
-            sdf[f"{short}_tot_pre"] = (
-                config.TOTAL_SEASON_WEIGHT * s_pre
-                + config.TOTAL_RECENT10_WEIGHT * p10
-                + config.TOTAL_RECENT5_WEIGHT * p5
+        season_start_lg_ft = float(daily_lg.loc[daily_lg["season"] == season_yr, "lg_ft_pct_pre"].iloc[0])
+
+        team_fg3_prior = sdf["team_id"].map(
+            lambda t: DEFAULT_FG3A_RATE if t not in prev_team_priors else (
+                DEFAULT_FG3A_RATE + ff_decay * (prev_team_priors[t]["fg3_season"] - DEFAULT_FG3A_RATE)
             )
+        )
+        cum_fg3 = grp["fg3a_rate"].transform(lambda x: x.shift(1).fillna(0.0).cumsum())
+        fg3_s = (ff_prior_w * team_fg3_prior + cum_fg3) / (ff_prior_w + sdf["n_prev"])
+        fg3_r10 = grp["fg3a_rate"].transform(lambda x: x.shift(1).rolling(w10, min_periods=1).mean())
+        fg3_r5 = grp["fg3a_rate"].transform(lambda x: x.shift(1).rolling(w5, min_periods=1).mean())
+        fg3_p10 = _blend_series(sdf["n_prev"], fg3_r10, fg3_s, w10)
+        fg3_p5 = _blend_series(sdf["n_prev"], fg3_r5, fg3_p10, w5)
+        sdf["fg3_tot_pre"] = (
+            config.TOTAL_SEASON_WEIGHT * fg3_s
+            + config.TOTAL_RECENT10_WEIGHT * fg3_p10
+            + config.TOTAL_RECENT5_WEIGHT * fg3_p5
+        )
+
+        team_ft_prior = sdf["team_id"].map(
+            lambda t: season_start_lg_ft if t not in prev_team_priors else (
+                season_start_lg_ft + ff_decay * (prev_team_priors[t]["ft_pct_season"] - prev_lg["ft_pct"])
+            )
+        )
+        cum_ftm = grp["ftm"].transform(lambda x: x.shift(1).fillna(0.0).cumsum())
+        cum_fta = grp["fta"].transform(lambda x: x.shift(1).fillna(0.0).cumsum())
+        ft_s = (fta_prior_w * team_ft_prior + cum_ftm) / (fta_prior_w + cum_fta)
+        sdf["ft_pct_pre"] = ft_s.clip(0.55, 0.88)
 
         sdf = sdf.sort_values(["game_date", "tipoff_utc", "game_id", "team_id"]).reset_index(drop=True)
 
@@ -368,18 +506,43 @@ def compute_team_panel_with_sos(
 
         unique_days, day_bounds = np.unique(dates_all, return_index=True)
 
-        season_start_lg_o = float(sdf["lg_ortg_pre"].iloc[0])
-        season_start_lg_p = float(sdf["lg_pace_pre"].iloc[0])
+        start_lg = lg_pre_map[str(dates_all[0])]
+        season_start_lg_o = start_lg["lg_ortg_pre"]
+        season_start_lg_p = start_lg["lg_pace_pre"]
 
         prior_o = np.full(n_teams, season_start_lg_o, dtype=float)
         prior_d = np.full(n_teams, season_start_lg_o, dtype=float)
         prior_p = np.full(n_teams, season_start_lg_p, dtype=float)
+
+        ff_arrays: dict[str, dict[str, Any]] = {}
+        for f_name, off_col, def_col, lg_key, lo, hi in sos_factor_specs:
+            lg_s = start_lg[lg_key]
+            p_off = np.full(n_teams, lg_s, dtype=float)
+            p_def = np.full(n_teams, lg_s, dtype=float)
+            ff_arrays[f_name] = {
+                "off_all": sdf[off_col].to_numpy(dtype=float),
+                "def_all": sdf[def_col].to_numpy(dtype=float),
+                "prior_off": p_off,
+                "prior_def": p_def,
+                "lg_key": lg_key,
+                "lo": lo,
+                "hi": hi,
+                "anch_off": np.zeros(len(sdf), dtype=float),
+                "anch_def": np.zeros(len(sdf), dtype=float),
+                "tot_off": np.zeros(len(sdf), dtype=float),
+                "tot_def": np.zeros(len(sdf), dtype=float),
+            }
+
         for t, idx_t in t_to_idx.items():
             if t in prev_team_priors:
                 pr = prev_team_priors[t]
-                prior_o[idx_t] = season_start_lg_o + decay * (pr["sos_ortg_season"] - prev_lg_ortg)
-                prior_d[idx_t] = season_start_lg_o + decay * (pr["sos_drtg_season"] - prev_lg_ortg)
-                prior_p[idx_t] = season_start_lg_p + decay * (pr["sos_pace_season"] - prev_lg_pace)
+                prior_o[idx_t] = season_start_lg_o + eff_decay * (pr["sos_ortg_season"] - prev_lg["ortg"])
+                prior_d[idx_t] = season_start_lg_o + eff_decay * (pr["sos_drtg_season"] - prev_lg["ortg"])
+                prior_p[idx_t] = season_start_lg_p + eff_decay * (pr["sos_pace_season"] - prev_lg["pace"])
+                for f_name, _, _, lg_key, _, _ in sos_factor_specs:
+                    lg_s = start_lg[lg_key]
+                    ff_arrays[f_name]["prior_off"][idx_t] = lg_s + ff_decay * (pr[f"{f_name}_season"] - prev_lg[f_name])
+                    ff_arrays[f_name]["prior_def"][idx_t] = lg_s + ff_decay * (pr[f"opp_{f_name}_season"] - prev_lg[f_name])
 
         team_rows = [np.where(ti_all == t)[0] for t in range(n_teams)]
         team_dates = [dates_all[idxs] for idxs in team_rows]
@@ -398,12 +561,28 @@ def compute_team_panel_with_sos(
         for d_idx, d_str in enumerate(unique_days):
             end = int(day_bounds[d_idx])
             d_end = int(day_bounds[d_idx + 1]) if d_idx + 1 < len(unique_days) else n_rows
-            lg_o, _ = lg_pre_map[str(d_str)]
+            lg_day = lg_pre_map[str(d_str)]
+            lg_o = lg_day["lg_ortg_pre"]
 
             po, pd_, pp, g_sos_o, g_sos_d, g_sos_p = _solve_sos_state(
                 ti_all[:end], oi_all[:end], og_all[:end], dg_all[:end], pg_all[:end],
                 prior_o, prior_d, prior_p, lg_o, n_teams,
             )
+
+            ff_day_res: dict[str, tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]] = {}
+            for f_name, f_cfg in ff_arrays.items():
+                ff_day_res[f_name] = _solve_factor_sos_state(
+                    ti_all[:end],
+                    oi_all[:end],
+                    f_cfg["off_all"][:end],
+                    f_cfg["def_all"][:end],
+                    f_cfg["prior_off"],
+                    f_cfg["prior_def"],
+                    lg_day[f_cfg["lg_key"]],
+                    f_cfg["lo"],
+                    f_cfg["hi"],
+                    n_teams,
+                )
 
             for r in range(end, d_end):
                 t = int(ti_all[r])
@@ -419,6 +598,13 @@ def compute_team_panel_with_sos(
                     sos_o_5_arr[r] = po[t]
                     sos_d_5_arr[r] = pd_[t]
                     sos_p_5_arr[r] = pp[t]
+                    for f_name, f_cfg in ff_arrays.items():
+                        p_off_t = ff_day_res[f_name][0][t]
+                        p_def_t = ff_day_res[f_name][1][t]
+                        f_cfg["anch_off"][r] = p_off_t
+                        f_cfg["anch_def"][r] = p_def_t
+                        f_cfg["tot_off"][r] = p_off_t
+                        f_cfg["tot_def"][r] = p_def_t
                 else:
                     idxs10 = team_rows[t][max(0, k_games - w10) : k_games]
                     k10 = min(k_games, w10)
@@ -438,6 +624,26 @@ def compute_team_panel_with_sos(
                     sos_o_5_arr[r] = o5
                     sos_d_5_arr[r] = d5
                     sos_p_5_arr[r] = p5
+
+                    for f_name, f_cfg in ff_arrays.items():
+                        po_f, pd_f, g_off_f, g_def_f = ff_day_res[f_name]
+                        f_s_o, f_s_d = po_f[t], pd_f[t]
+                        f10_o = (k10 * float(g_off_f[idxs10].mean()) + (w10 - k10) * f_s_o) / float(w10)
+                        f10_d = (k10 * float(g_def_f[idxs10].mean()) + (w10 - k10) * f_s_d) / float(w10)
+                        f5_o = (k5 * float(g_off_f[idxs5].mean()) + (w5 - k5) * f10_o) / float(w5)
+                        f5_d = (k5 * float(g_def_f[idxs5].mean()) + (w5 - k5) * f10_d) / float(w5)
+                        f_cfg["anch_off"][r] = config.SPREAD_SEASON_WEIGHT * f_s_o + config.SPREAD_RECENT10_WEIGHT * f10_o
+                        f_cfg["anch_def"][r] = config.SPREAD_SEASON_WEIGHT * f_s_d + config.SPREAD_RECENT10_WEIGHT * f10_d
+                        f_cfg["tot_off"][r] = (
+                            config.TOTAL_SEASON_WEIGHT * f_s_o
+                            + config.TOTAL_RECENT10_WEIGHT * f10_o
+                            + config.TOTAL_RECENT5_WEIGHT * f5_o
+                        )
+                        f_cfg["tot_def"][r] = (
+                            config.TOTAL_SEASON_WEIGHT * f_s_d
+                            + config.TOTAL_RECENT10_WEIGHT * f10_d
+                            + config.TOTAL_RECENT5_WEIGHT * f5_d
+                        )
 
         sdf["anch_ortg_pre"] = config.SPREAD_SEASON_WEIGHT * sos_o_s_arr + config.SPREAD_RECENT10_WEIGHT * sos_o_10_arr
         sdf["anch_drtg_pre"] = config.SPREAD_SEASON_WEIGHT * sos_d_s_arr + config.SPREAD_RECENT10_WEIGHT * sos_d_10_arr
@@ -459,6 +665,12 @@ def compute_team_panel_with_sos(
             + config.TOTAL_RECENT5_WEIGHT * sos_p_5_arr
         )
 
+        for f_name, f_cfg in ff_arrays.items():
+            sdf[f"{f_name}_anch_pre"] = f_cfg["anch_off"]
+            sdf[f"opp_{f_name}_anch_pre"] = f_cfg["anch_def"]
+            sdf[f"{f_name}_tot_pre"] = f_cfg["tot_off"]
+            sdf[f"opp_{f_name}_tot_pre"] = f_cfg["tot_def"]
+
         enriched_seasons.append(sdf)
 
         if snapshot_before_date and season_yr == seasons[-1]:
@@ -468,16 +680,46 @@ def compute_team_panel_with_sos(
 
         if snap_end > 0:
             max_snap_date = str(dates_all[snap_end - 1])
-            end_lg_o = float(daily_lg.loc[daily_lg["game_date"] <= max_snap_date, "lg_ortg_post"].iloc[-1])
-            end_lg_p = float(daily_lg.loc[daily_lg["game_date"] <= max_snap_date, "lg_pace_post"].iloc[-1])
+            lg_row_end = daily_lg.loc[daily_lg["game_date"] <= max_snap_date].iloc[-1]
+            end_lg_o = float(lg_row_end["lg_ortg_post"])
+            end_lg_p = float(lg_row_end["lg_pace_post"])
+            end_lg_ff = {
+                "efg": float(lg_row_end["lg_efg_post"]),
+                "tov": float(lg_row_end["lg_tov_post"]),
+                "oreb": float(lg_row_end["lg_oreb_post"]),
+                "ftr": float(lg_row_end["lg_ftr_post"]),
+                "ft_pct": float(lg_row_end["lg_ft_pct_post"]),
+            }
         else:
             end_lg_o = season_start_lg_o
             end_lg_p = season_start_lg_p
+            end_lg_ff = {
+                "efg": start_lg["lg_efg_pre"],
+                "tov": start_lg["lg_tov_pre"],
+                "oreb": start_lg["lg_oreb_pre"],
+                "ftr": start_lg["lg_ftr_pre"],
+                "ft_pct": season_start_lg_ft,
+            }
 
         po_full, pd_full, pp_full, full_sos_o, full_sos_d, full_sos_p = _solve_sos_state(
             ti_all[:snap_end], oi_all[:snap_end], og_all[:snap_end], dg_all[:snap_end], pg_all[:snap_end],
             prior_o, prior_d, prior_p, end_lg_o, n_teams,
         )
+
+        ff_full_res: dict[str, tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]] = {}
+        for f_name, f_cfg in ff_arrays.items():
+            ff_full_res[f_name] = _solve_factor_sos_state(
+                ti_all[:snap_end],
+                oi_all[:snap_end],
+                f_cfg["off_all"][:snap_end],
+                f_cfg["def_all"][:snap_end],
+                f_cfg["prior_off"],
+                f_cfg["prior_def"],
+                end_lg_ff[f_name],
+                f_cfg["lo"],
+                f_cfg["hi"],
+                n_teams,
+            )
 
         sdf_snap = sdf.iloc[:snap_end]
         season_end_priors: dict[str, dict[str, float]] = {}
@@ -510,6 +752,24 @@ def compute_team_panel_with_sos(
             d5 = _arr_tail_blend(full_sos_d, d10, w5)
             p5 = _arr_tail_blend(full_sos_p, p10, w5)
 
+            prior_fg3_s = DEFAULT_FG3A_RATE if tid not in prev_team_priors else (
+                DEFAULT_FG3A_RATE + ff_decay * (prev_team_priors[tid]["fg3_season"] - DEFAULT_FG3A_RATE)
+            )
+            fg3_s_snap = (ff_prior_w * prior_fg3_s + float(tgrp["fg3a_rate"].sum())) / (ff_prior_w + n_tot)
+            fg3_10_snap = _ser_tail_blend(tgrp["fg3a_rate"], fg3_s_snap, w10)
+            fg3_5_snap = _ser_tail_blend(tgrp["fg3a_rate"], fg3_10_snap, w5)
+
+            prior_ft_s = season_start_lg_ft if tid not in prev_team_priors else (
+                season_start_lg_ft + ff_decay * (prev_team_priors[tid]["ft_pct_season"] - prev_lg["ft_pct"])
+            )
+            ft_pct_snap = float(
+                np.clip(
+                    (fta_prior_w * prior_ft_s + float(tgrp["ftm"].sum())) / (fta_prior_w + float(tgrp["fta"].sum())),
+                    0.55,
+                    0.88,
+                )
+            )
+
             snap: dict[str, Any] = {
                 "team_id": tid,
                 "season": season_yr,
@@ -524,31 +784,55 @@ def compute_team_panel_with_sos(
                 "tot_ortg": config.TOTAL_SEASON_WEIGHT * s_ortg + config.TOTAL_RECENT10_WEIGHT * o10 + config.TOTAL_RECENT5_WEIGHT * o5,
                 "tot_drtg": config.TOTAL_SEASON_WEIGHT * s_drtg + config.TOTAL_RECENT10_WEIGHT * d10 + config.TOTAL_RECENT5_WEIGHT * d5,
                 "tot_pace": config.TOTAL_SEASON_WEIGHT * s_pace + config.TOTAL_RECENT10_WEIGHT * p10 + config.TOTAL_RECENT5_WEIGHT * p5,
+                "fg3_season": fg3_s_snap,
+                "fg3_tot": (
+                    config.TOTAL_SEASON_WEIGHT * fg3_s_snap
+                    + config.TOTAL_RECENT10_WEIGHT * fg3_10_snap
+                    + config.TOTAL_RECENT5_WEIGHT * fg3_5_snap
+                ),
+                "ft_pct_season": ft_pct_snap,
+                "ft_pct": ft_pct_snap,
             }
 
-            for col, default_val, short in four_factor_specs:
-                f_s = (w_prior * default_val + float(tgrp[col].sum())) / (w_prior + n_tot)
-                f_10 = _ser_tail_blend(tgrp[col], f_s, w10)
-                f_5 = _ser_tail_blend(tgrp[col], f_10, w5)
-                snap[f"{short}_anch"] = config.SPREAD_SEASON_WEIGHT * f_s + config.SPREAD_RECENT10_WEIGHT * f_10
-                snap[f"{short}_tot"] = (
-                    config.TOTAL_SEASON_WEIGHT * f_s
-                    + config.TOTAL_RECENT10_WEIGHT * f_10
-                    + config.TOTAL_RECENT5_WEIGHT * f_5
+            for f_name in ff_arrays:
+                po_f, pd_f, g_off_f, g_def_f = ff_full_res[f_name]
+                f_so = float(po_f[t_idx])
+                f_sd = float(pd_f[t_idx])
+                f_10o = _arr_tail_blend(g_off_f, f_so, w10)
+                f_10d = _arr_tail_blend(g_def_f, f_sd, w10)
+                f_5o = _arr_tail_blend(g_off_f, f_10o, w5)
+                f_5d = _arr_tail_blend(g_def_f, f_10d, w5)
+                snap[f"{f_name}_season"] = f_so
+                snap[f"opp_{f_name}_season"] = f_sd
+                snap[f"{f_name}_anch"] = config.SPREAD_SEASON_WEIGHT * f_so + config.SPREAD_RECENT10_WEIGHT * f_10o
+                snap[f"opp_{f_name}_anch"] = config.SPREAD_SEASON_WEIGHT * f_sd + config.SPREAD_RECENT10_WEIGHT * f_10d
+                snap[f"{f_name}_tot"] = (
+                    config.TOTAL_SEASON_WEIGHT * f_so
+                    + config.TOTAL_RECENT10_WEIGHT * f_10o
+                    + config.TOTAL_RECENT5_WEIGHT * f_5o
+                )
+                snap[f"opp_{f_name}_tot"] = (
+                    config.TOTAL_SEASON_WEIGHT * f_sd
+                    + config.TOTAL_RECENT10_WEIGHT * f_10d
+                    + config.TOTAL_RECENT5_WEIGHT * f_5d
                 )
 
             season_end_priors[tid] = snap
             latest_season_snapshots[tid] = snap
 
         prev_team_priors = season_end_priors
-        prev_lg_ortg = end_lg_o
-        prev_lg_pace = end_lg_p
+        prev_lg = {
+            "ortg": end_lg_o,
+            "pace": end_lg_p,
+            **end_lg_ff,
+        }
 
     panel_out = pd.concat(enriched_seasons, ignore_index=True)
     snapshots_df = pd.DataFrame(list(latest_season_snapshots.values()))
     league_meta = {
         "lg_ortg": float(end_lg_o),
         "lg_pace": float(end_lg_p),
+        "lg_ft_pct": float(prev_lg["ft_pct"]),
         "latest_season": int(seasons[-1]),
     }
     return panel_out, snapshots_df, league_meta
@@ -562,24 +846,22 @@ def _assemble_matchup_row(
     h_gp: int,
     a_gp: int,
 ) -> dict[str, Any]:
-    """Assemble identical symmetric Margin and Totals feature vectors."""
+    """Assemble strictly symmetric Margin and Totals feature vectors (multiplicative KenPom)."""
     is_home_court = 0.0 if is_neutral else 1.0
     exp_anch_pace = 0.5 * (float(home_feats["anch_pace"]) + float(away_feats["anch_pace"]))
     tot_exp_pace = 0.5 * (float(home_feats["tot_pace"]) + float(away_feats["tot_pace"]))
+    lg_safe = max(80.0, float(lg_ortg))
 
-    h_kp = ((float(home_feats["anch_ortg"]) + float(away_feats["anch_drtg"]) - lg_ortg) / 100.0) * exp_anch_pace
-    a_kp = ((float(away_feats["anch_ortg"]) + float(home_feats["anch_drtg"]) - lg_ortg) / 100.0) * exp_anch_pace
+    h_kp = ((float(home_feats["anch_ortg"]) * float(away_feats["anch_drtg"])) / lg_safe / 100.0) * exp_anch_pace
+    a_kp = ((float(away_feats["anch_ortg"]) * float(home_feats["anch_drtg"])) / lg_safe / 100.0) * exp_anch_pace
     kenpom_margin = h_kp - a_kp
 
     tot_kp = (
         (
-            float(home_feats["tot_ortg"])
-            + float(away_feats["tot_drtg"])
-            + float(away_feats["tot_ortg"])
-            + float(home_feats["tot_drtg"])
-            - 2.0 * lg_ortg
+            (float(home_feats["tot_ortg"]) * float(away_feats["tot_drtg"]))
+            + (float(away_feats["tot_ortg"]) * float(home_feats["tot_drtg"]))
         )
-        / 100.0
+        / (100.0 * lg_safe)
     ) * tot_exp_pace
 
     maturity = min(float(min(h_gp, a_gp)), 15.0) / 15.0
@@ -592,8 +874,10 @@ def _assemble_matchup_row(
         "efg_diff": float(home_feats["efg_anch"]) - float(away_feats["efg_anch"]),
         "opp_efg_diff": float(home_feats["opp_efg_anch"]) - float(away_feats["opp_efg_anch"]),
         "tov_diff": float(home_feats["tov_anch"]) - float(away_feats["tov_anch"]),
+        "opp_tov_diff": float(home_feats["opp_tov_anch"]) - float(away_feats["opp_tov_anch"]),
         "oreb_diff": float(home_feats["oreb_anch"]) - float(away_feats["oreb_anch"]),
-        "ftr_diff": float(home_feats["fta_anch"]) - float(away_feats["fta_anch"]),
+        "ftr_diff": float(home_feats["ftr_anch"]) - float(away_feats["ftr_anch"]),
+        "ft_pct_diff": float(home_feats["ft_pct"]) - float(away_feats["ft_pct"]),
         "is_home_court": is_home_court,
         "rest_diff": float(home_feats["rest_days"]) - float(away_feats["rest_days"]),
         "b2b_diff": float(home_feats["is_b2b"]) - float(away_feats["is_b2b"]),
@@ -606,9 +890,10 @@ def _assemble_matchup_row(
         "tot_efg_mean": 0.5 * (float(home_feats["efg_tot"]) + float(away_feats["efg_tot"])),
         "tot_opp_efg_mean": 0.5 * (float(home_feats["opp_efg_tot"]) + float(away_feats["opp_efg_tot"])),
         "tot_fg3a_rate_mean": 0.5 * (float(home_feats["fg3_tot"]) + float(away_feats["fg3_tot"])),
-        "tot_fta_rate_mean": 0.5 * (float(home_feats["fta_tot"]) + float(away_feats["fta_tot"])),
+        "tot_fta_rate_mean": 0.5 * (float(home_feats["ftr_tot"]) + float(away_feats["ftr_tot"])),
         "tot_tov_rate_mean": 0.5 * (float(home_feats["tov_tot"]) + float(away_feats["tov_tot"])),
         "tot_oreb_pct_mean": 0.5 * (float(home_feats["oreb_tot"]) + float(away_feats["oreb_tot"])),
+        "tot_ft_pct_mean": 0.5 * (float(home_feats["ft_pct"]) + float(away_feats["ft_pct"])),
         "home_is_b2b": float(home_feats["is_b2b"]),
         "away_is_b2b": float(away_feats["is_b2b"]),
         "sample_maturity": maturity,
@@ -639,14 +924,16 @@ def build_historical_matchup_frame(
         "efg_anch_pre": "efg_anch",
         "opp_efg_anch_pre": "opp_efg_anch",
         "tov_anch_pre": "tov_anch",
+        "opp_tov_anch_pre": "opp_tov_anch",
         "oreb_anch_pre": "oreb_anch",
-        "fta_anch_pre": "fta_anch",
+        "ftr_anch_pre": "ftr_anch",
         "efg_tot_pre": "efg_tot",
         "opp_efg_tot_pre": "opp_efg_tot",
         "fg3_tot_pre": "fg3_tot",
-        "fta_tot_pre": "fta_tot",
+        "ftr_tot_pre": "ftr_tot",
         "tov_tot_pre": "tov_tot",
         "oreb_tot_pre": "oreb_tot",
+        "ft_pct_pre": "ft_pct",
         "rest_days_pre": "rest_days",
         "is_b2b_pre": "is_b2b",
     }
@@ -670,8 +957,9 @@ def build_historical_matchup_frame(
     merged = h_sub.merge(a_sub, on="game_id", how="inner")
     merged["is_home_court"] = np.where(merged["is_neutral"].astype(int) == 1, 0.0, 1.0)
     exp_anch_pace = 0.5 * (merged["h_anch_pace"] + merged["a_anch_pace"])
-    h_kp = ((merged["h_anch_ortg"] + merged["a_anch_drtg"] - merged["lg_ortg_pre"]) / 100.0) * exp_anch_pace
-    a_kp = ((merged["a_anch_ortg"] + merged["h_anch_drtg"] - merged["lg_ortg_pre"]) / 100.0) * exp_anch_pace
+    lg_safe = merged["lg_ortg_pre"].clip(lower=80.0)
+    h_kp = ((merged["h_anch_ortg"] * merged["a_anch_drtg"]) / lg_safe / 100.0) * exp_anch_pace
+    a_kp = ((merged["a_anch_ortg"] * merged["h_anch_drtg"]) / lg_safe / 100.0) * exp_anch_pace
 
     merged["kenpom_margin"] = h_kp - a_kp
     merged["sample_maturity"] = np.minimum(np.minimum(merged["h_n_prev"], merged["a_n_prev"]).astype(float), 15.0) / 15.0
@@ -681,15 +969,17 @@ def build_historical_matchup_frame(
     merged["efg_diff"] = merged["h_efg_anch"] - merged["a_efg_anch"]
     merged["opp_efg_diff"] = merged["h_opp_efg_anch"] - merged["a_opp_efg_anch"]
     merged["tov_diff"] = merged["h_tov_anch"] - merged["a_tov_anch"]
+    merged["opp_tov_diff"] = merged["h_opp_tov_anch"] - merged["a_opp_tov_anch"]
     merged["oreb_diff"] = merged["h_oreb_anch"] - merged["a_oreb_anch"]
-    merged["ftr_diff"] = merged["h_fta_anch"] - merged["a_fta_anch"]
+    merged["ftr_diff"] = merged["h_ftr_anch"] - merged["a_ftr_anch"]
+    merged["ft_pct_diff"] = merged["h_ft_pct"] - merged["a_ft_pct"]
     merged["rest_diff"] = merged["h_rest_days"] - merged["a_rest_days"]
     merged["b2b_diff"] = merged["h_is_b2b"] - merged["a_is_b2b"]
 
     merged["tot_exp_pace"] = 0.5 * (merged["h_tot_pace"] + merged["a_tot_pace"])
     merged["tot_kenpom_sum"] = (
-        (merged["h_tot_ortg"] + merged["a_tot_drtg"] + merged["a_tot_ortg"] + merged["h_tot_drtg"] - 2.0 * merged["lg_ortg_pre"])
-        / 100.0
+        ((merged["h_tot_ortg"] * merged["a_tot_drtg"]) + (merged["a_tot_ortg"] * merged["h_tot_drtg"]))
+        / (100.0 * lg_safe)
     ) * merged["tot_exp_pace"]
     merged["home_tot_ortg"] = merged["h_tot_ortg"]
     merged["home_tot_drtg"] = merged["h_tot_drtg"]
@@ -698,9 +988,10 @@ def build_historical_matchup_frame(
     merged["tot_efg_mean"] = 0.5 * (merged["h_efg_tot"] + merged["a_efg_tot"])
     merged["tot_opp_efg_mean"] = 0.5 * (merged["h_opp_efg_tot"] + merged["a_opp_efg_tot"])
     merged["tot_fg3a_rate_mean"] = 0.5 * (merged["h_fg3_tot"] + merged["a_fg3_tot"])
-    merged["tot_fta_rate_mean"] = 0.5 * (merged["h_fta_tot"] + merged["a_fta_tot"])
+    merged["tot_fta_rate_mean"] = 0.5 * (merged["h_ftr_tot"] + merged["a_ftr_tot"])
     merged["tot_tov_rate_mean"] = 0.5 * (merged["h_tov_tot"] + merged["a_tov_tot"])
     merged["tot_oreb_pct_mean"] = 0.5 * (merged["h_oreb_tot"] + merged["a_oreb_tot"])
+    merged["tot_ft_pct_mean"] = 0.5 * (merged["h_ft_pct"] + merged["a_ft_pct"])
     merged["home_is_b2b"] = merged["h_is_b2b"]
     merged["away_is_b2b"] = merged["a_is_b2b"]
 
@@ -759,8 +1050,10 @@ def build_slate_features(
 
     lg_ortg = float(league_meta["lg_ortg"])
     lg_pace = float(league_meta["lg_pace"])
+    lg_ft_pct = float(league_meta.get("lg_ft_pct", DEFAULT_FT_PCT))
     current_season = int(league_meta.get("latest_season", max(config.SEASONS.keys())))
-    decay = float(config.PRIOR_SEASON_CARRYOVER_DECAY)
+    eff_decay = float(config.PRIOR_SEASON_CARRYOVER_DECAY)
+    ff_decay = float(config.FOUR_FACTOR_CARRYOVER_DECAY)
 
     def _get_live_team_feats(tid: str, game_date_str: str) -> tuple[dict[str, Any], int]:
         g_dt = date.fromisoformat(str(game_date_str)[:10])
@@ -772,9 +1065,17 @@ def build_slate_features(
                 rest_days = float(min(14, max(1, delta_days)))
                 is_b2b = 1.0 if delta_days <= 1 else 0.0
                 return {**s, "rest_days": rest_days, "is_b2b": is_b2b}, int(s["games_played"])
-            adj_o = lg_ortg + decay * (float(s["sos_ortg_season"]) - lg_ortg)
-            adj_d = lg_ortg + decay * (float(s["sos_drtg_season"]) - lg_ortg)
-            adj_p = lg_pace + decay * (float(s["sos_pace_season"]) - lg_pace)
+            adj_o = lg_ortg + eff_decay * (float(s["sos_ortg_season"]) - lg_ortg)
+            adj_d = lg_ortg + eff_decay * (float(s["sos_drtg_season"]) - lg_ortg)
+            adj_p = lg_pace + eff_decay * (float(s["sos_pace_season"]) - lg_pace)
+            adj_efg = DEFAULT_EFG_PCT + ff_decay * (float(s.get("efg_season", DEFAULT_EFG_PCT)) - DEFAULT_EFG_PCT)
+            adj_opp_efg = DEFAULT_EFG_PCT + ff_decay * (float(s.get("opp_efg_season", DEFAULT_EFG_PCT)) - DEFAULT_EFG_PCT)
+            adj_tov = DEFAULT_TOV_RATE + ff_decay * (float(s.get("tov_season", DEFAULT_TOV_RATE)) - DEFAULT_TOV_RATE)
+            adj_opp_tov = DEFAULT_TOV_RATE + ff_decay * (float(s.get("opp_tov_season", DEFAULT_TOV_RATE)) - DEFAULT_TOV_RATE)
+            adj_oreb = DEFAULT_OREB_PCT + ff_decay * (float(s.get("oreb_season", DEFAULT_OREB_PCT)) - DEFAULT_OREB_PCT)
+            adj_ftr = DEFAULT_FTA_RATE + ff_decay * (float(s.get("ftr_season", DEFAULT_FTA_RATE)) - DEFAULT_FTA_RATE)
+            adj_fg3 = DEFAULT_FG3A_RATE + ff_decay * (float(s.get("fg3_season", DEFAULT_FG3A_RATE)) - DEFAULT_FG3A_RATE)
+            adj_ft = lg_ft_pct + ff_decay * (float(s.get("ft_pct_season", lg_ft_pct)) - lg_ft_pct)
             return {
                 "anch_ortg": adj_o,
                 "anch_drtg": adj_d,
@@ -782,17 +1083,19 @@ def build_slate_features(
                 "tot_ortg": adj_o,
                 "tot_drtg": adj_d,
                 "tot_pace": adj_p,
-                "efg_anch": DEFAULT_EFG_PCT,
-                "opp_efg_anch": DEFAULT_EFG_PCT,
-                "tov_anch": DEFAULT_TOV_RATE,
-                "oreb_anch": DEFAULT_OREB_PCT,
-                "fta_anch": DEFAULT_FTA_RATE,
-                "efg_tot": DEFAULT_EFG_PCT,
-                "opp_efg_tot": DEFAULT_EFG_PCT,
-                "fg3_tot": DEFAULT_FG3A_RATE,
-                "fta_tot": DEFAULT_FTA_RATE,
-                "tov_tot": DEFAULT_TOV_RATE,
-                "oreb_tot": DEFAULT_OREB_PCT,
+                "efg_anch": adj_efg,
+                "opp_efg_anch": adj_opp_efg,
+                "tov_anch": adj_tov,
+                "opp_tov_anch": adj_opp_tov,
+                "oreb_anch": adj_oreb,
+                "ftr_anch": adj_ftr,
+                "efg_tot": adj_efg,
+                "opp_efg_tot": adj_opp_efg,
+                "fg3_tot": adj_fg3,
+                "ftr_tot": adj_ftr,
+                "tov_tot": adj_tov,
+                "oreb_tot": adj_oreb,
+                "ft_pct": adj_ft,
                 "rest_days": 7.0,
                 "is_b2b": 0.0,
             }, 0
@@ -807,14 +1110,16 @@ def build_slate_features(
             "efg_anch": DEFAULT_EFG_PCT,
             "opp_efg_anch": DEFAULT_EFG_PCT,
             "tov_anch": DEFAULT_TOV_RATE,
+            "opp_tov_anch": DEFAULT_TOV_RATE,
             "oreb_anch": DEFAULT_OREB_PCT,
-            "fta_anch": DEFAULT_FTA_RATE,
+            "ftr_anch": DEFAULT_FTA_RATE,
             "efg_tot": DEFAULT_EFG_PCT,
             "opp_efg_tot": DEFAULT_EFG_PCT,
             "fg3_tot": DEFAULT_FG3A_RATE,
-            "fta_tot": DEFAULT_FTA_RATE,
+            "ftr_tot": DEFAULT_FTA_RATE,
             "tov_tot": DEFAULT_TOV_RATE,
             "oreb_tot": DEFAULT_OREB_PCT,
+            "ft_pct": lg_ft_pct,
             "rest_days": 7.0,
             "is_b2b": 0.0,
         }, 0
