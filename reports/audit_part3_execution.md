@@ -1,9 +1,9 @@
 # Audit Part 3 — Inference, Guards, Forward Log & Orchestrator
-Generated: Dec 11, 2026 4:07 PM CST
+Generated: Dec 11, 2026 4:08 PM CST
 
 ### File: `predict.py`
 ```python
-"""Live slate predictions, OOD cold-start guard, calibrated cover % & guard audit."""
+"""Live slate predictions, heteroscedastic sigma, immutable picks & guard audit."""
 
 from __future__ import annotations
 
@@ -16,8 +16,13 @@ from scipy.stats import norm
 
 import config
 from data_fetcher import safe_float
-from features import MARGIN_FEATURE_COLS, TOTAL_FEATURE_COLS, build_slate_features
-from models import apply_spread_shrinkage, load_models
+from features import (
+    MARGIN_FEATURE_COLS,
+    TOTAL_FEATURE_COLS,
+    build_slate_features,
+    compute_sigma_features,
+)
+from models import apply_spread_shrinkage, load_models, predict_sigma_from_meta
 
 logger = logging.getLogger(__name__)
 
@@ -64,19 +69,52 @@ def _clean_opt_int(val: Any) -> int | None:
     return v if abs(v) >= config.MIN_AMERICAN_ODDS_ABS else None
 
 
+def _clean_opt_str(val: Any) -> str:
+    if val is None or pd.isna(val):
+        return ""
+    return str(val).strip()
+
+
 # ==============================================================================
-# 2. STICKY PRE-GAME LINE PERSISTENCE
+# 2. STICKY PRE-GAME LINE PERSISTENCE (NEUTRAL-SITE SWAP SAFE)
 # ==============================================================================
 def _load_existing_log_map() -> dict[str, dict[str, Any]]:
     if not config.PROJECTIONS_LOG_FILE.exists():
         return {}
     try:
-        log_df = pd.read_csv(config.PROJECTIONS_LOG_FILE, dtype={"game_id": str})
+        log_df = pd.read_csv(
+            config.PROJECTIONS_LOG_FILE,
+            dtype={"game_id": str, "home_team_id": str, "away_team_id": str},
+        )
         if log_df.empty:
             return {}
         return {str(r["game_id"]): r for r in log_df.to_dict(orient="records")}
     except Exception:
         return {}
+
+
+def _is_swapped_home_away(prev: dict[str, Any], row: dict[str, Any] | pd.Series) -> bool:
+    p_h = _clean_opt_str(prev.get("home_team_id"))
+    p_a = _clean_opt_str(prev.get("away_team_id"))
+    r_h = _clean_opt_str(row.get("home_team_id"))
+    r_a = _clean_opt_str(row.get("away_team_id"))
+    return bool(p_h and p_a and r_h and r_a and p_h == r_a and p_a == r_h)
+
+
+def _prev_aligned_odds_value(prev: dict[str, Any], col: str, swapped: bool) -> Any:
+    if not swapped:
+        return prev.get(col)
+    if col == "book_spread":
+        v = _clean_opt_float(prev.get("book_spread"))
+        return -v if v is not None else None
+    swap_pairs = {
+        "home_spread_juice": "away_spread_juice",
+        "away_spread_juice": "home_spread_juice",
+        "home_ml": "away_ml",
+        "away_ml": "home_ml",
+    }
+    src_col = swap_pairs.get(col, col)
+    return prev.get(src_col)
 
 
 def apply_sticky_pregame_lines(slate_df: pd.DataFrame) -> pd.DataFrame:
@@ -107,9 +145,10 @@ def apply_sticky_pregame_lines(slate_df: pd.DataFrame) -> pd.DataFrame:
         if not prev:
             continue
 
+        swapped = _is_swapped_home_away(prev, row)
         state = str(row.get("game_state", "pre")).lower()
         for col in odds_cols:
-            prev_val = prev.get(col)
+            prev_val = _prev_aligned_odds_value(prev, col, swapped)
             if prev_val is None or pd.isna(prev_val) or str(prev_val).strip() == "":
                 continue
             cur_val = row.get(col)
@@ -147,7 +186,7 @@ def _aggregate_team_injury_impacts(
             name = r.get("athlete_name") or "Player"
             status = r.get("status_clean") or r.get("status") or "Out"
             if r.get("is_ghost"):
-                team_notes.append(f"{name} ({status}, 0m/14d baked in)")
+                team_notes.append(f"{name} ({status}, cleared/baked)")
             else:
                 imp = float(r.get("impact_pts") or 0.0)
                 if imp >= 0.3:
@@ -181,38 +220,58 @@ def audit_active_picks(pred_df: pd.DataFrame) -> None:
             violations.append(f"{gid}: OOD games_played ({h_gp}, {a_gp}) < {config.MIN_TRAINING_GAMES_PLAYED}")
 
         s_side = str(row.get("spread_pick_side") or "PASS")
+        s_locked = bool(row.get("spread_is_locked", False))
         if s_side != "PASS":
-            b_sp = float(row.get("book_spread"))
+            s_line = _clean_opt_float(row.get("spread_pick_line"))
+            if s_line is None:
+                violations.append(f"{gid}: missing spread_pick_line")
+            else:
+                if abs(s_line) > config.MAX_ACTIVE_BOOK_SPREAD or abs(s_line) > config.MAX_VALID_SPREAD_ABS:
+                    violations.append(f"{gid}: |spread_pick_line|={abs(s_line)} > {config.MAX_ACTIVE_BOOK_SPREAD}")
             s_edge = float(row.get("spread_edge_pts") or 0.0)
+            s_edge_pct = float(row.get("spread_edge_pct") or 0.0)
             min_s_edge = float(row.get("min_spread_edge") or config.SPREAD_EDGE_THRESHOLD)
-            if abs(b_sp) > config.MAX_ACTIVE_BOOK_SPREAD:
-                violations.append(f"{gid}: |book_spread|={abs(b_sp)} > {config.MAX_ACTIVE_BOOK_SPREAD}")
-            if s_edge < min_s_edge - 0.01:
-                violations.append(f"{gid}: spread_edge={s_edge} < min_spread_edge={min_s_edge}")
+            req_s_edge = config.SPREAD_EDGE_THRESHOLD if s_locked else min_s_edge
+            if s_edge < req_s_edge - 0.01:
+                violations.append(f"{gid}: spread_edge={s_edge} < {req_s_edge}")
             if s_edge > config.SPREAD_MAX_SANE_EDGE:
                 violations.append(f"{gid}: spread_edge={s_edge} > {config.SPREAD_MAX_SANE_EDGE}")
-            exp_sweet = (
-                config.SWEET_SPOT_EDGE_MIN <= s_edge <= config.SWEET_SPOT_EDGE_MAX
-                and abs(b_sp) <= config.SWEET_SPOT_MAX_BOOK_SPREAD
-            )
-            if bool(row.get("is_sweet_spot")) != exp_sweet:
-                violations.append(f"{gid}: is_sweet_spot={row.get('is_sweet_spot')} != expected={exp_sweet}")
+            if not s_locked and s_edge_pct < config.MIN_SPREAD_EDGE_PCT - 0.05:
+                violations.append(f"{gid}: spread_edge_pct={s_edge_pct} < {config.MIN_SPREAD_EDGE_PCT}")
+            if s_line is not None:
+                exp_sweet = (
+                    config.SWEET_SPOT_EDGE_MIN <= s_edge <= config.SWEET_SPOT_EDGE_MAX
+                    and abs(s_line) <= config.SWEET_SPOT_MAX_BOOK_SPREAD
+                )
+                if bool(row.get("is_sweet_spot")) != exp_sweet:
+                    violations.append(f"{gid}: is_sweet_spot={row.get('is_sweet_spot')} != expected={exp_sweet}")
 
         t_side = str(row.get("total_pick_side") or "PASS")
+        t_locked = bool(row.get("total_is_locked", False))
         if t_side != "PASS":
+            t_line = _clean_opt_float(row.get("total_pick_line"))
+            if t_line is None or not (config.MIN_VALID_TOTAL <= t_line <= config.MAX_VALID_TOTAL):
+                violations.append(f"{gid}: invalid total_pick_line={t_line}")
             t_edge = float(row.get("total_edge_pts") or 0.0)
+            t_edge_pct = float(row.get("total_edge_pct") or 0.0)
             min_t_edge = float(row.get("min_total_edge") or config.TOTAL_EDGE_THRESHOLD)
-            if t_edge < min_t_edge - 0.01:
-                violations.append(f"{gid}: total_edge={t_edge} < min_total_edge={min_t_edge}")
+            req_t_edge = config.TOTAL_EDGE_THRESHOLD if t_locked else min_t_edge
+            if t_edge < req_t_edge - 0.01:
+                violations.append(f"{gid}: total_edge={t_edge} < {req_t_edge}")
             if t_edge > config.TOTAL_MAX_SANE_EDGE:
                 violations.append(f"{gid}: total_edge={t_edge} > {config.TOTAL_MAX_SANE_EDGE}")
+            if not t_locked and t_edge_pct < config.MIN_TOTAL_EDGE_PCT - 0.05:
+                violations.append(f"{gid}: total_edge_pct={t_edge_pct} < {config.MIN_TOTAL_EDGE_PCT}")
 
         m_side = str(row.get("ml_pick_side") or "PASS")
+        m_locked = bool(row.get("ml_is_locked", False))
         if m_side != "PASS":
-            m_odds = int(row.get("ml_pick_odds"))
+            m_odds = _clean_opt_int(row.get("ml_pick_odds"))
             m_prob = float(row.get("ml_model_prob") or 0.0) / 100.0
             m_edge = float(row.get("ml_edge_pct") or 0.0)
-            if m_odds < config.ML_MAX_CHALK_ODDS:
+            b_sp = _clean_opt_float(row.get("book_spread"))
+            p_marg = float(row.get("proj_home_margin") or 0.0)
+            if m_odds is None or m_odds < config.ML_MAX_CHALK_ODDS:
                 violations.append(f"{gid}: ml_odds={m_odds} < {config.ML_MAX_CHALK_ODDS}")
             if m_prob < config.ML_MIN_WIN_PROB:
                 violations.append(f"{gid}: ml_prob={m_prob:.3f} < {config.ML_MIN_WIN_PROB}")
@@ -220,20 +279,25 @@ def audit_active_picks(pred_df: pd.DataFrame) -> None:
                 violations.append(f"{gid}: ml_edge_pct={m_edge} < {config.ML_EDGE_THRESHOLD * 100.0}")
             if s_side == m_side:
                 violations.append(f"{gid}: correlated same-side spread+ML ({s_side})")
+            if not m_locked and b_sp is not None:
+                if abs(b_sp) > config.MAX_ACTIVE_BOOK_SPREAD:
+                    violations.append(f"{gid}: ML on buy game |book_spread|={abs(b_sp)}")
+                if abs(p_marg + b_sp) > config.SPREAD_MAX_SANE_EDGE:
+                    violations.append(f"{gid}: ML on divergence outlier |gap|={abs(p_marg + b_sp):.2f}")
 
     if violations:
         raise RuntimeError("Production guard audit failed: " + " | ".join(violations))
 
 
 # ==============================================================================
-# 5. SLATE INFERENCE & CONDITIONAL MARKET-CALIBRATED SIGNALS
+# 5. SLATE INFERENCE, CALIBRATION & IMMUTABLE PRE-GAME SIGNAL LOCKING
 # ==============================================================================
 def generate_slate_predictions(
     hist_df: pd.DataFrame,
     slate_df: pd.DataFrame,
     inj_df: pd.DataFrame | None = None,
 ) -> pd.DataFrame:
-    """Generate symmetric Margin, Dedicated Totals, and calibrated Cover Probability metrics."""
+    """Generate anti-symmetric Margin, Dedicated Totals, heteroscedastic sigma & locked signals."""
     if slate_df.empty:
         return pd.DataFrame()
 
@@ -241,12 +305,16 @@ def generate_slate_predictions(
     feat_df = build_slate_features(hist_df, sticky_slate)
     model_margin, model_total, meta = load_models()
 
-    has_calibrated_resid = ("spread_resid_std" in meta) and ("spread_resid_mean" in meta)
+    has_calibrated_resid = ("spread_resid_std" in meta) and (
+        ("spread_resid_mean_home" in meta) or ("spread_resid_mean" in meta)
+    )
     if not has_calibrated_resid:
-        logger.warning("model_meta.pkl missing spread_resid_std/spread_resid_mean; blocking ML picks.")
+        logger.warning("model_meta.pkl missing calibrated residual metadata; blocking ML picks.")
 
     base_spread_std = float(meta.get("spread_resid_std", meta.get("spread_sigma", config.DEFAULT_SPREAD_SIGMA)))
-    spread_resid_mean = float(meta.get("spread_resid_mean", 0.0))
+    spread_resid_mean_home = float(meta.get("spread_resid_mean_home", meta.get("spread_resid_mean", 0.0)))
+    spread_resid_mean_neutral = float(meta.get("spread_resid_mean_neutral", 0.0))
+
     base_total_std = float(meta.get("total_resid_std", meta.get("total_sigma", config.DEFAULT_TOTAL_SIGMA)))
     total_resid_mean = float(meta.get("total_resid_mean", 0.0))
 
@@ -257,17 +325,27 @@ def generate_slate_predictions(
     raw_margin = model_margin.predict(feat_df[MARGIN_FEATURE_COLS])
     raw_total = model_total.predict(feat_df[TOTAL_FEATURE_COLS])
 
+    X_sig = compute_sigma_features(feat_df)
+    eff_spread_std_vec = predict_sigma_from_meta(
+        X_sig, meta.get("spread_sigma_model"), base_spread_std, 9.0, 15.5
+    )
+    eff_total_std_vec = predict_sigma_from_meta(
+        X_sig, meta.get("total_sigma_model"), base_total_std, 12.0, 20.5
+    )
+
     h_inj_vec = np.array([team_impacts.get(str(t), 0.0) for t in feat_df["home_team_id"]], dtype=float)
     a_inj_vec = np.array([team_impacts.get(str(t), 0.0) for t in feat_df["away_team_id"]], dtype=float)
 
-    adj_margin = raw_margin - h_inj_vec + a_inj_vec
-    adj_total = raw_total - (float(config.INJURY_TOTAL_MULT) * (h_inj_vec + a_inj_vec))
+    is_neutral_vec = feat_df["is_neutral"].astype(bool).to_numpy()
+    calib_bias_vec = np.where(is_neutral_vec, spread_resid_mean_neutral, spread_resid_mean_home)
+
+    # Calibrated margin & total applied identically to projections, triggers, and probabilities
+    adj_margin = raw_margin + calib_bias_vec - h_inj_vec + a_inj_vec
+    adj_total = raw_total + total_resid_mean - (float(config.INJURY_TOTAL_MULT) * (h_inj_vec + a_inj_vec))
 
     raw_home = 0.5 * (adj_total + adj_margin)
     raw_away = 0.5 * (adj_total - adj_margin)
     proj_home_vec, proj_away_vec = apply_spread_shrinkage(raw_home, raw_away)
-
-    maturity_vec = feat_df.get("sample_maturity", pd.Series(0.5, index=feat_df.index)).fillna(0.5).to_numpy(float)
 
     valid_totals = [float(t) for t in feat_df["book_total"] if pd.notna(t)]
     median_slate_total = float(np.median(valid_totals)) if len(valid_totals) >= 5 else None
@@ -283,6 +361,7 @@ def generate_slate_predictions(
         "away_win_prob",
         "spread_pick_side",
         "spread_pick_team",
+        "spread_pick_team_id",
         "spread_pick_line",
         "spread_pick_juice",
         "spread_edge_pts",
@@ -297,11 +376,14 @@ def generate_slate_predictions(
         "total_edge_pct",
         "ml_pick_side",
         "ml_pick_team",
+        "ml_pick_team_id",
         "ml_pick_odds",
         "ml_edge_pct",
         "ml_model_prob",
         "initial_spread_line",
+        "initial_spread_juice",
         "initial_total_line",
+        "initial_total_juice",
         "initial_ml_odds",
     )
 
@@ -309,6 +391,8 @@ def generate_slate_predictions(
         "missing_odds": 0,
         "ood_early": 0,
         "uncalibrated_meta": 0,
+        "buy_game_guard": 0,
+        "divergence_guard": 0,
         "chalk_guard": 0,
         "prob_guard": 0,
         "decorr_guard": 0,
@@ -321,6 +405,7 @@ def generate_slate_predictions(
         gid = str(row["game_id"])
         state = str(row.get("game_state", "pre")).lower()
         prev_logged = log_map.get(gid)
+        swapped_prev = _is_swapped_home_away(prev_logged, row) if prev_logged else False
 
         h_name = str(row["home_team_name"])
         a_name = str(row["away_team_name"])
@@ -349,12 +434,12 @@ def generate_slate_predictions(
                 "game_state": state,
                 "completed": bool(row.get("completed", False)),
                 "is_neutral": bool(row.get("is_neutral", False)),
-                "home_team_id": h_id,
-                "home_team_name": h_name,
-                "away_team_id": a_id,
-                "away_team_name": a_name,
-                "home_pts": row.get("home_pts"),
-                "away_pts": row.get("away_pts"),
+                "home_team_id": str(prev_logged.get("home_team_id") or h_id),
+                "home_team_name": str(prev_logged.get("home_team_name") or h_name),
+                "away_team_id": str(prev_logged.get("away_team_id") or a_id),
+                "away_team_name": str(prev_logged.get("away_team_name") or a_name),
+                "home_pts": row.get("away_pts") if swapped_prev else row.get("home_pts"),
+                "away_pts": row.get("home_pts") if swapped_prev else row.get("away_pts"),
                 "home_games_played": h_gp,
                 "away_games_played": a_gp,
                 "book_spread": _clean_opt_float(prev_logged.get("book_spread")),
@@ -373,6 +458,9 @@ def generate_slate_predictions(
                 "filter_note": "",
                 "min_spread_edge": config.SPREAD_EDGE_THRESHOLD,
                 "min_total_edge": config.TOTAL_EDGE_THRESHOLD,
+                "spread_is_locked": False,
+                "total_is_locked": False,
+                "ml_is_locked": False,
             }
             for f in frozen_fields:
                 frozen[f] = prev_logged.get(f)
@@ -391,9 +479,8 @@ def generate_slate_predictions(
         p_spread = round(-p_margin, 2)
         p_total = round(float(adj_total[idx]), 2)
 
-        mat = float(np.clip(maturity_vec[idx], 0.0, 1.0))
-        eff_spread_std = float(np.clip(base_spread_std * (1.0 + 0.16 * (1.0 - mat)), 8.5, 16.5))
-        eff_total_std = float(np.clip(base_total_std * (1.0 + 0.12 * (1.0 - mat)), 10.0, 19.5))
+        eff_spread_std = float(eff_spread_std_vec[idx])
+        eff_total_std = float(eff_total_std_vec[idx])
 
         min_spread_edge = round(
             max(config.SPREAD_EDGE_THRESHOLD, config.SPREAD_EDGE_SIGMA_MULT * eff_spread_std), 2
@@ -402,7 +489,7 @@ def generate_slate_predictions(
             max(config.TOTAL_EDGE_THRESHOLD, config.TOTAL_EDGE_SIGMA_MULT * eff_total_std), 2
         )
 
-        raw_h_prob = float(np.clip(norm.cdf((p_margin + spread_resid_mean) / eff_spread_std), 0.01, 0.99))
+        raw_h_prob = float(np.clip(norm.cdf(p_margin / eff_spread_std), 0.01, 0.99))
         raw_a_prob = float(1.0 - raw_h_prob)
 
         book_spread = _clean_opt_float(row.get("book_spread"))
@@ -424,59 +511,122 @@ def generate_slate_predictions(
         if is_ood_early:
             filter_reasons.append(f"OOD (<{config.MIN_TRAINING_GAMES_PLAYED}g)")
 
-        # --- 1. Spread Play with Market-Blended Cover Probability & Edge % ---
+        # Check previously locked picks (immutable signal ledger — zero survivorship erasure)
+        prev_s_side = _clean_opt_str(prev_logged.get("spread_pick_side")) if prev_logged else ""
+        prev_t_side = _clean_opt_str(prev_logged.get("total_pick_side")) if prev_logged else ""
+        prev_m_side = _clean_opt_str(prev_logged.get("ml_pick_side")) if prev_logged else ""
+
+        spread_is_locked = prev_s_side in ("HOME", "AWAY") and not is_ood_early
+        total_is_locked = prev_t_side in ("OVER", "UNDER") and not is_ood_early
+        ml_is_locked = prev_m_side in ("HOME", "AWAY") and not is_ood_early
+
+        # Resolve locked ML side early so newly triggered spreads respect de-correlation
+        locked_ml_side = ""
+        if ml_is_locked and prev_logged is not None:
+            locked_ml_side = ("AWAY" if prev_m_side == "HOME" else "HOME") if swapped_prev else prev_m_side
+
+        # --- 1. Spread Play (Immutable once triggered; Juice-Aware EV Check) ---
         spread_pick_side = "PASS"
         spread_pick_team = ""
+        spread_pick_team_id = ""
         spread_pick_line = None
         spread_pick_juice = None
         spread_edge_pts = 0.0
         spread_cover_prob = 0.0
         spread_edge_pct = 0.0
         is_sweet_spot = False
+        init_s_line = None
+        init_s_juice = None
 
-        if not is_ood_early and book_spread is not None:
+        if spread_is_locked and prev_logged is not None:
+            spread_pick_side = ("AWAY" if prev_s_side == "HOME" else "HOME") if swapped_prev else prev_s_side
+            default_tid = h_id if spread_pick_side == "HOME" else a_id
+            default_tname = h_name if spread_pick_side == "HOME" else a_name
+            spread_pick_team = _clean_opt_str(prev_logged.get("spread_pick_team")) or default_tname
+            spread_pick_team_id = _clean_opt_str(prev_logged.get("spread_pick_team_id")) or default_tid
+            init_s_line = _clean_opt_float(prev_logged.get("initial_spread_line"))
+            if init_s_line is None:
+                init_s_line = _clean_opt_float(prev_logged.get("spread_pick_line"))
+            init_s_juice = _clean_opt_int(prev_logged.get("initial_spread_juice"))
+            if init_s_juice is None:
+                init_s_juice = _clean_opt_int(prev_logged.get("spread_pick_juice")) or config.DEFAULT_JUICE
+            spread_pick_line = init_s_line
+            spread_pick_juice = init_s_juice
+            spread_edge_pts = float(prev_logged.get("spread_edge_pts") or 0.0)
+            spread_cover_prob = float(prev_logged.get("spread_cover_prob") or 0.0)
+            spread_edge_pct = float(prev_logged.get("spread_edge_pct") or 0.0)
+            is_sweet_spot = bool(prev_logged.get("is_sweet_spot", False))
+        elif not is_ood_early and book_spread is not None:
             home_cover_edge = p_margin + book_spread
             best_edge = round(abs(home_cover_edge), 2)
+            cand_side = "HOME" if home_cover_edge > 0 else "AWAY"
+
             if abs(book_spread) > config.MAX_ACTIVE_BOOK_SPREAD:
                 if best_edge >= min_spread_edge:
                     filter_reasons.append(f"Buy-Game (>{config.MAX_ACTIVE_BOOK_SPREAD:.0f}pt)")
             elif best_edge > config.SPREAD_MAX_SANE_EDGE:
                 filter_reasons.append(f"Divergence (>{config.SPREAD_MAX_SANE_EDGE:.1f}pt)")
+            elif ml_is_locked and cand_side == locked_ml_side:
+                filter_reasons.append("De-corr (Locked ML)")
             elif best_edge >= min_spread_edge:
-                spread_edge_pts = best_edge
-                if home_cover_edge > 0:
-                    spread_pick_side = "HOME"
-                    spread_pick_team = h_name
-                    spread_pick_line = round(book_spread, 1)
-                    spread_pick_juice = h_s_juice if h_s_juice is not None else config.DEFAULT_JUICE
-                    picked_adj_cov_margin = (p_margin + spread_resid_mean) + book_spread
+                if cand_side == "HOME":
+                    cand_team, cand_tid = h_name, h_id
+                    cand_line = round(book_spread, 1)
+                    cand_juice = h_s_juice if h_s_juice is not None else config.DEFAULT_JUICE
+                    picked_cov_margin = home_cover_edge
                 else:
-                    spread_pick_side = "AWAY"
-                    spread_pick_team = a_name
-                    spread_pick_line = round(-book_spread, 1)
-                    spread_pick_juice = a_s_juice if a_s_juice is not None else config.DEFAULT_JUICE
-                    picked_adj_cov_margin = -((p_margin + spread_resid_mean) + book_spread)
+                    cand_team, cand_tid = a_name, a_id
+                    cand_line = round(-book_spread, 1)
+                    cand_juice = a_s_juice if a_s_juice is not None else config.DEFAULT_JUICE
+                    picked_cov_margin = -home_cover_edge
 
-                blended_cov_margin = _COVER_MODEL_PRECISION_WEIGHT * picked_adj_cov_margin
+                blended_cov_margin = _COVER_MODEL_PRECISION_WEIGHT * picked_cov_margin
                 cov_p = float(np.clip(norm.cdf(blended_cov_margin / eff_spread_std), 0.01, 0.99))
-                s_imp = american_to_implied_prob(spread_pick_juice) or 0.5238
-                spread_cover_prob = round(cov_p * 100.0, 1)
-                spread_edge_pct = round((cov_p - s_imp) * 100.0, 1)
+                s_imp = american_to_implied_prob(cand_juice) or 0.5238
+                cand_edge_pct = round((cov_p - s_imp) * 100.0, 1)
 
-                is_sweet_spot = (
-                    config.SWEET_SPOT_EDGE_MIN <= spread_edge_pts <= config.SWEET_SPOT_EDGE_MAX
-                    and abs(book_spread) <= config.SWEET_SPOT_MAX_BOOK_SPREAD
-                )
+                if cand_edge_pct < config.MIN_SPREAD_EDGE_PCT:
+                    filter_reasons.append(f"Juice ({cand_juice})")
+                else:
+                    spread_pick_side = cand_side
+                    spread_pick_team = cand_team
+                    spread_pick_team_id = cand_tid
+                    spread_pick_line = cand_line
+                    spread_pick_juice = cand_juice
+                    init_s_line = cand_line
+                    init_s_juice = cand_juice
+                    spread_edge_pts = best_edge
+                    spread_cover_prob = round(cov_p * 100.0, 1)
+                    spread_edge_pct = cand_edge_pct
+                    is_sweet_spot = (
+                        config.SWEET_SPOT_EDGE_MIN <= spread_edge_pts <= config.SWEET_SPOT_EDGE_MAX
+                        and abs(book_spread) <= config.SWEET_SPOT_MAX_BOOK_SPREAD
+                    )
 
-        # --- 2. Dedicated Totals Play with Market-Blended Cover Probability & Edge % ---
+        # --- 2. Dedicated Totals Play (Immutable once triggered; Juice-Aware EV Check) ---
         total_pick_side = "PASS"
         total_pick_line = None
         total_pick_juice = None
         total_edge_pts = 0.0
         total_cover_prob = 0.0
         total_edge_pct = 0.0
+        init_t_line = None
+        init_t_juice = None
 
-        if not is_ood_early and book_total is not None:
+        if total_is_locked and prev_logged is not None:
+            total_pick_side = prev_t_side
+            init_t_line = _clean_opt_float(prev_logged.get("initial_total_line"))
+            if init_t_line is None:
+                init_t_line = _clean_opt_float(prev_logged.get("total_pick_line"))
+            init_t_juice = _clean_opt_int(prev_logged.get("initial_total_juice"))
+            if init_t_juice is None:
+                init_t_juice = _clean_opt_int(prev_logged.get("total_pick_juice")) or config.DEFAULT_JUICE
+            total_pick_line = init_t_line
+            total_pick_juice = init_t_juice
+            total_edge_pts = float(prev_logged.get("total_edge_pts") or 0.0)
+            total_cover_prob = float(prev_logged.get("total_cover_prob") or 0.0)
+            total_edge_pct = float(prev_logged.get("total_edge_pct") or 0.0)
+        elif not is_ood_early and book_total is not None:
             tot_diff = p_total - book_total
             abs_tot_diff = round(abs(tot_diff), 2)
             if (
@@ -487,25 +637,33 @@ def generate_slate_predictions(
             elif abs_tot_diff > config.TOTAL_MAX_SANE_EDGE:
                 filter_reasons.append(f"Total Gap (>{config.TOTAL_MAX_SANE_EDGE:.0f}pt)")
             elif abs_tot_diff >= min_total_edge:
-                total_edge_pts = abs_tot_diff
-                total_pick_line = round(book_total, 1)
-                adj_tot_diff = (p_total + total_resid_mean) - book_total
                 if tot_diff > 0:
-                    total_pick_side = "OVER"
-                    total_pick_juice = o_juice if o_juice is not None else config.DEFAULT_JUICE
-                    picked_adj_tot_diff = adj_tot_diff
+                    cand_t_side = "OVER"
+                    cand_t_juice = o_juice if o_juice is not None else config.DEFAULT_JUICE
+                    picked_tot_diff = tot_diff
                 else:
-                    total_pick_side = "UNDER"
-                    total_pick_juice = u_juice if u_juice is not None else config.DEFAULT_JUICE
-                    picked_adj_tot_diff = -adj_tot_diff
+                    cand_t_side = "UNDER"
+                    cand_t_juice = u_juice if u_juice is not None else config.DEFAULT_JUICE
+                    picked_tot_diff = -tot_diff
 
-                blended_tot_margin = _COVER_MODEL_PRECISION_WEIGHT * picked_adj_tot_diff
+                blended_tot_margin = _COVER_MODEL_PRECISION_WEIGHT * picked_tot_diff
                 tot_cov_p = float(np.clip(norm.cdf(blended_tot_margin / eff_total_std), 0.01, 0.99))
-                t_imp = american_to_implied_prob(total_pick_juice) or 0.5238
-                total_cover_prob = round(tot_cov_p * 100.0, 1)
-                total_edge_pct = round((tot_cov_p - t_imp) * 100.0, 1)
+                t_imp = american_to_implied_prob(cand_t_juice) or 0.5238
+                cand_tot_edge_pct = round((tot_cov_p - t_imp) * 100.0, 1)
 
-        # --- 3. Strict De-Correlated Market-Blended +EV Moneyline ---
+                if cand_tot_edge_pct < config.MIN_TOTAL_EDGE_PCT:
+                    filter_reasons.append(f"Tot Juice ({cand_t_juice})")
+                else:
+                    total_pick_side = cand_t_side
+                    total_pick_line = round(book_total, 1)
+                    total_pick_juice = cand_t_juice
+                    init_t_line = total_pick_line
+                    init_t_juice = cand_t_juice
+                    total_edge_pts = abs_tot_diff
+                    total_cover_prob = round(tot_cov_p * 100.0, 1)
+                    total_edge_pct = cand_tot_edge_pct
+
+        # --- 3. Strict De-Correlated, Divergence-Guarded +EV Moneyline ---
         imp_h = american_to_implied_prob(h_ml)
         imp_a = american_to_implied_prob(a_ml)
         if imp_h is not None and imp_a is not None and (imp_h + imp_a) > 0.0:
@@ -519,21 +677,40 @@ def generate_slate_predictions(
 
         ml_pick_side = "PASS"
         ml_pick_team = ""
+        ml_pick_team_id = ""
         ml_pick_odds = None
         ml_edge_pct = 0.0
         ml_model_prob = None
+        init_ml_odds = None
 
-        if is_ood_early:
+        if ml_is_locked and prev_logged is not None:
+            ml_pick_side = locked_ml_side
+            default_ml_tid = h_id if ml_pick_side == "HOME" else a_id
+            default_ml_tname = h_name if ml_pick_side == "HOME" else a_name
+            ml_pick_team = _clean_opt_str(prev_logged.get("ml_pick_team")) or default_ml_tname
+            ml_pick_team_id = _clean_opt_str(prev_logged.get("ml_pick_team_id")) or default_ml_tid
+            init_ml_odds = _clean_opt_int(prev_logged.get("initial_ml_odds"))
+            if init_ml_odds is None:
+                init_ml_odds = _clean_opt_int(prev_logged.get("ml_pick_odds"))
+            ml_pick_odds = init_ml_odds
+            ml_edge_pct = float(prev_logged.get("ml_edge_pct") or 0.0)
+            ml_model_prob = _clean_opt_float(prev_logged.get("ml_model_prob"))
+            ml_picked_count += 1
+        elif is_ood_early:
             ml_skip_counts["ood_early"] += 1
         elif not has_calibrated_resid:
             ml_skip_counts["uncalibrated_meta"] += 1
         elif imp_h is None or imp_a is None:
             ml_skip_counts["missing_odds"] += 1
+        elif book_spread is not None and abs(book_spread) > config.MAX_ACTIVE_BOOK_SPREAD:
+            ml_skip_counts["buy_game_guard"] += 1
+        elif book_spread is not None and abs(p_margin + book_spread) > config.SPREAD_MAX_SANE_EDGE:
+            ml_skip_counts["divergence_guard"] += 1
         else:
-            ml_candidates: list[tuple[float, str, str, int, float]] = []
-            for side_lbl, team_lbl, ml_odds_val, imp_val, blend_p in (
-                ("HOME", h_name, h_ml, imp_h, blend_h),
-                ("AWAY", a_name, a_ml, imp_a, blend_a),
+            ml_candidates: list[tuple[float, str, str, str, int, float]] = []
+            for side_lbl, team_lbl, tid_lbl, ml_odds_val, imp_val, blend_p in (
+                ("HOME", h_name, h_id, h_ml, imp_h, blend_h),
+                ("AWAY", a_name, a_id, a_ml, imp_a, blend_a),
             ):
                 if ml_odds_val is None or imp_val is None:
                     continue
@@ -547,14 +724,16 @@ def generate_slate_predictions(
                     ml_skip_counts["prob_guard"] += 1
                     continue
                 edge_ev = blend_p - imp_val
-                if round(edge_ev * 100.0, 2) >= round(config.ML_EDGE_THRESHOLD * 100.0, 2):
-                    ml_candidates.append((edge_ev, side_lbl, team_lbl, ml_odds_val, blend_p))
+                roi_ev = blend_p * american_to_profit_per_unit(ml_odds_val) - (1.0 - blend_p)
+                if round(edge_ev * 100.0, 2) >= round(config.ML_EDGE_THRESHOLD * 100.0, 2) and roi_ev > 0.0:
+                    ml_candidates.append((edge_ev, side_lbl, team_lbl, tid_lbl, ml_odds_val, blend_p))
                 else:
                     ml_skip_counts["edge_below_thresh"] += 1
 
             if ml_candidates:
                 ml_candidates.sort(key=lambda x: x[0], reverse=True)
-                best_ml_edge, ml_pick_side, ml_pick_team, ml_pick_odds, ml_blend_p = ml_candidates[0]
+                best_ml_edge, ml_pick_side, ml_pick_team, ml_pick_team_id, ml_pick_odds, ml_blend_p = ml_candidates[0]
+                init_ml_odds = ml_pick_odds
                 ml_edge_pct = round(best_ml_edge * 100.0, 2)
                 ml_model_prob = round(ml_blend_p * 100.0, 1)
                 ml_picked_count += 1
@@ -593,6 +772,9 @@ def generate_slate_predictions(
             "filter_note": " · ".join(filter_reasons),
             "min_spread_edge": min_spread_edge,
             "min_total_edge": min_total_edge,
+            "spread_is_locked": spread_is_locked,
+            "total_is_locked": total_is_locked,
+            "ml_is_locked": ml_is_locked,
             "proj_home_pts": p_home,
             "proj_away_pts": p_away,
             "proj_home_margin": p_margin,
@@ -602,6 +784,7 @@ def generate_slate_predictions(
             "away_win_prob": round(raw_a_prob * 100.0, 1),
             "spread_pick_side": spread_pick_side,
             "spread_pick_team": spread_pick_team,
+            "spread_pick_team_id": spread_pick_team_id,
             "spread_pick_line": spread_pick_line,
             "spread_pick_juice": spread_pick_juice,
             "spread_edge_pts": spread_edge_pts,
@@ -616,12 +799,15 @@ def generate_slate_predictions(
             "total_edge_pct": total_edge_pct,
             "ml_pick_side": ml_pick_side,
             "ml_pick_team": ml_pick_team,
+            "ml_pick_team_id": ml_pick_team_id,
             "ml_pick_odds": ml_pick_odds,
             "ml_edge_pct": ml_edge_pct,
             "ml_model_prob": ml_model_prob,
-            "initial_spread_line": (prev_logged.get("initial_spread_line") if prev_logged and pd.notna(prev_logged.get("initial_spread_line")) else spread_pick_line),
-            "initial_total_line": (prev_logged.get("initial_total_line") if prev_logged and pd.notna(prev_logged.get("initial_total_line")) else total_pick_line),
-            "initial_ml_odds": (prev_logged.get("initial_ml_odds") if prev_logged and pd.notna(prev_logged.get("initial_ml_odds")) else ml_pick_odds),
+            "initial_spread_line": init_s_line,
+            "initial_spread_juice": init_s_juice,
+            "initial_total_line": init_t_line,
+            "initial_total_juice": init_t_juice,
+            "initial_ml_odds": init_ml_odds,
         }
         rec["has_active_pick"] = (
             spread_pick_side != "PASS" or total_pick_side != "PASS" or ml_pick_side != "PASS"

@@ -1,5 +1,5 @@
 # Audit Part 4 — Dashboard UI, CV Metadata & Graded CSV
-Generated: Dec 11, 2026 4:07 PM CST
+Generated: Dec 11, 2026 4:08 PM CST
 
 ### File: `signals.py`
 ```python
@@ -808,17 +808,17 @@ game_date,model_version,game_state,away_team_name,home_team_name,proj_home_margi
 2026-12-10,3.4-verified,post,Fullerton,Idaho St,-0.74,166.38,-1.5,166.5,Draft Kings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,81.0,51.0,,,,,,,,,,,,,True
 2026-12-10,3.4-verified,post,SE Louisiana,California,19.19,144.6,-19.5,143.5,Draft Kings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,62.0,77.0,,,,,,,,,,,,,True
 2026-12-11,3.4-verified,post,Denver,UTSA,-0.82,145.07,-1.5,145.5,Draft Kings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,81.0,73.0,,,,,,,,,,,,,True
-2026-12-11,4.0-production,pre,Tennessee St,W Illinois,-8.01,142.97,11.5,145.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2026-12-11,4.0-production,pre,Army,Columbia,15.86,138.86,-10.5,137.5,DraftKings,True,HOME,-10.5,5.36,57.3,4.7,True,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2026-12-11,4.0-production,pre,UNC Greensboro,NC State,23.24,148.64,-23.5,148.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2026-12-11,4.0-production,pre,SC State,N Kentucky,3.5,146.34,-8.5,144.5,DraftKings,True,AWAY,8.5,5.0,57.4,5.5,True,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2026-12-11,4.0-production,pre,NC Central,Drake,13.06,135.4,-17.5,138.5,DraftKings,True,AWAY,17.5,4.44,56.6,3.7,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2026-12-11,4.0-production,pre,Tennessee,Purdue,-1.13,134.65,2.5,136.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2026-12-11,4.0-production,pre,Grand Canyon,Memphis,2.69,162.21,-1.5,160.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2026-12-11,4.0-production,pre,Wyoming,Colorado St,-8.35,147.28,1.5,149.5,DraftKings,True,AWAY,-1.5,6.85,60.0,10.2,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2026-12-11,4.0-production,pre,Wichita St,Kansas St,-14.6,157.42,6.5,154.5,DraftKings,True,AWAY,-6.5,8.1,61.7,8.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2026-12-11,4.0-production,pre,Prairie View,San Diego,19.95,138.07,-18.5,136.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2026-12-11,4.0-production,pre,Lamar,Oregon St,12.02,162.94,-14.5,167.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2026-12-11,4.0-production,pre,Montana St,San Diego St,15.55,148.11,-13.5,146.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2026-12-11,4.0-production,pre,Northern Iowa,UC Irvine,14.85,148.43,-11.5,146.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
+2026-12-11,4.0-production,pre,Tennessee St,W Illinois,-8.25,143.53,11.5,145.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
+2026-12-11,4.0-production,pre,Army,Columbia,15.63,139.42,-10.5,137.5,DraftKings,True,HOME,-9.5,5.36,57.3,4.7,True,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
+2026-12-11,4.0-production,pre,UNC Greensboro,NC State,23.02,149.2,-23.5,148.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
+2026-12-11,4.0-production,pre,SC State,N Kentucky,3.26,146.9,-8.5,144.5,DraftKings,True,AWAY,9.5,5.0,57.4,5.5,True,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
+2026-12-11,4.0-production,pre,NC Central,Drake,12.84,135.96,-17.5,138.5,DraftKings,True,AWAY,17.5,4.44,56.6,3.7,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
+2026-12-11,4.0-production,pre,Tennessee,Purdue,-1.36,135.21,2.5,136.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
+2026-12-11,4.0-production,pre,Grand Canyon,Memphis,2.47,162.77,-1.5,160.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
+2026-12-11,4.0-production,pre,Wyoming,Colorado St,-8.58,147.84,1.5,149.5,DraftKings,True,AWAY,-1.5,6.85,60.0,10.2,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
+2026-12-11,4.0-production,pre,Wichita St,Kansas St,-14.61,157.98,6.5,154.5,DraftKings,True,AWAY,-7.5,8.1,61.7,8.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
+2026-12-11,4.0-production,pre,Prairie View,San Diego,19.72,138.63,-18.5,136.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
+2026-12-11,4.0-production,pre,Lamar,Oregon St,11.78,163.5,-14.5,167.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
+2026-12-11,4.0-production,pre,Montana St,San Diego St,15.33,148.67,-13.5,146.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
+2026-12-11,4.0-production,pre,Northern Iowa,UC Irvine,14.61,148.99,-11.5,146.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
 ```

@@ -1,5 +1,5 @@
 # 🏀 NCAA D-I Basketball Quantitative Signals
-🟢 **Live** · `2026-12-11` (ET) · Dec 11, 2026 4:07 PM CST<br><sub>**Slate:** 14 games · **5 Upcoming Plays** · 1 Live/Final</sub>
+🟢 **Live** · `2026-12-11` (ET) · Dec 11, 2026 4:08 PM CST<br><sub>**Slate:** 14 games · **5 Upcoming Plays** · 1 Live/Final</sub>
 
 ## 📊 Live Performance & P&L (Paper Trade Gate)
 
@@ -32,20 +32,20 @@
 </details>
 
 ## 🎯 Top Upcoming Edges
-- **Spread:** **Wichita St -6.5** (-116) · *Wichita St vs Kansas St* (7:30 PM CT) — Mod `-14.6` vs `-6.5` (**+8.1 pt** (+8.0% Edge))
-- **⭐ Sweet Spot:** **Columbia -10.5** (-111) · *Army @ Columbia* (6:00 PM CT) — Mod `-15.9` vs `-10.5` (**+5.4 pt** (+4.7% Edge))
-- **Spread:** **Wyoming -1.5** (+101) · *Wyoming @ Colorado St* (7:00 PM CT) — Mod `-8.3` vs `-1.5` (**+6.8 pt** (+10.2% Edge))
+- **Spread:** **Wichita St -7.5** (-116) · *Wichita St vs Kansas St* (7:30 PM CT) — Mod `-14.6` vs `-7.5` (**+8.1 pt** (+8.0% Edge))
+- **⭐ Sweet Spot:** **Columbia -9.5** (-111) · *Army @ Columbia* (6:00 PM CT) — Mod `-15.6` vs `-9.5` (**+5.4 pt** (+4.7% Edge))
+- **Spread:** **Wyoming -1.5** (+101) · *Wyoming @ Colorado St* (7:00 PM CT) — Mod `-8.6` vs `-1.5` (**+6.8 pt** (+10.2% Edge))
 
 ## ⚡ Upcoming Action Board
 <sub>**Unstarted Plays Only (Chronological CT):** 5 Games (5 Spread · 0 Total · 0 +EV ML)</sub>
 
 | Matchup (CT) | Active Plays & Model |
 | :--- | :--- |
-| **Army** @ **Columbia**<br><sub>6:00 PM CT · Proj 62-77</sub> | ⭐ **Columbia -10.5** (-111)<br><sub>Mod -15.9 · +5.4 pt · 57% cov (+4.7% Edge)</sub> |
-| **SC State** @ **N Kentucky**<br><sub>6:00 PM CT · Proj 71-75</sub> | ⭐ **SC State +8.5** (-108)<br><sub>Mod +3.5 · +5.0 pt · 57% cov (+5.5% Edge)</sub> |
-| **NC Central** @ **Drake**<br><sub>6:30 PM CT · Proj 61-74</sub> | 🎯 **NC Central +17.5** (-112)<br><sub>Mod +13.1 · +4.4 pt · 57% cov (+3.7% Edge)</sub> |
-| **Wyoming** @ **Colorado St**<br><sub>7:00 PM CT · Proj 78-69</sub> | 🎯 **Wyoming -1.5** (+101)<br><sub>Mod -8.3 · +6.8 pt · 60% cov (+10.2% Edge)</sub> |
-| **Wichita St** vs **Kansas St** (N)<br><sub>7:30 PM CT · Proj 86-71</sub> | 🎯 **Wichita St -6.5** (-116)<br><sub>Mod -14.6 · +8.1 pt · 62% cov (+8.0% Edge)</sub> |
+| **Army** @ **Columbia**<br><sub>6:00 PM CT · Proj 62-78</sub> | ⭐ **Columbia -9.5** (-111)<br><sub>Mod -15.6 · +5.4 pt · 57% cov (+4.7% Edge)</sub> |
+| **SC State** @ **N Kentucky**<br><sub>6:00 PM CT · Proj 72-75</sub> | ⭐ **SC State +9.5** (-108)<br><sub>Mod +3.3 · +5.0 pt · 57% cov (+5.5% Edge)</sub> |
+| **NC Central** @ **Drake**<br><sub>6:30 PM CT · Proj 62-74</sub> | 🎯 **NC Central +17.5** (-112)<br><sub>Mod +12.8 · +4.4 pt · 57% cov (+3.7% Edge)</sub> |
+| **Wyoming** @ **Colorado St**<br><sub>7:00 PM CT · Proj 78-70</sub> | 🎯 **Wyoming -1.5** (+101)<br><sub>Mod -8.6 · +6.8 pt · 60% cov (+10.2% Edge)</sub> |
+| **Wichita St** vs **Kansas St** (N)<br><sub>7:30 PM CT · Proj 86-72</sub> | 🎯 **Wichita St -7.5** (-116)<br><sub>Mod -14.6 · +8.1 pt · 62% cov (+8.0% Edge)</sub> |
 
 <details>
 <summary>🔴 Live & Finished Today (1 games · 0 active)</summary>
@@ -83,13 +83,13 @@
 
 | Matchup (CT) | Spread (Mod/Bk) | Total & ML |
 | :--- | :---: | :---: |
-| **Tennessee St** @ **W Illinois**<br><sub>6:00 PM CT · Proj 75-67</sub> | Mod +8.0<br><sub>Bk +11.5</sub> | Mod 143.0 / Bk 145.5<br><sub>Home 26% · -720/+531</sub> |
-| **UNC Greensboro** @ **NC State**<br><sub>6:00 PM CT · Proj 63-86</sub> | Mod -23.2<br><sub>Bk -23.5</sub> | Mod 148.6 / Bk 148.5<br><sub>Home 96% · +2500/-6400</sub> |
-| **Tennessee** @ **Purdue**<br><sub>7:00 PM CT · Proj 68-67</sub> | Mod +1.1<br><sub>Bk +2.5</sub> | Mod 134.7 / Bk 136.5<br><sub>Home 46% · -166/+137</sub> |
-| **Grand Canyon** @ **Memphis**<br><sub>7:00 PM CT · Proj 80-82</sub> | Mod -2.7<br><sub>Bk -1.5</sub> | Mod 162.2 / Bk 160.5<br><sub>Home 58% · +112/-136</sub> |
-| **Prairie View** @ **San Diego**<br><sub>8:30 PM CT · Proj 59-79</sub> | Mod -19.9<br><sub>Bk -18.5</sub> | Mod 138.1 / Bk 136.5<br><sub>Home 94% · +1660/-3200</sub> |
-| **Lamar** @ **Oregon St**<br><sub>8:30 PM CT · Proj 75-87</sub> | Mod -12.0<br><sub>Bk -14.5 · Implausible total</sub> | Mod 162.9 / Bk 167.5<br><sub>Home 82% · +890/-1360</sub> |
-| **Montana St** @ **San Diego St**<br><sub>9:00 PM CT · Proj 66-82</sub> | Mod -15.6<br><sub>Bk -13.5</sub> | Mod 148.1 / Bk 146.5<br><sub>Home 89% · +800/-1180</sub> |
-| **Northern Iowa** @ **UC Irvine**<br><sub>9:00 PM CT · Proj 67-82</sub> | Mod -14.8<br><sub>Bk -11.5</sub> | Mod 148.4 / Bk 146.5<br><sub>Home 87% · +535/-720</sub> |
+| **Tennessee St** @ **W Illinois**<br><sub>6:00 PM CT · Proj 76-68</sub> | Mod +8.2<br><sub>Bk +11.5</sub> | Mod 143.5 / Bk 145.5<br><sub>Home 24% · -720/+531</sub> |
+| **UNC Greensboro** @ **NC State**<br><sub>6:00 PM CT · Proj 63-86</sub> | Mod -23.0<br><sub>Bk -23.5</sub> | Mod 149.2 / Bk 148.5<br><sub>Home 97% · +2500/-6400</sub> |
+| **Tennessee** @ **Purdue**<br><sub>7:00 PM CT · Proj 68-67</sub> | Mod +1.4<br><sub>Bk +2.5</sub> | Mod 135.2 / Bk 136.5<br><sub>Home 45% · -166/+137</sub> |
+| **Grand Canyon** @ **Memphis**<br><sub>7:00 PM CT · Proj 80-83</sub> | Mod -2.5<br><sub>Bk -1.5</sub> | Mod 162.8 / Bk 160.5<br><sub>Home 58% · +112/-136</sub> |
+| **Prairie View** @ **San Diego**<br><sub>8:30 PM CT · Proj 59-79</sub> | Mod -19.7<br><sub>Bk -18.5</sub> | Mod 138.6 / Bk 136.5<br><sub>Home 96% · +1660/-3200</sub> |
+| **Lamar** @ **Oregon St**<br><sub>8:30 PM CT · Proj 76-88</sub> | Mod -11.8<br><sub>Bk -14.5 · Implausible total</sub> | Mod 163.5 / Bk 167.5<br><sub>Home 82% · +890/-1360</sub> |
+| **Montana St** @ **San Diego St**<br><sub>9:00 PM CT · Proj 67-82</sub> | Mod -15.3<br><sub>Bk -13.5</sub> | Mod 148.7 / Bk 146.5<br><sub>Home 89% · +800/-1180</sub> |
+| **Northern Iowa** @ **UC Irvine**<br><sub>9:00 PM CT · Proj 67-82</sub> | Mod -14.6<br><sub>Bk -11.5</sub> | Mod 149.0 / Bk 146.5<br><sub>Home 89% · +535/-720</sub> |
 
 </details>
