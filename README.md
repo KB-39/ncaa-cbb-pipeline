@@ -1,5 +1,5 @@
 # 🏀 NCAA D-I Basketball Quantitative Signals
-🟢 **Live** · `2026-12-11` (ET) · Dec 11, 2026 4:11 PM CST<br><sub>**Slate:** 14 games · **5 Upcoming Plays** · 1 Live/Final</sub>
+🟢 **Live** · `2026-12-11` (ET) · Dec 11, 2026 4:17 PM CST<br><sub>**Slate:** 14 games · **5 Upcoming Plays** · 1 Live/Final</sub>
 
 ## 📊 Live Performance & P&L
 
@@ -85,10 +85,10 @@
 | :--- | :---: | :---: |
 | **Tennessee St** @ **W Illinois**<br><sub>6:00 PM CT · Proj 76-68</sub> | Mod +8.2<br><sub>Bk +11.5</sub> | Mod 143.5 / Bk 145.5<br><sub>Home 24% · -720/+531</sub> |
 | **UNC Greensboro** @ **NC State**<br><sub>6:00 PM CT · Proj 63-86</sub> | Mod -23.0<br><sub>Bk -23.5</sub> | Mod 149.2 / Bk 148.5<br><sub>Home 97% · +2500/-6400</sub> |
-| **Tennessee** @ **Purdue**<br><sub>7:00 PM CT · Proj 68-67</sub> | Mod +1.4<br><sub>Bk +2.5</sub> | Mod 135.2 / Bk 136.5<br><sub>Home 45% · -166/+137</sub> |
+| **Tennessee** @ **Purdue**<br><sub>7:00 PM CT · Proj 68-67</sub> | Mod +1.4<br><sub>Bk +2.5</sub> | Mod 135.2 / Bk 137.5<br><sub>Home 45% · -161/+133</sub> |
 | **Grand Canyon** @ **Memphis**<br><sub>7:00 PM CT · Proj 80-83</sub> | Mod -2.5<br><sub>Bk -1.5</sub> | Mod 162.8 / Bk 160.5<br><sub>Home 58% · +112/-136</sub> |
 | **Prairie View** @ **San Diego**<br><sub>8:30 PM CT · Proj 59-79</sub> | Mod -19.7<br><sub>Bk -18.5</sub> | Mod 138.6 / Bk 136.5<br><sub>Home 96% · +1660/-3200</sub> |
-| **Lamar** @ **Oregon St**<br><sub>8:30 PM CT · Proj 76-88</sub> | Mod -11.8<br><sub>Bk -14.5 · Implausible total</sub> | Mod 163.5 / Bk 167.5<br><sub>Home 82% · +890/-1360</sub> |
+| **Lamar** @ **Oregon St**<br><sub>8:30 PM CT · Proj 76-88</sub> | Mod -11.8<br><sub>Bk -14.5</sub> | Mod 163.5 / Bk 167.5<br><sub>Home 82% · +890/-1360</sub> |
 | **Montana St** @ **San Diego St**<br><sub>9:00 PM CT · Proj 67-82</sub> | Mod -15.3<br><sub>Bk -13.5</sub> | Mod 148.7 / Bk 146.5<br><sub>Home 89% · +800/-1180</sub> |
 | **Northern Iowa** @ **UC Irvine**<br><sub>9:00 PM CT · Proj 67-82</sub> | Mod -14.6<br><sub>Bk -11.5</sub> | Mod 149.0 / Bk 146.5<br><sub>Home 89% · +535/-720</sub> |
 
