@@ -1,5 +1,5 @@
 # Audit Part 1 — Config & ESPN Ingestion (`v3.3-hardened`)
-Generated: Dec 11, 2026 5:45 AM CST
+Generated: Dec 11, 2026 3:31 PM CST
 
 ## Audit Prompt
 ```text
