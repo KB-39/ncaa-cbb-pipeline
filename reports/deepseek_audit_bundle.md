@@ -1,9 +1,10 @@
-# DeepSeek Audit Files (4-Part Compact Split)
+# DeepSeek & External AI Audit Files
 
-Updated: Dec 11, 2026 3:31 PM CST
+Updated: Dec 11, 2026 3:38 PM CST
 
-Upload these 4 compact files together into DeepSeek (all <=30 KB each):
-1. `reports/audit_part1_ingestion.md` (58.1 KB — Prompt, `config.py`, `data_fetcher.py`)
-2. `reports/audit_part2_math.md` (52.7 KB — `features.py`, `models.py`)
-3. `reports/audit_part3_execution.md` (52.3 KB — `predict.py`, `forward_log.py`, `run_pipeline.py`)
-4. `reports/audit_part4_ui_and_data.md` (36.0 KB — `signals.py`, CV JSON, graded CSV)
+Files available for full audit:
+0. `reports/audit_master_handoff.md` (4.4 KB — Master Project Overview & Historical Context)
+1. `reports/audit_part1_ingestion.md` (58.0 KB — Config & Data Ingestion)
+2. `reports/audit_part2_math.md` (52.7 KB — Features & Walk-Forward Models)
+3. `reports/audit_part3_execution.md` (52.3 KB — Inference, Guards & Forward Log)
+4. `reports/audit_part4_ui_and_data.md` (37.6 KB — Dashboard UI, CV JSON & Graded CSV)

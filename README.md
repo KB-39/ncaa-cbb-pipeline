@@ -1,5 +1,5 @@
 # 🏀 NCAA D-I Basketball Quantitative Signals
-🟢 **Live** · `2026-12-11` (ET) · Dec 11, 2026 3:31 PM CST<br><sub>**Slate:** 14 games · **5 Upcoming Plays** · 1 Live/Final</sub>
+🟢 **Live** · `2026-12-11` (ET) · Dec 11, 2026 3:38 PM CST<br><sub>**Slate:** 14 games · **5 Upcoming Plays** · 1 Live/Final</sub>
 
 ## 📊 Live Performance & P&L (Paper Trade Gate)
 
@@ -88,7 +88,7 @@
 | **Tennessee** @ **Purdue**<br><sub>7:00 PM CT · Proj 68-67</sub> | Mod +0.6<br><sub>Bk +2.5</sub> | Mod 134.9 / Bk 136.5<br><sub>Home 46% · -166/+137</sub> |
 | **Grand Canyon** @ **Memphis**<br><sub>7:00 PM CT · Proj 79-84</sub> | Mod -5.2<br><sub>Bk -1.5</sub> | Mod 162.8 / Bk 160.5<br><sub>Home 65% · +112/-136</sub> |
 | **Prairie View** @ **San Diego**<br><sub>8:30 PM CT · Proj 61-77</sub> | Mod -16.4<br><sub>Bk -18.5</sub> | Mod 138.1 / Bk 136.5<br><sub>Home 90% · +1660/-3200</sub> |
-| **Lamar** @ **Oregon St**<br><sub>8:30 PM CT · Proj 76-88</sub> | Mod -11.9<br><sub>Bk -14.5 · Implausible total</sub> | Mod 164.8 / Bk 167.5<br><sub>Home 82% · +890/-1360</sub> |
+| **Lamar** @ **Oregon St**<br><sub>8:30 PM CT · Proj 76-88</sub> | Mod -11.9<br><sub>Bk -15.5 · Implausible total</sub> | Mod 164.8 / Bk 167.5<br><sub>Home 82% · +950/-1460</sub> |
 | **Montana St** @ **San Diego St**<br><sub>9:00 PM CT · Proj 67-81</sub> | Mod -14.2<br><sub>Bk -13.5</sub> | Mod 148.7 / Bk 146.5<br><sub>Home 86% · +800/-1180</sub> |
 | **Northern Iowa** @ **UC Irvine**<br><sub>9:00 PM CT · Proj 67-82</sub> | Mod -14.4<br><sub>Bk -11.5</sub> | Mod 148.8 / Bk 146.5<br><sub>Home 86% · +535/-720</sub> |
 

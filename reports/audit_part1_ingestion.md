@@ -1,22 +1,17 @@
-# Audit Part 1 — Config & ESPN Ingestion (`v3.3-hardened`)
-Generated: Dec 11, 2026 3:31 PM CST
+# Audit Part 1 — Config & ESPN Ingestion (`v3.4-verified`)
+Generated: Dec 11, 2026 3:38 PM CST
 
 ## Audit Prompt
 ```text
-Act as an institutional Quantitative Sports Betting Researcher and Senior Python Engineer.
-Audit this upgraded v3.3-hardened NCAA D-I Men's Basketball pipeline brutally and honestly.
+Act as an elite Quantitative Sports Betting Researcher, Senior Statistician, and Principal Python Engineer.
+Audit this production-grade NCAA D-I Men's Basketball quantitative prediction pipeline brutally and honestly.
 
-Four compact files are provided (~28 KB each, 100% untruncated):
-- audit_part1_ingestion.md: Audit prompt + config.py + data_fetcher.py
-- audit_part2_math.md: features.py + models.py
-- audit_part3_execution.md: predict.py + forward_log.py + run_pipeline.py
-- audit_part4_ui_and_data.md: signals.py + model_meta.pkl CV JSON + latest historical_projections.csv rows
-
-Verify all P0/P1/P2 fixes and check for ANY remaining defects:
-1. Odds & Scraping: Verify source-first odds priority (no scoreboard/pickcenter mixing), removal of alternateDisplayValue fallback, strict [90,220] / [-65,65] / abs>=100 bounds, and multi-source injury + competitive-game DNP logging.
-2. SOS & Train-Serve Parity: Verify _solve_sos_state parity (< snapshot_before_date), Four Factors on Margin & Totals, regime-pure nested walk-forward CV (no offseason-spanning fold), wider Ridge grid, and separate resid_mean / resid_std.
-3. Execution & Guards: Verify OOD PASS (<3g), strict same-side spread+ML de-correlation, runtime guard assertions (audit_active_picks), append-only pick_history_snapshots.csv, and ML skip telemetry.
-4. Remaining Risks: Identify any remaining structural flaws or quantitative risks.
+Check every single item below across the provided files:
+1. Data Integrity & Leakage: Verify .shift(1), point-in-time SOS solver parity (_solve_sos_state), trailing league baselines, and regime-pure 5-fold walk-forward validation. Confirm zero lookahead bias or train-serve skew.
+2. Mathematical Formulation: Verify 40-min/2-half/OT possession formulas, HCA-neutralized SOS, damped additive tempo adjustment, symmetric margin model, Four Factors differential features, and probability calibration.
+3. Odds & Risk Guards: Verify source-first odds selection, line bounds [-65, 65] / [90, 220], buy-game caps (>18 pt), divergence caps (>8.5 pt), de-vigged ML blending, de-correlation rules, and automated runtime guard assertions.
+4. Execution & Grading: Verify sticky pre-game lines, CLV tracking, team-name-keyed grading (neutral-site resilience), and append-only snapshot audit trail.
+5. Remaining Vulnerabilities: Identify any remaining mathematical flaws, unhedged risks, or high-ROI feature opportunities.
 ```
 
 ### File: `config.py`
