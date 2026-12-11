@@ -1,7 +1,7 @@
 # 🏀 NCAA D-I Basketball Quantitative Signals
-🟢 **Live** · `2026-12-11` (ET) · Dec 11, 2026 4:10 PM CST<br><sub>**Slate:** 14 games · **5 Upcoming Plays** · 1 Live/Final</sub>
+🟢 **Live** · `2026-12-11` (ET) · Dec 11, 2026 4:11 PM CST<br><sub>**Slate:** 14 games · **5 Upcoming Plays** · 1 Live/Final</sub>
 
-## 📊 Live Performance & P&L (Paper Trade Gate)
+## 📊 Live Performance & P&L
 
 | Bucket | W-L-P | Net (ROI) | Avg CLV |
 | :--- | :---: | :---: | :---: |
@@ -17,17 +17,17 @@
 
 | Icon / Term | Definition & Qualification Rule |
 | :--- | :--- |
-| ⭐ **Sweet Spot** | Spread edge 3.2–6.5 pts on book lines ≤ 14.0 (optimal historical risk profile). |
-| 🎯 **Value Spread** | Standard qualifying spread edge ≥ 3.2 pts (maturity-scaled). |
-| 🔥 **OVER** / ❄️ **UNDER** | Dedicated totals edge ≥ 4.0 pts scaled by sample maturity & pace volatility. |
-| 💰 **+EV ML** | Positive EV Moneyline with ≥ 50.0% blended win prob and odds ≥ -165 (de-correlated). |
-| **Cover %** | Model-projected probability of covering the current sportsbook line. |
+| ⭐ **Sweet Spot** | Spread edge 3.2–6.5 pts on book lines ≤ 14.0 with ≥ +1.5% juice-adjusted edge. |
+| 🎯 **Value Spread** | Standard spread edge ≥ 3.2 pts (0.30 × heteroscedastic σ) & ≥ +1.5% edge. |
+| 🔥 **OVER** / ❄️ **UNDER** | Dedicated totals edge ≥ 5.0 pts (0.30 × heteroscedastic σ) & ≥ +1.5% edge. |
+| 💰 **+EV ML** | +EV Moneyline with ≥ 50.0% blended win prob, odds ≥ -165, and ≥ +4.5% edge (de-correlated). |
+| **Cover %** | Market-blended probability of covering the current sportsbook line. |
 | **Edge %** | Percentage advantage above the book's break-even implied probability (e.g. 52.4% at -110). |
-| **Avg CLV** | Closing Line Value: line movement in our favor between pick time and pre-tip closing line. |
-| **Cover Margin** | Actual point margin by which a bet covered (+) or missed (-) the spread or total line. |
-| **Mod vs Bk** | Model Projected Margin or Total vs. Sportsbook consensus line. |
-| **Proj Score** | Projected 40-minute regulation score (Away - Home). |
-| **Recent DNP** | Key rotation player (≥18m / ≥6p) who sat out the team's last competitive game. |
+| **Avg CLV** | Closing Line Value: line movement in our favor between locked trigger line and pre-tip closing line. |
+| **Cover Margin** | Actual point margin by which a bet covered (+) or missed (-) the locked line. |
+| **Mod vs Bk** | Model Projected Margin or Total vs. Sportsbook line. |
+| **Proj Score** | Projected 40-minute score (Away - Home). |
+| **Recent DNP** | Key rotation player (≥20m / ≥8p) who sat out the team's last non-blowout-win game. |
 
 </details>
 

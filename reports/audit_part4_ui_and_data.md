@@ -1,5 +1,5 @@
 # Audit Part 4 — Dashboard UI, CV Metadata & Graded CSV
-Generated: Dec 11, 2026 4:10 PM CST
+Generated: Dec 11, 2026 4:11 PM CST
 
 ### File: `signals.py`
 ```python
@@ -127,7 +127,7 @@ def _format_vertical_active_plays(
         edge_pct = row.get("spread_edge_pct")
         pct_tag = ""
         if pd.notna(cov_p) and pd.notna(edge_pct) and float(cov_p) > 0.0:
-            pct_tag = f" · {float(cov_p):.0f}% cov (+{float(edge_pct):.1f}% Edge)"
+            pct_tag = f" · {float(cov_p):.0f}% cov ({float(edge_pct):+.1f}% Edge)"
 
         parts.append(
             f"{star}**{team} {line}** ({juice}){gtag}<br><sub>Mod {team_mod} · +{edge:.1f} pt{pct_tag}</sub>"
@@ -146,7 +146,7 @@ def _format_vertical_active_plays(
         edge_pct = row.get("total_edge_pct")
         pct_tag = ""
         if pd.notna(cov_p) and pd.notna(edge_pct) and float(cov_p) > 0.0:
-            pct_tag = f" · {float(cov_p):.0f}% cov (+{float(edge_pct):.1f}% Edge)"
+            pct_tag = f" · {float(cov_p):.0f}% cov ({float(edge_pct):+.1f}% Edge)"
 
         parts.append(
             f"{icon}**{t_side} {line:.1f}** ({juice}){gtag}<br><sub>Mod {proj_tot:.1f} · +{edge:.1f} pt{pct_tag}</sub>"
@@ -164,7 +164,7 @@ def _format_vertical_active_plays(
         )
         gtag = _grade_tag("ml_result", "ml_units", "ml_win_margin", "ml_clv", is_ml=True)
         parts.append(
-            f"💰 **{ml_team} {ml_odds}** (+EV){gtag}<br><sub>{ml_prob:.0f}% blended · +{ml_edge:.1f}% EV</sub>"
+            f"💰 **{ml_team} {ml_odds}** (+EV){gtag}<br><sub>{ml_prob:.0f}% blended · +{ml_edge:.1f}% Edge</sub>"
         )
 
     return "<br>".join(parts) if parts else "Pass"
@@ -189,7 +189,7 @@ def _build_top_edges_spotlight(upcoming_active_df: pd.DataFrame) -> list[str]:
             line = _fmt_spread(row.get("spread_pick_line"))
             proj_sp = float(row["proj_spread"])
             team_model_line = proj_sp if s_side == "HOME" else -proj_sp
-            pct_s = f" (+{float(row['spread_edge_pct']):.1f}% Edge)" if pd.notna(row.get("spread_edge_pct")) else ""
+            pct_s = f" ({float(row['spread_edge_pct']):+.1f}% Edge)" if pd.notna(row.get("spread_edge_pct")) else ""
             txt = (
                 f"- **{sweet}:** **{row['spread_pick_team']} {line}** ({juice}) · *{matchup}* ({tip}) "
                 f"— Mod `{_fmt_spread(team_model_line)}` vs `{line}` (**+{edge:.1f} pt**{pct_s})"
@@ -201,7 +201,7 @@ def _build_top_edges_spotlight(upcoming_active_df: pd.DataFrame) -> list[str]:
             edge = float(row["total_edge_pts"])
             icon = "🔥" if t_side == "OVER" else "❄️"
             juice = _fmt_odds(row.get("total_pick_juice")) or str(config.DEFAULT_JUICE)
-            pct_s = f" (+{float(row['total_edge_pct']):.1f}% Edge)" if pd.notna(row.get("total_edge_pct")) else ""
+            pct_s = f" ({float(row['total_edge_pct']):+.1f}% Edge)" if pd.notna(row.get("total_edge_pct")) else ""
             txt = (
                 f"- **{icon} Total:** **{t_side} {float(row['total_pick_line']):.1f}** ({juice}) · *{matchup}* ({tip}) "
                 f"— Mod `{float(row['proj_total_pts']):.1f}` vs `{float(row['book_total']):.1f}` (**+{edge:.1f} pt**{pct_s})"
@@ -214,7 +214,7 @@ def _build_top_edges_spotlight(upcoming_active_df: pd.DataFrame) -> list[str]:
             prob = float(row.get("ml_model_prob") or 50.0)
             txt = (
                 f"- **💰 +EV ML:** **{row['ml_pick_team']} {ml_odds}** · *{matchup}* ({tip}) "
-                f"— Blended **{prob:.1f}%** (**+{edge_pct:.1f}% EV**)"
+                f"— Blended **{prob:.1f}%** (**+{edge_pct:.1f}% Edge**)"
             )
             candidates.append((edge_pct * 0.65, gid, txt))
 
@@ -331,7 +331,7 @@ def render_dashboard(
     lines.append("")
 
     # 2. Compact Live Performance, P&L & Real CLV Table
-    lines.append("## 📊 Live Performance & P&L (Paper Trade Gate)")
+    lines.append("## 📊 Live Performance & P&L")
     lines.append("")
     lines.append("| Bucket | W-L-P | Net (ROI) | Avg CLV |")
     lines.append("| :--- | :---: | :---: | :---: |")
@@ -354,7 +354,7 @@ def render_dashboard(
     cv_win = f"{cv['winner_acc'] * 100.0:.1f}%" if "winner_acc" in cv else "—"
     n_train = meta.get("n_train_games", 0)
     lines.append(
-        f"<sub>**Calibration ({meta.get('model_version', '3.4')}):** Live MAE `{live_s_mae}` / `{live_t_mae}` "
+        f"<sub>**Calibration ({meta.get('model_version', config.MODEL_VERSION)}):** Live MAE `{live_s_mae}` / `{live_t_mae}` "
         f"({perf['n_graded_games']}g) · OOS MAE `{cv_s_mae}` / `{cv_t_mae}` · SU `{cv_win}` (`{n_train:,}` games)</sub>"
     )
     lines.append("")
@@ -365,17 +365,17 @@ def render_dashboard(
     lines.append("")
     lines.append("| Icon / Term | Definition & Qualification Rule |")
     lines.append("| :--- | :--- |")
-    lines.append("| ⭐ **Sweet Spot** | Spread edge 3.2–6.5 pts on book lines ≤ 14.0 (optimal historical risk profile). |")
-    lines.append("| 🎯 **Value Spread** | Standard qualifying spread edge ≥ 3.2 pts (maturity-scaled). |")
-    lines.append("| 🔥 **OVER** / ❄️ **UNDER** | Dedicated totals edge ≥ 4.0 pts scaled by sample maturity & pace volatility. |")
-    lines.append("| 💰 **+EV ML** | Positive EV Moneyline with ≥ 50.0% blended win prob and odds ≥ -165 (de-correlated). |")
-    lines.append("| **Cover %** | Model-projected probability of covering the current sportsbook line. |")
+    lines.append("| ⭐ **Sweet Spot** | Spread edge 3.2–6.5 pts on book lines ≤ 14.0 with ≥ +1.5% juice-adjusted edge. |")
+    lines.append("| 🎯 **Value Spread** | Standard spread edge ≥ 3.2 pts (0.30 × heteroscedastic σ) & ≥ +1.5% edge. |")
+    lines.append("| 🔥 **OVER** / ❄️ **UNDER** | Dedicated totals edge ≥ 5.0 pts (0.30 × heteroscedastic σ) & ≥ +1.5% edge. |")
+    lines.append("| 💰 **+EV ML** | +EV Moneyline with ≥ 50.0% blended win prob, odds ≥ -165, and ≥ +4.5% edge (de-correlated). |")
+    lines.append("| **Cover %** | Market-blended probability of covering the current sportsbook line. |")
     lines.append("| **Edge %** | Percentage advantage above the book's break-even implied probability (e.g. 52.4% at -110). |")
-    lines.append("| **Avg CLV** | Closing Line Value: line movement in our favor between pick time and pre-tip closing line. |")
-    lines.append("| **Cover Margin** | Actual point margin by which a bet covered (+) or missed (-) the spread or total line. |")
-    lines.append("| **Mod vs Bk** | Model Projected Margin or Total vs. Sportsbook consensus line. |")
-    lines.append("| **Proj Score** | Projected 40-minute regulation score (Away - Home). |")
-    lines.append("| **Recent DNP** | Key rotation player (≥18m / ≥6p) who sat out the team's last competitive game. |")
+    lines.append("| **Avg CLV** | Closing Line Value: line movement in our favor between locked trigger line and pre-tip closing line. |")
+    lines.append("| **Cover Margin** | Actual point margin by which a bet covered (+) or missed (-) the locked line. |")
+    lines.append("| **Mod vs Bk** | Model Projected Margin or Total vs. Sportsbook line. |")
+    lines.append("| **Proj Score** | Projected 40-minute score (Away - Home). |")
+    lines.append("| **Recent DNP** | Key rotation player (≥20m / ≥8p) who sat out the team's last non-blowout-win game. |")
     lines.append("")
     lines.append("</details>")
     lines.append("")
@@ -498,7 +498,7 @@ def render_dashboard(
             t_id = str(r["team_id"])
             t_name = team_name_map.get(t_id, t_id)
             tag = (
-                "Ghost (0m/14d · 0.0)"
+                "Ghost / Cleared (0.0)"
                 if r.get("is_ghost")
                 else f"-{float(r.get('impact_pts') or 0.0):.2f} pts"
             )
