@@ -1,4 +1,4 @@
-"""Append-only forward logging, CLV tracking, team-keyed grading & version isolation."""
+"""Append-only forward logging, CLV tracking, ID/team-keyed grading & snapshot audit."""
 
 from __future__ import annotations
 
@@ -47,6 +47,7 @@ LOG_COLUMNS = [
     "lines_captured",
     "spread_pick_side",
     "spread_pick_team",
+    "spread_pick_team_id",
     "spread_pick_line",
     "spread_pick_juice",
     "spread_edge_pts",
@@ -61,11 +62,14 @@ LOG_COLUMNS = [
     "total_edge_pct",
     "ml_pick_side",
     "ml_pick_team",
+    "ml_pick_team_id",
     "ml_pick_odds",
     "ml_edge_pct",
     "ml_model_prob",
     "initial_spread_line",
+    "initial_spread_juice",
     "initial_total_line",
+    "initial_total_juice",
     "initial_ml_odds",
     "spread_clv",
     "total_clv",
@@ -117,6 +121,15 @@ def _norm_sig_val(val: Any) -> str:
         return str(val).strip()
 
 
+def _clean_id(val: Any) -> str:
+    if val is None or pd.isna(val):
+        return ""
+    s = str(val).strip()
+    if s.endswith(".0") and s[:-2].isdigit():
+        return s[:-2]
+    return s
+
+
 def load_projections_log() -> pd.DataFrame:
     """Load forward log CSV safely with canonical column order and dtypes."""
     if not config.PROJECTIONS_LOG_FILE.exists():
@@ -124,7 +137,13 @@ def load_projections_log() -> pd.DataFrame:
     try:
         df = pd.read_csv(
             config.PROJECTIONS_LOG_FILE,
-            dtype={"game_id": str, "home_team_id": str, "away_team_id": str},
+            dtype={
+                "game_id": str,
+                "home_team_id": str,
+                "away_team_id": str,
+                "spread_pick_team_id": str,
+                "ml_pick_team_id": str,
+            },
         )
         for col in LOG_COLUMNS:
             if col not in df.columns:
@@ -247,7 +266,7 @@ def _compute_row_clv(row: dict[str, Any]) -> dict[str, Any]:
 
 
 def _grade_single_row(row: dict[str, Any], actual_h: float, actual_a: float) -> dict[str, Any]:
-    """Grade picks strictly by team name to eliminate neutral-site competitor inversion."""
+    """Grade picks strictly by team ID (falling back to team name) at locked line."""
     out = _compute_row_clv(row)
     out["actual_home_pts"] = int(round(actual_h))
     out["actual_away_pts"] = int(round(actual_a))
@@ -255,23 +274,28 @@ def _grade_single_row(row: dict[str, Any], actual_h: float, actual_a: float) -> 
     out["completed"] = True
     out["graded"] = True
 
+    h_id = _clean_id(out.get("home_team_id"))
+    a_id = _clean_id(out.get("away_team_id"))
     h_name = str(out.get("home_team_name") or "").strip()
     a_name = str(out.get("away_team_name") or "").strip()
     actual_margin = actual_h - actual_a
     actual_total = actual_h + actual_a
 
-    # 1. Spread Grading (Keyed by Picked Team Name)
+    # 1. Spread Grading (Keyed by Team ID / Name)
     s_side = str(out.get("spread_pick_side") or "PASS")
+    s_tid = _clean_id(out.get("spread_pick_team_id"))
     s_team = str(out.get("spread_pick_team") or "").strip()
     s_line = out.get("spread_pick_line")
     if s_side in ("HOME", "AWAY") and s_line is not None and not pd.isna(s_line):
         line_val = float(s_line)
-        # Ground truth: determine actual margin of victory for the picked team
-        if s_team and (s_team == h_name or s_team == a_name):
+        if s_tid and (s_tid == h_id or s_tid == a_id):
+            picked_pts = actual_h if s_tid == h_id else actual_a
+            opp_pts = actual_a if s_tid == h_id else actual_h
+            cover_margin = (picked_pts - opp_pts) + line_val
+        elif s_team and (s_team == h_name or s_team == a_name):
             picked_pts = actual_h if s_team == h_name else actual_a
             opp_pts = actual_a if s_team == h_name else actual_h
-            actual_picked_margin = picked_pts - opp_pts
-            cover_margin = actual_picked_margin + line_val
+            cover_margin = (picked_pts - opp_pts) + line_val
         else:
             cover_margin = (actual_margin + line_val) if s_side == "HOME" else (-actual_margin + line_val)
 
@@ -323,15 +347,20 @@ def _grade_single_row(row: dict[str, Any], actual_h: float, actual_a: float) -> 
         out["total_units"] = np.nan
         out["total_cover_margin"] = np.nan
 
-    # 3. Moneyline Grading (Keyed by Picked Team Name)
+    # 3. Moneyline Grading (Keyed by Team ID / Name)
     m_side = str(out.get("ml_pick_side") or "PASS")
+    m_tid = _clean_id(out.get("ml_pick_team_id"))
     m_team = str(out.get("ml_pick_team") or "").strip()
     m_odds = out.get("ml_pick_odds")
     if m_side in ("HOME", "AWAY") and m_odds is not None and not pd.isna(m_odds):
         if abs(float(m_odds)) < config.MIN_AMERICAN_ODDS_ABS:
             m_odds = config.DEFAULT_JUICE
 
-        if m_team and (m_team == h_name or m_team == a_name):
+        if m_tid and (m_tid == h_id or m_tid == a_id):
+            ml_picked_pts = actual_h if m_tid == h_id else actual_a
+            ml_opp_pts = actual_a if m_tid == h_id else actual_h
+            win_margin = ml_picked_pts - ml_opp_pts
+        elif m_team and (m_team == h_name or m_team == a_name):
             ml_picked_pts = actual_h if m_team == h_name else actual_a
             ml_opp_pts = actual_a if m_team == h_name else actual_h
             win_margin = ml_picked_pts - ml_opp_pts
@@ -358,7 +387,7 @@ def _grade_single_row(row: dict[str, Any], actual_h: float, actual_a: float) -> 
 
 
 def grade_historical_projections(hist_df: pd.DataFrame) -> pd.DataFrame:
-    """Grade completed games safely matching team IDs or names in either direction."""
+    """Grade completed games safely matching team IDs in either direction."""
     log_df = load_projections_log()
     if log_df.empty or hist_df.empty:
         return log_df
@@ -377,10 +406,10 @@ def grade_historical_projections(hist_df: pd.DataFrame) -> pd.DataFrame:
         hist_match = hist_lookup.get(gid)
 
         if hist_match is not None:
-            h_id = str(row.get("home_team_id") or "")
-            a_id = str(row.get("away_team_id") or "")
-            m_h_id = str(hist_match["home_team_id"])
-            m_a_id = str(hist_match["away_team_id"])
+            h_id = _clean_id(row.get("home_team_id"))
+            a_id = _clean_id(row.get("away_team_id"))
+            m_h_id = _clean_id(hist_match["home_team_id"])
+            m_a_id = _clean_id(hist_match["away_team_id"])
 
             matched = False
             act_h = float(hist_match["home_pts"])
@@ -389,39 +418,38 @@ def grade_historical_projections(hist_df: pd.DataFrame) -> pd.DataFrame:
             if m_h_id == h_id and m_a_id == a_id:
                 matched = True
             elif m_h_id == a_id and m_a_id == h_id:
-                # Competitor home/away inversion detected on neutral site: align scores to row's home/away
                 matched = True
                 act_h = float(hist_match["away_pts"])
                 act_a = float(hist_match["home_pts"])
 
             if matched:
                 needs_grade = not bool(row.get("graded") is True)
-                # Force regrade on any row that has an inverted cover margin (e.g. Duquesne)
                 curr_res = str(row.get("spread_result") or "")
-                s_team = str(row.get("spread_pick_team") or "").strip()
-                h_name = str(row.get("home_team_name") or "").strip()
-                a_name = str(row.get("away_team_name") or "").strip()
-                is_regrade_target = False
-                if s_team and curr_res == "LOSS":
-                    picked_pts = act_h if s_team == h_name else act_a
-                    opp_pts = act_a if s_team == h_name else act_h
-                    s_line = row.get("spread_pick_line")
-                    if s_line is not None and pd.notna(s_line) and (picked_pts - opp_pts + float(s_line)) > 0:
-                        is_regrade_target = True
+                s_side = str(row.get("spread_pick_side") or "")
+                t_side = str(row.get("total_pick_side") or "")
+                m_side = str(row.get("ml_pick_side") or "")
 
-                needs_margin = pd.isna(row.get("spread_cover_margin")) and (curr_res in ("WIN", "LOSS"))
-                needs_clv = pd.isna(row.get("spread_clv")) and (
-                    row.get("spread_pick_side") in ("HOME", "AWAY")
-                    or row.get("total_pick_side") in ("OVER", "UNDER")
-                    or row.get("ml_pick_side") in ("HOME", "AWAY")
+                has_sp = s_side in ("HOME", "AWAY")
+                has_tot = t_side in ("OVER", "UNDER")
+                has_ml = m_side in ("HOME", "AWAY")
+
+                needs_margin = has_sp and pd.isna(row.get("spread_cover_margin")) and (curr_res in ("WIN", "LOSS", "PUSH"))
+                needs_clv = (
+                    (has_sp and pd.isna(row.get("spread_clv")) and pd.notna(row.get("book_spread")))
+                    or (has_tot and pd.isna(row.get("total_clv")) and pd.notna(row.get("book_total")))
+                    or (
+                        has_ml
+                        and pd.isna(row.get("ml_clv"))
+                        and pd.notna(row.get("home_ml") if m_side == "HOME" else row.get("away_ml"))
+                    )
                 )
                 needs_unit_backfill = (
                     (curr_res in ("WIN", "LOSS") and pd.isna(row.get("spread_units")))
-                    or (row.get("total_result") in ("WIN", "LOSS") and pd.isna(row.get("total_units")))
-                    or (row.get("ml_result") in ("WIN", "LOSS") and pd.isna(row.get("ml_units")))
+                    or (str(row.get("total_result") or "") in ("WIN", "LOSS") and pd.isna(row.get("total_units")))
+                    or (str(row.get("ml_result") or "") in ("WIN", "LOSS") and pd.isna(row.get("ml_units")))
                 )
 
-                if needs_grade or is_regrade_target or needs_margin or needs_clv or needs_unit_backfill:
+                if needs_grade or needs_margin or needs_clv or needs_unit_backfill:
                     row = _grade_single_row(row, act_h, act_a)
                     changed = True
 
@@ -455,10 +483,16 @@ def upsert_todays_projections(pred_df: pd.DataFrame, hist_df: pd.DataFrame) -> p
         if prev is not None and str(prev.get("game_state", "pre")).lower() != "pre":
             prev["game_state"] = cur_state
             prev["completed"] = bool(row.get("completed", False))
-            if row.get("home_pts") is not None and not pd.isna(row.get("home_pts")):
-                prev["actual_home_pts"] = int(row["home_pts"])
-            if row.get("away_pts") is not None and not pd.isna(row.get("away_pts")):
-                prev["actual_away_pts"] = int(row["away_pts"])
+            swapped = (
+                _clean_id(prev.get("home_team_id")) == _clean_id(row.get("away_team_id"))
+                and _clean_id(prev.get("away_team_id")) == _clean_id(row.get("home_team_id"))
+            )
+            h_pts_val = row.get("away_pts") if swapped else row.get("home_pts")
+            a_pts_val = row.get("home_pts") if swapped else row.get("away_pts")
+            if h_pts_val is not None and not pd.isna(h_pts_val):
+                prev["actual_home_pts"] = int(h_pts_val)
+            if a_pts_val is not None and not pd.isna(a_pts_val):
+                prev["actual_away_pts"] = int(a_pts_val)
             existing_map[gid] = prev
             continue
 
@@ -466,6 +500,8 @@ def upsert_todays_projections(pred_df: pd.DataFrame, hist_df: pd.DataFrame) -> p
         new_entry["game_id"] = gid
         new_entry["home_team_id"] = str(row["home_team_id"])
         new_entry["away_team_id"] = str(row["away_team_id"])
+        new_entry["spread_pick_team_id"] = str(row.get("spread_pick_team_id") or "")
+        new_entry["ml_pick_team_id"] = str(row.get("ml_pick_team_id") or "")
         new_entry["actual_home_pts"] = (
             int(row["home_pts"])
             if row.get("home_pts") is not None and not pd.isna(row.get("home_pts"))
