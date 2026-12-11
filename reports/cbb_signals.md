@@ -1,5 +1,5 @@
 # 🏀 NCAA D-I Basketball Quantitative Signals
-🟢 **Live** · `2026-12-11` (ET) · Dec 11, 2026 4:17 PM CST<br><sub>**Slate:** 14 games · **5 Upcoming Plays** · 1 Live/Final</sub>
+🟢 **Live** · `2026-12-11` (ET) · Dec 11, 2026 4:21 PM CST<br><sub>**Slate:** 14 games · **5 Upcoming Plays** · 1 Live/Final</sub>
 
 ## 📊 Live Performance & P&L
 
