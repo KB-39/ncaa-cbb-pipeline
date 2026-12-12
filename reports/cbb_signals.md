@@ -1,5 +1,5 @@
 # 🏀 NCAA D-I Basketball Quantitative Signals
-🟢 **Live** · `2026-12-12` (ET) · Dec 12, 2026 10:47 AM CST<br><sub>**Slate:** 91 games · **32 Upcoming Plays** · 0 Live/Final</sub>
+🟢 **Live** · `2026-12-12` (ET) · Dec 12, 2026 10:48 AM CST<br><sub>**Slate:** 91 games · **32 Upcoming Plays** · 0 Live/Final</sub>
 
 ## 📊 Live Performance & P&L
 
@@ -17,8 +17,8 @@
 
 | Icon / Term | Definition & Qualification Rule |
 | :--- | :--- |
-| ⭐ **Sweet Spot** | Spread edge 3.2–6.5 pts on book lines ≤ 14.0 with ≥ +1.5% juice-adjusted edge. |
-| 🎯 **Value Spread** | Standard spread edge ≥ 3.2 pts (0.30 × heteroscedastic σ) & ≥ +1.5% edge. |
+| ⭐ **Sweet Spot** | Spread edge 4.3–6.5 pts on book lines ≤ 14.0 with ≥ +3.5% juice-adjusted edge. |
+| 🎯 **Value Spread** | Standard spread edge ≥ 4.3 pts (0.36 × heteroscedastic σ, cap 7.4) & ≥ +3.5% edge. |
 | 🔥 **OVER** / ❄️ **UNDER** | Dedicated totals edge ≥ 5.0 pts (0.30 × heteroscedastic σ) & ≥ +1.5% edge. |
 | 💰 **+EV ML** | +EV Moneyline with ≥ 50.0% blended win prob, odds ≥ -165, and ≥ +4.5% edge (de-correlated). |
 | **Cover %** | Market-blended probability of covering the current sportsbook line. |
@@ -27,7 +27,7 @@
 | **Cover Margin** | Actual point margin by which a bet covered (+) or missed (-) the locked line. |
 | **Mod vs Bk** | Model Projected Margin or Total vs. Sportsbook line. |
 | **Proj Score** | Projected 40-minute score (Away - Home). |
-| **Recent DNP** | Key rotation player (≥20m / ≥8p) who sat out the team's last non-blowout-win game. |
+| **Recent DNP** | Key rotation player (≥20m / ≥8p) who sat out the team's last non-blowout-win game (watch flag). |
 
 </details>
 
@@ -99,25 +99,25 @@ _No games have tipped off yet today._
 
 | Team / Player | Status | 14d & Impact |
 | :--- | :---: | :---: |
-| **Michigan**<br><sub>Moustapha Thiam</sub> | Recent DNP | -0.00 pts<br><sub>29.0m / 18.0p</sub> |
-| **Rutgers**<br><sub>Christian Gurdak</sub> | Recent DNP | -0.00 pts<br><sub>28.0m / 14.0p</sub> |
-| **Colgate**<br><sub>Andrew Alekseyenko</sub> | Recent DNP | -0.00 pts<br><sub>29.0m / 12.7p</sub> |
-| **E Illinois**<br><sub>Tanner Vogel</sub> | Recent DNP | -0.00 pts<br><sub>30.0m / 14.3p</sub> |
-| **San José St**<br><sub>JaVaughn Hannah</sub> | Recent DNP | -0.00 pts<br><sub>28.0m / 9.0p</sub> |
-| **Kent State**<br><sub>Christian Henry</sub> | Recent DNP | -0.00 pts<br><sub>28.5m / 13.5p</sub> |
-| **UL Monroe**<br><sub>Quaran McPherson</sub> | Recent DNP | -0.00 pts<br><sub>28.5m / 8.5p</sub> |
-| **BYU**<br><sub>Collin Chandler</sub> | Recent DNP | -0.00 pts<br><sub>25.0m / 21.0p</sub> |
-| **Southern Utah**<br><sub>JaJuan Nicholls</sub> | Recent DNP | -0.00 pts<br><sub>30.5m / 8.0p</sub> |
-| **Sam Houston**<br><sub>Justin Begg</sub> | Recent DNP | -0.00 pts<br><sub>31.0m / 11.0p</sub> |
-| **Santa Clara**<br><sub>Fedor Zugic</sub> | Recent DNP | -0.00 pts<br><sub>23.0m / 13.0p</sub> |
-| **Stony Brook**<br><sub>Ozgur Cengiz</sub> | Recent DNP | -0.00 pts<br><sub>28.0m / 14.0p</sub> |
-| **Tarleton St**<br><sub>Franck Emmou</sub> | Recent DNP | -0.00 pts<br><sub>36.0m / 10.0p</sub> |
-| **UC Riverside**<br><sub>Tyus Parrish-Tillman</sub> | Recent DNP | -0.00 pts<br><sub>30.0m / 20.0p</sub> |
-| **Merrimack**<br><sub>Todd Brogna</sub> | Recent DNP | -0.00 pts<br><sub>35.3m / 8.0p</sub> |
-| **Louisiana**<br><sub>Jamyron Keller</sub> | Recent DNP | -0.00 pts<br><sub>29.5m / 15.5p</sub> |
-| **Louisiana**<br><sub>Isaiah Wilks</sub> | Recent DNP | -0.00 pts<br><sub>29.5m / 9.5p</sub> |
-| **UAlbany**<br><sub>Tyler Jones</sub> | Recent DNP | -0.00 pts<br><sub>28.5m / 14.5p</sub> |
-| **Florida A&M**<br><sub>Antonio Baker Jr.</sub> | Recent DNP | -0.00 pts<br><sub>34.0m / 18.0p</sub> |
+| **Michigan**<br><sub>Moustapha Thiam</sub> | Recent DNP | Watch Only (0.0)<br><sub>29.0m / 18.0p</sub> |
+| **Rutgers**<br><sub>Christian Gurdak</sub> | Recent DNP | Watch Only (0.0)<br><sub>28.0m / 14.0p</sub> |
+| **Colgate**<br><sub>Andrew Alekseyenko</sub> | Recent DNP | Watch Only (0.0)<br><sub>29.0m / 12.7p</sub> |
+| **E Illinois**<br><sub>Tanner Vogel</sub> | Recent DNP | Watch Only (0.0)<br><sub>30.0m / 14.3p</sub> |
+| **San José St**<br><sub>JaVaughn Hannah</sub> | Recent DNP | Watch Only (0.0)<br><sub>28.0m / 9.0p</sub> |
+| **Kent State**<br><sub>Christian Henry</sub> | Recent DNP | Watch Only (0.0)<br><sub>28.5m / 13.5p</sub> |
+| **UL Monroe**<br><sub>Quaran McPherson</sub> | Recent DNP | Watch Only (0.0)<br><sub>28.5m / 8.5p</sub> |
+| **BYU**<br><sub>Collin Chandler</sub> | Recent DNP | Watch Only (0.0)<br><sub>25.0m / 21.0p</sub> |
+| **Southern Utah**<br><sub>JaJuan Nicholls</sub> | Recent DNP | Watch Only (0.0)<br><sub>30.5m / 8.0p</sub> |
+| **Sam Houston**<br><sub>Justin Begg</sub> | Recent DNP | Watch Only (0.0)<br><sub>31.0m / 11.0p</sub> |
+| **Santa Clara**<br><sub>Fedor Zugic</sub> | Recent DNP | Watch Only (0.0)<br><sub>23.0m / 13.0p</sub> |
+| **Stony Brook**<br><sub>Ozgur Cengiz</sub> | Recent DNP | Watch Only (0.0)<br><sub>28.0m / 14.0p</sub> |
+| **Tarleton St**<br><sub>Franck Emmou</sub> | Recent DNP | Watch Only (0.0)<br><sub>36.0m / 10.0p</sub> |
+| **UC Riverside**<br><sub>Tyus Parrish-Tillman</sub> | Recent DNP | Watch Only (0.0)<br><sub>30.0m / 20.0p</sub> |
+| **Merrimack**<br><sub>Todd Brogna</sub> | Recent DNP | Watch Only (0.0)<br><sub>35.3m / 8.0p</sub> |
+| **Louisiana**<br><sub>Jamyron Keller</sub> | Recent DNP | Watch Only (0.0)<br><sub>29.5m / 15.5p</sub> |
+| **Louisiana**<br><sub>Isaiah Wilks</sub> | Recent DNP | Watch Only (0.0)<br><sub>29.5m / 9.5p</sub> |
+| **UAlbany**<br><sub>Tyler Jones</sub> | Recent DNP | Watch Only (0.0)<br><sub>28.5m / 14.5p</sub> |
+| **Florida A&M**<br><sub>Antonio Baker Jr.</sub> | Recent DNP | Watch Only (0.0)<br><sub>34.0m / 18.0p</sub> |
 
 </details>
 
@@ -141,7 +141,7 @@ _No games have tipped off yet today._
 | **Penn State** @ **Illinois**<br><sub>1:00 PM CT · Proj 73-100</sub> | Mod -26.3<br><sub>Bk -28.5</sub> | Mod 173.1 / Bk 177.5<br><sub>Home 98% · +3600/-10000</sub> |
 | **North Florida** @ **South Dakota**<br><sub>1:00 PM CT · Proj 76-83</sub> | Mod -6.9<br><sub>Bk -7.5</sub> | Mod 158.3 / Bk 157.5<br><sub>Home 72% · +261/-326</sub> |
 | **Merrimack** @ **Michigan St**<br><sub>1:00 PM CT · Proj 57-80</sub> | Mod -22.8<br><sub>Bk -28.5 · Buy-Game (>18pt)</sub> | Mod 137.2 / Bk 133.5<br><sub>Home 97% · +2700/-7800</sub> |
-| **La Salle** @ **Stony Brook**<br><sub>1:00 PM CT · Proj 68-74</sub> | Mod -5.7<br><sub>Bk -3.5</sub> | Mod 141.6 / Bk 142.5<br><sub>Home 68% · +134/-162</sub> |
+| **La Salle** @ **Stony Brook**<br><sub>1:00 PM CT · Proj 68-74</sub> | Mod -5.7<br><sub>Bk -3.5</sub> | Mod 141.6 / Bk 141.5<br><sub>Home 68% · +134/-162</sub> |
 | **Tennessee Tech** @ **Arizona**<br><sub>1:30 PM CT · Proj 79-93</sub> | Mod -14.4<br><sub>Bk -23.5 · Buy-Game (>18pt)</sub> | Mod 172.3 / Bk 175.5<br><sub>Home 88% · +2400/-6200</sub> |
 | **Ohio State** @ **Notre Dame**<br><sub>1:30 PM CT · Proj 75-76</sub> | Mod -1.0<br><sub>Bk -1.5</sub> | Mod 150.8 / Bk 149.5<br><sub>Home 53% · -108/-112</sub> |
 | **FAU** vs **VCU** (N)<br><sub>1:30 PM CT · Proj 73-83</sub> | Mod -9.8<br><sub>Bk -10.5</sub> | Mod 156.5 / Bk 156.5<br><sub>Home 80% · +437/-573</sub> |
@@ -160,7 +160,7 @@ _No games have tipped off yet today._
 | **Indiana St** @ **Oregon**<br><sub>3:00 PM CT · Proj 65-83</sub> | Mod -17.6<br><sub>Bk -19.5</sub> | Mod 148.0 / Bk 146.5<br><sub>Home 94% · +1800/-3600</sub> |
 | **Fullerton** @ **BYU**<br><sub>3:30 PM CT · Proj 77-95</sub> | Mod -17.9<br><sub>Bk -22.5</sub> | Mod 172.2 / Bk 172.5<br><sub>Home 91% · +1920/-4000</sub> |
 | **Seton Hall** @ **Rutgers**<br><sub>3:30 PM CT · Proj 70-73</sub> | Mod -2.3<br><sub>Bk -2.5</sub> | Mod 143.0 / Bk 139.5<br><sub>Home 58% · +128/-155</sub> |
-| **San Francisco** @ **Fresno St**<br><sub>3:30 PM CT · Proj 72-75</sub> | Mod -3.7<br><sub>Bk -1.5</sub> | Mod 146.9 / Bk 145.5<br><sub>Home 62% · +107/-130</sub> |
+| **San Francisco** @ **Fresno St**<br><sub>3:30 PM CT · Proj 72-75</sub> | Mod -3.7<br><sub>Bk -1.5</sub> | Mod 146.9 / Bk 144.5<br><sub>Home 62% · +111/-134</sub> |
 | **Utah Valley** @ **Pacific**<br><sub>4:00 PM CT · Proj 70-72</sub> | Mod -2.5<br><sub>Bk -3.5</sub> | Mod 141.8 / Bk 139.5<br><sub>Home 59% · +139/-168</sub> |
 | **UNC Wilmington** @ **GA Southern**<br><sub>4:00 PM CT · Proj 85-78</sub> | Mod +7.0<br><sub>Bk +5.5</sub> | Mod 162.9 / Bk 162.5<br><sub>Home 29% · -271/+220</sub> |
 | **ETSU** @ **Jax State**<br><sub>4:00 PM CT · Proj 68-67</sub> | Mod +0.9<br><sub>Bk +1.5</sub> | Mod 135.6 / Bk 134.5<br><sub>Home 47% · -111/-109</sub> |
