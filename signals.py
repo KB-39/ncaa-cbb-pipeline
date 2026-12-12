@@ -354,23 +354,38 @@ def render_dashboard(
     )
     lines.append("")
 
-    # 2B. System Glossary & Icon Legend Drawer
+    # 2B. System Glossary & Icon Legend Drawer (dynamically synced with config)
     lines.append("<details>")
     lines.append("<summary>📖 System Glossary & Icon Legend</summary>")
     lines.append("")
     lines.append("| Icon / Term | Definition & Qualification Rule |")
     lines.append("| :--- | :--- |")
-    lines.append("| ⭐ **Sweet Spot** | Spread edge 3.2–6.5 pts on book lines ≤ 14.0 with ≥ +1.5% juice-adjusted edge. |")
-    lines.append("| 🎯 **Value Spread** | Standard spread edge ≥ 3.2 pts (0.30 × heteroscedastic σ) & ≥ +1.5% edge. |")
-    lines.append("| 🔥 **OVER** / ❄️ **UNDER** | Dedicated totals edge ≥ 5.0 pts (0.30 × heteroscedastic σ) & ≥ +1.5% edge. |")
-    lines.append("| 💰 **+EV ML** | +EV Moneyline with ≥ 50.0% blended win prob, odds ≥ -165, and ≥ +4.5% edge (de-correlated). |")
+    lines.append(
+        f"| ⭐ **Sweet Spot** | Spread edge {config.SWEET_SPOT_EDGE_MIN:.1f}–{config.SWEET_SPOT_EDGE_MAX:.1f} pts "
+        f"on book lines ≤ {config.SWEET_SPOT_MAX_BOOK_SPREAD:.1f} with ≥ +{config.MIN_SPREAD_EDGE_PCT:.1f}% juice-adjusted edge. |"
+    )
+    lines.append(
+        f"| 🎯 **Value Spread** | Standard spread edge ≥ {config.SPREAD_EDGE_THRESHOLD:.1f} pts "
+        f"({config.SPREAD_EDGE_SIGMA_MULT:.2f} × heteroscedastic σ, cap {config.SPREAD_MAX_SANE_EDGE:.1f}) & ≥ +{config.MIN_SPREAD_EDGE_PCT:.1f}% edge. |"
+    )
+    lines.append(
+        f"| 🔥 **OVER** / ❄️ **UNDER** | Dedicated totals edge ≥ {config.TOTAL_EDGE_THRESHOLD:.1f} pts "
+        f"({config.TOTAL_EDGE_SIGMA_MULT:.2f} × heteroscedastic σ) & ≥ +{config.MIN_TOTAL_EDGE_PCT:.1f}% edge. |"
+    )
+    lines.append(
+        f"| 💰 **+EV ML** | +EV Moneyline with ≥ {config.ML_MIN_WIN_PROB * 100:.1f}% blended win prob, "
+        f"odds ≥ {config.ML_MAX_CHALK_ODDS}, and ≥ +{config.ML_EDGE_THRESHOLD * 100:.1f}% edge (de-correlated). |"
+    )
     lines.append("| **Cover %** | Market-blended probability of covering the current sportsbook line. |")
     lines.append("| **Edge %** | Percentage advantage above the book's break-even implied probability (e.g. 52.4% at -110). |")
     lines.append("| **Avg CLV** | Closing Line Value: line movement in our favor between locked trigger line and pre-tip closing line. |")
     lines.append("| **Cover Margin** | Actual point margin by which a bet covered (+) or missed (-) the locked line. |")
     lines.append("| **Mod vs Bk** | Model Projected Margin or Total vs. Sportsbook line. |")
     lines.append("| **Proj Score** | Projected 40-minute score (Away - Home). |")
-    lines.append("| **Recent DNP** | Key rotation player (≥20m / ≥8p) who sat out the team's last non-blowout-win game. |")
+    lines.append(
+        f"| **Recent DNP** | Key rotation player (≥{config.RECENT_DNP_MIN_MPG:.0f}m / ≥{config.RECENT_DNP_MIN_PPG:.0f}p) "
+        "who sat out the team's last non-blowout-win game (watch flag). |"
+    )
     lines.append("")
     lines.append("</details>")
     lines.append("")
@@ -492,11 +507,13 @@ def render_dashboard(
         ):
             t_id = str(r["team_id"])
             t_name = team_name_map.get(t_id, t_id)
-            tag = (
-                "Ghost / Cleared (0.0)"
-                if r.get("is_ghost")
-                else f"-{float(r.get('impact_pts') or 0.0):.2f} pts"
-            )
+            imp_val = float(r.get("impact_pts") or 0.0)
+            if r.get("is_ghost"):
+                tag = "Ghost / Cleared (0.0)"
+            elif imp_val <= 0.0:
+                tag = "Watch Only (0.0)"
+            else:
+                tag = f"-{imp_val:.2f} pts"
             stats_14d = f"{float(r.get('mpg_14d') or 0.0):.1f}m / {float(r.get('ppg_14d') or 0.0):.1f}p"
             lines.append(
                 f"| **{t_name}**<br><sub>{r.get('athlete_name', 'Player')}</sub> "
