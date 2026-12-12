@@ -103,3 +103,10 @@ snapshot_logged_at_ct,game_id,model_version,game_date,game_state,away_team_name,
 "Dec 12, 2026 12:59 AM CST",401919740,4.0-production,2026-12-12,pre,Chicago St,Valparaiso,-15.5,138.5,DraftKings,AWAY,15.5,3.54,OVER,138.5,5.56,PASS,,0.0
 "Dec 12, 2026 12:59 AM CST",401925091,4.0-production,2026-12-12,pre,SF Austin,Louisiana Tech,-1.5,140.5,DraftKings,PASS,,0.0,OVER,140.5,5.28,PASS,,0.0
 "Dec 12, 2026 5:57 AM CST",401911050,4.0-production,2026-12-12,pre,Toledo,W Michigan,-2.5,149.5,DraftKings,HOME,-2.5,4.09,PASS,,0.0,PASS,,0.0
+"Dec 12, 2026 10:47 AM CST",401923309,4.1-production,2026-12-12,pre,Boston U,Maine,5.5,135.5,DraftKings,AWAY,-4.5,5.77,OVER,135.5,6.49,PASS,,0.0
+"Dec 12, 2026 10:47 AM CST",401929415,4.1-production,2026-12-12,pre,Texas Southern,Georgia St,-13.5,146.5,DraftKings,PASS,,0.0,OVER,146.5,8.36,PASS,,0.0
+"Dec 12, 2026 10:47 AM CST",401925860,4.1-production,2026-12-12,pre,St Bonaventure,Temple,2.5,142.5,DraftKings,AWAY,-2.5,5.51,OVER,142.5,5.48,PASS,,0.0
+"Dec 12, 2026 10:47 AM CST",401920897,4.1-production,2026-12-12,pre,Wisconsin,Villanova,-3.5,144.5,DraftKings,AWAY,4.5,5.09,PASS,,0.0,PASS,,0.0
+"Dec 12, 2026 10:47 AM CST",401921014,4.1-production,2026-12-12,pre,Kansas City,SE Missouri,-1.5,148.5,DraftKings,AWAY,1.5,4.92,OVER,148.5,5.63,PASS,,0.0
+"Dec 12, 2026 10:47 AM CST",401921091,4.1-production,2026-12-12,pre,UMBC,Wagner,-1.5,128.5,DraftKings,PASS,,0.0,OVER,128.5,6.08,PASS,,0.0
+"Dec 12, 2026 10:47 AM CST",401922266,4.1-production,2026-12-12,pre,Idaho,S Dakota St,-4.5,144.5,DraftKings,PASS,,0.0,OVER,144.5,5.35,PASS,,0.0

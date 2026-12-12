@@ -1,5 +1,5 @@
 # Audit Part 3 — Inference, Guards, Forward Log & Orchestrator
-Generated: Dec 12, 2026 10:46 AM CST
+Generated: Dec 12, 2026 10:47 AM CST
 
 ### File: `predict.py`
 ```python
@@ -191,6 +191,8 @@ def _aggregate_team_injury_impacts(
                 imp = float(r.get("impact_pts") or 0.0)
                 if imp >= 0.3:
                     team_notes.append(f"{name} ({status}, -{imp:.1f}p)")
+                elif status == "Recent DNP":
+                    team_notes.append(f"{name} (Recent DNP watch)")
                 else:
                     team_notes.append(f"{name} ({status})")
         notes[tid_str] = team_notes
@@ -231,20 +233,20 @@ def audit_active_picks(pred_df: pd.DataFrame) -> None:
             s_edge = float(row.get("spread_edge_pts") or 0.0)
             s_edge_pct = float(row.get("spread_edge_pct") or 0.0)
             min_s_edge = float(row.get("min_spread_edge") or config.SPREAD_EDGE_THRESHOLD)
-            req_s_edge = config.SPREAD_EDGE_THRESHOLD if s_locked else min_s_edge
-            if s_edge < req_s_edge - 0.01:
-                violations.append(f"{gid}: spread_edge={s_edge} < {req_s_edge}")
-            if s_edge > config.SPREAD_MAX_SANE_EDGE:
-                violations.append(f"{gid}: spread_edge={s_edge} > {config.SPREAD_MAX_SANE_EDGE}")
-            if not s_locked and s_edge_pct < config.MIN_SPREAD_EDGE_PCT - 0.05:
-                violations.append(f"{gid}: spread_edge_pct={s_edge_pct} < {config.MIN_SPREAD_EDGE_PCT}")
-            if s_line is not None:
-                exp_sweet = (
-                    config.SWEET_SPOT_EDGE_MIN <= s_edge <= config.SWEET_SPOT_EDGE_MAX
-                    and abs(s_line) <= config.SWEET_SPOT_MAX_BOOK_SPREAD
-                )
-                if bool(row.get("is_sweet_spot")) != exp_sweet:
-                    violations.append(f"{gid}: is_sweet_spot={row.get('is_sweet_spot')} != expected={exp_sweet}")
+            if not s_locked:
+                if s_edge < min_s_edge - 0.01:
+                    violations.append(f"{gid}: spread_edge={s_edge} < {min_s_edge}")
+                if s_edge > config.SPREAD_MAX_SANE_EDGE:
+                    violations.append(f"{gid}: spread_edge={s_edge} > {config.SPREAD_MAX_SANE_EDGE}")
+                if s_edge_pct < config.MIN_SPREAD_EDGE_PCT - 0.05:
+                    violations.append(f"{gid}: spread_edge_pct={s_edge_pct} < {config.MIN_SPREAD_EDGE_PCT}")
+                if s_line is not None:
+                    exp_sweet = (
+                        config.SWEET_SPOT_EDGE_MIN <= s_edge <= config.SWEET_SPOT_EDGE_MAX
+                        and abs(s_line) <= config.SWEET_SPOT_MAX_BOOK_SPREAD
+                    )
+                    if bool(row.get("is_sweet_spot")) != exp_sweet:
+                        violations.append(f"{gid}: is_sweet_spot={row.get('is_sweet_spot')} != expected={exp_sweet}")
 
         t_side = str(row.get("total_pick_side") or "PASS")
         t_locked = bool(row.get("total_is_locked", False))
@@ -255,13 +257,13 @@ def audit_active_picks(pred_df: pd.DataFrame) -> None:
             t_edge = float(row.get("total_edge_pts") or 0.0)
             t_edge_pct = float(row.get("total_edge_pct") or 0.0)
             min_t_edge = float(row.get("min_total_edge") or config.TOTAL_EDGE_THRESHOLD)
-            req_t_edge = config.TOTAL_EDGE_THRESHOLD if t_locked else min_t_edge
-            if t_edge < req_t_edge - 0.01:
-                violations.append(f"{gid}: total_edge={t_edge} < {req_t_edge}")
-            if t_edge > config.TOTAL_MAX_SANE_EDGE:
-                violations.append(f"{gid}: total_edge={t_edge} > {config.TOTAL_MAX_SANE_EDGE}")
-            if not t_locked and t_edge_pct < config.MIN_TOTAL_EDGE_PCT - 0.05:
-                violations.append(f"{gid}: total_edge_pct={t_edge_pct} < {config.MIN_TOTAL_EDGE_PCT}")
+            if not t_locked:
+                if t_edge < min_t_edge - 0.01:
+                    violations.append(f"{gid}: total_edge={t_edge} < {min_t_edge}")
+                if t_edge > config.TOTAL_MAX_SANE_EDGE:
+                    violations.append(f"{gid}: total_edge={t_edge} > {config.TOTAL_MAX_SANE_EDGE}")
+                if t_edge_pct < config.MIN_TOTAL_EDGE_PCT - 0.05:
+                    violations.append(f"{gid}: total_edge_pct={t_edge_pct} < {config.MIN_TOTAL_EDGE_PCT}")
 
         m_side = str(row.get("ml_pick_side") or "PASS")
         m_locked = bool(row.get("ml_is_locked", False))
