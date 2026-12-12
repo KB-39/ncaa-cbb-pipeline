@@ -1342,7 +1342,10 @@ def _detect_recent_rotation_dnps(
             decay = float(config.INJURY_MULTI_GAME_DECAY) ** max(0, missed_consec - 1)
             mpg = float(r["avg_min"])
             ppg = float(r["avg_pts"])
-            imp = round((ppg * 0.14 + mpg * 0.03) * 0.70 * decay, 2)
+            imp = round(
+                (ppg * 0.14 + mpg * 0.03) * 0.70 * decay * float(config.RECENT_DNP_IMPACT_MULT),
+                2,
+            )
             dnp_rows.append(
                 {
                     "team_id": tid_s,
