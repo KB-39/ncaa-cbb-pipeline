@@ -1,5 +1,5 @@
 # 🏀 NCAA D-I Basketball Quantitative Signals
-⚠️ **Alert:** Guard Audit Alert: Production guard audit failed: 401906765: spread_edge=8.15 > 7.4 | 401922051: spread_edge=4.18 < 4.3 | 401922051: is_sweet_spot=True != expected=False | 401918079: spread_edge=4.11 < 4.3 | 401918079: is_sweet_spot=True != expected=False | 401911050: spread_edge=4.09 < 4.3 | 401911050: is_sweet_spot=True != expected=False | 401920957: spread_edge=3.96 < 4.3 | 401920957: is_sweet_spot=True != expected=False | 401909559: spread_edge=3.79 < 4.3 | 401909559: is_sweet_spot=True != expected=False | 401924861: spread_edge=3.72 < 4.3 | 401924861: is_sweet_spot=True != expected=False | 401916293: spread_edge=3.64 < 4.3 | 401916293: is_sweet_spot=True != expected=False | 401919740: spread_edge=3.54 < 4.3 · `2026-12-12` (ET) · Dec 12, 2026 10:44 AM CST<br><sub>**Slate:** 0 games · **0 Upcoming Plays** · 0 Live/Final</sub>
+⚠️ **Alert:** Guard Audit Alert: Production guard audit failed: 401906765: spread_edge=8.15 > 7.4 | 401922051: spread_edge=4.18 < 4.3 | 401922051: is_sweet_spot=True != expected=False | 401918079: spread_edge=4.11 < 4.3 | 401918079: is_sweet_spot=True != expected=False | 401911050: spread_edge=4.09 < 4.3 | 401911050: is_sweet_spot=True != expected=False | 401920957: spread_edge=3.96 < 4.3 | 401920957: is_sweet_spot=True != expected=False | 401909559: spread_edge=3.79 < 4.3 | 401909559: is_sweet_spot=True != expected=False | 401924861: spread_edge=3.72 < 4.3 | 401924861: is_sweet_spot=True != expected=False | 401916293: spread_edge=3.64 < 4.3 | 401916293: is_sweet_spot=True != expected=False | 401919740: spread_edge=3.54 < 4.3 · `2026-12-12` (ET) · Dec 12, 2026 10:46 AM CST<br><sub>**Slate:** 0 games · **0 Upcoming Plays** · 0 Live/Final</sub>
 
 ## 📊 Live Performance & P&L
 
@@ -10,7 +10,7 @@
 | Totals | 5-2-0 (71.4%) | +2.51u (+35.9%) | +0.14 pt |
 | 💰 +EV MLs | 0-1-0 (0.0%) | -1.00u (-100.0%) | -1.11 % |
 
-<sub>**Calibration (4.1-production):** Live MAE `9.80` / `13.50` (158g) · OOS MAE `9.28` / `13.49` · SU `71.0%` (`11,333` games)</sub>
+<sub>**Calibration (4.1-production):** Live MAE `9.80` / `13.50` (158g) · OOS MAE `9.28` / `13.49` · SU `71.2%` (`11,333` games)</sub>
 
 <details>
 <summary>📖 System Glossary & Icon Legend</summary>

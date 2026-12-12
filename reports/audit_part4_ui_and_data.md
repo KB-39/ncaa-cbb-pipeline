@@ -1,5 +1,5 @@
 # Audit Part 4 — Dashboard UI, CV Metadata & Graded CSV
-Generated: Dec 12, 2026 10:44 AM CST
+Generated: Dec 12, 2026 10:46 AM CST
 
 ### File: `signals.py`
 ```python
@@ -550,11 +550,11 @@ def render_dashboard(
 ## Model Metadata & Regime-Pure Nested Walk-Forward CV (`models/model_meta.pkl`)
 ```json
 {
-  "schema_rev": 3,
+  "schema_rev": 4,
   "model_version": "4.1-production",
   "n_train_games": 11333,
   "latest_game_date": "2026-12-11",
-  "trained_at_ct": "Dec 12, 2026 10:43 AM CST",
+  "trained_at_ct": "Dec 12, 2026 10:46 AM CST",
   "margin_feature_cols": [
     "kenpom_margin",
     "maturity_x_kenpom",
@@ -592,35 +592,35 @@ def render_dashboard(
   ],
   "margin_ridge_weight": 1.0,
   "total_ridge_weight": 1.0,
-  "spread_resid_mean": -0.3135,
-  "spread_resid_mean_home": -0.3135,
+  "spread_resid_mean": -0.3002,
+  "spread_resid_mean_home": -0.3002,
   "spread_resid_mean_neutral": 0.0,
-  "spread_resid_mean_global": -0.3308,
-  "spread_resid_std": 11.7546,
-  "spread_rmse_raw": 11.7538,
-  "spread_sigma": 11.7546,
+  "spread_resid_mean_global": -0.3194,
+  "spread_resid_std": 11.7577,
+  "spread_rmse_raw": 11.7569,
+  "spread_sigma": 11.7577,
   "spread_sigma_model": {
-    "intercept": 10.9701,
+    "intercept": 10.97272,
     "coef": [
-      1.23445,
-      0.74883,
-      0.59537,
-      0.43797
+      1.22829,
+      0.73429,
+      0.59138,
+      0.43439
     ],
     "lo": 9.0,
     "hi": 15.5
   },
-  "total_resid_mean": 0.5565,
+  "total_resid_mean": 0.558,
   "total_resid_std": 17.0326,
   "total_rmse_raw": 17.0312,
   "total_sigma": 17.0326,
   "total_sigma_model": {
-    "intercept": 17.15036,
+    "intercept": 17.15055,
     "coef": [
-      -0.11326,
-      0.74307,
-      0.22899,
-      -0.36562
+      -0.11357,
+      0.74289,
+      0.22874,
+      -0.36578
     ],
     "lo": 12.0,
     "hi": 20.5
@@ -631,12 +631,12 @@ def render_dashboard(
     "val_end_date": "2026-12-11",
     "spread_mae": 9.28,
     "ridge_only_spread_mae": 9.28,
-    "nested_spread_mae": 9.29,
+    "nested_spread_mae": 9.28,
     "total_mae": 13.49,
     "ridge_only_total_mae": 13.48,
     "nested_total_mae": 13.48,
-    "winner_acc": 0.7105,
-    "log_loss": 0.5376,
+    "winner_acc": 0.7123,
+    "log_loss": 0.5377,
     "brier_score": 0.1834
   },
   "cv_folds": [
@@ -661,10 +661,10 @@ def render_dashboard(
       "end_date": "2026-01-22",
       "n_train": 6273,
       "n_val": 1492,
-      "inner_w_m": 0.55,
+      "inner_w_m": 1.0,
       "inner_w_t": 1.0,
       "ridge_spread_mae": 9.11,
-      "nested_spread_mae": 9.13,
+      "nested_spread_mae": 9.11,
       "ridge_total_mae": 13.85,
       "nested_total_mae": 13.85
     },
@@ -677,8 +677,8 @@ def render_dashboard(
       "n_val": 860,
       "inner_w_m": 1.0,
       "inner_w_t": 1.0,
-      "ridge_spread_mae": 8.81,
-      "nested_spread_mae": 8.81,
+      "ridge_spread_mae": 8.82,
+      "nested_spread_mae": 8.82,
       "ridge_total_mae": 13.68,
       "nested_total_mae": 13.68
     },
@@ -691,8 +691,8 @@ def render_dashboard(
       "n_val": 810,
       "inner_w_m": 1.0,
       "inner_w_t": 1.0,
-      "ridge_spread_mae": 8.59,
-      "nested_spread_mae": 8.59,
+      "ridge_spread_mae": 8.6,
+      "nested_spread_mae": 8.6,
       "ridge_total_mae": 13.32,
       "nested_total_mae": 13.32
     },
@@ -705,8 +705,8 @@ def render_dashboard(
       "n_val": 684,
       "inner_w_m": 1.0,
       "inner_w_t": 1.0,
-      "ridge_spread_mae": 8.99,
-      "nested_spread_mae": 8.99,
+      "ridge_spread_mae": 9.0,
+      "nested_spread_mae": 9.0,
       "ridge_total_mae": 13.21,
       "nested_total_mae": 13.21
     },
@@ -719,8 +719,8 @@ def render_dashboard(
       "n_val": 105,
       "inner_w_m": 1.0,
       "inner_w_t": 1.0,
-      "ridge_spread_mae": 9.74,
-      "nested_spread_mae": 9.74,
+      "ridge_spread_mae": 9.76,
+      "nested_spread_mae": 9.76,
       "ridge_total_mae": 12.03,
       "nested_total_mae": 12.03
     },
@@ -740,19 +740,19 @@ def render_dashboard(
     }
   ],
   "ridge_alpha_grid": {
-    "min_alpha": 3.1622776601683795,
+    "min_alpha": 10.0,
     "max_alpha": 31622.776601683792,
     "n_grid": 45,
     "sample_alphas": [
-      3.1623,
-      16.8761,
-      90.0628,
-      480.6381,
-      2565.0209,
-      13688.7451
+      10.0,
+      43.2876,
+      187.3817,
+      811.1308,
+      3511.1917,
+      15199.1108
     ],
-    "margin": 3.1623,
-    "total": 48.0638
+    "margin": 10.0,
+    "total": 43.2876
   }
 }
 ```
