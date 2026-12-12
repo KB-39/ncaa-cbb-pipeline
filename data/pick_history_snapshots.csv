@@ -102,3 +102,4 @@ snapshot_logged_at_ct,game_id,model_version,game_date,game_state,away_team_name,
 "Dec 12, 2026 12:59 AM CST",401916293,4.0-production,2026-12-12,pre,UCF,Indiana,-12.5,157.5,DraftKings,HOME,-12.5,3.64,PASS,,0.0,PASS,,0.0
 "Dec 12, 2026 12:59 AM CST",401919740,4.0-production,2026-12-12,pre,Chicago St,Valparaiso,-15.5,138.5,DraftKings,AWAY,15.5,3.54,OVER,138.5,5.56,PASS,,0.0
 "Dec 12, 2026 12:59 AM CST",401925091,4.0-production,2026-12-12,pre,SF Austin,Louisiana Tech,-1.5,140.5,DraftKings,PASS,,0.0,OVER,140.5,5.28,PASS,,0.0
+"Dec 12, 2026 5:57 AM CST",401911050,4.0-production,2026-12-12,pre,Toledo,W Michigan,-2.5,149.5,DraftKings,HOME,-2.5,4.09,PASS,,0.0,PASS,,0.0
