@@ -458,7 +458,7 @@ def render_dashboard(
                     row["home_team_name"] if float(row.get("proj_home_margin") or 0.0) >= 0 else row["away_team_name"]
                 )
                 su_icon = "✅" if su_winner == pred_winner else "❌"
-                su_str = f"{su_icon} {su_winner}"
+                su_str = f"{su_icon} {pred_winner}"
             else:
                 score = "Pending"
                 su_str = "—"
@@ -470,7 +470,7 @@ def render_dashboard(
                 clv=row.get("spread_clv"),
                 is_ml=False,
             )
-            sp_cell = f"{sb.split()[0]} {row['spread_pick_team']} {_fmt_spread(row['spread_pick_line'])} ({sb.split(' ', 1)[1]})" if sb else "—"
+            sp_cell = f"{sb.split()[0]} {row['spread_pick_team']} {_fmt_spread(row['spread_pick_line'])} • {sb.split(' ', 1)[1]}" if sb else "—"
 
             tb = _format_graded_inline(
                 row.get("total_result"),
@@ -479,7 +479,7 @@ def render_dashboard(
                 clv=row.get("total_clv"),
                 is_ml=False,
             )
-            tot_cell = f"{tb.split()[0]} {row['total_pick_side']} {float(row['total_pick_line']):.1f} ({tb.split(' ', 1)[1]})" if tb else "—"
+            tot_cell = f"{tb.split()[0]} {row['total_pick_side']} {float(row['total_pick_line']):.1f} • {tb.split(' ', 1)[1]}" if tb else "—"
 
             mb = _format_graded_inline(
                 row.get("ml_result"),
@@ -488,7 +488,7 @@ def render_dashboard(
                 clv=row.get("ml_clv"),
                 is_ml=True,
             )
-            ml_cell = f"{mb.split()[0]} {row['ml_pick_team']} {_fmt_odds(row['ml_pick_odds'])} ({mb.split(' ', 1)[1]})" if mb else su_str
+            ml_cell = f"{mb.split()[0]} {row['ml_pick_team']} {_fmt_odds(row['ml_pick_odds'])} • {mb.split(' ', 1)[1]}" if mb else su_str
 
             lines.append(f"| {matchup} | {score} | {sp_cell} | {tot_cell} | {ml_cell} |")
     lines.append("")
