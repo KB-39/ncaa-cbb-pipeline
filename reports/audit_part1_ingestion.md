@@ -1,5 +1,5 @@
 # Audit Part 1 — Config & ESPN Ingestion (`4.1-production`)
-Generated: Dec 12, 2026 10:49 AM CST
+Generated: Dec 12, 2026 10:56 AM CST
 
 ## Audit Prompt
 ```text
@@ -24,7 +24,7 @@ from pathlib import Path
 # 1. VERSION, P&L LEDGER & REPOSITORY PATHS
 # ==============================================================================
 MODEL_VERSION = "4.1-production"
-LIVE_PNL_START_DATE = "2026-12-06"
+LIVE_PNL_START_DATE = "2026-12-13"
 
 BASE_DIR = Path(__file__).resolve().parent
 DATA_DIR = BASE_DIR / "data"
