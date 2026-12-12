@@ -1,10 +1,10 @@
 # DeepSeek & External AI Audit Files
 
-Updated: Dec 12, 2026 5:57 AM CST
+Updated: Dec 12, 2026 10:43 AM CST
 
 Files available for full audit:
-0. `reports/audit_master_handoff.md` (4.4 KB — Master Project Overview & Historical Context)
-1. `reports/audit_part1_ingestion.md` (63.7 KB — Config & Data Ingestion)
+0. `reports/audit_master_handoff.md` (4.5 KB — Master Project Overview & Historical Context)
+1. `reports/audit_part1_ingestion.md` (63.8 KB — Config & Data Ingestion)
 2. `reports/audit_part2_math.md` (70.2 KB — Features & Walk-Forward Models)
 3. `reports/audit_part3_execution.md` (63.1 KB — Inference, Guards & Forward Log)
 4. `reports/audit_part4_ui_and_data.md` (38.2 KB — Dashboard UI, CV JSON & Graded CSV)

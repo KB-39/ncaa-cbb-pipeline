@@ -1,5 +1,5 @@
 # Audit Part 4 — Dashboard UI, CV Metadata & Graded CSV
-Generated: Dec 12, 2026 5:57 AM CST
+Generated: Dec 12, 2026 10:43 AM CST
 
 ### File: `signals.py`
 ```python
@@ -551,10 +551,10 @@ def render_dashboard(
 ```json
 {
   "schema_rev": 3,
-  "model_version": "4.0-production",
-  "n_train_games": 11320,
+  "model_version": "4.1-production",
+  "n_train_games": 11333,
   "latest_game_date": "2026-12-11",
-  "trained_at_ct": "Dec 11, 2026 4:07 PM CST",
+  "trained_at_ct": "Dec 12, 2026 10:43 AM CST",
   "margin_feature_cols": [
     "kenpom_margin",
     "maturity_x_kenpom",
@@ -592,52 +592,52 @@ def render_dashboard(
   ],
   "margin_ridge_weight": 1.0,
   "total_ridge_weight": 1.0,
-  "spread_resid_mean": -0.2314,
-  "spread_resid_mean_home": -0.2314,
+  "spread_resid_mean": -0.3135,
+  "spread_resid_mean_home": -0.3135,
   "spread_resid_mean_neutral": 0.0,
-  "spread_resid_mean_global": -0.2461,
-  "spread_resid_std": 11.8304,
-  "spread_rmse_raw": 11.8295,
-  "spread_sigma": 11.8304,
+  "spread_resid_mean_global": -0.3308,
+  "spread_resid_std": 11.7546,
+  "spread_rmse_raw": 11.7538,
+  "spread_sigma": 11.7546,
   "spread_sigma_model": {
-    "intercept": 11.01601,
+    "intercept": 10.9701,
     "coef": [
-      1.31474,
-      0.76651,
-      0.56863,
-      0.45263
+      1.23445,
+      0.74883,
+      0.59537,
+      0.43797
     ],
     "lo": 9.0,
     "hi": 15.5
   },
-  "total_resid_mean": 0.5599,
-  "total_resid_std": 17.0325,
+  "total_resid_mean": 0.5565,
+  "total_resid_std": 17.0326,
   "total_rmse_raw": 17.0312,
-  "total_sigma": 17.0325,
+  "total_sigma": 17.0326,
   "total_sigma_model": {
-    "intercept": 17.16785,
+    "intercept": 17.15036,
     "coef": [
-      -0.12813,
-      0.77405,
-      0.22667,
-      -0.36058
+      -0.11326,
+      0.74307,
+      0.22899,
+      -0.36562
     ],
     "lo": 12.0,
     "hi": 20.5
   },
   "cv_metrics": {
-    "n_oos_games": 6209,
+    "n_oos_games": 6222,
     "val_start_date": "2025-11-13",
     "val_end_date": "2026-12-11",
-    "spread_mae": 9.33,
-    "ridge_only_spread_mae": 9.33,
-    "nested_spread_mae": 9.33,
+    "spread_mae": 9.28,
+    "ridge_only_spread_mae": 9.28,
+    "nested_spread_mae": 9.29,
     "total_mae": 13.49,
     "ridge_only_total_mae": 13.48,
     "nested_total_mae": 13.48,
-    "winner_acc": 0.7095,
-    "log_loss": 0.5403,
-    "brier_score": 0.1843
+    "winner_acc": 0.7105,
+    "log_loss": 0.5376,
+    "brier_score": 0.1834
   },
   "cv_folds": [
     {
@@ -649,10 +649,10 @@ def render_dashboard(
       "n_val": 1162,
       "inner_w_m": 1.0,
       "inner_w_t": 1.0,
-      "ridge_spread_mae": 9.98,
-      "nested_spread_mae": 9.98,
-      "ridge_total_mae": 13.41,
-      "nested_total_mae": 13.41
+      "ridge_spread_mae": 9.91,
+      "nested_spread_mae": 9.91,
+      "ridge_total_mae": 13.4,
+      "nested_total_mae": 13.4
     },
     {
       "fold": 2,
@@ -663,10 +663,10 @@ def render_dashboard(
       "n_val": 1492,
       "inner_w_m": 0.55,
       "inner_w_t": 1.0,
-      "ridge_spread_mae": 9.14,
-      "nested_spread_mae": 9.14,
-      "ridge_total_mae": 13.86,
-      "nested_total_mae": 13.86
+      "ridge_spread_mae": 9.11,
+      "nested_spread_mae": 9.13,
+      "ridge_total_mae": 13.85,
+      "nested_total_mae": 13.85
     },
     {
       "fold": 3,
@@ -677,8 +677,8 @@ def render_dashboard(
       "n_val": 860,
       "inner_w_m": 1.0,
       "inner_w_t": 1.0,
-      "ridge_spread_mae": 8.84,
-      "nested_spread_mae": 8.84,
+      "ridge_spread_mae": 8.81,
+      "nested_spread_mae": 8.81,
       "ridge_total_mae": 13.68,
       "nested_total_mae": 13.68
     },
@@ -691,8 +691,8 @@ def render_dashboard(
       "n_val": 810,
       "inner_w_m": 1.0,
       "inner_w_t": 1.0,
-      "ridge_spread_mae": 8.61,
-      "nested_spread_mae": 8.61,
+      "ridge_spread_mae": 8.59,
+      "nested_spread_mae": 8.59,
       "ridge_total_mae": 13.32,
       "nested_total_mae": 13.32
     },
@@ -705,10 +705,10 @@ def render_dashboard(
       "n_val": 684,
       "inner_w_m": 1.0,
       "inner_w_t": 1.0,
-      "ridge_spread_mae": 8.97,
-      "nested_spread_mae": 8.97,
-      "ridge_total_mae": 13.22,
-      "nested_total_mae": 13.22
+      "ridge_spread_mae": 8.99,
+      "nested_spread_mae": 8.99,
+      "ridge_total_mae": 13.21,
+      "nested_total_mae": 13.21
     },
     {
       "fold": 6,
@@ -719,8 +719,8 @@ def render_dashboard(
       "n_val": 105,
       "inner_w_m": 1.0,
       "inner_w_t": 1.0,
-      "ridge_spread_mae": 9.95,
-      "nested_spread_mae": 9.95,
+      "ridge_spread_mae": 9.74,
+      "nested_spread_mae": 9.74,
       "ridge_total_mae": 12.03,
       "nested_total_mae": 12.03
     },
@@ -730,13 +730,13 @@ def render_dashboard(
       "start_date": "2026-11-12",
       "end_date": "2026-12-11",
       "n_train": 10224,
-      "n_val": 1096,
+      "n_val": 1109,
       "inner_w_m": 1.0,
       "inner_w_t": 1.0,
-      "ridge_spread_mae": 9.98,
-      "nested_spread_mae": 9.98,
-      "ridge_total_mae": 13.29,
-      "nested_total_mae": 13.29
+      "ridge_spread_mae": 9.86,
+      "nested_spread_mae": 9.86,
+      "ridge_total_mae": 13.32,
+      "nested_total_mae": 13.32
     }
   ],
   "ridge_alpha_grid": {
@@ -752,7 +752,7 @@ def render_dashboard(
       13688.7451
     ],
     "margin": 3.1623,
-    "total": 38.986
+    "total": 48.0638
   }
 }
 ```

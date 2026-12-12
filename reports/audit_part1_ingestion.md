@@ -1,5 +1,5 @@
-# Audit Part 1 — Config & ESPN Ingestion (`v3.4-verified`)
-Generated: Dec 12, 2026 5:57 AM CST
+# Audit Part 1 — Config & ESPN Ingestion (`4.1-production`)
+Generated: Dec 12, 2026 10:43 AM CST
 
 ## Audit Prompt
 ```text
@@ -7,10 +7,10 @@ Act as an elite Quantitative Sports Betting Researcher, Senior Statistician, and
 Audit this production-grade NCAA D-I Men's Basketball quantitative prediction pipeline brutally and honestly.
 
 Check every single item below across the provided files:
-1. Data Integrity & Leakage: Verify .shift(1), point-in-time SOS solver parity (_solve_sos_state), trailing league baselines, and regime-pure 5-fold walk-forward validation. Confirm zero lookahead bias or train-serve skew.
-2. Mathematical Formulation: Verify 40-min/2-half/OT possession formulas, HCA-neutralized SOS, damped additive tempo adjustment, symmetric margin model, Four Factors differential features, and probability calibration.
-3. Odds & Risk Guards: Verify source-first odds selection, line bounds [-65, 65] / [90, 220], buy-game caps (>18 pt), divergence caps (>8.5 pt), de-vigged ML blending, de-correlation rules, and automated runtime guard assertions.
-4. Execution & Grading: Verify sticky pre-game lines, CLV tracking, team-name-keyed grading (neutral-site resilience), and append-only snapshot audit trail.
+1. Data Integrity & Leakage: Verify .shift(1), point-in-time SOS solver parity (_solve_sos_state), trailing league baselines, and regime-pure nested walk-forward validation. Confirm zero lookahead bias or train-serve skew.
+2. Mathematical Formulation: Verify 40-min/2-half/OT possession formulas, HCA-neutralized SOS, tempo adjustment, opponent-adjusted Four Factors, anti-symmetric margin model, heteroscedastic sigma, and probability calibration.
+3. Odds & Risk Guards: Verify source-first odds selection, line bounds [-65, 65] / [90, 220], buy-game caps (>18 pt), divergence caps, juice-adjusted edge floors, de-vigged ML blending, de-correlation rules, and runtime guard assertions.
+4. Execution & Grading: Verify sticky pre-game lines, immutable locked signals, CLV tracking, ID/team-keyed grading (neutral-site resilience), and append-only snapshot audit trail.
 5. Remaining Vulnerabilities: Identify any remaining mathematical flaws, unhedged risks, or high-ROI feature opportunities.
 ```
 
@@ -23,7 +23,7 @@ from pathlib import Path
 # ==============================================================================
 # 1. VERSION, P&L LEDGER & REPOSITORY PATHS
 # ==============================================================================
-MODEL_VERSION = "4.0-production"
+MODEL_VERSION = "4.1-production"
 LIVE_PNL_START_DATE = "2026-12-06"
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -121,11 +121,11 @@ MIN_VALID_FGA = 25
 DEFAULT_LEAGUE_ORTG = 104.5
 DEFAULT_LEAGUE_PACE = 68.5
 
-PRIOR_GAMES_WEIGHT = 4.5
+PRIOR_GAMES_WEIGHT = 5.5
 FOUR_FACTOR_PRIOR_WEIGHT = 6.0
 PRIOR_FTA_WEIGHT = 80.0
-PRIOR_SEASON_CARRYOVER_DECAY = 0.25
-FOUR_FACTOR_CARRYOVER_DECAY = 0.20
+PRIOR_SEASON_CARRYOVER_DECAY = 0.42
+FOUR_FACTOR_CARRYOVER_DECAY = 0.25
 
 SOS_ITERATIONS = 10
 FOUR_FACTOR_SOS_ITERATIONS = 6
@@ -136,8 +136,8 @@ BLOWOUT_CAP_MARGIN = 32.0
 ROLLING_WINDOW_10 = 10
 ROLLING_WINDOW_5 = 5
 
-SPREAD_SEASON_WEIGHT = 0.60
-SPREAD_RECENT10_WEIGHT = 0.40
+SPREAD_SEASON_WEIGHT = 0.70
+SPREAD_RECENT10_WEIGHT = 0.30
 
 TOTAL_SEASON_WEIGHT = 0.45
 TOTAL_RECENT10_WEIGHT = 0.35
@@ -162,13 +162,13 @@ MIN_VALID_TOTAL = 90.0
 MAX_VALID_TOTAL = 220.0
 TOTAL_PLAUSIBILITY_MAX_DEV = 35.0
 
-SPREAD_EDGE_SIGMA_MULT = 0.30
-SPREAD_EDGE_THRESHOLD = 3.2
-MIN_SPREAD_EDGE_PCT = 1.5
-SPREAD_MAX_SANE_EDGE = 8.5
+SPREAD_EDGE_SIGMA_MULT = 0.36
+SPREAD_EDGE_THRESHOLD = 4.3
+MIN_SPREAD_EDGE_PCT = 3.5
+SPREAD_MAX_SANE_EDGE = 7.4
 MAX_ACTIVE_BOOK_SPREAD = 18.0
 
-SWEET_SPOT_EDGE_MIN = 3.2
+SWEET_SPOT_EDGE_MIN = 4.3
 SWEET_SPOT_EDGE_MAX = 6.5
 SWEET_SPOT_MAX_BOOK_SPREAD = 14.0
 
@@ -186,7 +186,7 @@ ML_MAX_CHALK_ODDS = -165
 DEFAULT_SPREAD_SIGMA = 11.6
 DEFAULT_TOTAL_SIGMA = 16.5
 
-# Injuries: ESPN summary + per-team /injuries + global + Rotation DNP Detector
+# Injuries: ESPN summary + per-team /injuries + global + Rotation DNP Watch
 INJURY_ACTIVE_LOOKBACK_DAYS = 14
 INJURY_GHOST_MIN_TEAM_GAMES = 3
 INJURY_ALLOWED_STATUSES = ("Out", "Doubtful")
@@ -197,6 +197,7 @@ RECENT_DNP_LOOKBACK_DAYS = 7
 RECENT_DNP_MIN_MPG = 20.0
 RECENT_DNP_MIN_PPG = 8.0
 RECENT_DNP_MAX_PREV_WIN_MARGIN = 15.0
+RECENT_DNP_IMPACT_MULT = 0.0
 ```
 
 ### File: `data_fetcher.py`
