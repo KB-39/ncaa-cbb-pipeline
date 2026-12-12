@@ -1,189 +1,212 @@
-# 🏀 NCAA D-I Basketball Quantitative Signals
-🟢 **Live** · `2026-12-12` (ET) · Dec 12, 2026 10:56 AM CST<br><sub>**Slate:** 91 games · **33 Upcoming Plays** · 0 Live/Final</sub>
+# 🏀 NCAA D-I Basketball Quantitative Dashboard
+🟢 **LIVE** &nbsp;|&nbsp; **Saturday, December 12, 2026** &nbsp;|&nbsp; **Updated:** 10:58 AM CST &nbsp;|&nbsp; **Slate:** 91 Games (33 Active)
 
-## 📊 Live Performance & P&L
+*Real 2026–27 ESPN Box Scores • Anti-Symmetric RidgeCV (`4.1-production`) • Iterative KenPom & Four Factors SOS • Heteroscedastic σ*
 
-| Bucket | W-L-P | Net (ROI) | Avg CLV |
-| :--- | :---: | :---: | :---: |
-| ⭐ Sweet Spot | 0-0-0 | +0.00u | — |
-| All Spreads | 0-0-0 | +0.00u | — |
-| Totals | 0-0-0 | +0.00u | — |
-| 💰 +EV MLs | 0-0-0 | +0.00u | — |
+---
 
-<sub>**Calibration (4.1-production):** Live MAE `—` / `—` (0g) · OOS MAE `9.28` / `13.49` · SU `71.2%` (`11,333` games)</sub>
+### 📈 Live Model Performance & P&L (Since 2026-12-13)
 
-<details>
-<summary>📖 System Glossary & Icon Legend</summary>
+| Model Segment | Record | Win % | Net Profit | ROI | Avg CLV |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| ⭐ **Sweet Spot Spreads (4.3–6.5)** | **0W – 0L (0P)** | **—** | **+0.00u** | **—** | — |
+| 🛡️ **All Spreads ATS** | **0W – 0L (0P)** | **—** | **+0.00u** | **—** | — |
+| 🔺 **Dedicated Totals** | **0W – 0L (0P)** | **—** | **+0.00u** | **—** | — |
+| 🐶 **+EV Moneylines** | **0W – 0L (0P)** | **—** | **+0.00u** | **—** | — |
 
-| Icon / Term | Definition & Qualification Rule |
-| :--- | :--- |
-| ⭐ **Sweet Spot** | Spread edge 4.3–6.5 pts on book lines ≤ 14.0 with ≥ +3.5% juice-adjusted edge. |
-| 🎯 **Value Spread** | Standard spread edge ≥ 4.3 pts (0.36 × heteroscedastic σ, cap 7.4) & ≥ +3.5% edge. |
-| 🔥 **OVER** / ❄️ **UNDER** | Dedicated totals edge ≥ 5.0 pts (0.30 × heteroscedastic σ) & ≥ +1.5% edge. |
-| 💰 **+EV ML** | +EV Moneyline with ≥ 50.0% blended win prob, odds ≥ -165, and ≥ +4.5% edge (de-correlated). |
-| **Cover %** | Market-blended probability of covering the current sportsbook line. |
-| **Edge %** | Percentage advantage above the book's break-even implied probability (e.g. 52.4% at -110). |
-| **Avg CLV** | Closing Line Value: line movement in our favor between locked trigger line and pre-tip closing line. |
-| **Cover Margin** | Actual point margin by which a bet covered (+) or missed (-) the locked line. |
-| **Mod vs Bk** | Model Projected Margin or Total vs. Sportsbook line. |
-| **Proj Score** | Projected 40-minute score (Away - Home). |
-| **Recent DNP** | Key rotation player (≥20m / ≥8p) who sat out the team's last non-blowout-win game (watch flag). |
+*(Audited: 0 games • Outright Winners: 0W–0L [—] • Live Error: — / — pts • OOS CV: 71.2% SU [9.28/13.49] across 11,333 games)*
 
-</details>
+---
 
-## 🎯 Top Upcoming Edges
-- **Spread:** **St John's -3.5** (-113) · *St John's vs Alabama* (2:30 PM CT) — Mod `-10.3` vs `-3.5` (**+8.2 pt** (+7.8% Edge))
-- **⭐ Sweet Spot:** **DePaul +2.5** (-113) · *DePaul @ Saint Louis* (5:30 PM CT) — Mod `-3.3` vs `+2.5` (**+6.5 pt** (+6.0% Edge))
-- **⭐ Sweet Spot:** **Oral Roberts -5.5** (-112) · *Louisiana @ Oral Roberts* (2:00 PM CT) — Mod `-7.8` vs `-5.5` (**+6.1 pt** (+6.0% Edge))
+### ⚡ Today's Top Edges
+- ⭐ **Best Spread:** **St John's -3.5** (-113) • +8.2 pts (+7.8% Edge) 🎯
+- 💎 **Best Total:** **Texas Southern/Georgia St OVER 146.5** (-111) • +8.4 pts (+6.2% Edge) 💎
+- 💰 **Best Moneyline Value:** — No qualifying +EV ML edges remaining today.
 
-## ⚡ Upcoming Action Board
-<sub>**Unstarted Plays Only (Chronological CT):** 33 Games (27 Spread · 11 Total · 0 +EV ML)</sub>
+### 🎯 Today's Action Board (Upcoming Active Plays)
 
-| Matchup (CT) | Active Plays & Model |
-| :--- | :--- |
-| **Wisconsin** vs **Villanova** (N)<br><sub>11:00 AM CT · Proj 73-72</sub> | ⭐ **Wisconsin +4.5** (-113)<br><sub>Mod -0.8 · +5.1 pt · 58% cov (+4.5% Edge)</sub> |
-| **G Washington** @ **Boston College**<br><sub>11:00 AM CT · Proj 70-70</sub> | ⭐ **G Washington +3.5** (-116)<br><sub>Mod -0.3 · +3.8 pt · 56% cov (+2.0% Edge)</sub> |
-| **UCF** @ **Indiana**<br><sub>11:00 AM CT · Proj 72-88</sub> | ⭐ **Indiana -12.5** (-108)<br><sub>Mod -15.7 · +3.6 pt · 56% cov (+3.6% Edge)</sub> |
-| **Boston U** @ **Maine**<br><sub>12:00 PM CT · Proj 76-66</sub> | ⭐ **Boston U -4.5** (-116)<br><sub>Mod -10.2 · +5.8 pt · 58% cov (+4.8% Edge)</sub><br>🔥 **OVER 135.5** (-110)<br><sub>Mod 142.0 · +6.5 pt · 57% cov (+4.5% Edge)</sub> |
-| **Missouri St** @ **Tarleton St**<br><sub>12:00 PM CT · Proj 68-71</sub> | ⭐ **Missouri St +7.5** (-108)<br><sub>Mod +3.7 · +5.6 pt · 58% cov (+6.6% Edge)</sub> |
-| **Princeton** @ **Long Island**<br><sub>12:00 PM CT · Proj 78-68</sub> | ⭐ **Princeton -5.5** (-106)<br><sub>Mod -9.7 · +4.4 pt · 56% cov (+5.0% Edge)</sub> |
-| **UMBC** @ **Wagner**<br><sub>12:00 PM CT · Proj 68-67</sub> | 🔥 **OVER 128.5** (-116)<br><sub>Mod 134.6 · +6.1 pt · 56% cov (+2.6% Edge)</sub> |
-| **St Bonaventure** vs **Temple** (N)<br><sub>1:00 PM CT · Proj 78-70</sub> | ⭐ **St Bonaventure -2.5** (-106)<br><sub>Mod -7.4 · +5.5 pt · 58% cov (+7.0% Edge)</sub><br>🔥 **OVER 142.5** (-114)<br><sub>Mod 148.0 · +5.5 pt · 56% cov (+2.6% Edge)</sub> |
-| **Rhode Island** @ **Tulane**<br><sub>1:00 PM CT · Proj 79-70</sub> | ⭐ **Rhode Island -3.5** (-116)<br><sub>Mod -8.8 · +5.2 pt · 58% cov (+4.0% Edge)</sub> |
-| **Stonehill** @ **UMass Lowell**<br><sub>1:00 PM CT · Proj 62-78</sub> | ⭐ **UMass Lowell -10.5** (-110)<br><sub>Mod -15.6 · +4.9 pt · 57% cov (+4.8% Edge)</sub> |
-| **Butler** @ **Providence**<br><sub>1:00 PM CT · Proj 75-77</sub> | ⭐ **Butler +7.5** (-116)<br><sub>Mod +2.9 · +4.6 pt · 56% cov (+2.8% Edge)</sub> |
-| **Longwood** @ **Delaware St**<br><sub>1:00 PM CT · Proj 75-72</sub> | ⭐ **Delaware St +6.5** (-115)<br><sub>Mod +2.9 · +4.2 pt · 56% cov (+2.8% Edge)</sub> |
-| **Toledo** @ **W Michigan**<br><sub>1:00 PM CT · Proj 72-77</sub> | ⭐ **W Michigan -2.5** (-118)<br><sub>Mod -5.6 · +4.1 pt · 56% cov (+2.0% Edge)</sub> |
-| **Hofstra** @ **Quinnipiac**<br><sub>1:00 PM CT · Proj 66-68</sub> | ⭐ **Quinnipiac +2.5** (-101)<br><sub>Mod -1.4 · +3.7 pt · 56% cov (+5.8% Edge)</sub> |
-| **Penn State** @ **Illinois**<br><sub>1:00 PM CT · Proj 73-100</sub> | ❄️ **UNDER 178.5** (-113)<br><sub>Mod 173.1 · +5.4 pt · 56% cov (+2.6% Edge)</sub> |
-| **Oklahoma St** vs **Oklahoma** (N)<br><sub>1:30 PM CT · Proj 80-69</sub> | ⭐ **Oklahoma St -6.5** (-112)<br><sub>Mod -10.8 · +4.4 pt · 57% cov (+3.7% Edge)</sub> |
-| **Louisiana** @ **Oral Roberts**<br><sub>2:00 PM CT · Proj 65-72</sub> | ⭐ **Oral Roberts -5.5** (-112)<br><sub>Mod -7.8 · +6.1 pt · 59% cov (+6.0% Edge)</sub> |
-| **Texas Southern** @ **Georgia St**<br><sub>2:00 PM CT · Proj 70-85</sub> | 🔥 **OVER 146.5** (-111)<br><sub>Mod 154.9 · +8.4 pt · 59% cov (+6.2% Edge)</sub> |
-| **Chicago St** @ **Valparaiso**<br><sub>2:00 PM CT · Proj 66-78</sub> | 🎯 **Chicago St +15.5** (-113)<br><sub>Mod +12.7 · +3.5 pt · 55% cov (+2.4% Edge)</sub><br>🔥 **OVER 138.5** (-110)<br><sub>Mod 143.7 · +5.6 pt · 56% cov (+3.6% Edge)</sub> |
-| **St John's** vs **Alabama** (N)<br><sub>2:30 PM CT · Proj 92-82</sub> | 🎯 **St John's -3.5** (-113)<br><sub>Mod -10.3 · +8.2 pt · 61% cov (+7.8% Edge)</sub> |
-| **NC A&T** @ **Furman**<br><sub>3:00 PM CT · Proj 71-76</sub> | 🎯 **NC A&T +11.5** (-113)<br><sub>Mod +5.2 · +7.3 pt · 60% cov (+7.2% Edge)</sub> |
-| **SF Austin** @ **Louisiana Tech**<br><sub>3:00 PM CT · Proj 73-73</sub> | 🔥 **OVER 140.5** (-105)<br><sub>Mod 145.5 · +5.3 pt · 56% cov (+4.4% Edge)</sub> |
-| **Kansas City** @ **SE Missouri**<br><sub>3:30 PM CT · Proj 78-76</sub> | ⭐ **Kansas City +1.5** (-111)<br><sub>Mod -2.3 · +4.9 pt · 58% cov (+4.9% Edge)</sub><br>🔥 **OVER 148.5** (-107)<br><sub>Mod 154.1 · +5.6 pt · 56% cov (+4.3% Edge)</sub> |
-| **Northwestern** @ **Michigan**<br><sub>3:30 PM CT · Proj 70-85</sub> | 🎯 **Northwestern +17.5** (-117)<br><sub>Mod +15.0 · +6.0 pt · 59% cov (+4.7% Edge)</sub> |
-| **Clemson** @ **TCU**<br><sub>3:30 PM CT · Proj 66-79</sub> | ⭐ **TCU -9.5** (-113)<br><sub>Mod -13.4 · +4.1 pt · 56% cov (+3.2% Edge)</sub> |
-| **Mercyhurst** @ **Syracuse**<br><sub>4:00 PM CT · Proj 58-82</sub> | 🔥 **OVER 134.5** (-116)<br><sub>Mod 140.5 · +6.2 pt · 57% cov (+3.1% Edge)</sub> |
-| **Idaho** @ **S Dakota St**<br><sub>4:30 PM CT · Proj 71-78</sub> | 🔥 **OVER 144.5** (-110)<br><sub>Mod 149.8 · +5.3 pt · 56% cov (+3.3% Edge)</sub> |
-| **DePaul** @ **Saint Louis**<br><sub>5:30 PM CT · Proj 79-75</sub> | ⭐ **DePaul +2.5** (-113)<br><sub>Mod -3.3 · +6.5 pt · 59% cov (+6.0% Edge)</sub><br>🔥 **OVER 147.5** (-110)<br><sub>Mod 154.1 · +6.3 pt · 56% cov (+4.0% Edge)</sub> |
-| **Siena** @ **UAlbany**<br><sub>6:00 PM CT · Proj 92-77</sub> | ⭐ **Siena -10.5** (-113)<br><sub>Mod -14.5 · +6.0 pt · 59% cov (+5.6% Edge)</sub> |
-| **South Florida** @ **Dayton**<br><sub>6:00 PM CT · Proj 80-75</sub> | 🎯 **South Florida +2.5** (-115)<br><sub>Mod -4.7 · +7.1 pt · 60% cov (+6.7% Edge)</sub> |
-| **Yale** vs **Santa Barbara** (N)<br><sub>7:00 PM CT · Proj 61-73</sub> | ⭐ **Santa Barbara -7.5** (-111)<br><sub>Mod -12.0 · +5.5 pt · 58% cov (+5.5% Edge)</sub> |
-| **Kansas** @ **UConn**<br><sub>7:00 PM CT · Proj 76-76</sub> | ⭐ **Kansas +3.5** (-106)<br><sub>Mod -0.4 · +4.3 pt · 56% cov (+5.0% Edge)</sub> |
-| **S Illinois** @ **Little Rock**<br><sub>7:00 PM CT · Proj 82-75</sub> | ⭐ **S Illinois -3.5** (-115)<br><sub>Mod -7.5 · +4.0 pt · 56% cov (+2.5% Edge)</sub> |
+| Matchup (CT) | Spread Play (Juice) | Total Play (Juice) | Winner & Book ML |
+| :--- | :--- | :--- | :---: |
+| **Wisconsin vs Villanova** (N) *(11:00 AM CT)* | 🛡️ **Wisconsin +4.5** (-113) • `+5.1` ⭐ | — | Wisconsin (+133) • 53% |
+| **G Washington @ Boston College** *(11:00 AM CT)* | 🛡️ **G Washington +3.5** (-116) • `+3.8` ⭐ | — | G Washington (+145) • 51% |
+| **UCF @ Indiana** *(11:00 AM CT)* | ⚔️ **Indiana -12.5** (-108) • `+3.6` ⭐ | — | 👑 Indiana (-1100) • 91% |
+| **Boston U @ Maine** *(12:00 PM CT)* | ⚔️ **Boston U -4.5** (-116) • `+5.8` ⭐ | 🔺 **OVER 135.5** (-110) • `+6.5` 🔥 | 👑 Boston U (-225) • 80% |
+| **Missouri St @ Tarleton St** *(12:00 PM CT)* | 🛡️ **Missouri St +7.5** (-108) • `+5.6` ⭐ | — | Tarleton St (-287) • 63% |
+| **Princeton @ Long Island** *(12:00 PM CT)* | ⚔️ **Princeton -5.5** (-106) • `+4.4` ⭐ | — | 👑 Princeton (-237) • 79% |
+| **UMBC @ Wagner** *(12:00 PM CT)* | — | 🔺 **OVER 128.5** (-116) • `+6.1` 🔥 | UMBC (-109) • 53% |
+| **St Bonaventure vs Temple** (N) *(1:00 PM CT)* | ⚔️ **St Bonaventure -2.5** (-106) • `+5.5` ⭐ | 🔺 **OVER 142.5** (-114) • `+5.5` 🔥 | 👑 St Bonaventure (-136) • 74% |
+| **Rhode Island @ Tulane** *(1:00 PM CT)* | ⚔️ **Rhode Island -3.5** (-116) • `+5.2` ⭐ | — | 👑 Rhode Island (-176) • 77% |
+| **Stonehill @ UMass Lowell** *(1:00 PM CT)* | ⚔️ **UMass Lowell -10.5** (-110) • `+4.9` ⭐ | — | 👑 UMass Lowell (-495) • 90% |
+| **Butler @ Providence** *(1:00 PM CT)* | 🛡️ **Butler +7.5** (-116) • `+4.6` ⭐ | — | Providence (-395) • 59% |
+| **Longwood @ Delaware St** *(1:00 PM CT)* | 🛡️ **Delaware St +6.5** (-115) • `+4.2` ⭐ | — | Longwood (-247) • 60% |
+| **Toledo @ W Michigan** *(1:00 PM CT)* | ⚔️ **W Michigan -2.5** (-118) • `+4.1` ⭐ | — | 👑 W Michigan (-160) • 68% |
+| **Hofstra @ Quinnipiac** *(1:00 PM CT)* | 🛡️ **Quinnipiac +2.5** (-101) • `+3.7` ⭐ | — | Quinnipiac (+115) • 55% |
+| **Penn State @ Illinois** *(1:00 PM CT)* | — | 🔻 **UNDER 178.5** (-113) • `-5.4` 🔥 | 👑 Illinois (-10000) • 98% |
+| **Oklahoma St vs Oklahoma** (N) *(1:30 PM CT)* | ⚔️ **Oklahoma St -6.5** (-112) • `+4.4` ⭐ | — | 👑 Oklahoma St (-304) • 82% |
+| **Louisiana @ Oral Roberts** *(2:00 PM CT)* | ⚔️ **Oral Roberts -5.5** (-112) • `+6.1` ⭐ | — | 👑 Oral Roberts (-262) • 74% |
+| **Texas Southern @ Georgia St** *(2:00 PM CT)* | — | 🔺 **OVER 146.5** (-111) • `+8.4` 💎 | 👑 Georgia St (-1280) • 89% |
+| **Chicago St @ Valparaiso** *(2:00 PM CT)* | 🛡️ **Chicago St +15.5** (-113) • `+3.5` 🎯 | 🔺 **OVER 138.5** (-110) • `+5.6` 🔥 | 👑 Valparaiso (-1880) • 86% |
+| **St John's vs Alabama** (N) *(2:30 PM CT)* | ⚔️ **St John's -3.5** (-113) • `+8.2` 🎯 | — | 👑 St John's (-171) • 78% |
+| **NC A&T @ Furman** *(3:00 PM CT)* | 🛡️ **NC A&T +11.5** (-113) • `+7.3` 🎯 | — | 👑 Furman (-640) • 66% |
+| **SF Austin @ Louisiana Tech** *(3:00 PM CT)* | — | 🔺 **OVER 140.5** (-105) • `+5.3` 🔥 | Louisiana Tech (-120) • 50% |
+| **Kansas City @ SE Missouri** *(3:30 PM CT)* | 🛡️ **Kansas City +1.5** (-111) • `+4.9` ⭐ | 🔺 **OVER 148.5** (-107) • `+5.6` 🔥 | Kansas City (+105) • 58% |
+| **Northwestern @ Michigan** *(3:30 PM CT)* | 🛡️ **Northwestern +17.5** (-117) • `+6.0` 🎯 | — | 👑 Michigan (-2000) • 89% |
+| **Clemson @ TCU** *(3:30 PM CT)* | ⚔️ **TCU -9.5** (-113) • `+4.1` ⭐ | — | 👑 TCU (-457) • 88% |
+| **Mercyhurst @ Syracuse** *(4:00 PM CT)* | — | 🔺 **OVER 134.5** (-116) • `+6.2` 🔥 | 👑 Syracuse (-7600) • 98% |
+| **Idaho @ S Dakota St** *(4:30 PM CT)* | — | 🔺 **OVER 144.5** (-110) • `+5.3` 🔥 | 👑 S Dakota St (-193) • 72% |
+| **DePaul @ Saint Louis** *(5:30 PM CT)* | 🛡️ **DePaul +2.5** (-113) • `+6.5` ⭐ | 🔺 **OVER 147.5** (-110) • `+6.3` 🔥 | DePaul (+125) • 60% |
+| **Siena @ UAlbany** *(6:00 PM CT)* | ⚔️ **Siena -10.5** (-113) • `+6.0` ⭐ | — | 👑 Siena (-600) • 88% |
+| **South Florida @ Dayton** *(6:00 PM CT)* | 🛡️ **South Florida +2.5** (-115) • `+7.1` 🎯 | — | South Florida (+114) • 65% |
+| **Yale vs Santa Barbara** (N) *(7:00 PM CT)* | ⚔️ **Santa Barbara -7.5** (-111) • `+5.5` ⭐ | — | 👑 Santa Barbara (-327) • 84% |
+| **Kansas @ UConn** *(7:00 PM CT)* | 🛡️ **Kansas +3.5** (-106) • `+4.3` ⭐ | — | Kansas (+158) • 51% |
+| **S Illinois @ Little Rock** *(7:00 PM CT)* | ⚔️ **S Illinois -3.5** (-115) • `+4.0` ⭐ | — | 👑 S Illinois (-175) • 74% |
+
+> **Legend:** ⭐ Sweet Spot (4.3–6.5, ≤14) • 🎯 Value Spread (4.3+, cap 7.4) • 💎 Diamond Total (7.0+) • 🔥 Strong Total (5.0–6.9) • 🛡️ Dog Pts • ⚔️ Fav Pts • 🔺 Over • 🔻 Under • 💰 +EV ML • `—` Pass
+
+---
 
 <details>
-<summary>🔴 Live & Finished Today (0 games · 0 active)</summary>
+<summary><b>🔴 Live & Finished Today (0 Games • 0 Active Plays)</b></summary>
 
 _No games have tipped off yet today._
 
 </details>
 
 <details>
-<summary>📋 Yesterday's Graded Slate (2026-12-11 · 1-4 · -3.07u)</summary>
+<summary><b>📅 Previous Slate Results (2026-12-11 • 1W–4L • -3.07u)</b></summary>
 
-| Matchup & Score | Graded Plays |
-| :--- | :--- |
-| **Army** @ **Columbia**<br><sub>Final 82-88</sub> | Columbia -9.5 ❌ -3.5 pt (-1.00u · CLV +1.00p) |
-| **SC State** @ **N Kentucky**<br><sub>Final 76-82</sub> | SC State +9.5 ✅ +3.5 pt (+0.93u · CLV +1.00p) |
-| **NC Central** @ **Drake**<br><sub>Final 67-85</sub> | NC Central +17.5 ❌ -0.5 pt (-1.00u · CLV +0.00p) |
-| **Wyoming** @ **Colorado St**<br><sub>Final 84-88</sub> | Wyoming -1.5 ❌ -5.5 pt (-1.00u · CLV +0.00p) |
-| **Wichita St** vs **Kansas St**<br><sub>Final 69-75</sub> | Wichita St -7.5 ❌ -13.5 pt (-1.00u · CLV -1.00p) |
-
-</details>
-
-<details>
-<summary>🏥 Injury Report & Ghost Filter (19 listed)</summary>
-
-| Team / Player | Status | 14d & Impact |
-| :--- | :---: | :---: |
-| **Michigan**<br><sub>Moustapha Thiam</sub> | Recent DNP | Watch Only (0.0)<br><sub>29.0m / 18.0p</sub> |
-| **Rutgers**<br><sub>Christian Gurdak</sub> | Recent DNP | Watch Only (0.0)<br><sub>28.0m / 14.0p</sub> |
-| **Colgate**<br><sub>Andrew Alekseyenko</sub> | Recent DNP | Watch Only (0.0)<br><sub>29.0m / 12.7p</sub> |
-| **E Illinois**<br><sub>Tanner Vogel</sub> | Recent DNP | Watch Only (0.0)<br><sub>30.0m / 14.3p</sub> |
-| **San José St**<br><sub>JaVaughn Hannah</sub> | Recent DNP | Watch Only (0.0)<br><sub>28.0m / 9.0p</sub> |
-| **Kent State**<br><sub>Christian Henry</sub> | Recent DNP | Watch Only (0.0)<br><sub>28.5m / 13.5p</sub> |
-| **UL Monroe**<br><sub>Quaran McPherson</sub> | Recent DNP | Watch Only (0.0)<br><sub>28.5m / 8.5p</sub> |
-| **BYU**<br><sub>Collin Chandler</sub> | Recent DNP | Watch Only (0.0)<br><sub>25.0m / 21.0p</sub> |
-| **Southern Utah**<br><sub>JaJuan Nicholls</sub> | Recent DNP | Watch Only (0.0)<br><sub>30.5m / 8.0p</sub> |
-| **Sam Houston**<br><sub>Justin Begg</sub> | Recent DNP | Watch Only (0.0)<br><sub>31.0m / 11.0p</sub> |
-| **Santa Clara**<br><sub>Fedor Zugic</sub> | Recent DNP | Watch Only (0.0)<br><sub>23.0m / 13.0p</sub> |
-| **Stony Brook**<br><sub>Ozgur Cengiz</sub> | Recent DNP | Watch Only (0.0)<br><sub>28.0m / 14.0p</sub> |
-| **Tarleton St**<br><sub>Franck Emmou</sub> | Recent DNP | Watch Only (0.0)<br><sub>36.0m / 10.0p</sub> |
-| **UC Riverside**<br><sub>Tyus Parrish-Tillman</sub> | Recent DNP | Watch Only (0.0)<br><sub>30.0m / 20.0p</sub> |
-| **Merrimack**<br><sub>Todd Brogna</sub> | Recent DNP | Watch Only (0.0)<br><sub>35.3m / 8.0p</sub> |
-| **Louisiana**<br><sub>Jamyron Keller</sub> | Recent DNP | Watch Only (0.0)<br><sub>29.5m / 15.5p</sub> |
-| **Louisiana**<br><sub>Isaiah Wilks</sub> | Recent DNP | Watch Only (0.0)<br><sub>29.5m / 9.5p</sub> |
-| **UAlbany**<br><sub>Tyler Jones</sub> | Recent DNP | Watch Only (0.0)<br><sub>28.5m / 14.5p</sub> |
-| **Florida A&M**<br><sub>Antonio Baker Jr.</sub> | Recent DNP | Watch Only (0.0)<br><sub>34.0m / 18.0p</sub> |
+| Matchup | Final Score | Spread | Total | ML / Winner |
+| :--- | :---: | :--- | :--- | :--- |
+| **Army @ Columbia** | Army 82 – Columbia 88 | ❌ Columbia -9.5 (-3.5 (-1.00u · CLV +1.0p)) | — | ✅ Columbia |
+| **SC State @ N Kentucky** | SC State 76 – N Kentucky 82 | ✅ SC State +9.5 (+3.5 (+0.93u · CLV +1.0p)) | — | ✅ N Kentucky |
+| **NC Central @ Drake** | NC Central 67 – Drake 85 | ❌ NC Central +17.5 (-0.5 (-1.00u · CLV +0.0p)) | — | ✅ Drake |
+| **Wyoming @ Colorado St** | Wyoming 84 – Colorado St 88 | ❌ Wyoming -1.5 (-5.5 (-1.00u · CLV +0.0p)) | — | ❌ Colorado St |
+| **Wichita St vs Kansas St** | Wichita St 69 – Kansas St 75 | ❌ Wichita St -7.5 (-13.5 (-1.00u · CLV -1.0p)) | — | ❌ Kansas St |
 
 </details>
 
 <details>
-<summary>📐 Upcoming Pass & Full Math (58 pass · 91 total)</summary>
+<summary><b>🚨 Active Injuries & Rotation Watch (19 Listed)</b></summary>
 
-| Matchup (CT) | Spread (Mod/Bk) | Total & ML |
-| :--- | :---: | :---: |
-| **North Carolina** @ **Georgetown**<br><sub>11:00 AM CT · Proj 81-82</sub> | Mod -0.8<br><sub>Bk -1.5</sub> | Mod 163.3 / Bk 160.5<br><sub>Home 53% · +113/-136</sub> |
-| **Georgia Tech** vs **Florida** (N)<br><sub>11:00 AM CT · Proj 68-88</sub> | Mod -20.0<br><sub>Bk -24.5 · Buy-Game (>18pt)</sub> | Mod 156.6 / Bk 156.5<br><sub>Home 95% · +2000/-4600</sub> |
-| **Old Dominion** @ **George Mason**<br><sub>11:30 AM CT · Proj 59-71</sub> | Mod -11.5<br><sub>Bk -11.5</sub> | Mod 129.5 / Bk 126.5<br><sub>Home 85% · +500/-670</sub> |
-| **Miami OH** vs **High Point** (N)<br><sub>12:00 PM CT · Proj 72-80</sub> | Mod -8.1<br><sub>Bk -8.5</sub> | Mod 152.6 / Bk 155.5<br><sub>Home 74% · +333/-424</sub> |
-| **Campbell** @ **Gardner-Webb**<br><sub>12:00 PM CT · Proj 77-70</sub> | Mod +7.1<br><sub>Bk +6.5</sub> | Mod 147.4 / Bk 146.5<br><sub>Home 28% · -308/+248</sub> |
-| **Dartmouth** @ **New Hampshire**<br><sub>12:00 PM CT · Proj 71-70</sub> | Mod +1.2<br><sub>Bk +1.5</sub> | Mod 141.6 / Bk 140.5<br><sub>Home 46% · -122/+101</sub> |
-| **Minnesota** vs **SMU** (N)<br><sub>12:30 PM CT · Proj 74-75</sub> | Mod -0.5<br><sub>Bk +1.5</sub> | Mod 148.8 / Bk 144.5<br><sub>Home 52% · -132/+109</sub> |
-| **Purdue FW** @ **Buffalo**<br><sub>1:00 PM CT · Proj 69-78</sub> | Mod -8.7<br><sub>Bk -7.5</sub> | Mod 147.1 / Bk 145.5<br><sub>Home 76% · +260/-324</sub> |
-| **C Michigan** @ **E Michigan**<br><sub>1:00 PM CT · Proj 71-74</sub> | Mod -3.9<br><sub>Bk -6.5</sub> | Mod 144.9 / Bk 143.5<br><sub>Home 64% · +223/-275</sub> |
-| **West Georgia** @ **Vanderbilt**<br><sub>1:00 PM CT · Proj 61-99</sub> | Mod -38.2<br><sub>Bk -41.5</sub> | Mod 159.4 / Bk 158.5<br><sub>Home 99% · +10000/—</sub> |
-| **UL Monroe** vs **Ole Miss** (N)<br><sub>1:00 PM CT · Proj 59-91</sub> | Mod -32.1<br><sub>Bk -30.5</sub> | Mod 150.0 / Bk 149.5<br><sub>Home 99% · +6100/—</sub> |
-| **N Illinois** @ **Lindenwood**<br><sub>1:00 PM CT · Proj 79-65</sub> | Mod +13.7<br><sub>Bk +5.5 · Divergence (>7.4pt)</sub> | Mod 144.3 / Bk 143.5<br><sub>Home 13% · -242/+197</sub> |
-| **North Florida** @ **South Dakota**<br><sub>1:00 PM CT · Proj 76-83</sub> | Mod -6.9<br><sub>Bk -7.5</sub> | Mod 158.3 / Bk 157.5<br><sub>Home 72% · +261/-326</sub> |
-| **Merrimack** @ **Michigan St**<br><sub>1:00 PM CT · Proj 57-80</sub> | Mod -22.8<br><sub>Bk -28.5 · Buy-Game (>18pt)</sub> | Mod 137.2 / Bk 133.5<br><sub>Home 97% · +2700/-7800</sub> |
-| **La Salle** @ **Stony Brook**<br><sub>1:00 PM CT · Proj 68-74</sub> | Mod -5.7<br><sub>Bk -3.5</sub> | Mod 141.6 / Bk 141.5<br><sub>Home 68% · +134/-162</sub> |
-| **Tennessee Tech** @ **Arizona**<br><sub>1:30 PM CT · Proj 79-93</sub> | Mod -14.4<br><sub>Bk -23.5 · Buy-Game (>18pt)</sub> | Mod 172.3 / Bk 175.5<br><sub>Home 88% · +2400/-6200</sub> |
-| **Ohio State** @ **Notre Dame**<br><sub>1:30 PM CT · Proj 75-76</sub> | Mod -1.0<br><sub>Bk -1.5</sub> | Mod 150.8 / Bk 149.5<br><sub>Home 53% · -108/-112</sub> |
-| **FAU** vs **VCU** (N)<br><sub>1:30 PM CT · Proj 73-83</sub> | Mod -9.8<br><sub>Bk -10.5</sub> | Mod 156.5 / Bk 156.5<br><sub>Home 80% · +437/-573</sub> |
-| **Texas A&M-CC** @ **Boise St**<br><sub>1:30 PM CT · Proj 72-87</sub> | Mod -14.8<br><sub>Bk -17.5</sub> | Mod 159.6 / Bk 157.5<br><sub>Home 89% · +1420/-2500</sub> |
-| **Florida St** vs **Texas A&M** (N)<br><sub>2:00 PM CT · Proj 84-86</sub> | Mod -2.0<br><sub>Bk -6.5 · Juice (-117)</sub> | Mod 170.4 / Bk 170.5<br><sub>Home 57% · +209/-257</sub> |
-| **UC Riverside** @ **California**<br><sub>2:00 PM CT · Proj 69-84</sub> | Mod -15.6<br><sub>Bk -15.5</sub> | Mod 153.1 / Bk 150.5<br><sub>Home 89% · +1040/-1620</sub> |
-| **Arkansas St** @ **St Thomas**<br><sub>2:00 PM CT · Proj 84-85</sub> | Mod -1.4<br><sub>Bk -2.5</sub> | Mod 168.7 / Bk 168.5<br><sub>Home 54% · +109/-132</sub> |
-| **Florida A&M** @ **Tulsa**<br><sub>2:00 PM CT · Proj 56-90</sub> | Mod -34.6<br><sub>Bk -32.5</sub> | Mod 146.2 / Bk 145.5<br><sub>Home 99% · +6700/—</sub> |
-| **AR-Pine Bluff** @ **E Illinois**<br><sub>2:00 PM CT · Proj 65-78</sub> | Mod -13.3<br><sub>Bk -14.5</sub> | Mod 143.3 / Bk 141.5<br><sub>Home 88% · +780/-1140</sub> |
-| **UIC** @ **Milwaukee**<br><sub>2:00 PM CT · Proj 73-68</sub> | Mod +5.4<br><sub>Bk +5.5</sub> | Mod 141.3 / Bk 143.5<br><sub>Home 32% · -241/+196</sub> |
-| **Washington St** vs **UNLV** (N)<br><sub>2:45 PM CT · Proj 74-77</sub> | Mod -3.5<br><sub>Bk -4.5</sub> | Mod 151.0 / Bk 155.5<br><sub>Home 62% · +170/-208</sub> |
-| **Louisville** @ **Kentucky**<br><sub>3:00 PM CT · Proj 78-76</sub> | Mod +2.2<br><sub>Bk +2.5</sub> | Mod 153.3 / Bk 152.5<br><sub>Home 42% · -145/+120</sub> |
-| **Youngstown St** @ **South Carolina**<br><sub>3:00 PM CT · Proj 64-81</sub> | Mod -17.8<br><sub>Bk -17.5</sub> | Mod 144.8 / Bk 143.5<br><sub>Home 93% · +1320/-2300</sub> |
-| **SC Upstate** @ **Davidson**<br><sub>3:00 PM CT · Proj 58-82</sub> | Mod -23.4<br><sub>Bk -21.5</sub> | Mod 140.4 / Bk 139.5<br><sub>Home 98% · +2500/-6400</sub> |
-| **Norfolk St** @ **Hampton**<br><sub>3:00 PM CT · Proj 66-70</sub> | Mod -4.0<br><sub>Bk -4.5</sub> | Mod 136.8 / Bk 133.5<br><sub>Home 64% · +150/-182</sub> |
-| **Indiana St** @ **Oregon**<br><sub>3:00 PM CT · Proj 65-83</sub> | Mod -17.6<br><sub>Bk -19.5</sub> | Mod 148.0 / Bk 146.5<br><sub>Home 94% · +1800/-3600</sub> |
-| **Fullerton** @ **BYU**<br><sub>3:30 PM CT · Proj 77-95</sub> | Mod -17.9<br><sub>Bk -22.5</sub> | Mod 172.2 / Bk 172.5<br><sub>Home 91% · +1920/-4000</sub> |
-| **Seton Hall** @ **Rutgers**<br><sub>3:30 PM CT · Proj 70-73</sub> | Mod -2.3<br><sub>Bk -2.5</sub> | Mod 143.0 / Bk 139.5<br><sub>Home 58% · +128/-155</sub> |
-| **San Francisco** @ **Fresno St**<br><sub>3:30 PM CT · Proj 72-75</sub> | Mod -3.7<br><sub>Bk -1.5</sub> | Mod 146.9 / Bk 144.5<br><sub>Home 62% · +107/-130</sub> |
-| **Utah Valley** @ **Pacific**<br><sub>4:00 PM CT · Proj 70-72</sub> | Mod -2.5<br><sub>Bk -3.5</sub> | Mod 141.8 / Bk 140.5<br><sub>Home 59% · +139/-168</sub> |
-| **UNC Wilmington** @ **GA Southern**<br><sub>4:00 PM CT · Proj 85-78</sub> | Mod +7.0<br><sub>Bk +5.5</sub> | Mod 162.9 / Bk 162.5<br><sub>Home 29% · -271/+220</sub> |
-| **ETSU** @ **Jax State**<br><sub>4:00 PM CT · Proj 68-67</sub> | Mod +0.9<br><sub>Bk +1.5</sub> | Mod 135.6 / Bk 134.5<br><sub>Home 47% · -111/-109</sub> |
-| **Miami** vs **Texas** (N)<br><sub>4:30 PM CT · Proj 77-76</sub> | Mod +0.4<br><sub>Bk -1.5</sub> | Mod 152.9 / Bk 153.5<br><sub>Home 48% · -105/-115</sub> |
-| **Montana** @ **Cal Poly**<br><sub>4:30 PM CT · Proj 72-77</sub> | Mod -5.1<br><sub>Bk -5.5</sub> | Mod 149.4 / Bk 153.5<br><sub>Home 66% · +174/-213</sub> |
-| **FIU** @ **Xavier**<br><sub>5:00 PM CT · Proj 74-93</sub> | Mod -19.3<br><sub>Bk -23.5</sub> | Mod 166.6 / Bk 167.5<br><sub>Home 93% · +2100/-4800</sub> |
-| **Elon** @ **Richmond**<br><sub>5:00 PM CT · Proj 72-77</sub> | Mod -4.9<br><sub>Bk -7.5</sub> | Mod 149.0 / Bk 146.5<br><sub>Home 66% · +286/-359</sub> |
-| **Mississippi St** @ **Marquette**<br><sub>5:30 PM CT · Proj 68-76</sub> | Mod -8.2<br><sub>Bk -8.5</sub> | Mod 143.5 / Bk 143.5<br><sub>Home 76% · +322/-409</sub> |
-| **Saint Mary's** @ **New Mexico**<br><sub>5:30 PM CT · Proj 78-80</sub> | Mod -1.8<br><sub>Bk -5.5</sub> | Mod 157.2 / Bk 152.5<br><sub>Home 56% · +201/-247</sub> |
-| **UMass** @ **Kent State**<br><sub>6:00 PM CT · Proj 69-75</sub> | Mod -5.5<br><sub>Bk -5.5</sub> | Mod 144.2 / Bk 147.5<br><sub>Home 68% · +203/-249</sub> |
-| **UAB** @ **Western KY**<br><sub>6:00 PM CT · Proj 74-83</sub> | Mod -8.5<br><sub>Bk -7.5</sub> | Mod 156.9 / Bk 156.5<br><sub>Home 77% · +267/-334</sub> |
-| **Colgate** @ **Iona**<br><sub>6:00 PM CT · Proj 68-65</sub> | Mod +2.8<br><sub>Bk +1.5</sub> | Mod 133.1 / Bk 131.5<br><sub>Home 41% · -120/-101</sub> |
-| **Missouri** vs **Nebraska** (N)<br><sub>6:00 PM CT · Proj 73-77</sub> | Mod -4.0<br><sub>Bk -5.5</sub> | Mod 150.9 / Bk 149.5<br><sub>Home 63% · +178/-218</sub> |
-| **Samford** @ **Presbyterian**<br><sub>6:00 PM CT · Proj 77-75</sub> | Mod +1.6<br><sub>Bk -1.5</sub> | Mod 151.7 / Bk 149.5<br><sub>Home 45% · -111/-109</sub> |
-| **Canisius** @ **Duquesne**<br><sub>6:30 PM CT · Proj 57-81</sub> | Mod -24.2<br><sub>Bk -22.5</sub> | Mod 137.4 / Bk 136.5<br><sub>Home 98% · +2000/-4400</sub> |
-| **IU Indy** @ **Loyola Chicago**<br><sub>7:00 PM CT · Proj 71-81</sub> | Mod -10.5<br><sub>Bk -12.5</sub> | Mod 151.8 / Bk 153.5<br><sub>Home 80% · +700/-1000</sub> |
-| **C Arkansas** @ **Colorado**<br><sub>8:00 PM CT · Proj 67-79</sub> | Mod -11.7<br><sub>Bk -11.5</sub> | Mod 145.8 / Bk 148.5<br><sub>Home 82% · +482/-640</sub> |
-| **Southern Utah** @ **San José St**<br><sub>8:00 PM CT · Proj 66-81</sub> | Mod -14.9<br><sub>Bk -13.5</sub> | Mod 147.2 / Bk 149.5<br><sub>Home 90% · +790/-1160</sub> |
-| **Gonzaga** @ **Creighton**<br><sub>9:00 PM CT · Proj 82-79</sub> | Mod +2.6<br><sub>Bk -1.5</sub> | Mod 160.8 / Bk 160.5<br><sub>Home 42% · -101/-119</sub> |
-| **Sam Houston** @ **Nevada**<br><sub>9:00 PM CT · Proj 73-83</sub> | Mod -10.5<br><sub>Bk -14.5</sub> | Mod 156.1 / Bk 152.5<br><sub>Home 81% · +840/-1240</sub> |
-| **North Dakota** @ **CSU Northridge**<br><sub>9:00 PM CT · Proj 78-85</sub> | Mod -7.3<br><sub>Bk -10.5</sub> | Mod 163.5 / Bk 164.5<br><sub>Home 73% · +430/-563</sub> |
-| **Winthrop** @ **Utah State**<br><sub>9:00 PM CT · Proj 67-102</sub> | Mod -34.4<br><sub>Bk -31.5</sub> | Mod 169.0 / Bk 171.5<br><sub>Home 99% · +5400/—</sub> |
-| **Santa Clara** vs **Murray St** (N)<br><sub>10:59 PM CT · Proj 80-85</sub> | Mod -4.5<br><sub>Bk -3.5</sub> | Mod 164.5 / Bk 166.5<br><sub>Home 64% · +152/-185</sub> |
-| **SE Louisiana** @ **Hawai'i**<br><sub>10:59 PM CT · Proj 66-75</sub> | Mod -9.6<br><sub>Bk -11.5</sub> | Mod 140.9 / Bk 136.5<br><sub>Home 79% · +519/-700</sub> |
+| Team / Player | Status | Model Impact & 14d Stats |
+| :--- | :---: | :--- |
+| **Michigan** — Moustapha Thiam | Recent DNP | Watch Only (0.0) (29.0m / 18.0p) |
+| **Rutgers** — Christian Gurdak | Recent DNP | Watch Only (0.0) (28.0m / 14.0p) |
+| **Colgate** — Andrew Alekseyenko | Recent DNP | Watch Only (0.0) (29.0m / 12.7p) |
+| **E Illinois** — Tanner Vogel | Recent DNP | Watch Only (0.0) (30.0m / 14.3p) |
+| **San José St** — JaVaughn Hannah | Recent DNP | Watch Only (0.0) (28.0m / 9.0p) |
+| **Kent State** — Christian Henry | Recent DNP | Watch Only (0.0) (28.5m / 13.5p) |
+| **UL Monroe** — Quaran McPherson | Recent DNP | Watch Only (0.0) (28.5m / 8.5p) |
+| **BYU** — Collin Chandler | Recent DNP | Watch Only (0.0) (25.0m / 21.0p) |
+| **Southern Utah** — JaJuan Nicholls | Recent DNP | Watch Only (0.0) (30.5m / 8.0p) |
+| **Sam Houston** — Justin Begg | Recent DNP | Watch Only (0.0) (31.0m / 11.0p) |
+| **Santa Clara** — Fedor Zugic | Recent DNP | Watch Only (0.0) (23.0m / 13.0p) |
+| **Stony Brook** — Ozgur Cengiz | Recent DNP | Watch Only (0.0) (28.0m / 14.0p) |
+| **Tarleton St** — Franck Emmou | Recent DNP | Watch Only (0.0) (36.0m / 10.0p) |
+| **UC Riverside** — Tyus Parrish-Tillman | Recent DNP | Watch Only (0.0) (30.0m / 20.0p) |
+| **Merrimack** — Todd Brogna | Recent DNP | Watch Only (0.0) (35.3m / 8.0p) |
+| **Louisiana** — Jamyron Keller | Recent DNP | Watch Only (0.0) (29.5m / 15.5p) |
+| **Louisiana** — Isaiah Wilks | Recent DNP | Watch Only (0.0) (29.5m / 9.5p) |
+| **UAlbany** — Tyler Jones | Recent DNP | Watch Only (0.0) (28.5m / 14.5p) |
+| **Florida A&M** — Antonio Baker Jr. | Recent DNP | Watch Only (0.0) (34.0m / 18.0p) |
+
+</details>
+
+<details>
+<summary><b>🔬 Full Model Math, Projections & Real Book Odds (91 Games)</b></summary>
+
+| Matchup | Proj Score | Model Total | Book Total | Total Edge | Model Spread | Book Spread | Book ML (A/H) | Home Win % |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **G Washington @ Boston College** | 70.2 - 69.9 | 140.2 | 136.5 | Over +3.7 | G Washington -0.3 | Boston College -3.5 | `+145 / -175` | 49.0% |
+| **UCF @ Indiana** | 71.8 - 87.5 | 159.3 | 157.5 | Over +1.8 | Indiana -15.7 | Indiana -14.5 | `+750 / -1100` | 90.9% |
+| **Wisconsin vs Villanova** (N) | 73.0 - 72.2 | 145.1 | 144.5 | Over +0.6 | Wisconsin -0.8 | Villanova -3.5 | `+133 / -161` | 47.4% |
+| **Princeton @ Long Island** | 77.5 - 67.8 | 145.4 | 142.5 | Over +2.9 | Princeton -9.7 | Princeton -5.5 | `-237 / +194` | 21.3% |
+| **UMBC @ Wagner** | 67.8 - 66.8 | 134.6 | 128.5 | **Over +6.1** | UMBC -0.9 | Wagner -1.5 | `-109 / -111` | 47.0% |
+| **Boston U @ Maine** | 76.1 - 65.9 | 142.0 | 135.5 | **Over +6.5** | Boston U -10.2 | Boston U -5.5 | `-225 / +184` | 19.7% |
+| **Missouri St @ Tarleton St** | 67.7 - 71.5 | 139.2 | 136.5 | Over +2.7 | Tarleton St -3.7 | Tarleton St -6.5 | `+231 / -287` | 62.7% |
+| **Toledo @ W Michigan** | 71.6 - 77.2 | 148.8 | 150.5 | Under -1.7 | W Michigan -5.6 | W Michigan -3.5 | `+132 / -160` | 68.2% |
+| **Rhode Island @ Tulane** | 78.8 - 70.1 | 148.9 | 146.5 | Over +2.4 | Rhode Island -8.8 | Rhode Island -3.5 | `-176 / +145` | 23.2% |
+| **Stonehill @ UMass Lowell** | 62.3 - 77.9 | 140.2 | 137.5 | Over +2.7 | UMass Lowell -15.6 | UMass Lowell -9.5 | `+383 / -495` | 90.1% |
+| **Butler @ Providence** | 74.6 - 77.5 | 152.1 | 152.5 | Under -0.4 | Providence -2.9 | Providence -8.5 | `+312 / -395` | 59.1% |
+| **Penn State @ Illinois** | 73.4 - 99.7 | 173.1 | 178.5 | **Under -5.4** | Illinois -26.3 | Illinois -28.5 | `+3600 / -10000` | 97.6% |
+| **Longwood @ Delaware St** | 75.2 - 72.3 | 147.5 | 148.5 | Under -1.0 | Longwood -2.9 | Longwood -5.5 | `-247 / +201` | 40.4% |
+| **Hofstra @ Quinnipiac** | 66.4 - 67.8 | 134.2 | 132.5 | Over +1.7 | Quinnipiac -1.4 | Hofstra -2.5 | `-139 / +115` | 55.1% |
+| **St Bonaventure vs Temple** (N) | 77.7 - 70.3 | 148.0 | 141.5 | **Over +6.5** | St Bonaventure -7.4 | St Bonaventure -1.5 | `-136 / +112` | 26.1% |
+| **Oklahoma St vs Oklahoma** (N) | 80.0 - 69.1 | 149.1 | 147.5 | Over +1.6 | Oklahoma St -10.8 | Oklahoma St -6.5 | `-304 / +245` | 18.4% |
+| **Chicago St @ Valparaiso** | 65.5 - 78.2 | 143.7 | 138.5 | **Over +5.2** | Valparaiso -12.7 | Valparaiso -16.5 | `+1140 / -1880` | 86.3% |
+| **Louisiana @ Oral Roberts** | 64.7 - 72.5 | 137.1 | 133.5 | Over +3.6 | Oral Roberts -7.8 | Oral Roberts -6.5 | `+213 / -262` | 73.9% |
+| **Texas Southern @ Georgia St** | 70.0 - 84.8 | 154.9 | 146.5 | **Over +8.4** | Georgia St -14.8 | Georgia St -13.5 | `+850 / -1280` | 88.8% |
+| **St John's vs Alabama** (N) | 92.0 - 81.7 | 173.7 | 175.5 | Under -1.8 | St John's -10.3 | St John's -3.5 | `-171 / +141` | 21.8% |
+| **NC A&T @ Furman** | 71.3 - 76.5 | 147.8 | 147.5 | Over +0.3 | Furman -5.2 | Furman -10.5 | `+478 / -640` | 66.1% |
+| **SF Austin @ Louisiana Tech** | 72.7 - 72.8 | 145.5 | 140.5 | **Over +5.0** | Louisiana Tech -0.1 | Louisiana Tech -1.5 | `+100 / -120` | 50.3% |
+| **Clemson @ TCU** | 65.6 - 79.0 | 144.6 | 143.5 | Over +1.1 | TCU -13.4 | TCU -9.5 | `+356 / -457` | 87.5% |
+| **Kansas City @ SE Missouri** | 78.2 - 75.9 | 154.1 | 148.5 | **Over +5.6** | Kansas City -2.3 | SE Missouri -1.5 | `+105 / -127` | 42.1% |
+| **Northwestern @ Michigan** | 69.6 - 84.5 | 154.1 | 151.5 | Over +2.6 | Michigan -15.0 | Michigan -17.5 | `+1200 / -2000` | 88.7% |
+| **Mercyhurst @ Syracuse** | 58.2 - 82.3 | 140.5 | 133.5 | **Over +7.0** | Syracuse -24.1 | Syracuse -23.5 | `+2700 / -7600` | 98.0% |
+| **Idaho @ S Dakota St** | 71.5 - 78.4 | 149.8 | 144.5 | **Over +5.3** | S Dakota St -6.9 | S Dakota St -4.5 | `+159 / -193` | 71.8% |
+| **DePaul @ Saint Louis** | 78.7 - 75.4 | 154.1 | 147.5 | **Over +6.6** | DePaul -3.3 | Saint Louis -2.5 | `+125 / -152` | 39.8% |
+| **South Florida @ Dayton** | 79.7 - 75.0 | 154.7 | 154.5 | Over +0.2 | South Florida -4.7 | Dayton -2.5 | `+114 / -137` | 35.1% |
+| **Siena @ UAlbany** | 91.9 - 77.3 | 169.2 | 171.5 | Under -2.3 | Siena -14.5 | Siena -10.5 | `-600 / +455` | 11.9% |
+| **Kansas @ UConn** | 76.2 - 75.8 | 152.1 | 148.5 | Over +3.6 | Kansas -0.4 | UConn -4.5 | `+158 / -192` | 48.7% |
+| **S Illinois @ Little Rock** | 82.1 - 74.6 | 156.7 | 153.5 | Over +3.2 | S Illinois -7.5 | S Illinois -3.5 | `-175 / +144` | 26.1% |
+| **Yale vs Santa Barbara** (N) | 60.6 - 72.5 | 133.1 | 134.5 | Under -1.4 | Santa Barbara -12.0 | Santa Barbara -7.5 | `+262 / -327` | 84.2% |
+| **North Carolina @ Georgetown** | 81.2 - 82.1 | 163.3 | 160.5 | Over +2.8 | Georgetown -0.8 | Georgetown -1.5 | `+113 / -136` | 52.8% |
+| **Georgia Tech vs Florida** (N) | 68.3 - 88.3 | 156.6 | 156.5 | Over +0.1 | Florida -20.0 | Florida -24.5 *(Buy-Game (>18pt))* | `+2000 / -4600` | 94.8% |
+| **Old Dominion @ George Mason** | 59.0 - 70.5 | 129.5 | 126.5 | Over +3.0 | George Mason -11.5 | George Mason -11.5 | `+500 / -670` | 84.8% |
+| **Miami OH vs High Point** (N) | 72.2 - 80.4 | 152.6 | 155.5 | Under -2.9 | High Point -8.1 | High Point -8.5 | `+333 / -424` | 74.5% |
+| **Campbell @ Gardner-Webb** | 77.2 - 70.2 | 147.4 | 146.5 | Over +0.9 | Campbell -7.1 | Campbell -6.5 | `-308 / +248` | 28.1% |
+| **Dartmouth @ New Hampshire** | 71.4 - 70.2 | 141.6 | 140.5 | Over +1.1 | Dartmouth -1.2 | Dartmouth -1.5 | `-122 / +101` | 46.3% |
+| **Minnesota vs SMU** (N) | 74.2 - 74.7 | 148.8 | 144.5 | Over +4.3 | SMU -0.5 | Minnesota -1.5 | `-132 / +109` | 51.7% |
+| **Purdue FW @ Buffalo** | 69.2 - 77.9 | 147.1 | 145.5 | Over +1.6 | Buffalo -8.7 | Buffalo -7.5 | `+260 / -324` | 75.9% |
+| **C Michigan @ E Michigan** | 70.5 - 74.4 | 144.9 | 143.5 | Over +1.4 | E Michigan -3.9 | E Michigan -6.5 | `+223 / -275` | 63.5% |
+| **West Georgia @ Vanderbilt** | 60.6 - 98.8 | 159.4 | 158.5 | Over +0.9 | Vanderbilt -38.2 | Vanderbilt -41.5 | `+10000 / —` | 99.0% |
+| **UL Monroe vs Ole Miss** (N) | 58.9 - 91.1 | 150.0 | 149.5 | Over +0.5 | Ole Miss -32.1 | Ole Miss -30.5 | `+6100 / —` | 99.0% |
+| **N Illinois @ Lindenwood** | 79.0 - 65.3 | 144.3 | 143.5 | Over +0.8 | N Illinois -13.7 | N Illinois -5.5 *(Divergence (>7.4pt))* | `-242 / +197` | 13.1% |
+| **North Florida @ South Dakota** | 75.7 - 82.6 | 158.3 | 157.5 | Over +0.8 | South Dakota -6.9 | South Dakota -7.5 | `+261 / -326` | 71.6% |
+| **Merrimack @ Michigan St** | 57.2 - 80.0 | 137.2 | 133.5 | Over +3.7 | Michigan St -22.8 | Michigan St -28.5 *(Buy-Game (>18pt))* | `+2700 / -7800` | 97.2% |
+| **La Salle @ Stony Brook** | 68.0 - 73.7 | 141.6 | 142.5 | Under -0.9 | Stony Brook -5.7 | Stony Brook -2.5 | `+134 / -162` | 68.3% |
+| **Tennessee Tech @ Arizona** | 79.0 - 93.4 | 172.3 | 175.5 | Under -3.2 | Arizona -14.4 | Arizona -23.5 *(Buy-Game (>18pt))* | `+2400 / -6200` | 87.5% |
+| **Ohio State @ Notre Dame** | 74.9 - 75.9 | 150.8 | 149.5 | Over +1.3 | Notre Dame -1.0 | Notre Dame -1.5 | `-108 / -112` | 53.4% |
+| **FAU vs VCU** (N) | 73.3 - 83.2 | 156.5 | 156.5 | Over +0.0 | VCU -9.8 | VCU -10.5 | `+437 / -573` | 79.6% |
+| **Texas A&M-CC @ Boise St** | 72.4 - 87.2 | 159.6 | 157.5 | Over +2.1 | Boise St -14.8 | Boise St -17.5 | `+1420 / -2500` | 89.2% |
+| **Florida St vs Texas A&M** (N) | 84.2 - 86.2 | 170.4 | 170.5 | Under -0.1 | Texas A&M -2.0 | Texas A&M -6.5 *(Juice (-117))* | `+209 / -257` | 56.6% |
+| **UC Riverside @ California** | 68.8 - 84.3 | 153.1 | 150.5 | Over +2.6 | California -15.6 | California -15.5 | `+1040 / -1620` | 89.2% |
+| **Arkansas St @ St Thomas** | 83.7 - 85.1 | 168.7 | 168.5 | Over +0.2 | St Thomas -1.4 | St Thomas -2.5 | `+109 / -132` | 54.5% |
+| **Florida A&M @ Tulsa** | 55.8 - 90.4 | 146.2 | 145.5 | Over +0.7 | Tulsa -34.6 | Tulsa -32.5 | `+6700 / —` | 99.0% |
+| **AR-Pine Bluff @ E Illinois** | 65.0 - 78.3 | 143.3 | 141.5 | Over +1.8 | E Illinois -13.3 | E Illinois -14.5 | `+780 / -1140` | 87.8% |
+| **UIC @ Milwaukee** | 73.4 - 67.9 | 141.3 | 143.5 | Under -2.2 | UIC -5.4 | UIC -5.5 | `-241 / +196` | 31.5% |
+| **Washington St vs UNLV** (N) | 73.8 - 77.2 | 151.0 | 155.5 | Under -4.5 | UNLV -3.5 | UNLV -4.5 | `+170 / -208` | 61.9% |
+| **Louisville @ Kentucky** | 77.8 - 75.5 | 153.3 | 152.5 | Over +0.8 | Louisville -2.2 | Louisville -2.5 | `-145 / +120` | 42.5% |
+| **Youngstown St @ South Carolina** | 63.5 - 81.3 | 144.8 | 143.5 | Over +1.3 | South Carolina -17.8 | South Carolina -17.5 | `+1320 / -2300` | 93.1% |
+| **SC Upstate @ Davidson** | 58.5 - 81.9 | 140.4 | 139.5 | Over +0.9 | Davidson -23.4 | Davidson -21.5 | `+2500 / -6400` | 97.7% |
+| **Norfolk St @ Hampton** | 66.4 - 70.4 | 136.8 | 133.5 | Over +3.3 | Hampton -4.0 | Hampton -4.5 | `+150 / -182` | 63.8% |
+| **Indiana St @ Oregon** | 65.2 - 82.8 | 148.0 | 146.5 | Over +1.5 | Oregon -17.6 | Oregon -19.5 | `+1800 / -3600` | 93.5% |
+| **Fullerton @ BYU** | 77.2 - 95.0 | 172.2 | 172.5 | Under -0.3 | BYU -17.9 | BYU -22.5 | `+1920 / -4000` | 91.0% |
+| **Seton Hall @ Rutgers** | 70.4 - 72.6 | 143.0 | 139.5 | Over +3.5 | Rutgers -2.3 | Rutgers -2.5 | `+128 / -155` | 58.1% |
+| **San Francisco @ Fresno St** | 71.6 - 75.3 | 146.9 | 144.5 | Over +2.4 | Fresno St -3.7 | Fresno St -1.5 | `+107 / -130` | 62.5% |
+| **Utah Valley @ Pacific** | 69.7 - 72.1 | 141.8 | 140.5 | Over +1.3 | Pacific -2.5 | Pacific -3.5 | `+139 / -168` | 58.7% |
+| **UNC Wilmington @ GA Southern** | 85.0 - 78.0 | 162.9 | 162.5 | Over +0.4 | UNC Wilmington -7.0 | UNC Wilmington -5.5 | `-271 / +220` | 29.0% |
+| **ETSU @ Jax State** | 68.2 - 67.4 | 135.6 | 134.5 | Over +1.1 | ETSU -0.9 | ETSU -1.5 | `-111 / -109` | 46.9% |
+| **Miami vs Texas** (N) | 76.7 - 76.3 | 152.9 | 153.5 | Under -0.6 | Miami -0.4 | Texas -1.5 | `-105 / -115` | 48.5% |
+| **Montana @ Cal Poly** | 72.2 - 77.2 | 149.4 | 153.5 | Under -4.1 | Cal Poly -5.1 | Cal Poly -5.5 | `+174 / -213` | 65.7% |
+| **FIU @ Xavier** | 73.6 - 93.0 | 166.6 | 167.5 | Under -0.9 | Xavier -19.3 | Xavier -23.5 | `+2100 / -4800` | 93.1% |
+| **Elon @ Richmond** | 72.1 - 77.0 | 149.0 | 146.5 | Over +2.5 | Richmond -4.9 | Richmond -7.5 | `+286 / -359` | 66.5% |
+| **Mississippi St @ Marquette** | 67.6 - 75.9 | 143.5 | 143.5 | Over +0.0 | Marquette -8.2 | Marquette -8.5 | `+322 / -409` | 75.6% |
+| **Saint Mary's @ New Mexico** | 77.8 - 79.5 | 157.2 | 152.5 | Over +4.8 | New Mexico -1.8 | New Mexico -5.5 | `+201 / -247` | 55.7% |
+| **UMass @ Kent State** | 69.3 - 74.8 | 144.2 | 147.5 | Under -3.3 | Kent State -5.5 | Kent State -5.5 | `+203 / -249` | 68.3% |
+| **UAB @ Western KY** | 74.2 - 82.7 | 156.9 | 156.5 | Over +0.4 | Western KY -8.5 | Western KY -7.5 | `+267 / -334` | 77.2% |
+| **Colgate @ Iona** | 67.9 - 65.2 | 133.1 | 131.5 | Over +1.6 | Colgate -2.8 | Colgate -1.5 | `-120 / -101` | 40.9% |
+| **Missouri vs Nebraska** (N) | 73.4 - 77.5 | 150.9 | 149.5 | Over +1.4 | Nebraska -4.0 | Nebraska -5.5 | `+178 / -218` | 63.3% |
+| **Samford @ Presbyterian** | 76.7 - 75.0 | 151.7 | 149.5 | Over +2.2 | Samford -1.6 | Presbyterian -1.5 | `-111 / -109` | 44.6% |
+| **Canisius @ Duquesne** | 56.6 - 80.8 | 137.4 | 136.5 | Over +0.9 | Duquesne -24.2 | Duquesne -22.5 | `+2000 / -4400` | 98.1% |
+| **IU Indy @ Loyola Chicago** | 70.7 - 81.1 | 151.8 | 153.5 | Under -1.7 | Loyola Chicago -10.5 | Loyola Chicago -12.5 | `+700 / -1000` | 79.5% |
+| **C Arkansas @ Colorado** | 67.1 - 78.8 | 145.8 | 148.5 | Under -2.7 | Colorado -11.7 | Colorado -11.5 | `+482 / -640` | 81.9% |
+| **Southern Utah @ San José St** | 66.2 - 81.1 | 147.2 | 149.5 | Under -2.3 | San José St -14.9 | San José St -13.5 | `+790 / -1160` | 90.1% |
+| **Gonzaga @ Creighton** | 81.7 - 79.1 | 160.8 | 160.5 | Over +0.3 | Gonzaga -2.6 | Creighton -1.5 | `-101 / -119` | 41.5% |
+| **Sam Houston @ Nevada** | 72.8 - 83.3 | 156.1 | 152.5 | Over +3.6 | Nevada -10.5 | Nevada -14.5 | `+840 / -1240` | 81.0% |
+| **North Dakota @ CSU Northridge** | 78.1 - 85.4 | 163.5 | 164.5 | Under -1.0 | CSU Northridge -7.3 | CSU Northridge -10.5 | `+430 / -563` | 73.1% |
+| **Winthrop @ Utah State** | 67.3 - 101.7 | 169.0 | 171.5 | Under -2.5 | Utah State -34.4 | Utah State -31.5 | `+5400 / —` | 99.0% |
+| **Santa Clara vs Murray St** (N) | 80.0 - 84.5 | 164.5 | 166.5 | Under -2.0 | Murray St -4.5 | Murray St -3.5 | `+152 / -185` | 63.9% |
+| **SE Louisiana @ Hawai'i** | 65.6 - 75.2 | 140.9 | 136.5 | Over +4.4 | Hawai'i -9.6 | Hawai'i -11.5 | `+519 / -700` | 79.1% |
 
 </details>
