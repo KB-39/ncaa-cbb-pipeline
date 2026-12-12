@@ -1,5 +1,5 @@
 # 🏀 NCAA D-I Basketball Quantitative Signals
-⚠️ **Alert:** Guard Audit Alert: Production guard audit failed: 401906765: spread_edge=8.15 > 7.4 | 401922051: spread_edge=4.18 < 4.3 | 401922051: is_sweet_spot=True != expected=False | 401918079: spread_edge=4.11 < 4.3 | 401918079: is_sweet_spot=True != expected=False | 401911050: spread_edge=4.09 < 4.3 | 401911050: is_sweet_spot=True != expected=False | 401920957: spread_edge=3.96 < 4.3 | 401920957: is_sweet_spot=True != expected=False | 401909559: spread_edge=3.79 < 4.3 | 401909559: is_sweet_spot=True != expected=False | 401924861: spread_edge=3.72 < 4.3 | 401924861: is_sweet_spot=True != expected=False | 401916293: spread_edge=3.64 < 4.3 | 401916293: is_sweet_spot=True != expected=False | 401919740: spread_edge=3.54 < 4.3 · `2026-12-12` (ET) · Dec 12, 2026 10:43 AM CST<br><sub>**Slate:** 0 games · **0 Upcoming Plays** · 0 Live/Final</sub>
+⚠️ **Alert:** Guard Audit Alert: Production guard audit failed: 401906765: spread_edge=8.15 > 7.4 | 401922051: spread_edge=4.18 < 4.3 | 401922051: is_sweet_spot=True != expected=False | 401918079: spread_edge=4.11 < 4.3 | 401918079: is_sweet_spot=True != expected=False | 401911050: spread_edge=4.09 < 4.3 | 401911050: is_sweet_spot=True != expected=False | 401920957: spread_edge=3.96 < 4.3 | 401920957: is_sweet_spot=True != expected=False | 401909559: spread_edge=3.79 < 4.3 | 401909559: is_sweet_spot=True != expected=False | 401924861: spread_edge=3.72 < 4.3 | 401924861: is_sweet_spot=True != expected=False | 401916293: spread_edge=3.64 < 4.3 | 401916293: is_sweet_spot=True != expected=False | 401919740: spread_edge=3.54 < 4.3 · `2026-12-12` (ET) · Dec 12, 2026 10:44 AM CST<br><sub>**Slate:** 0 games · **0 Upcoming Plays** · 0 Live/Final</sub>
 
 ## 📊 Live Performance & P&L
 
@@ -64,25 +64,25 @@ _No games have tipped off yet today._
 
 | Team / Player | Status | 14d & Impact |
 | :--- | :---: | :---: |
-| **27**<br><sub>Tyus Parrish-Tillman</sub> | Recent DNP | -2.59 pts<br><sub>30.0m / 20.0p</sub> |
-| **252**<br><sub>Collin Chandler</sub> | Recent DNP | -2.58 pts<br><sub>25.0m / 21.0p</sub> |
-| **130**<br><sub>Moustapha Thiam</sub> | Recent DNP | -2.37 pts<br><sub>29.0m / 18.0p</sub> |
-| **309**<br><sub>Jamyron Keller</sub> | Recent DNP | -2.14 pts<br><sub>29.5m / 15.5p</sub> |
-| **2197**<br><sub>Tanner Vogel</sub> | Recent DNP | -2.03 pts<br><sub>30.0m / 14.3p</sub> |
-| **399**<br><sub>Tyler Jones</sub> | Recent DNP | -2.02 pts<br><sub>28.5m / 14.5p</sub> |
-| **164**<br><sub>Christian Gurdak</sub> | Recent DNP | -1.96 pts<br><sub>28.0m / 14.0p</sub> |
-| **2309**<br><sub>Christian Henry</sub> | Recent DNP | -1.92 pts<br><sub>28.5m / 13.5p</sub> |
-| **2142**<br><sub>Andrew Alekseyenko</sub> | Recent DNP | -1.85 pts<br><sub>29.0m / 12.7p</sub> |
-| **50**<br><sub>Antonio Baker Jr.</sub> | Recent DNP | -1.78 pts<br><sub>34.0m / 18.0p</sub> |
-| **2627**<br><sub>Franck Emmou</sub> | Recent DNP | -1.74 pts<br><sub>36.0m / 10.0p</sub> |
-| **2534**<br><sub>Justin Begg</sub> | Recent DNP | -1.73 pts<br><sub>31.0m / 11.0p</sub> |
-| **309**<br><sub>Isaiah Wilks</sub> | Recent DNP | -1.55 pts<br><sub>29.5m / 9.5p</sub> |
-| **23**<br><sub>JaVaughn Hannah</sub> | Recent DNP | -1.47 pts<br><sub>28.0m / 9.0p</sub> |
-| **2433**<br><sub>Quaran McPherson</sub> | Recent DNP | -1.43 pts<br><sub>28.5m / 8.5p</sub> |
-| **253**<br><sub>JaJuan Nicholls</sub> | Recent DNP | -1.42 pts<br><sub>30.5m / 8.0p</sub> |
-| **2619**<br><sub>Ozgur Cengiz</sub> | Recent DNP | -1.41 pts<br><sub>28.0m / 14.0p</sub> |
-| **2541**<br><sub>Fedor Zugic</sub> | Recent DNP | -1.27 pts<br><sub>23.0m / 13.0p</sub> |
-| **2771**<br><sub>Todd Brogna</sub> | Recent DNP | -1.10 pts<br><sub>35.3m / 8.0p</sub> |
+| **130**<br><sub>Moustapha Thiam</sub> | Recent DNP | -0.00 pts<br><sub>29.0m / 18.0p</sub> |
+| **164**<br><sub>Christian Gurdak</sub> | Recent DNP | -0.00 pts<br><sub>28.0m / 14.0p</sub> |
+| **2142**<br><sub>Andrew Alekseyenko</sub> | Recent DNP | -0.00 pts<br><sub>29.0m / 12.7p</sub> |
+| **2197**<br><sub>Tanner Vogel</sub> | Recent DNP | -0.00 pts<br><sub>30.0m / 14.3p</sub> |
+| **23**<br><sub>JaVaughn Hannah</sub> | Recent DNP | -0.00 pts<br><sub>28.0m / 9.0p</sub> |
+| **2309**<br><sub>Christian Henry</sub> | Recent DNP | -0.00 pts<br><sub>28.5m / 13.5p</sub> |
+| **2433**<br><sub>Quaran McPherson</sub> | Recent DNP | -0.00 pts<br><sub>28.5m / 8.5p</sub> |
+| **252**<br><sub>Collin Chandler</sub> | Recent DNP | -0.00 pts<br><sub>25.0m / 21.0p</sub> |
+| **253**<br><sub>JaJuan Nicholls</sub> | Recent DNP | -0.00 pts<br><sub>30.5m / 8.0p</sub> |
+| **2534**<br><sub>Justin Begg</sub> | Recent DNP | -0.00 pts<br><sub>31.0m / 11.0p</sub> |
+| **2541**<br><sub>Fedor Zugic</sub> | Recent DNP | -0.00 pts<br><sub>23.0m / 13.0p</sub> |
+| **2619**<br><sub>Ozgur Cengiz</sub> | Recent DNP | -0.00 pts<br><sub>28.0m / 14.0p</sub> |
+| **2627**<br><sub>Franck Emmou</sub> | Recent DNP | -0.00 pts<br><sub>36.0m / 10.0p</sub> |
+| **27**<br><sub>Tyus Parrish-Tillman</sub> | Recent DNP | -0.00 pts<br><sub>30.0m / 20.0p</sub> |
+| **2771**<br><sub>Todd Brogna</sub> | Recent DNP | -0.00 pts<br><sub>35.3m / 8.0p</sub> |
+| **309**<br><sub>Jamyron Keller</sub> | Recent DNP | -0.00 pts<br><sub>29.5m / 15.5p</sub> |
+| **309**<br><sub>Isaiah Wilks</sub> | Recent DNP | -0.00 pts<br><sub>29.5m / 9.5p</sub> |
+| **399**<br><sub>Tyler Jones</sub> | Recent DNP | -0.00 pts<br><sub>28.5m / 14.5p</sub> |
+| **50**<br><sub>Antonio Baker Jr.</sub> | Recent DNP | -0.00 pts<br><sub>34.0m / 18.0p</sub> |
 
 </details>
 
