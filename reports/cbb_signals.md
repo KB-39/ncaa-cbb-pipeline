@@ -1,5 +1,5 @@
 # 🏀 NCAA D-I Basketball Quantitative Signals
-🟢 **Live** · `2026-12-12` (ET) · Dec 12, 2026 10:48 AM CST<br><sub>**Slate:** 91 games · **32 Upcoming Plays** · 0 Live/Final</sub>
+🟢 **Live** · `2026-12-12` (ET) · Dec 12, 2026 10:49 AM CST<br><sub>**Slate:** 91 games · **32 Upcoming Plays** · 0 Live/Final</sub>
 
 ## 📊 Live Performance & P&L
 
@@ -126,7 +126,7 @@ _No games have tipped off yet today._
 
 | Matchup (CT) | Spread (Mod/Bk) | Total & ML |
 | :--- | :---: | :---: |
-| **North Carolina** @ **Georgetown**<br><sub>11:00 AM CT · Proj 81-82</sub> | Mod -0.8<br><sub>Bk -2.5</sub> | Mod 163.3 / Bk 159.5<br><sub>Home 53% · +113/-136</sub> |
+| **North Carolina** @ **Georgetown**<br><sub>11:00 AM CT · Proj 81-82</sub> | Mod -0.8<br><sub>Bk -1.5</sub> | Mod 163.3 / Bk 160.5<br><sub>Home 53% · +113/-136</sub> |
 | **Georgia Tech** vs **Florida** (N)<br><sub>11:00 AM CT · Proj 68-88</sub> | Mod -20.0<br><sub>Bk -24.5 · Buy-Game (>18pt)</sub> | Mod 156.6 / Bk 156.5<br><sub>Home 95% · +2000/-4600</sub> |
 | **Old Dominion** @ **George Mason**<br><sub>11:30 AM CT · Proj 59-71</sub> | Mod -11.5<br><sub>Bk -11.5</sub> | Mod 129.5 / Bk 126.5<br><sub>Home 85% · +500/-670</sub> |
 | **Miami OH** vs **High Point** (N)<br><sub>12:00 PM CT · Proj 72-80</sub> | Mod -8.1<br><sub>Bk -8.5</sub> | Mod 152.6 / Bk 155.5<br><sub>Home 74% · +333/-424</sub> |
@@ -141,7 +141,7 @@ _No games have tipped off yet today._
 | **Penn State** @ **Illinois**<br><sub>1:00 PM CT · Proj 73-100</sub> | Mod -26.3<br><sub>Bk -28.5</sub> | Mod 173.1 / Bk 177.5<br><sub>Home 98% · +3600/-10000</sub> |
 | **North Florida** @ **South Dakota**<br><sub>1:00 PM CT · Proj 76-83</sub> | Mod -6.9<br><sub>Bk -7.5</sub> | Mod 158.3 / Bk 157.5<br><sub>Home 72% · +261/-326</sub> |
 | **Merrimack** @ **Michigan St**<br><sub>1:00 PM CT · Proj 57-80</sub> | Mod -22.8<br><sub>Bk -28.5 · Buy-Game (>18pt)</sub> | Mod 137.2 / Bk 133.5<br><sub>Home 97% · +2700/-7800</sub> |
-| **La Salle** @ **Stony Brook**<br><sub>1:00 PM CT · Proj 68-74</sub> | Mod -5.7<br><sub>Bk -3.5</sub> | Mod 141.6 / Bk 141.5<br><sub>Home 68% · +134/-162</sub> |
+| **La Salle** @ **Stony Brook**<br><sub>1:00 PM CT · Proj 68-74</sub> | Mod -5.7<br><sub>Bk -3.5</sub> | Mod 141.6 / Bk 142.5<br><sub>Home 68% · +134/-162</sub> |
 | **Tennessee Tech** @ **Arizona**<br><sub>1:30 PM CT · Proj 79-93</sub> | Mod -14.4<br><sub>Bk -23.5 · Buy-Game (>18pt)</sub> | Mod 172.3 / Bk 175.5<br><sub>Home 88% · +2400/-6200</sub> |
 | **Ohio State** @ **Notre Dame**<br><sub>1:30 PM CT · Proj 75-76</sub> | Mod -1.0<br><sub>Bk -1.5</sub> | Mod 150.8 / Bk 149.5<br><sub>Home 53% · -108/-112</sub> |
 | **FAU** vs **VCU** (N)<br><sub>1:30 PM CT · Proj 73-83</sub> | Mod -9.8<br><sub>Bk -10.5</sub> | Mod 156.5 / Bk 156.5<br><sub>Home 80% · +437/-573</sub> |
@@ -160,7 +160,7 @@ _No games have tipped off yet today._
 | **Indiana St** @ **Oregon**<br><sub>3:00 PM CT · Proj 65-83</sub> | Mod -17.6<br><sub>Bk -19.5</sub> | Mod 148.0 / Bk 146.5<br><sub>Home 94% · +1800/-3600</sub> |
 | **Fullerton** @ **BYU**<br><sub>3:30 PM CT · Proj 77-95</sub> | Mod -17.9<br><sub>Bk -22.5</sub> | Mod 172.2 / Bk 172.5<br><sub>Home 91% · +1920/-4000</sub> |
 | **Seton Hall** @ **Rutgers**<br><sub>3:30 PM CT · Proj 70-73</sub> | Mod -2.3<br><sub>Bk -2.5</sub> | Mod 143.0 / Bk 139.5<br><sub>Home 58% · +128/-155</sub> |
-| **San Francisco** @ **Fresno St**<br><sub>3:30 PM CT · Proj 72-75</sub> | Mod -3.7<br><sub>Bk -1.5</sub> | Mod 146.9 / Bk 144.5<br><sub>Home 62% · +111/-134</sub> |
+| **San Francisco** @ **Fresno St**<br><sub>3:30 PM CT · Proj 72-75</sub> | Mod -3.7<br><sub>Bk -1.5</sub> | Mod 146.9 / Bk 145.5<br><sub>Home 62% · +107/-130</sub> |
 | **Utah Valley** @ **Pacific**<br><sub>4:00 PM CT · Proj 70-72</sub> | Mod -2.5<br><sub>Bk -3.5</sub> | Mod 141.8 / Bk 139.5<br><sub>Home 59% · +139/-168</sub> |
 | **UNC Wilmington** @ **GA Southern**<br><sub>4:00 PM CT · Proj 85-78</sub> | Mod +7.0<br><sub>Bk +5.5</sub> | Mod 162.9 / Bk 162.5<br><sub>Home 29% · -271/+220</sub> |
 | **ETSU** @ **Jax State**<br><sub>4:00 PM CT · Proj 68-67</sub> | Mod +0.9<br><sub>Bk +1.5</sub> | Mod 135.6 / Bk 134.5<br><sub>Home 47% · -111/-109</sub> |
