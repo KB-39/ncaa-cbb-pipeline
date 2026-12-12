@@ -25,10 +25,10 @@ AUDIT_PROMPT = """Act as an elite Quantitative Sports Betting Researcher, Senior
 Audit this production-grade NCAA D-I Men's Basketball quantitative prediction pipeline brutally and honestly.
 
 Check every single item below across the provided files:
-1. Data Integrity & Leakage: Verify .shift(1), point-in-time SOS solver parity (_solve_sos_state), trailing league baselines, and regime-pure 5-fold walk-forward validation. Confirm zero lookahead bias or train-serve skew.
-2. Mathematical Formulation: Verify 40-min/2-half/OT possession formulas, HCA-neutralized SOS, damped additive tempo adjustment, symmetric margin model, Four Factors differential features, and probability calibration.
-3. Odds & Risk Guards: Verify source-first odds selection, line bounds [-65, 65] / [90, 220], buy-game caps (>18 pt), divergence caps (>8.5 pt), de-vigged ML blending, de-correlation rules, and automated runtime guard assertions.
-4. Execution & Grading: Verify sticky pre-game lines, CLV tracking, team-name-keyed grading (neutral-site resilience), and append-only snapshot audit trail.
+1. Data Integrity & Leakage: Verify .shift(1), point-in-time SOS solver parity (_solve_sos_state), trailing league baselines, and regime-pure nested walk-forward validation. Confirm zero lookahead bias or train-serve skew.
+2. Mathematical Formulation: Verify 40-min/2-half/OT possession formulas, HCA-neutralized SOS, tempo adjustment, opponent-adjusted Four Factors, anti-symmetric margin model, heteroscedastic sigma, and probability calibration.
+3. Odds & Risk Guards: Verify source-first odds selection, line bounds [-65, 65] / [90, 220], buy-game caps (>18 pt), divergence caps, juice-adjusted edge floors, de-vigged ML blending, de-correlation rules, and runtime guard assertions.
+4. Execution & Grading: Verify sticky pre-game lines, immutable locked signals, CLV tracking, ID/team-keyed grading (neutral-site resilience), and append-only snapshot audit trail.
 5. Remaining Vulnerabilities: Identify any remaining mathematical flaws, unhedged risks, or high-ROI feature opportunities."""
 
 
@@ -49,8 +49,8 @@ def _render_code_section(files: tuple[str, ...]) -> list[str]:
 
 def export_audit_bundle(max_csv_rows: int = 60) -> Path:
     """
-    Generate compact Markdown audit files (~25-30 KB each) and a master handoff
-    document so any external LLM ingests 100% of context, code, and validation data.
+    Generate compact Markdown audit files and a master handoff document
+    reflecting active pipeline constants and validation outputs.
     """
     config.ensure_directories()
     now_ct = get_central_now_str()
@@ -66,19 +66,20 @@ def export_audit_bundle(max_csv_rows: int = 60) -> Path:
         "- **Automation:** Fully autonomous cloud execution via GitHub Actions (`.github/workflows/cbb_pipeline.yml`).",
         "",
         "## 2. Key Mathematical Specifications",
-        "- **Regulation Math:** 40.0 minutes regulation (200.0 team minutes), 2 halves. Overtime adds 25 team minutes per period (`team_min = 200 + max(0, periods - 2) * 25`).",
-        "- **Possessions & Pace:** `POSS = 0.96 * (FGA - OREB + TOV + 0.475 * FTA)`. Pace normalized to 40 minutes.",
-        "- **Opponent-Adjusted Efficiency (SOS):** 10-pass Point-in-Time HCA-Neutralized Iterative KenPom solver (`_solve_sos_state`) strictly enforcing `date < game_date`.",
-        "- **Tempo SOS:** Damped additive inverse (`game_pace + 0.75 * (game_pace - opp_pace)`).",
-        "- **Blowout Soft-Cap:** Garbage-time margins damped above 32.0 points inside SOS solver.",
-        "- **Prior Season Carryover:** `0.25` decay (calibrated for high roster turnover in the NIL / transfer-portal era).",
-        "- **Symmetric Margin Model:** Single `model_margin.pkl` trained directly on `target_home_margin` using symmetric differential features (`kenpom_margin`, `maturity_x_kenpom`, `anch_ortg_diff`, `anch_drtg_diff`, Four Factors differentials).",
-        "- **Dedicated Totals Model:** `model_total.pkl` trained on `target_total_pts` with `45% Season + 35% 10G + 20% 5G` feature horizon.",
-        "- **Validation Engine:** 5-Fold Regime-Pure Rolling Walk-Forward CV (Folds 1–4 within S2026, Fold 5 within S2027; zero folds cross the offseason).",
-        "- **Residual Calibration:** Separate `spread_resid_mean` and `spread_resid_std` stored and applied to normal-CDF win and cover probabilities.",
-        "- **Moneyline Risk Controls:** 55% Model / 45% Market no-vig probability blend, max chalk odds `-165`, min win prob `50%`, strictly de-correlated from spread picks.",
-        "- **Injury & DNP Detection:** ESPN `/injuries`, summary headers, and per-team `/injuries` endpoints + Competitive-Game Rotation DNP Detector (`>=20 MPG`, `>=8 PPG`, missed last competitive game). Ghost Player filter sets chronic absences (`0m in 14d`) to 0.0 impact.",
-        "- **Integrity & Grading:** Source-first coherent odds selection (no cross-sportsbook mixing; no `.american` line fallback), runtime guard assertions (`audit_active_picks`), team-name-keyed grading (resilient to neutral-site competitor swaps), and Closing Line Value (`CLV`) tracking.",
+        f"- **Regulation Math:** {config.REGULATION_GAME_MINUTES:.1f} minutes regulation ({config.REGULATION_TEAM_MINUTES:.1f} team minutes), {config.REGULATION_HALF_COUNT} halves. Overtime adds {config.OT_PERIOD_TEAM_MINUTES:.0f} team minutes per period.",
+        f"- **Possessions & Pace:** `POSS = {config.POSSESSION_COEFFICIENT:.2f} * (FGA - OREB + TOV + {config.FTA_POSSESSION_WEIGHT:.3f} * FTA)`. Pace normalized to 40 minutes.",
+        f"- **Opponent-Adjusted Efficiency & Four Factors (SOS):** {config.SOS_ITERATIONS}-pass Point-in-Time HCA-Neutralized Iterative KenPom solver + {config.FOUR_FACTOR_SOS_ITERATIONS}-pass SOS Four Factors strictly enforcing `date < game_date`.",
+        f"- **Tempo SOS:** Damped additive inverse (`game_pace + {config.PACE_TEMPO_ADJ_COEF:.2f} * (game_pace - opp_pace)`).",
+        f"- **Blowout Soft-Cap:** Garbage-time margins damped above {config.BLOWOUT_CAP_MARGIN:.1f} points inside SOS solver.",
+        f"- **Prior Season Carryover:** `{config.PRIOR_SEASON_CARRYOVER_DECAY:.2f}` efficiency decay with `{config.PRIOR_GAMES_WEIGHT:.1f}` prior games weight.",
+        f"- **Anti-Symmetric Margin Model:** Single `model_margin.pkl` (`fit_intercept=False`, `with_mean=False`) trained directly on `target_home_margin` with multiplicative KenPom, SOS-adjusted Four Factors, and FTA-weighted `ft_pct_diff`.",
+        f"- **Dedicated Totals Model:** `model_total.pkl` trained on `target_total_pts` with `{int(config.TOTAL_SEASON_WEIGHT * 100)}% Season + {int(config.TOTAL_RECENT10_WEIGHT * 100)}% 10G + {int(config.TOTAL_RECENT5_WEIGHT * 100)}% 5G` feature horizon.",
+        "- **Validation Engine:** Regime-Pure Nested Walk-Forward CV across S2026 Early, S2026 Late, and S2027 Active (zero folds cross the offseason).",
+        "- **Calibration & Heteroscedastic Sigma:** Home-court vs. neutral residual bias (`0.0` forced on neutral courts) + out-of-fold Ridge variance estimator.",
+        f"- **Spread & Total Guards:** Spread edge >= `{config.SPREAD_EDGE_THRESHOLD:.1f}` pts (`{config.SPREAD_EDGE_SIGMA_MULT:.2f} * sigma`), max divergence `{config.SPREAD_MAX_SANE_EDGE:.1f}` pts, buy-game cap `{config.MAX_ACTIVE_BOOK_SPREAD:.1f}` pts, juice-adjusted edge >= `{config.MIN_SPREAD_EDGE_PCT:.1f}%`; Totals edge >= `{config.TOTAL_EDGE_THRESHOLD:.1f}` pts & >= `{config.MIN_TOTAL_EDGE_PCT:.1f}%`.",
+        f"- **Moneyline Risk Controls:** `{int(config.ML_MODEL_BLEND_WEIGHT * 100)}%` Model / `{int(config.ML_MARKET_BLEND_WEIGHT * 100)}%` Market no-vig blend, max chalk odds `{config.ML_MAX_CHALK_ODDS}`, min win prob `{config.ML_MIN_WIN_PROB:.0%}`, divergence-guarded & de-correlated from spread picks.",
+        f"- **Injury & DNP Watch:** ESPN summary, `/teams/{{id}}/injuries`, and global `/injuries` with active-return clearance, Ghost filter (`>= {config.INJURY_GHOST_MIN_TEAM_GAMES}` games), multi-game decay (`{config.INJURY_MULTI_GAME_DECAY:.2f}`), and Rotation DNP Watch (`>={config.RECENT_DNP_MIN_MPG:.0f} MPG`, `>={config.RECENT_DNP_MIN_PPG:.0f} PPG`, impact mult `{config.RECENT_DNP_IMPACT_MULT:.2f}`).",
+        "- **Integrity & Grading:** Source-first coherent odds selection, immutable locked pre-game triggers, runtime guard assertions (`audit_active_picks`), ID/name-keyed grading, and Closing Line Value (`CLV`) tracking.",
         "",
         "## 3. Master Audit Prompt for Auditor AI",
         "```text",
@@ -89,14 +90,14 @@ def export_audit_bundle(max_csv_rows: int = 60) -> Path:
         "- `reports/audit_part1_ingestion.md`: Config & Data Ingestion (`config.py`, `data_fetcher.py`).",
         "- `reports/audit_part2_math.md`: Feature Engineering & Walk-Forward Models (`features.py`, `models.py`).",
         "- `reports/audit_part3_execution.md`: Prediction, Risk Guards, Forward Log & Pipeline (`predict.py`, `forward_log.py`, `run_pipeline.py`).",
-        "- `reports/audit_part4_ui_and_data.md`: Dashboard UI, 5-Fold CV Metadata JSON & Graded CSV Logs (`signals.py`, `model_meta.pkl`, `historical_projections.csv`).",
+        "- `reports/audit_part4_ui_and_data.md`: Dashboard UI, CV Metadata JSON & Graded CSV Logs (`signals.py`, `model_meta.pkl`, `historical_projections.csv`).",
     ]
     handoff_text = "\n".join(handoff_lines).strip() + "\n"
     AUDIT_HANDOFF_FILE.write_text(handoff_text, encoding="utf-8")
 
     # 2. Part 1: Prompt + config.py + data_fetcher.py
     p1_lines = [
-        "# Audit Part 1 — Config & ESPN Ingestion (`v3.4-verified`)",
+        f"# Audit Part 1 — Config & ESPN Ingestion (`{config.MODEL_VERSION}`)",
         f"Generated: {now_ct}",
         "",
         "## Audit Prompt",
