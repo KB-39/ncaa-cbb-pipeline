@@ -1,5 +1,5 @@
 # 🏀 NCAA D-I Basketball Quantitative Dashboard
-🟢 **LIVE** &nbsp;|&nbsp; **Saturday, December 12, 2026** &nbsp;|&nbsp; **Updated:** 10:58 AM CST &nbsp;|&nbsp; **Slate:** 91 Games (33 Active)
+🟢 **LIVE** &nbsp;|&nbsp; **Saturday, December 12, 2026** &nbsp;|&nbsp; **Updated:** 11:06 AM CST &nbsp;|&nbsp; **Slate:** 91 Games (31 Active)
 
 *Real 2026–27 ESPN Box Scores • Anti-Symmetric RidgeCV (`4.1-production`) • Iterative KenPom & Four Factors SOS • Heteroscedastic σ*
 
@@ -28,11 +28,9 @@
 | Matchup (CT) | Spread Play (Juice) | Total Play (Juice) | Winner & Book ML |
 | :--- | :--- | :--- | :---: |
 | **Wisconsin vs Villanova** (N) *(11:00 AM CT)* | 🛡️ **Wisconsin +4.5** (-113) • `+5.1` ⭐ | — | Wisconsin (+133) • 53% |
-| **G Washington @ Boston College** *(11:00 AM CT)* | 🛡️ **G Washington +3.5** (-116) • `+3.8` ⭐ | — | G Washington (+145) • 51% |
-| **UCF @ Indiana** *(11:00 AM CT)* | ⚔️ **Indiana -12.5** (-108) • `+3.6` ⭐ | — | 👑 Indiana (-1100) • 91% |
 | **Boston U @ Maine** *(12:00 PM CT)* | ⚔️ **Boston U -4.5** (-116) • `+5.8` ⭐ | 🔺 **OVER 135.5** (-110) • `+6.5` 🔥 | 👑 Boston U (-225) • 80% |
 | **Missouri St @ Tarleton St** *(12:00 PM CT)* | 🛡️ **Missouri St +7.5** (-108) • `+5.6` ⭐ | — | Tarleton St (-287) • 63% |
-| **Princeton @ Long Island** *(12:00 PM CT)* | ⚔️ **Princeton -5.5** (-106) • `+4.4` ⭐ | — | 👑 Princeton (-237) • 79% |
+| **Princeton @ Long Island** *(12:00 PM CT)* | ⚔️ **Princeton -5.5** (-106) • `+4.4` ⭐ | — | 👑 Princeton (-260) • 79% |
 | **UMBC @ Wagner** *(12:00 PM CT)* | — | 🔺 **OVER 128.5** (-116) • `+6.1` 🔥 | UMBC (-109) • 53% |
 | **St Bonaventure vs Temple** (N) *(1:00 PM CT)* | ⚔️ **St Bonaventure -2.5** (-106) • `+5.5` ⭐ | 🔺 **OVER 142.5** (-114) • `+5.5` 🔥 | 👑 St Bonaventure (-136) • 74% |
 | **Rhode Island @ Tulane** *(1:00 PM CT)* | ⚔️ **Rhode Island -3.5** (-116) • `+5.2` ⭐ | — | 👑 Rhode Island (-176) • 77% |
@@ -54,7 +52,7 @@
 | **Clemson @ TCU** *(3:30 PM CT)* | ⚔️ **TCU -9.5** (-113) • `+4.1` ⭐ | — | 👑 TCU (-457) • 88% |
 | **Mercyhurst @ Syracuse** *(4:00 PM CT)* | — | 🔺 **OVER 134.5** (-116) • `+6.2` 🔥 | 👑 Syracuse (-7600) • 98% |
 | **Idaho @ S Dakota St** *(4:30 PM CT)* | — | 🔺 **OVER 144.5** (-110) • `+5.3` 🔥 | 👑 S Dakota St (-193) • 72% |
-| **DePaul @ Saint Louis** *(5:30 PM CT)* | 🛡️ **DePaul +2.5** (-113) • `+6.5` ⭐ | 🔺 **OVER 147.5** (-110) • `+6.3` 🔥 | DePaul (+125) • 60% |
+| **DePaul @ Saint Louis** *(5:30 PM CT)* | 🛡️ **DePaul +2.5** (-113) • `+6.5` ⭐ | 🔺 **OVER 147.5** (-110) • `+6.3` 🔥 | DePaul (+130) • 60% |
 | **Siena @ UAlbany** *(6:00 PM CT)* | ⚔️ **Siena -10.5** (-113) • `+6.0` ⭐ | — | 👑 Siena (-600) • 88% |
 | **South Florida @ Dayton** *(6:00 PM CT)* | 🛡️ **South Florida +2.5** (-115) • `+7.1` 🎯 | — | South Florida (+114) • 65% |
 | **Yale vs Santa Barbara** (N) *(7:00 PM CT)* | ⚔️ **Santa Barbara -7.5** (-111) • `+5.5` ⭐ | — | 👑 Santa Barbara (-327) • 84% |
@@ -66,9 +64,13 @@
 ---
 
 <details>
-<summary><b>🔴 Live & Finished Today (0 Games • 0 Active Plays)</b></summary>
+<summary><b>🔴 Live & Finished Today (3 Games • 2 Active Plays)</b></summary>
 
-_No games have tipped off yet today._
+| Matchup & Score | Spread Play | Total Play | Winner & Book ML |
+| :--- | :--- | :--- | :---: |
+| **G Washington @ Boston College** *(Live 0–0)* | 🛡️ **G Washington +3.5** (-116) • `+3.8` ⭐ | — | G Washington (+145) • 51% |
+| **UCF @ Indiana** *(Live 4–3)* | ⚔️ **Indiana -12.5** (-108) • `+3.6` ⭐ | — | 👑 Indiana (-1100) • 91% |
+| **North Carolina @ Georgetown** *(Live 4–4)* | — | — | Georgetown (-136) • 53% |
 
 </details>
 
@@ -77,11 +79,11 @@ _No games have tipped off yet today._
 
 | Matchup | Final Score | Spread | Total | ML / Winner |
 | :--- | :---: | :--- | :--- | :--- |
-| **Army @ Columbia** | Army 82 – Columbia 88 | ❌ Columbia -9.5 (-3.5 (-1.00u · CLV +1.0p)) | — | ✅ Columbia |
-| **SC State @ N Kentucky** | SC State 76 – N Kentucky 82 | ✅ SC State +9.5 (+3.5 (+0.93u · CLV +1.0p)) | — | ✅ N Kentucky |
-| **NC Central @ Drake** | NC Central 67 – Drake 85 | ❌ NC Central +17.5 (-0.5 (-1.00u · CLV +0.0p)) | — | ✅ Drake |
-| **Wyoming @ Colorado St** | Wyoming 84 – Colorado St 88 | ❌ Wyoming -1.5 (-5.5 (-1.00u · CLV +0.0p)) | — | ❌ Colorado St |
-| **Wichita St vs Kansas St** | Wichita St 69 – Kansas St 75 | ❌ Wichita St -7.5 (-13.5 (-1.00u · CLV -1.0p)) | — | ❌ Kansas St |
+| **Army @ Columbia** | Army 82 – Columbia 88 | ❌ Columbia -9.5 • -3.5 (-1.00u · CLV +1.0p) | — | ✅ Columbia |
+| **SC State @ N Kentucky** | SC State 76 – N Kentucky 82 | ✅ SC State +9.5 • +3.5 (+0.93u · CLV +1.0p) | — | ✅ N Kentucky |
+| **NC Central @ Drake** | NC Central 67 – Drake 85 | ❌ NC Central +17.5 • -0.5 (-1.00u · CLV +0.0p) | — | ✅ Drake |
+| **Wyoming @ Colorado St** | Wyoming 84 – Colorado St 88 | ❌ Wyoming -1.5 • -5.5 (-1.00u · CLV +0.0p) | — | ❌ Wyoming |
+| **Wichita St vs Kansas St** | Wichita St 69 – Kansas St 75 | ❌ Wichita St -7.5 • -13.5 (-1.00u · CLV -1.0p) | — | ❌ Wichita St |
 
 </details>
 
@@ -120,7 +122,7 @@ _No games have tipped off yet today._
 | **G Washington @ Boston College** | 70.2 - 69.9 | 140.2 | 136.5 | Over +3.7 | G Washington -0.3 | Boston College -3.5 | `+145 / -175` | 49.0% |
 | **UCF @ Indiana** | 71.8 - 87.5 | 159.3 | 157.5 | Over +1.8 | Indiana -15.7 | Indiana -14.5 | `+750 / -1100` | 90.9% |
 | **Wisconsin vs Villanova** (N) | 73.0 - 72.2 | 145.1 | 144.5 | Over +0.6 | Wisconsin -0.8 | Villanova -3.5 | `+133 / -161` | 47.4% |
-| **Princeton @ Long Island** | 77.5 - 67.8 | 145.4 | 142.5 | Over +2.9 | Princeton -9.7 | Princeton -5.5 | `-237 / +194` | 21.3% |
+| **Princeton @ Long Island** | 77.5 - 67.8 | 145.4 | 143.5 | Over +1.9 | Princeton -9.7 | Princeton -6.5 | `-260 / +211` | 21.3% |
 | **UMBC @ Wagner** | 67.8 - 66.8 | 134.6 | 128.5 | **Over +6.1** | UMBC -0.9 | Wagner -1.5 | `-109 / -111` | 47.0% |
 | **Boston U @ Maine** | 76.1 - 65.9 | 142.0 | 135.5 | **Over +6.5** | Boston U -10.2 | Boston U -5.5 | `-225 / +184` | 19.7% |
 | **Missouri St @ Tarleton St** | 67.7 - 71.5 | 139.2 | 136.5 | Over +2.7 | Tarleton St -3.7 | Tarleton St -6.5 | `+231 / -287` | 62.7% |
@@ -129,7 +131,7 @@ _No games have tipped off yet today._
 | **Stonehill @ UMass Lowell** | 62.3 - 77.9 | 140.2 | 137.5 | Over +2.7 | UMass Lowell -15.6 | UMass Lowell -9.5 | `+383 / -495` | 90.1% |
 | **Butler @ Providence** | 74.6 - 77.5 | 152.1 | 152.5 | Under -0.4 | Providence -2.9 | Providence -8.5 | `+312 / -395` | 59.1% |
 | **Penn State @ Illinois** | 73.4 - 99.7 | 173.1 | 178.5 | **Under -5.4** | Illinois -26.3 | Illinois -28.5 | `+3600 / -10000` | 97.6% |
-| **Longwood @ Delaware St** | 75.2 - 72.3 | 147.5 | 148.5 | Under -1.0 | Longwood -2.9 | Longwood -5.5 | `-247 / +201` | 40.4% |
+| **Longwood @ Delaware St** | 75.2 - 72.3 | 147.5 | 148.5 | Under -1.0 | Longwood -2.9 | Longwood -6.5 | `-247 / +201` | 40.4% |
 | **Hofstra @ Quinnipiac** | 66.4 - 67.8 | 134.2 | 132.5 | Over +1.7 | Quinnipiac -1.4 | Hofstra -2.5 | `-139 / +115` | 55.1% |
 | **St Bonaventure vs Temple** (N) | 77.7 - 70.3 | 148.0 | 141.5 | **Over +6.5** | St Bonaventure -7.4 | St Bonaventure -1.5 | `-136 / +112` | 26.1% |
 | **Oklahoma St vs Oklahoma** (N) | 80.0 - 69.1 | 149.1 | 147.5 | Over +1.6 | Oklahoma St -10.8 | Oklahoma St -6.5 | `-304 / +245` | 18.4% |
@@ -144,7 +146,7 @@ _No games have tipped off yet today._
 | **Northwestern @ Michigan** | 69.6 - 84.5 | 154.1 | 151.5 | Over +2.6 | Michigan -15.0 | Michigan -17.5 | `+1200 / -2000` | 88.7% |
 | **Mercyhurst @ Syracuse** | 58.2 - 82.3 | 140.5 | 133.5 | **Over +7.0** | Syracuse -24.1 | Syracuse -23.5 | `+2700 / -7600` | 98.0% |
 | **Idaho @ S Dakota St** | 71.5 - 78.4 | 149.8 | 144.5 | **Over +5.3** | S Dakota St -6.9 | S Dakota St -4.5 | `+159 / -193` | 71.8% |
-| **DePaul @ Saint Louis** | 78.7 - 75.4 | 154.1 | 147.5 | **Over +6.6** | DePaul -3.3 | Saint Louis -2.5 | `+125 / -152` | 39.8% |
+| **DePaul @ Saint Louis** | 78.7 - 75.4 | 154.1 | 147.5 | **Over +6.6** | DePaul -3.3 | Saint Louis -2.5 | `+130 / -157` | 39.8% |
 | **South Florida @ Dayton** | 79.7 - 75.0 | 154.7 | 154.5 | Over +0.2 | South Florida -4.7 | Dayton -2.5 | `+114 / -137` | 35.1% |
 | **Siena @ UAlbany** | 91.9 - 77.3 | 169.2 | 171.5 | Under -2.3 | Siena -14.5 | Siena -10.5 | `-600 / +455` | 11.9% |
 | **Kansas @ UConn** | 76.2 - 75.8 | 152.1 | 148.5 | Over +3.6 | Kansas -0.4 | UConn -4.5 | `+158 / -192` | 48.7% |
@@ -155,7 +157,7 @@ _No games have tipped off yet today._
 | **Old Dominion @ George Mason** | 59.0 - 70.5 | 129.5 | 126.5 | Over +3.0 | George Mason -11.5 | George Mason -11.5 | `+500 / -670` | 84.8% |
 | **Miami OH vs High Point** (N) | 72.2 - 80.4 | 152.6 | 155.5 | Under -2.9 | High Point -8.1 | High Point -8.5 | `+333 / -424` | 74.5% |
 | **Campbell @ Gardner-Webb** | 77.2 - 70.2 | 147.4 | 146.5 | Over +0.9 | Campbell -7.1 | Campbell -6.5 | `-308 / +248` | 28.1% |
-| **Dartmouth @ New Hampshire** | 71.4 - 70.2 | 141.6 | 140.5 | Over +1.1 | Dartmouth -1.2 | Dartmouth -1.5 | `-122 / +101` | 46.3% |
+| **Dartmouth @ New Hampshire** | 71.4 - 70.2 | 141.6 | 140.5 | Over +1.1 | Dartmouth -1.2 | Dartmouth -2.5 | `-134 / +111` | 46.3% |
 | **Minnesota vs SMU** (N) | 74.2 - 74.7 | 148.8 | 144.5 | Over +4.3 | SMU -0.5 | Minnesota -1.5 | `-132 / +109` | 51.7% |
 | **Purdue FW @ Buffalo** | 69.2 - 77.9 | 147.1 | 145.5 | Over +1.6 | Buffalo -8.7 | Buffalo -7.5 | `+260 / -324` | 75.9% |
 | **C Michigan @ E Michigan** | 70.5 - 74.4 | 144.9 | 143.5 | Over +1.4 | E Michigan -3.9 | E Michigan -6.5 | `+223 / -275` | 63.5% |
@@ -164,7 +166,7 @@ _No games have tipped off yet today._
 | **N Illinois @ Lindenwood** | 79.0 - 65.3 | 144.3 | 143.5 | Over +0.8 | N Illinois -13.7 | N Illinois -5.5 *(Divergence (>7.4pt))* | `-242 / +197` | 13.1% |
 | **North Florida @ South Dakota** | 75.7 - 82.6 | 158.3 | 157.5 | Over +0.8 | South Dakota -6.9 | South Dakota -7.5 | `+261 / -326` | 71.6% |
 | **Merrimack @ Michigan St** | 57.2 - 80.0 | 137.2 | 133.5 | Over +3.7 | Michigan St -22.8 | Michigan St -28.5 *(Buy-Game (>18pt))* | `+2700 / -7800` | 97.2% |
-| **La Salle @ Stony Brook** | 68.0 - 73.7 | 141.6 | 142.5 | Under -0.9 | Stony Brook -5.7 | Stony Brook -2.5 | `+134 / -162` | 68.3% |
+| **La Salle @ Stony Brook** | 68.0 - 73.7 | 141.6 | 142.5 | Under -0.9 | Stony Brook -5.7 | Stony Brook -3.5 | `+134 / -162` | 68.3% |
 | **Tennessee Tech @ Arizona** | 79.0 - 93.4 | 172.3 | 175.5 | Under -3.2 | Arizona -14.4 | Arizona -23.5 *(Buy-Game (>18pt))* | `+2400 / -6200` | 87.5% |
 | **Ohio State @ Notre Dame** | 74.9 - 75.9 | 150.8 | 149.5 | Over +1.3 | Notre Dame -1.0 | Notre Dame -1.5 | `-108 / -112` | 53.4% |
 | **FAU vs VCU** (N) | 73.3 - 83.2 | 156.5 | 156.5 | Over +0.0 | VCU -9.8 | VCU -10.5 | `+437 / -573` | 79.6% |
