@@ -533,7 +533,7 @@ def _summarize_bucket(
             "wins": 0,
             "losses": 0,
             "pushes": 0,
-            "record": "0-0-0",
+            "record": "0W – 0L (0P)",
             "win_pct": "—",
             "units": "+0.00u",
             "roi": "—",
@@ -560,7 +560,7 @@ def _summarize_bucket(
         "wins": wins,
         "losses": losses,
         "pushes": pushes,
-        "record": f"{wins}-{losses}-{pushes}",
+        "record": f"{wins}W – {losses}L ({pushes}P)",
         "win_pct": win_pct,
         "units": f"{net_units:+.2f}u",
         "roi": roi,
@@ -584,6 +584,10 @@ def compute_live_performance_summary(log_df: pd.DataFrame) -> dict[str, Any]:
 
     spread_mae = None
     total_mae = None
+    su_wins = 0
+    su_losses = 0
+    su_pct = "—"
+
     if not graded.empty:
         valid_scores = graded.dropna(
             subset=["actual_home_pts", "actual_away_pts", "proj_home_margin", "proj_total_pts"]
@@ -591,10 +595,18 @@ def compute_live_performance_summary(log_df: pd.DataFrame) -> dict[str, Any]:
         if not valid_scores.empty:
             act_margin = valid_scores["actual_home_pts"].astype(float) - valid_scores["actual_away_pts"].astype(float)
             act_tot = valid_scores["actual_home_pts"].astype(float) + valid_scores["actual_away_pts"].astype(float)
-            spread_mae = round(float(np.mean(np.abs(act_margin - valid_scores["proj_home_margin"].astype(float)))), 2)
+            proj_m = valid_scores["proj_home_margin"].astype(float)
+            spread_mae = round(float(np.mean(np.abs(act_margin - proj_m))), 2)
             total_mae = round(float(np.mean(np.abs(act_tot - valid_scores["proj_total_pts"].astype(float)))), 2)
+            decided_su = (act_margin != 0.0) & (proj_m != 0.0)
+            if decided_su.any():
+                su_correct = (act_margin[decided_su] > 0.0) == (proj_m[decided_su] > 0.0)
+                su_wins = int(su_correct.sum())
+                su_losses = int((~su_correct).sum())
+                su_pct = f"{(su_wins / (su_wins + su_losses)) * 100.0:.1f}%"
 
     return {
+        "start_date": start_date,
         "n_graded_games": int(len(graded)),
         "sweet_spot": _summarize_bucket(sweet_df, "spread_result", "spread_units", clv_col="spread_clv", clv_suffix="pt"),
         "all_spreads": _summarize_bucket(graded, "spread_result", "spread_units", clv_col="spread_clv", clv_suffix="pt"),
@@ -602,6 +614,9 @@ def compute_live_performance_summary(log_df: pd.DataFrame) -> dict[str, Any]:
         "moneylines": _summarize_bucket(graded, "ml_result", "ml_units", clv_col="ml_clv", clv_suffix="%"),
         "live_spread_mae": spread_mae,
         "live_total_mae": total_mae,
+        "su_wins": su_wins,
+        "su_losses": su_losses,
+        "su_pct": su_pct,
     }
 
 
