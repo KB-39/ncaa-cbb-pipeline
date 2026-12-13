@@ -113,3 +113,9 @@ snapshot_logged_at_ct,game_id,model_version,game_date,game_state,away_team_name,
 "Dec 12, 2026 10:56 AM CST",401921888,4.1-production,2026-12-12,pre,Penn State,Illinois,-28.5,178.5,Draft Kings,PASS,,0.0,UNDER,178.5,5.42,PASS,,0.0
 "Dec 12, 2026 3:49 PM CST",401917568,4.1-production,2026-12-12,pre,Saint Mary's,New Mexico,-6.5,153.5,DraftKings,AWAY,6.5,4.48,PASS,,0.0,PASS,,0.0
 "Dec 12, 2026 8:53 PM CST",401925714,4.1-production,2026-12-12,pre,Winthrop,Utah State,-32.5,174.5,DraftKings,PASS,,0.0,UNDER,174.5,5.36,PASS,,0.0
+"Dec 12, 2026 11:34 PM CST",401917972,4.1-production,2026-12-13,pre,Abilene Chrstn,Utah,-12.5,140.5,Draft Kings,AWAY,12.5,6.58,PASS,,0.0,PASS,,0.0
+"Dec 12, 2026 11:34 PM CST",401920873,4.1-production,2026-12-13,pre,Drexel,NJIT,3.5,133.5,Draft Kings,PASS,,0.0,OVER,133.5,7.68,PASS,,0.0
+"Dec 12, 2026 11:34 PM CST",401921421,4.1-production,2026-12-13,pre,Texas St,North Texas,3.5,133.5,Draft Kings,AWAY,-3.5,4.81,PASS,,0.0,PASS,,0.0
+"Dec 12, 2026 11:34 PM CST",401925053,4.1-production,2026-12-13,pre,LSU N Orleans,Grambling,-4.5,146.5,Draft Kings,PASS,,0.0,OVER,146.5,5.17,PASS,,0.0
+"Dec 12, 2026 11:34 PM CST",401922214,4.1-production,2026-12-13,pre,Alcorn St,FGCU,-20.5,152.5,Draft Kings,PASS,,0.0,OVER,152.5,5.14,PASS,,0.0
+"Dec 12, 2026 11:34 PM CST",401921270,4.1-production,2026-12-13,pre,C Connecticut,Loyola MD,1.5,132.5,Draft Kings,PASS,,0.0,PASS,,0.0,AWAY,-120.0,4.66
