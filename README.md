@@ -1,5 +1,5 @@
 # 🏀 NCAA D-I Basketball Quantitative Dashboard
-🟢 **LIVE** &nbsp;|&nbsp; **Sunday, December 13, 2026** &nbsp;|&nbsp; **Updated:** 11:34 PM CST &nbsp;|&nbsp; **Slate:** 28 Games (6 Active)
+🟢 **LIVE** &nbsp;|&nbsp; **Sunday, December 13, 2026** &nbsp;|&nbsp; **Updated:** 3:45 AM CST &nbsp;|&nbsp; **Slate:** 28 Games (6 Active)
 
 *Real 2026–27 ESPN Box Scores • Anti-Symmetric RidgeCV (`4.1-production`) • Iterative KenPom & Four Factors SOS • Heteroscedastic σ*
 
@@ -27,7 +27,7 @@
 
 | Matchup (CT) | Spread Play (Juice) | Total Play (Juice) | Winner & Book ML |
 | :--- | :--- | :--- | :---: |
-| **Alcorn St @ FGCU** *(11:00 AM CT)* | — | 🔺 **OVER 152.5** (-110) • `+5.1` 🔥 | 👑 FGCU (-2900) • 94% |
+| **Alcorn St @ FGCU** *(11:00 AM CT)* | — | 🔺 **OVER 152.5** (-110) • `+5.1` 🔥 | 👑 FGCU (-3600) • 94% |
 | **Abilene Chrstn @ Utah** *(2:00 PM CT)* | 🛡️ **Abilene Chrstn +12.5** (-116) • `+6.6` 🎯 | — | 👑 Utah (-810) • 69% |
 | **LSU N Orleans @ Grambling** *(2:00 PM CT)* | — | 🔺 **OVER 146.5** (-106) • `+5.2` 🔥 | 👑 Grambling (-213) • 77% |
 | **Drexel @ NJIT** *(3:00 PM CT)* | — | 🔺 **OVER 133.5** (-110) • `+7.7` 💎 | Drexel (-189) • 63% |
@@ -104,33 +104,33 @@ _No games have tipped off yet today._
 
 | Matchup | Proj Score | Model Total | Book Total | Total Edge | Model Spread | Book Spread | Book ML (A/H) | Home Win % |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Alcorn St @ FGCU** | 69.1 - 88.6 | 157.6 | 152.5 | **Over +5.1** | FGCU -19.5 | FGCU -20.5 | `+1540 / -2900` | 93.9% |
-| **Abilene Chrstn @ Utah** | 68.0 - 74.0 | 142.0 | 140.5 | Over +1.5 | Utah -5.9 | Utah -12.5 | `+588 / -810` | 68.7% |
-| **LSU N Orleans @ Grambling** | 71.4 - 80.3 | 151.7 | 146.5 | **Over +5.2** | Grambling -8.9 | Grambling -4.5 *(Juice (-115))* | `+174 / -213` | 77.3% |
-| **Drexel @ NJIT** | 72.6 - 68.6 | 141.2 | 133.5 | **Over +7.7** | Drexel -3.9 | Drexel -3.5 | `-189 / +156` | 37.3% |
-| **Texas St vs North Texas** (N) | 71.3 - 63.0 | 134.4 | 133.5 | Over +0.9 | Texas St -8.3 | Texas St -3.5 | `-163 / +134` | 22.3% |
-| **C Connecticut @ Loyola MD** | 67.2 - 62.6 | 129.8 | 132.5 | Under -2.7 | C Connecticut -4.5 | C Connecticut -1.5 | `-120 / +100` | 35.0% |
+| **Alcorn St @ FGCU** | 69.1 - 88.6 | 157.7 | 152.5 | **Over +5.2** | FGCU -19.4 | FGCU -20.5 | `+1780 / -3600` | 93.8% |
+| **Abilene Chrstn @ Utah** | 68.0 - 74.0 | 142.0 | 140.5 | Over +1.5 | Utah -5.9 | Utah -12.5 | `+588 / -810` | 68.6% |
+| **LSU N Orleans @ Grambling** | 71.4 - 80.3 | 151.7 | 147.5 | Over +4.2 | Grambling -8.9 | Grambling -4.5 *(Juice (-115))* | `+174 / -213` | 77.3% |
+| **Drexel @ NJIT** | 72.6 - 68.6 | 141.2 | 133.5 | **Over +7.7** | Drexel -3.9 | Drexel -4.5 | `-189 / +156` | 37.3% |
+| **Texas St vs North Texas** (N) | 71.4 - 63.0 | 134.4 | 133.5 | Over +0.9 | Texas St -8.4 | Texas St -3.5 | `-163 / +134` | 22.1% |
+| **C Connecticut @ Loyola MD** | 67.2 - 62.6 | 129.8 | 130.5 | Under -0.7 | C Connecticut -4.5 | C Connecticut -1.5 *(De-corr (Locked ML))* | `-120 / +100` | 35.0% |
 | **W Carolina @ Virginia** | 63.4 - 87.2 | 150.7 | 148.5 | Over +2.2 | Virginia -23.8 | Virginia -27.5 | `+3800 / -10000` | 96.6% |
 | **East Carolina @ App State** | 67.1 - 74.5 | 141.5 | 139.5 | Over +2.0 | App State -7.4 | App State -5.5 | `+188 / -230` | 72.8% |
-| **Radford @ Virginia Tech** | 63.0 - 80.8 | 143.8 | 145.5 | Under -1.7 | Virginia Tech -17.9 | Virginia Tech -19.5 | `+1780 / -3600` | 93.4% |
-| **Navy @ West Florida** | 65.4 - 73.1 | 138.5 | 133.5 | Over +5.0 | West Florida -7.7 | West Florida -5.5 | `+176 / -215` | 73.9% |
-| **Alabama A&M @ Georgia** | 63.3 - 86.2 | 149.4 | 151.5 | Under -2.1 | Georgia -22.9 | Georgia -27.5 *(Buy-Game (>18pt))* | `+4100 / -10000` | 96.9% |
+| **Radford @ Virginia Tech** | 63.0 - 80.8 | 143.8 | 144.5 | Under -0.7 | Virginia Tech -17.9 | Virginia Tech -19.5 | `+1780 / -3600` | 93.4% |
+| **Navy @ West Florida** | 65.4 - 73.1 | 138.5 | 134.5 | Over +4.0 | West Florida -7.8 | West Florida -4.5 | `+176 / -215` | 74.0% |
+| **Alabama A&M @ Georgia** | 63.3 - 86.2 | 149.4 | 151.5 | Under -2.1 | Georgia -22.9 | Georgia -29.5 *(Buy-Game (>18pt))* | `+4100 / -10000` | 96.9% |
 | **American @ MD Eastern** | 72.2 - 60.4 | 132.6 | 130.5 | Over +2.1 | American -11.8 | American -13.5 | `— / —` | 15.2% |
-| **USC vs Texas Tech** (N) | 70.2 - 73.4 | 143.5 | 144.5 | Under -1.0 | Texas Tech -3.2 | Texas Tech -5.5 | `+182 / -223` | 60.5% |
-| **Monmouth @ Robert Morris** | 70.6 - 66.6 | 137.3 | 136.5 | Over +0.8 | Monmouth -4.0 | Monmouth -1.5 | `-126 / +104` | 36.5% |
-| **Coppin St @ West Virginia** | 49.0 - 85.3 | 134.3 | 136.5 | Under -2.2 | West Virginia -36.3 | West Virginia -40.5 | `+10000 / —` | 99.0% |
+| **USC vs Texas Tech** (N) | 70.2 - 73.4 | 143.5 | 144.5 | Under -1.0 | Texas Tech -3.2 | Texas Tech -5.5 | `+190 / -233` | 60.5% |
+| **Monmouth @ Robert Morris** | 70.6 - 66.6 | 137.3 | 136.5 | Over +0.8 | Monmouth -4.0 | Monmouth -1.5 | `-115 / -105` | 36.5% |
+| **Coppin St @ West Virginia** | 49.0 - 85.3 | 134.3 | 135.5 | Under -1.2 | West Virginia -36.3 | West Virginia -40.5 | `+10000 / —` | 99.0% |
 | **LSU vs Houston** (N) | 66.4 - 78.1 | 144.5 | 144.5 | Over +0.0 | Houston -11.7 | Houston -11.5 | `+551 / -750` | 85.4% |
-| **E Washington @ Portland** | 73.6 - 78.1 | 151.6 | 155.5 | Under -3.9 | Portland -4.5 | Portland -3.5 | `+144 / -175` | 65.0% |
-| **Northeastern @ Vermont** | 72.6 - 75.0 | 147.6 | 149.5 | Under -1.9 | Vermont -2.5 | Vermont -3.5 | `+144 / -175` | 59.0% |
-| **Lipscomb @ E Kentucky** | 77.2 - 80.1 | 157.3 | 156.5 | Over +0.8 | E Kentucky -2.8 | E Kentucky -1.5 | `-101 / -119` | 58.9% |
-| **Alabama St @ Auburn** | 55.9 - 90.3 | 146.2 | 143.5 | Over +2.7 | Auburn -34.4 | Auburn -36.5 | `+9800 / —` | 99.0% |
-| **Le Moyne @ Fairfield** | 66.3 - 77.0 | 143.3 | 141.5 | Over +1.8 | Fairfield -10.7 | Fairfield -6.5 | `+197 / -242` | 81.5% |
-| **Pepperdine @ Sacramento St** | 77.4 - 73.8 | 151.2 | 153.5 | Under -2.3 | Pepperdine -3.6 | Pepperdine -4.5 | `-182 / +150` | 38.6% |
-| **N Dakota St @ Illinois St** | 67.7 - 80.0 | 147.7 | 148.5 | Under -0.8 | Illinois St -12.3 | Illinois St -12.5 | `+597 / -820` | 84.5% |
-| **UT Arlington @ Arkansas** | 67.4 - 87.0 | 154.3 | 156.5 | Under -2.2 | Arkansas -19.6 | Arkansas -23.5 | `+2100 / -4900` | 94.8% |
-| **NC Central @ Iowa State** | 52.4 - 83.4 | 135.8 | 135.5 | Over +0.3 | Iowa State -31.0 | Iowa State -41.5 *(Buy-Game (>18pt))* | `+10000 / —` | 99.0% |
+| **E Washington @ Portland** | 73.5 - 78.1 | 151.6 | 155.5 | Under -3.9 | Portland -4.6 | Portland -3.5 | `+144 / -175` | 65.5% |
+| **Northeastern @ Vermont** | 72.6 - 75.0 | 147.6 | 148.5 | Under -0.9 | Vermont -2.5 | Vermont -3.5 | `+144 / -175` | 59.0% |
+| **Lipscomb @ E Kentucky** | 77.2 - 80.1 | 157.3 | 156.5 | Over +0.8 | E Kentucky -2.9 | Lipscomb -1.5 | `+102 / -123` | 58.9% |
+| **Alabama St @ Auburn** | 56.0 - 90.2 | 146.2 | 144.5 | Over +1.7 | Auburn -34.3 | Auburn -36.5 | `+9800 / —` | 99.0% |
+| **Le Moyne @ Fairfield** | 66.3 - 77.0 | 143.3 | 140.5 | Over +2.8 | Fairfield -10.7 | Fairfield -6.5 | `+197 / -241` | 81.5% |
+| **Pepperdine @ Sacramento St** | 77.5 - 73.8 | 151.3 | 153.5 | Under -2.2 | Pepperdine -3.7 | Pepperdine -4.5 | `-182 / +150` | 38.2% |
+| **N Dakota St @ Illinois St** | 67.8 - 80.0 | 147.8 | 148.5 | Under -0.8 | Illinois St -12.2 | Illinois St -12.5 | `+597 / -820` | 84.3% |
+| **UT Arlington @ Arkansas** | 67.4 - 86.9 | 154.3 | 156.5 | Under -2.2 | Arkansas -19.5 | Arkansas -23.5 | `+2100 / -4900` | 94.7% |
+| **NC Central @ Iowa State** | 52.4 - 83.4 | 135.8 | 136.5 | Under -0.7 | Iowa State -31.0 | Iowa State -41.5 *(Buy-Game (>18pt))* | `+10000 / —` | 99.0% |
 | **W Illinois @ Iowa** | 52.8 - 79.5 | 132.3 | 132.5 | Under -0.2 | Iowa -26.7 | Iowa -33.5 *(Buy-Game (>18pt))* | `— / —` | 98.8% |
-| **LMU vs McNeese** (N) | 71.0 - 75.1 | 146.0 | 144.5 | Over +1.5 | McNeese -4.1 | McNeese -2.5 | `+120 / -146` | 63.7% |
-| **UCLA @ Washington** | 80.4 - 68.3 | 148.7 | 145.5 | Over +3.2 | UCLA -12.2 | UCLA -9.5 | `-460 / +359` | 15.1% |
+| **LMU vs McNeese** (N) | 71.0 - 75.0 | 146.0 | 145.5 | Over +0.5 | McNeese -4.0 | McNeese -2.5 | `+120 / -146` | 63.3% |
+| **UCLA @ Washington** | 80.4 - 68.3 | 148.7 | 145.5 | Over +3.2 | UCLA -12.2 | UCLA -9.5 | `-460 / +359` | 15.0% |
 
 </details>
