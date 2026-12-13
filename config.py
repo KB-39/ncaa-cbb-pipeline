@@ -59,10 +59,10 @@ ESPN_TEAMS_LIMIT = 500
 # ==============================================================================
 # 4. NETWORKING & CONCURRENCY
 # ==============================================================================
-REQUEST_TIMEOUT = 15
-MAX_RETRIES = 4
-BACKOFF_FACTOR = 0.6
-MAX_WORKERS = 16
+REQUEST_TIMEOUT = 8
+MAX_RETRIES = 2
+BACKOFF_FACTOR = 0.4
+MAX_WORKERS = 8
 USER_AGENT = (
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
     "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
@@ -168,7 +168,8 @@ ML_MAX_CHALK_ODDS = -165
 DEFAULT_SPREAD_SIGMA = 11.6
 DEFAULT_TOTAL_SIGMA = 16.5
 
-# Injuries: ESPN summary + per-team /injuries + global + Rotation DNP Watch
+# Injuries: ESPN summary + global /injuries + Rotation DNP Watch
+ENABLE_TEAM_INJURY_POLL = False
 INJURY_ACTIVE_LOOKBACK_DAYS = 14
 INJURY_GHOST_MIN_TEAM_GAMES = 3
 INJURY_ALLOWED_STATUSES = ("Out", "Doubtful")
