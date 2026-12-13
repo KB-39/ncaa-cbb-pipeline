@@ -1,5 +1,5 @@
 # 🏀 NCAA D-I Basketball Quantitative Dashboard
-🟢 **LIVE** &nbsp;|&nbsp; **Sunday, December 13, 2026** &nbsp;|&nbsp; **Updated:** 1:49 PM CST &nbsp;|&nbsp; **Slate:** 28 Games (6 Active)
+🟢 **LIVE** &nbsp;|&nbsp; **Sunday, December 13, 2026** &nbsp;|&nbsp; **Updated:** 2:13 PM CST &nbsp;|&nbsp; **Slate:** 28 Games (4 Active)
 
 *Real 2026–27 ESPN Box Scores • Anti-Symmetric RidgeCV (`4.1-production`) • Iterative KenPom & Four Factors SOS • Heteroscedastic σ*
 
@@ -14,12 +14,12 @@
 | 🔺 **Dedicated Totals** | **1W – 0L (0P)** | **100.0%** | **+0.91u** | **+90.9%** | +0.00 pt |
 | 🐶 **+EV Moneylines** | **0W – 0L (0P)** | **—** | **+0.00u** | **—** | — |
 
-*(Audited: 2 games • Outright Winners: 2W–0L [100.0%] • Live Error: 11.30 / 4.98 pts • OOS CV: 71.2% SU [9.29/13.48] across 11,426 games)*
+*(Audited: 5 games • Outright Winners: 4W–1L [80.0%] • Live Error: 14.62 / 7.95 pts • OOS CV: 71.2% SU [9.29/13.48] across 11,426 games)*
 
 ---
 
 ### ⚡ Today's Top Edges
-- ⭐ **Best Spread:** **Abilene Chrstn +12.5** (-116) • +6.6 pts (+5.9% Edge) 🎯
+- ⭐ **Best Spread:** **Texas St -3.5** (-106) • +4.8 pts (+6.4% Edge) ⭐
 - 💎 **Best Total:** **Drexel/NJIT OVER 133.5** (-110) • +7.7 pts (+5.7% Edge) 💎
 - 💰 **Best Moneyline Value:** **C Connecticut (-120)** (+4.7% Edge)
 
@@ -27,8 +27,6 @@
 
 | Matchup (CT) | Spread Play (Juice) | Total Play (Juice) | Winner & Book ML |
 | :--- | :--- | :--- | :---: |
-| **Abilene Chrstn @ Utah** *(2:00 PM CT)* | 🛡️ **Abilene Chrstn +12.5** (-116) • `+6.6` 🎯 | — | 👑 Utah (-810) • 69% |
-| **LSU N Orleans @ Grambling** *(2:00 PM CT)* | — | 🔺 **OVER 146.5** (-106) • `+5.2` 🔥 | 👑 Grambling (-217) • 78% |
 | **Drexel @ NJIT** *(3:00 PM CT)* | — | 🔺 **OVER 133.5** (-110) • `+7.7` 💎 | Drexel (-177) • 63% |
 | **E Washington @ Portland** *(3:00 PM CT)* | — | 🔻 **UNDER 157.5** (-110) • `-5.9` 🔥 | 👑 Portland (-164) • 65% |
 | **Texas St vs North Texas** (N) *(3:30 PM CT)* | ⚔️ **Texas St -3.5** (-106) • `+4.8` ⭐ | — | 👑 Texas St (-177) • 78% |
@@ -39,19 +37,22 @@
 ---
 
 <details>
-<summary><b>🔴 Live & Finished Today (9 Games • 1 Active Plays)</b></summary>
+<summary><b>🔴 Live & Finished Today (12 Games • 3 Active Plays)</b></summary>
 
 | Matchup & Score | Spread Play | Total Play | Winner & Book ML |
 | :--- | :--- | :--- | :---: |
 | **Alcorn St @ FGCU** *(Final 76–87)* | — | 🔺 **OVER 152.5** (-110) • `+5.1` 🔥<br><sub>✅ +10.5 (+0.91u · CLV +0.0p)</sub> | 👑 FGCU (-3600) • 94% |
+| **Abilene Chrstn @ Utah** *(Live 6–4)* | 🛡️ **Abilene Chrstn +12.5** (-116) • `+6.6` 🎯 | — | 👑 Utah (-810) • 69% |
+| **LSU N Orleans @ Grambling** *(Live 8–7)* | — | 🔺 **OVER 146.5** (-106) • `+5.2` 🔥 | 👑 Grambling (-217) • 78% |
 | **W Carolina @ Virginia** *(Final 54–92)* | — | — | 👑 Virginia (-10000) • 97% |
-| **East Carolina @ App State** *(Live 60–81)* | — | — | 👑 App State (-230) • 73% |
-| **Radford @ Virginia Tech** *(Live 41–73)* | — | — | 👑 Virginia Tech (-3600) • 93% |
-| **Navy @ West Florida** *(Live 68–65)* | — | — | 👑 West Florida (-215) • 74% |
-| **Alabama A&M @ Georgia** *(Live 19–38)* | — | — | 👑 Georgia (-10000) • 97% |
-| **American @ MD Eastern** *(Live 35–11)* | — | — | 👑 American • 85% |
-| **USC vs Texas Tech** (N) *(Live 27–32)* | — | — | Texas Tech (-233) • 60% |
-| **Monmouth @ Robert Morris** *(Live 16–38)* | — | — | Monmouth (-115) • 64% |
+| **East Carolina @ App State** *(Final 62–89)* | — | — | 👑 App State (-230) • 73% |
+| **Radford @ Virginia Tech** *(Final 48–86)* | — | — | 👑 Virginia Tech (-3600) • 93% |
+| **Navy @ West Florida** *(Final 76–73)* | — | — | 👑 West Florida (-215) • 74% |
+| **Alabama A&M @ Georgia** *(Live 26–48)* | — | — | 👑 Georgia (-10000) • 97% |
+| **American @ MD Eastern** *(Live 37–16)* | — | — | 👑 American • 85% |
+| **USC vs Texas Tech** (N) *(Live 36–36)* | — | — | Texas Tech (-233) • 60% |
+| **Monmouth @ Robert Morris** *(Live 32–48)* | — | — | Monmouth (-115) • 64% |
+| **Coppin St @ West Virginia** *(Live 9–12)* | — | — | 👑 West Virginia • 99% |
 
 </details>
 
@@ -103,8 +104,8 @@
 
 | Team / Player | Status | Model Impact & 14d Stats |
 | :--- | :---: | :--- |
-| **East Carolina** — Kaseem Watson | Recent DNP | Watch Only (0.0) (34.0m / 12.5p) |
 | **Fairfield** — Declan Wucherpfennig | Recent DNP | Watch Only (0.0) (31.0m / 14.5p) |
+| **Radford** — Frederik Erichsen | Recent DNP | Watch Only (0.0) (29.5m / 18.5p) |
 | **USC** — Rodney Rice | Recent DNP | Watch Only (0.0) (34.0m / 14.0p) |
 
 </details>
@@ -130,7 +131,7 @@
 | **USC vs Texas Tech** (N) | 70.2 - 73.4 | 143.5 | 144.5 | Under -1.0 | Texas Tech -3.2 | Texas Tech -5.5 | `+190 / -233` | 60.5% |
 | **Monmouth @ Robert Morris** | 70.6 - 66.6 | 137.3 | 136.5 | Over +0.8 | Monmouth -4.0 | Monmouth -1.5 | `-115 / -105` | 36.5% |
 | **Coppin St @ West Virginia** | 49.0 - 85.2 | 134.2 | 129.5 | Over +4.7 | West Virginia -36.3 | West Virginia -38.5 | `+10000 / —` | 99.0% |
-| **LSU vs Houston** (N) | 66.4 - 78.2 | 144.5 | 143.5 | Over +1.0 | Houston -11.8 | Houston -10.5 | `+526 / -710` | 85.6% |
+| **LSU vs Houston** (N) | 66.4 - 78.2 | 144.5 | 145.5 | Under -1.0 | Houston -11.8 | Houston -10.5 | `+503 / -680` | 85.6% |
 | **Northeastern @ Vermont** | 72.6 - 75.0 | 147.7 | 146.5 | Over +1.2 | Vermont -2.4 | Vermont -3.5 | `+144 / -175` | 58.7% |
 | **Lipscomb @ E Kentucky** | 77.3 - 80.0 | 157.3 | 159.5 | Under -2.2 | E Kentucky -2.7 | Lipscomb -1.5 | `-119 / -101` | 58.5% |
 | **Alabama St @ Auburn** | 56.0 - 90.2 | 146.2 | 142.5 | Over +3.8 | Auburn -34.2 | Auburn -36.5 | `+9800 / —` | 99.0% |
