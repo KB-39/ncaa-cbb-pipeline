@@ -1,5 +1,5 @@
 # Audit Part 1 — Config & ESPN Ingestion (`4.1-production`)
-Generated: Dec 13, 2026 2:13 PM CST
+Generated: Dec 13, 2026 2:14 PM CST
 
 ## Audit Prompt
 ```text
@@ -245,7 +245,7 @@ _SIMULATOR_PROVIDERS = ("numberfire", "teamrankings", "bpi")
 # 1. HTTP SESSION & TIMEZONE HELPERS
 # ==============================================================================
 def build_espn_session() -> requests.Session:
-    """Create a pooled requests.Session with retries for cloud execution."""
+    """Create a pooled requests.Session with bounded retries for cloud execution."""
     session = requests.Session()
     retry = Retry(
         total=config.MAX_RETRIES,
@@ -255,11 +255,12 @@ def build_espn_session() -> requests.Session:
         backoff_factor=config.BACKOFF_FACTOR,
         status_forcelist=(429, 500, 502, 503, 504),
         allowed_methods=("GET",),
+        respect_retry_after_header=False,
     )
     adapter = HTTPAdapter(
         max_retries=retry,
-        pool_connections=max(16, config.MAX_WORKERS * 2),
-        pool_maxsize=max(16, config.MAX_WORKERS * 2),
+        pool_connections=max(8, config.MAX_WORKERS * 2),
+        pool_maxsize=max(8, config.MAX_WORKERS * 2),
     )
     session.mount("https://", adapter)
     session.mount("http://", adapter)
@@ -1175,7 +1176,13 @@ def sync_historical_games(
                             completed_candidates.append(ev)
 
         if not hist_df.empty:
-            recent_hist_games = hist_df[hist_df["game_date"] >= minutes_cutoff].to_dict(orient="records")
+            mins_backfill_days = (
+                config.INJURY_ACTIVE_LOOKBACK_DAYS
+                if mins_df.empty
+                else config.INCREMENTAL_LOOKBACK_DAYS
+            )
+            mins_backfill_cutoff = (today_et - timedelta(days=mins_backfill_days)).isoformat()
+            recent_hist_games = hist_df[hist_df["game_date"] >= mins_backfill_cutoff].to_dict(orient="records")
             cached_minutes_gids = set(mins_df["game_id"].astype(str).tolist()) if not mins_df.empty else set()
             missing_mins_games = [
                 g for g in recent_hist_games
@@ -1579,8 +1586,8 @@ def fetch_injuries(
     hist_df: pd.DataFrame | None = None,
 ) -> pd.DataFrame:
     """
-    Combine ESPN summary, per-team, and global injuries with active-return
-    clearance, Ghost Player filtering, multi-game decay, and Rotation DNP detection.
+    Combine ESPN summary and global injuries with active-return clearance,
+    Ghost Player filtering, multi-game decay, and Rotation DNP Watch detection.
     """
     session = build_espn_session()
     global_entries: list[dict[str, Any]] = []
@@ -1619,7 +1626,7 @@ def fetch_injuries(
                             }
                         )
 
-        if slate_team_ids:
+        if slate_team_ids and bool(getattr(config, "ENABLE_TEAM_INJURY_POLL", False)):
             team_endpoint_entries = _fetch_team_endpoint_injuries(session, slate_team_ids)
     finally:
         session.close()

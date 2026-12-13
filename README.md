@@ -1,5 +1,5 @@
 # 🏀 NCAA D-I Basketball Quantitative Dashboard
-🟢 **LIVE** &nbsp;|&nbsp; **Sunday, December 13, 2026** &nbsp;|&nbsp; **Updated:** 2:13 PM CST &nbsp;|&nbsp; **Slate:** 28 Games (4 Active)
+🟢 **LIVE** &nbsp;|&nbsp; **Sunday, December 13, 2026** &nbsp;|&nbsp; **Updated:** 2:14 PM CST &nbsp;|&nbsp; **Slate:** 28 Games (4 Active)
 
 *Real 2026–27 ESPN Box Scores • Anti-Symmetric RidgeCV (`4.1-production`) • Iterative KenPom & Four Factors SOS • Heteroscedastic σ*
 
@@ -43,14 +43,14 @@
 | :--- | :--- | :--- | :---: |
 | **Alcorn St @ FGCU** *(Final 76–87)* | — | 🔺 **OVER 152.5** (-110) • `+5.1` 🔥<br><sub>✅ +10.5 (+0.91u · CLV +0.0p)</sub> | 👑 FGCU (-3600) • 94% |
 | **Abilene Chrstn @ Utah** *(Live 6–4)* | 🛡️ **Abilene Chrstn +12.5** (-116) • `+6.6` 🎯 | — | 👑 Utah (-810) • 69% |
-| **LSU N Orleans @ Grambling** *(Live 8–7)* | — | 🔺 **OVER 146.5** (-106) • `+5.2` 🔥 | 👑 Grambling (-217) • 78% |
+| **LSU N Orleans @ Grambling** *(Live 8–9)* | — | 🔺 **OVER 146.5** (-106) • `+5.2` 🔥 | 👑 Grambling (-217) • 78% |
 | **W Carolina @ Virginia** *(Final 54–92)* | — | — | 👑 Virginia (-10000) • 97% |
 | **East Carolina @ App State** *(Final 62–89)* | — | — | 👑 App State (-230) • 73% |
 | **Radford @ Virginia Tech** *(Final 48–86)* | — | — | 👑 Virginia Tech (-3600) • 93% |
 | **Navy @ West Florida** *(Final 76–73)* | — | — | 👑 West Florida (-215) • 74% |
 | **Alabama A&M @ Georgia** *(Live 26–48)* | — | — | 👑 Georgia (-10000) • 97% |
-| **American @ MD Eastern** *(Live 37–16)* | — | — | 👑 American • 85% |
-| **USC vs Texas Tech** (N) *(Live 36–36)* | — | — | Texas Tech (-233) • 60% |
+| **American @ MD Eastern** *(Live 40–16)* | — | — | 👑 American • 85% |
+| **USC vs Texas Tech** (N) *(Live 36–37)* | — | — | Texas Tech (-233) • 60% |
 | **Monmouth @ Robert Morris** *(Live 32–48)* | — | — | Monmouth (-115) • 64% |
 | **Coppin St @ West Virginia** *(Live 9–12)* | — | — | 👑 West Virginia • 99% |
 
