@@ -1,5 +1,5 @@
 # 🏀 NCAA D-I Basketball Quantitative Dashboard
-🟢 **LIVE** &nbsp;|&nbsp; **Sunday, December 13, 2026** &nbsp;|&nbsp; **Updated:** 2:14 PM CST &nbsp;|&nbsp; **Slate:** 28 Games (4 Active)
+🟢 **LIVE** &nbsp;|&nbsp; **Sunday, December 13, 2026** &nbsp;|&nbsp; **Updated:** 10:55 PM CST &nbsp;|&nbsp; **Slate:** 28 Games (0 Active)
 
 *Real 2026–27 ESPN Box Scores • Anti-Symmetric RidgeCV (`4.1-production`) • Iterative KenPom & Four Factors SOS • Heteroscedastic σ*
 
@@ -9,50 +9,61 @@
 
 | Model Segment | Record | Win % | Net Profit | ROI | Avg CLV |
 | :--- | :---: | :---: | :---: | :---: | :---: |
-| ⭐ **Sweet Spot Spreads (4.3–6.5)** | **0W – 0L (0P)** | **—** | **+0.00u** | **—** | — |
-| 🛡️ **All Spreads ATS** | **0W – 0L (0P)** | **—** | **+0.00u** | **—** | — |
-| 🔺 **Dedicated Totals** | **1W – 0L (0P)** | **100.0%** | **+0.91u** | **+90.9%** | +0.00 pt |
-| 🐶 **+EV Moneylines** | **0W – 0L (0P)** | **—** | **+0.00u** | **—** | — |
+| ⭐ **Sweet Spot Spreads (4.3–6.5)** | **1W – 0L (0P)** | **100.0%** | **+0.94u** | **+94.3%** | +0.00 pt |
+| 🛡️ **All Spreads ATS** | **2W – 0L (0P)** | **100.0%** | **+1.81u** | **+90.3%** | +0.00 pt |
+| 🔺 **Dedicated Totals** | **2W – 2L (0P)** | **50.0%** | **-0.15u** | **-3.7%** | +0.50 pt |
+| 🐶 **+EV Moneylines** | **0W – 1L (0P)** | **0.0%** | **-1.00u** | **-100.0%** | +3.26 % |
 
-*(Audited: 5 games • Outright Winners: 4W–1L [80.0%] • Live Error: 14.62 / 7.95 pts • OOS CV: 71.2% SU [9.29/13.48] across 11,426 games)*
+*(Audited: 28 games • Outright Winners: 21W–7L [75.0%] • Live Error: 11.35 / 13.44 pts • OOS CV: 71.2% SU [9.29/13.48] across 11,426 games)*
 
 ---
 
 ### ⚡ Today's Top Edges
-- ⭐ **Best Spread:** **Texas St -3.5** (-106) • +4.8 pts (+6.4% Edge) ⭐
-- 💎 **Best Total:** **Drexel/NJIT OVER 133.5** (-110) • +7.7 pts (+5.7% Edge) 💎
-- 💰 **Best Moneyline Value:** **C Connecticut (-120)** (+4.7% Edge)
+- ⭐ **Best Spread:** — No qualifying Spread edges remaining today.
+- 💎 **Best Total:** — No qualifying Total edges remaining today.
+- 💰 **Best Moneyline Value:** — No qualifying +EV ML edges remaining today.
 
 ### 🎯 Today's Action Board (Upcoming Active Plays)
 
-| Matchup (CT) | Spread Play (Juice) | Total Play (Juice) | Winner & Book ML |
-| :--- | :--- | :--- | :---: |
-| **Drexel @ NJIT** *(3:00 PM CT)* | — | 🔺 **OVER 133.5** (-110) • `+7.7` 💎 | Drexel (-177) • 63% |
-| **E Washington @ Portland** *(3:00 PM CT)* | — | 🔻 **UNDER 157.5** (-110) • `-5.9` 🔥 | 👑 Portland (-164) • 65% |
-| **Texas St vs North Texas** (N) *(3:30 PM CT)* | ⚔️ **Texas St -3.5** (-106) • `+4.8` ⭐ | — | 👑 Texas St (-177) • 78% |
-| **C Connecticut @ Loyola MD** *(4:00 PM CT)* | — | — | ⚔️ **C Connecticut (-120)** • `+4.7%` 💰 |
+_No unstarted qualifying plays remaining right now. Check Live & Finished or Full Math drawers below._
 
 > **Legend:** ⭐ Sweet Spot (4.3–6.5, ≤14) • 🎯 Value Spread (4.3+, cap 7.4) • 💎 Diamond Total (7.0+) • 🔥 Strong Total (5.0–6.9) • 🛡️ Dog Pts • ⚔️ Fav Pts • 🔺 Over • 🔻 Under • 💰 +EV ML • `—` Pass
 
 ---
 
 <details>
-<summary><b>🔴 Live & Finished Today (12 Games • 3 Active Plays)</b></summary>
+<summary><b>🔴 Live & Finished Today (28 Games • 7 Active Plays)</b></summary>
 
 | Matchup & Score | Spread Play | Total Play | Winner & Book ML |
 | :--- | :--- | :--- | :---: |
 | **Alcorn St @ FGCU** *(Final 76–87)* | — | 🔺 **OVER 152.5** (-110) • `+5.1` 🔥<br><sub>✅ +10.5 (+0.91u · CLV +0.0p)</sub> | 👑 FGCU (-3600) • 94% |
-| **Abilene Chrstn @ Utah** *(Live 6–4)* | 🛡️ **Abilene Chrstn +12.5** (-116) • `+6.6` 🎯 | — | 👑 Utah (-810) • 69% |
-| **LSU N Orleans @ Grambling** *(Live 8–9)* | — | 🔺 **OVER 146.5** (-106) • `+5.2` 🔥 | 👑 Grambling (-217) • 78% |
+| **Abilene Chrstn @ Utah** *(Final 96–100)* | 🛡️ **Abilene Chrstn +12.5** (-116) • `+6.6` 🎯<br><sub>✅ +8.5 (+0.86u · CLV +0.0p)</sub> | — | 👑 Utah (-810) • 69% |
+| **LSU N Orleans @ Grambling** *(Final 80–81)* | — | 🔺 **OVER 146.5** (-106) • `+5.2` 🔥<br><sub>✅ +14.5 (+0.94u · CLV +1.0p)</sub> | 👑 Grambling (-217) • 78% |
+| **E Washington @ Portland** *(Final 89–72)* | — | 🔻 **UNDER 157.5** (-110) • `-5.9` 🔥<br><sub>❌ -3.5 (-1.00u · CLV +0.0p)</sub> | 👑 Portland (-164) • 65% |
+| **Drexel @ NJIT** *(Final 62–50)* | — | 🔺 **OVER 133.5** (-110) • `+7.7` 💎<br><sub>❌ -21.5 (-1.00u · CLV +1.0p)</sub> | Drexel (-177) • 63% |
+| **Texas St vs North Texas** (N) *(Final 83–73)* | ⚔️ **Texas St -3.5** (-106) • `+4.8` ⭐<br><sub>✅ +6.5 (+0.94u · CLV +0.0p)</sub> | — | 👑 Texas St (-177) • 78% |
+| **C Connecticut @ Loyola MD** *(Final 53–69)* | — | — | ⚔️ **C Connecticut (-120)** • `+4.7%` 💰<br><sub>❌ -16 (-1.00u · CLV +3.3%)</sub> |
 | **W Carolina @ Virginia** *(Final 54–92)* | — | — | 👑 Virginia (-10000) • 97% |
 | **East Carolina @ App State** *(Final 62–89)* | — | — | 👑 App State (-230) • 73% |
 | **Radford @ Virginia Tech** *(Final 48–86)* | — | — | 👑 Virginia Tech (-3600) • 93% |
 | **Navy @ West Florida** *(Final 76–73)* | — | — | 👑 West Florida (-215) • 74% |
-| **Alabama A&M @ Georgia** *(Live 26–48)* | — | — | 👑 Georgia (-10000) • 97% |
-| **American @ MD Eastern** *(Live 40–16)* | — | — | 👑 American • 85% |
-| **USC vs Texas Tech** (N) *(Live 36–37)* | — | — | Texas Tech (-233) • 60% |
-| **Monmouth @ Robert Morris** *(Live 32–48)* | — | — | Monmouth (-115) • 64% |
-| **Coppin St @ West Virginia** *(Live 9–12)* | — | — | 👑 West Virginia • 99% |
+| **Alabama A&M @ Georgia** *(Final 56–92)* | — | — | 👑 Georgia (-10000) • 97% |
+| **American @ MD Eastern** *(Final 75–42)* | — | — | 👑 American • 85% |
+| **USC vs Texas Tech** (N) *(Final 69–63)* | — | — | Texas Tech (-233) • 60% |
+| **Monmouth @ Robert Morris** *(Final 57–76)* | — | — | Monmouth (-115) • 64% |
+| **Coppin St @ West Virginia** *(Final 47–89)* | — | — | 👑 West Virginia • 99% |
+| **LSU vs Houston** (N) *(Final 76–63)* | — | — | 👑 Houston (-680) • 86% |
+| **Northeastern @ Vermont** *(Final 76–69)* | — | — | Vermont (-175) • 59% |
+| **Lipscomb @ E Kentucky** *(Final 103–105)* | — | — | E Kentucky (-101) • 58% |
+| **Alabama St @ Auburn** *(Final 44–88)* | — | — | 👑 Auburn • 99% |
+| **Le Moyne @ Fairfield** *(Final 63–75)* | — | — | 👑 Fairfield (-276) • 82% |
+| **Pepperdine @ Sacramento St** *(Final 76–63)* | — | — | Pepperdine (-166) • 61% |
+| **N Dakota St @ Illinois St** *(Final 73–94)* | — | — | 👑 Illinois St (-960) • 84% |
+| **UT Arlington @ Arkansas** *(Final 71–101)* | — | — | 👑 Arkansas (-6400) • 95% |
+| **NC Central @ Iowa State** *(Final 42–93)* | — | — | 👑 Iowa State • 99% |
+| **W Illinois @ Iowa** *(Final 49–76)* | — | — | 👑 Iowa • 99% |
+| **LMU vs McNeese** (N) *(Final 56–75)* | — | — | McNeese (-185) • 63% |
+| **UCLA @ Washington** *(Final 91–78)* | — | — | 👑 UCLA (-485) • 85% |
 
 </details>
 
@@ -100,13 +111,15 @@
 </details>
 
 <details>
-<summary><b>🚨 Active Injuries & Rotation Watch (3 Listed)</b></summary>
+<summary><b>🚨 Active Injuries & Rotation Watch (5 Listed)</b></summary>
 
 | Team / Player | Status | Model Impact & 14d Stats |
 | :--- | :---: | :--- |
-| **Fairfield** — Declan Wucherpfennig | Recent DNP | Watch Only (0.0) (31.0m / 14.5p) |
+| **Alabama A&M** — Bilal Abdur-Rahman | Recent DNP | Watch Only (0.0) (28.0m / 12.5p) |
+| **Le Moyne** — Jayden Teat | Recent DNP | Watch Only (0.0) (21.7m / 9.7p) |
+| **MD Eastern** — Isaiah Griffin | Recent DNP | Watch Only (0.0) (26.0m / 10.5p) |
+| **LSU N Orleans** — Yohandry Ortiz | Recent DNP | Watch Only (0.0) (22.5m / 14.0p) |
 | **Radford** — Frederik Erichsen | Recent DNP | Watch Only (0.0) (29.5m / 18.5p) |
-| **USC** — Rodney Rice | Recent DNP | Watch Only (0.0) (34.0m / 14.0p) |
 
 </details>
 
@@ -121,7 +134,7 @@
 | **E Washington @ Portland** | 73.6 - 78.1 | 151.6 | 157.5 | **Under -5.9** | Portland -4.5 | Portland -3.5 | `+136 / -164` | 65.1% |
 | **Drexel @ NJIT** | 72.5 - 68.5 | 141.0 | 134.5 | **Over +6.5** | Drexel -4.0 | Drexel -3.5 | `-177 / +146` | 37.3% |
 | **Texas St vs North Texas** (N) | 71.3 - 63.0 | 134.3 | 135.5 | Under -1.2 | Texas St -8.3 | Texas St -3.5 | `-177 / +146` | 22.2% |
-| **C Connecticut @ Loyola MD** | 67.0 - 62.6 | 129.6 | 131.5 | Under -1.9 | C Connecticut -4.4 | C Connecticut -2.5 *(De-corr (Locked ML))* | `-137 / +114` | 35.5% |
+| **C Connecticut @ Loyola MD** | 67.0 - 62.6 | 129.6 | 131.5 | Under -1.9 | C Connecticut -4.4 | C Connecticut -2.5 | `-137 / +114` | 35.5% |
 | **W Carolina @ Virginia** | 63.4 - 87.2 | 150.7 | 148.5 | Over +2.2 | Virginia -23.8 | Virginia -27.5 | `+3800 / -10000` | 96.6% |
 | **East Carolina @ App State** | 67.1 - 74.5 | 141.5 | 139.5 | Over +2.0 | App State -7.4 | App State -5.5 | `+188 / -230` | 72.8% |
 | **Radford @ Virginia Tech** | 63.0 - 80.8 | 143.8 | 144.5 | Under -0.7 | Virginia Tech -17.9 | Virginia Tech -19.5 | `+1780 / -3600` | 93.4% |
@@ -138,9 +151,9 @@
 | **Le Moyne @ Fairfield** | 66.3 - 77.0 | 143.3 | 141.5 | Over +1.8 | Fairfield -10.7 | Fairfield -6.5 | `+224 / -276` | 81.6% |
 | **Pepperdine @ Sacramento St** | 77.3 - 73.8 | 151.1 | 154.5 | Under -3.4 | Pepperdine -3.5 | Pepperdine -3.5 | `-166 / +137` | 38.9% |
 | **N Dakota St @ Illinois St** | 67.6 - 80.0 | 147.6 | 147.5 | Over +0.1 | Illinois St -12.3 | Illinois St -13.5 | `+680 / -960` | 84.5% |
-| **UT Arlington @ Arkansas** | 67.4 - 87.0 | 154.3 | 156.5 | Under -2.2 | Arkansas -19.6 | Arkansas -24.5 *(Buy-Game (>18pt))* | `+2500 / -6400` | 94.8% |
-| **NC Central @ Iowa State** | 52.3 - 83.4 | 135.7 | 136.5 | Under -0.8 | Iowa State -31.1 | Iowa State -38.5 *(Buy-Game (>18pt))* | `+10000 / —` | 99.0% |
-| **W Illinois @ Iowa** | 52.8 - 79.3 | 132.1 | 132.5 | Under -0.4 | Iowa -26.5 | Iowa -31.5 *(Buy-Game (>18pt))* | `— / —` | 98.7% |
+| **UT Arlington @ Arkansas** | 67.4 - 87.0 | 154.3 | 156.5 | Under -2.2 | Arkansas -19.6 | Arkansas -24.5 | `+2500 / -6400` | 94.8% |
+| **NC Central @ Iowa State** | 52.3 - 83.4 | 135.7 | 136.5 | Under -0.8 | Iowa State -31.1 | Iowa State -38.5 | `+10000 / —` | 99.0% |
+| **W Illinois @ Iowa** | 52.8 - 79.3 | 132.1 | 132.5 | Under -0.4 | Iowa -26.5 | Iowa -31.5 | `— / —` | 98.7% |
 | **LMU vs McNeese** (N) | 71.0 - 75.0 | 146.0 | 145.5 | Over +0.5 | McNeese -3.9 | McNeese -4.5 | `+152 / -185` | 63.1% |
 | **UCLA @ Washington** | 80.3 - 68.3 | 148.6 | 145.5 | Over +3.1 | UCLA -12.1 | UCLA -9.5 | `-485 / +376` | 15.2% |
 
