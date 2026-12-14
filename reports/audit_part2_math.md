@@ -1,5 +1,5 @@
 # Audit Part 2 — Feature Engineering & Walk-Forward Models
-Generated: Dec 13, 2026 10:55 PM CST
+Generated: Dec 14, 2026 4:10 AM CST
 
 ### File: `features.py`
 ```python

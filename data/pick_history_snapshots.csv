@@ -120,3 +120,4 @@ snapshot_logged_at_ct,game_id,model_version,game_date,game_state,away_team_name,
 "Dec 12, 2026 11:34 PM CST",401922214,4.1-production,2026-12-13,pre,Alcorn St,FGCU,-20.5,152.5,Draft Kings,PASS,,0.0,OVER,152.5,5.14,PASS,,0.0
 "Dec 12, 2026 11:34 PM CST",401921270,4.1-production,2026-12-13,pre,C Connecticut,Loyola MD,1.5,132.5,Draft Kings,PASS,,0.0,PASS,,0.0,AWAY,-120.0,4.66
 "Dec 13, 2026 1:49 PM CST",401917572,4.1-production,2026-12-13,pre,E Washington,Portland,-3.5,157.5,DraftKings,PASS,,0.0,UNDER,157.5,5.86,PASS,,0.0
+"Dec 14, 2026 4:10 AM CST",401922235,4.1-production,2026-12-14,pre,Queens,Sacred Heart,5.5,167.5,DraftKings,PASS,,0.0,UNDER,167.5,5.32,PASS,,0.0
