@@ -1,5 +1,5 @@
 # 🏀 NCAA D-I Basketball Quantitative Dashboard
-🟢 **LIVE** &nbsp;|&nbsp; **Wednesday, December 16, 2026** &nbsp;|&nbsp; **Updated:** 12:56 AM CST &nbsp;|&nbsp; **Slate:** 44 Games (6 Active)
+🟢 **LIVE** &nbsp;|&nbsp; **Wednesday, December 16, 2026** &nbsp;|&nbsp; **Updated:** 3:57 AM CST &nbsp;|&nbsp; **Slate:** 44 Games (7 Active)
 
 *Real 2026–27 ESPN Box Scores • Anti-Symmetric RidgeCV (`4.1-production`) • Iterative KenPom & Four Factors SOS • Heteroscedastic σ*
 
@@ -27,8 +27,9 @@
 
 | Matchup (CT) | Spread Play (Juice) | Total Play (Juice) | Winner & Book ML |
 | :--- | :--- | :--- | :---: |
-| **Norfolk St @ Columbia** *(5:00 PM CT)* | ⚔️ **Columbia -11.5** (-104) • `+6.3` ⭐ | — | 👑 Columbia • 94% |
-| **Alabama St @ West Florida** *(5:00 PM CT)* | ⚔️ **West Florida -4.5** (-104) • `+5.7` ⭐ | — | 👑 West Florida (-190) • 80% |
+| **Norfolk St @ Columbia** *(5:00 PM CT)* | ⚔️ **Columbia -11.5** (-104) • `+6.3` ⭐ | — | 👑 Columbia (-610) • 94% |
+| **Alabama St @ West Florida** *(5:00 PM CT)* | ⚔️ **West Florida -4.5** (-104) • `+5.7` ⭐ | — | 👑 West Florida (-177) • 80% |
+| **Longwood @ Elon** *(6:00 PM CT)* | ⚔️ **Elon -1.5** (-112) • `+5.7` ⭐ | — | 👑 Elon (-127) • 72% |
 | **Stetson @ Wright St** *(6:00 PM CT)* | ⚔️ **Wright St -17.5** (-103) • `+7.0` 🎯 | — | 👑 Wright St (-2100) • 98% |
 | **Oakland @ Toledo** *(6:00 PM CT)* | ⚔️ **Toledo -5.5** (-105) • `+5.2` ⭐ | — | 👑 Toledo (-227) • 83% |
 | **Lipscomb @ Western KY** *(6:30 PM CT)* | ⚔️ **Western KY -14.5** (-106) • `+5.2` 🎯 | — | 👑 Western KY (-1220) • 94% |
@@ -78,14 +79,15 @@ _No games have tipped off yet today._
 
 | Matchup | Proj Score | Model Total | Book Total | Total Edge | Model Spread | Book Spread | Book ML (A/H) | Home Win % |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Alabama St @ West Florida** | 66.3 - 76.5 | 142.7 | 140.5 | Over +2.2 | West Florida -10.2 | West Florida -4.5 | `+157 / -190` | 80.5% |
-| **Norfolk St @ Columbia** | 63.3 - 81.1 | 144.4 | 143.5 | Over +0.9 | Columbia -17.8 | Columbia -11.5 | `— / —` | 93.5% |
-| **Stetson @ Wright St** | 60.8 - 85.2 | 146.0 | 147.5 | Under -1.5 | Wright St -24.5 | Wright St -17.5 | `+1240 / -2100` | 98.0% |
+| **Alabama St @ West Florida** | 66.3 - 76.5 | 142.7 | 140.5 | Over +2.2 | West Florida -10.2 | West Florida -4.5 | `+146 / -177` | 80.5% |
+| **Norfolk St @ Columbia** | 63.3 - 81.1 | 144.4 | 143.5 | Over +0.9 | Columbia -17.8 | Columbia -10.5 | `+458 / -610` | 93.5% |
+| **Longwood @ Elon** | 74.3 - 81.5 | 155.8 | 156.5 | Under -0.8 | Elon -7.2 | Elon -1.5 | `+105 / -127` | 72.0% |
+| **Stetson @ Wright St** | 60.8 - 85.2 | 146.0 | 148.5 | Under -2.5 | Wright St -24.5 | Wright St -17.5 | `+1240 / -2100` | 98.0% |
 | **Oakland @ Toledo** | 70.3 - 81.0 | 151.3 | 153.5 | Under -2.2 | Toledo -10.7 | Toledo -5.5 | `+186 / -227` | 82.8% |
-| **Lipscomb @ Western KY** | 70.8 - 90.5 | 161.3 | 161.5 | Under -0.2 | Western KY -19.6 | Western KY -14.5 | `+830 / -1220` | 93.9% |
+| **Lipscomb @ Western KY** | 70.8 - 90.5 | 161.3 | 162.5 | Under -1.2 | Western KY -19.6 | Western KY -14.5 | `+830 / -1220` | 93.9% |
 | **San Francisco @ Texas St** | 61.3 - 74.6 | 135.9 | 137.5 | Under -1.6 | Texas St -13.3 | Texas St -8.5 | `+321 / -408` | 88.6% |
 | **West Georgia @ Georgia** | 66.8 - 93.5 | 160.3 | 161.5 | Under -1.2 | Georgia -26.8 | Georgia -30.5 | `— / —` | 98.4% |
-| **Sacred Heart @ Georgetown** | 70.6 - 91.6 | 162.2 | 162.5 | Under -0.3 | Georgetown -21.0 | Georgetown -21.5 | `+2100 / -5000` | 95.8% |
+| **Sacred Heart @ Georgetown** | 70.6 - 91.6 | 162.2 | 162.5 | Under -0.3 | Georgetown -21.0 | Georgetown -22.5 | `+2100 / -5000` | 95.8% |
 | **Akron @ Buffalo** | 72.5 - 68.7 | 141.2 | 141.5 | Under -0.3 | Akron -3.8 | Akron -4.5 | `-182 / +150` | 37.9% |
 | **UT Martin @ Penn State** | 70.1 - 76.4 | 146.5 | 147.5 | Under -1.0 | Penn State -6.4 | Penn State -8.5 | `+272 / -340` | 70.8% |
 | **Dartmouth @ Temple** | 73.1 - 80.7 | 153.8 | 151.5 | Over +2.3 | Temple -7.6 | Temple -10.5 | `+399 / -518` | 73.3% |
@@ -94,33 +96,32 @@ _No games have tipped off yet today._
 | **Alabama @ South Florida** | 88.3 - 88.9 | 177.2 | 176.5 | Over +0.7 | South Florida -0.6 | Alabama -7.5 *(Divergence (>7.4pt))* | `-320 / +257` | 51.8% |
 | **Jacksonville @ Florida St** | 67.0 - 91.6 | 158.6 | 157.5 | Over +1.1 | Florida St -24.6 | Florida St -23.5 | `+2300 / -5800` | 97.7% |
 | **Canisius @ Syracuse** | 56.3 - 89.0 | 145.3 | 143.5 | Over +1.8 | Syracuse -32.8 | Syracuse -31.5 | `— / —` | 99.0% |
-| **Ohio @ Ball State** | 78.0 - 71.0 | 149.1 | 150.5 | Under -1.4 | Ohio -7.0 | Ohio -4.5 | `-193 / +159` | 28.1% |
+| **Ohio @ Ball State** | 78.0 - 71.0 | 149.1 | 150.5 | Under -1.4 | Ohio -7.0 | Ohio -4.5 | `-201 / +165` | 28.1% |
 | **Miami OH @ Bowling Green** | 77.7 - 78.1 | 155.7 | 156.5 | Under -0.8 | Bowling Green -0.4 | Miami OH -1.5 | `-133 / +110` | 51.4% |
-| **UAlbany @ St Bonaventure** | 61.8 - 83.5 | 145.2 | 142.5 | Over +2.8 | St Bonaventure -21.7 | St Bonaventure -20.5 | `— / —` | 96.8% |
-| **Charleston So @ North Florida** | 80.9 - 83.1 | 164.1 | 163.5 | Over +0.6 | North Florida -2.2 | North Florida -2.5 | `+137 / -166` | 56.9% |
+| **UAlbany @ St Bonaventure** | 61.8 - 83.5 | 145.2 | 142.5 | Over +2.8 | St Bonaventure -21.7 | St Bonaventure -20.5 | `+1620 / -3100` | 96.8% |
+| **Charleston So @ North Florida** | 80.9 - 83.1 | 164.1 | 163.5 | Over +0.6 | North Florida -2.2 | North Florida -3.5 | `+137 / -166` | 56.9% |
 | **Coastal @ GA Southern** | 75.0 - 81.0 | 156.0 | 153.5 | Over +2.5 | GA Southern -6.1 | GA Southern -2.5 | `+121 / -146` | 68.9% |
 | **Georgia St @ James Madison** | 70.9 - 80.6 | 151.5 | 148.5 | Over +3.0 | James Madison -9.6 | James Madison -7.5 | `+280 / -351` | 78.5% |
 | **Old Dominion @ Marshall** | 68.3 - 72.2 | 140.5 | 140.5 | Over +0.0 | Marshall -3.9 | Marshall -2.5 | `+109 / -132` | 63.3% |
 | **MD Eastern @ Saint Joseph's** | 53.8 - 82.1 | 136.0 | 133.5 | Over +2.5 | Saint Joseph's -28.3 | Saint Joseph's -27.5 | `+4100 / -10000` | 99.0% |
-| **Longwood @ Elon** | 74.3 - 81.5 | 155.8 | 155.5 | Over +0.2 | Elon -7.2 | Elon -4.5 | `+173 / -212` | 72.0% |
 | **Alcorn St @ Miami** | 59.9 - 101.7 | 161.6 | 160.5 | Over +1.1 | Miami -41.8 | Miami -47.5 *(Buy-Game (>18pt))* | `— / —` | 99.0% |
 | **FIU @ UCF** | 76.1 - 94.6 | 170.7 | 167.5 | Over +3.2 | UCF -18.4 | UCF -17.5 | `+1240 / -2100` | 92.7% |
 | **N Arizona @ West Virginia** | 53.4 - 83.0 | 136.4 | 135.5 | Over +0.9 | West Virginia -29.6 | West Virginia -28.5 | `+4600 / -10000` | 99.0% |
 | **UNC Asheville @ Queens** | 75.4 - 84.1 | 159.5 | 164.5 | **Under -5.0** | Queens -8.7 | Queens -9.5 | `+324 / -412` | 76.1% |
-| **SC State @ Chattanooga** | 67.8 - 78.4 | 146.2 | 147.5 | Under -1.3 | Chattanooga -10.6 | Chattanooga -13.5 | `+670 / -940` | 81.0% |
+| **SC State @ Chattanooga** | 67.8 - 78.4 | 146.2 | 146.5 | Under -0.3 | Chattanooga -10.6 | Chattanooga -13.5 | `+670 / -940` | 81.0% |
 | **Morehead St @ Tennessee** | 59.7 - 82.0 | 141.7 | 142.5 | Under -0.8 | Tennessee -22.4 | Tennessee -31.5 *(Buy-Game (>18pt))* | `— / —` | 97.7% |
-| **South Alabama @ Arkansas St** | 76.5 - 81.5 | 158.0 | 159.5 | Under -1.5 | Arkansas St -4.9 | Arkansas St -6.5 | `+226 / -280` | 66.2% |
+| **South Alabama @ Arkansas St** | 76.5 - 81.5 | 158.0 | 159.5 | Under -1.5 | Arkansas St -4.9 | Arkansas St -6.5 | `+234 / -290` | 66.2% |
 | **UL Monroe @ Louisiana** | 63.3 - 72.6 | 135.9 | 134.5 | Over +1.4 | Louisiana -9.4 | Louisiana -8.5 | `+330 / -420` | 78.2% |
-| **Oral Roberts @ Oklahoma St** | 64.6 - 90.1 | 154.7 | 154.5 | Over +0.2 | Oklahoma St -25.5 | Oklahoma St -24.5 | `+2600 / -7000` | 97.8% |
+| **Oral Roberts @ Oklahoma St** | 64.6 - 90.1 | 154.7 | 155.5 | Under -0.8 | Oklahoma St -25.5 | Oklahoma St -24.5 | `+2600 / -7000` | 97.8% |
 | **Mercyhurst @ Northwestern** | 61.1 - 75.2 | 136.3 | 132.5 | Over +3.8 | Northwestern -14.1 | Northwestern -16.5 | `+940 / -1440` | 89.4% |
 | **Bellarmine @ S Indiana** | 68.2 - 66.6 | 134.8 | 138.5 | Under -3.7 | Bellarmine -1.6 | Bellarmine -2.5 | `-146 / +121` | 44.4% |
-| **Winthrop @ North Texas** | 72.7 - 85.5 | 158.2 | 158.5 | Under -0.3 | North Texas -12.8 | North Texas -14.5 | `+830 / -1240` | 85.5% |
+| **Winthrop @ North Texas** | 72.7 - 85.5 | 158.2 | 157.5 | Over +0.7 | North Texas -12.8 | North Texas -14.5 | `+830 / -1240` | 85.5% |
 | **Louisiana Tech @ Troy** | 70.7 - 67.3 | 137.9 | 135.5 | Over +2.4 | Louisiana Tech -3.4 | Louisiana Tech -2.5 | `-136 / +112` | 38.1% |
-| **Texas Southern @ Minnesota** | 62.0 - 87.8 | 149.8 | 148.5 | Over +1.3 | Minnesota -25.9 | Minnesota -30.5 *(Buy-Game (>18pt))* | `— / —` | 98.1% |
-| **Memphis @ Texas** | 71.0 - 85.6 | 156.5 | 161.5 | Under -5.0 | Texas -14.6 | Texas -15.5 | `+840 / -1260` | 89.9% |
+| **Texas Southern @ Minnesota** | 62.0 - 87.8 | 149.8 | 147.5 | Over +2.3 | Minnesota -25.9 | Minnesota -30.5 *(Buy-Game (>18pt))* | `— / —` | 98.1% |
+| **Memphis @ Texas** | 71.0 - 85.6 | 156.5 | 161.5 | Under -5.0 | Texas -14.6 | Texas -15.5 | `+920 / -1400` | 89.9% |
 | **Portland @ Utah** | 69.6 - 77.6 | 147.2 | 149.5 | Under -2.3 | Utah -8.0 | Utah -11.5 | `+485 / -650` | 75.0% |
-| **Long Island @ Louisville** | 61.9 - 90.6 | 152.5 | 151.5 | Over +1.0 | Louisville -28.7 | Louisville -32.5 | `— / —` | 99.0% |
+| **Long Island @ Louisville** | 61.9 - 90.6 | 152.5 | 151.5 | Over +1.0 | Louisville -28.7 | Louisville -34.5 *(Buy-Game (>18pt))* | `— / —` | 99.0% |
 | **Utah Valley @ Boise St** | 73.5 - 89.7 | 163.2 | 161.5 | Over +1.7 | Boise St -16.2 | Boise St -16.5 | `+1020 / -1620` | 90.4% |
-| **Southern @ Oregon** | 64.3 - 88.9 | 153.2 | 155.5 | Under -2.3 | Oregon -24.5 | Oregon -28.5 | `+3900 / -10000` | 98.3% |
+| **Southern @ Oregon** | 64.3 - 88.9 | 153.2 | 155.5 | Under -2.3 | Oregon -24.5 | Oregon -29.5 *(Buy-Game (>18pt))* | `+4700 / -10000` | 98.3% |
 
 </details>
