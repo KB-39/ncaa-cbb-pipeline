@@ -135,3 +135,7 @@ snapshot_logged_at_ct,game_id,model_version,game_date,game_state,away_team_name,
 "Dec 16, 2026 3:57 AM CST",401921145,4.1-production,2026-12-16,pre,Longwood,Elon,-1.5,156.5,Draft Kings,HOME,-1.5,5.67,PASS,,0.0,PASS,,0.0
 "Dec 16, 2026 10:19 AM CST",401911950,4.1-production,2026-12-16,pre,Louisiana Tech,Troy,2.5,131.5,Draft Kings,PASS,,0.0,OVER,131.5,6.42,PASS,,0.0
 "Dec 16, 2026 10:19 AM CST",401911945,4.1-production,2026-12-16,pre,Coastal,GA Southern,-1.5,154.5,Draft Kings,PASS,,0.0,PASS,,0.0,HOME,-137.0,4.99
+"Dec 16, 2026 4:07 PM CST",401922243,4.1-production,2026-12-16,pre,Stetson,Wright St,-17.5,151.5,DraftKings,HOME,-17.5,6.98,UNDER,151.5,5.5,PASS,,0.0
+"Dec 16, 2026 4:07 PM CST",401928816,4.1-production,2026-12-16,pre,Oakland,Toledo,-5.5,156.5,DraftKings,HOME,-5.5,5.18,UNDER,156.5,5.17,PASS,,0.0
+"Dec 16, 2026 4:07 PM CST",401920242,4.1-production,2026-12-16,pre,Dartmouth,Temple,-10.5,148.5,DraftKings,PASS,,0.0,OVER,148.5,5.34,PASS,,0.0
+"Dec 16, 2026 4:07 PM CST",401916310,4.1-production,2026-12-16,pre,Texas Southern,Minnesota,-29.5,144.5,DraftKings,PASS,,0.0,OVER,144.5,5.27,PASS,,0.0
