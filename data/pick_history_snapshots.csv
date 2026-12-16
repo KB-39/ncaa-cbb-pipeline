@@ -126,3 +126,9 @@ snapshot_logged_at_ct,game_id,model_version,game_date,game_state,away_team_name,
 "Dec 15, 2026 5:17 AM CST",401918080,4.1-production,2026-12-15,pre,Clemson,South Carolina,-3.5,134.5,Draft Kings,PASS,,0.0,PASS,,0.0,HOME,-162.0,6.09
 "Dec 15, 2026 5:17 AM CST",401912713,4.1-production,2026-12-15,pre,North Carolina,NC State,-1.5,151.5,Draft Kings,PASS,,0.0,PASS,,0.0,HOME,-116.0,5.34
 "Dec 15, 2026 10:12 AM CST",401928798,4.1-production,2026-12-15,pre,Sam Houston,Omaha,5.5,148.5,DraftKings,PASS,,0.0,OVER,148.5,5.44,PASS,,0.0
+"Dec 16, 2026 12:56 AM CST",401924708,4.1-production,2026-12-16,pre,Norfolk St,Columbia,-11.5,143.5,DraftKings,HOME,-11.5,6.3,PASS,,0.0,PASS,,0.0
+"Dec 16, 2026 12:56 AM CST",401922256,4.1-production,2026-12-16,pre,Alabama St,West Florida,-4.5,140.5,DraftKings,HOME,-4.5,5.72,PASS,,0.0,PASS,,0.0
+"Dec 16, 2026 12:56 AM CST",401922243,4.1-production,2026-12-16,pre,Stetson,Wright St,-17.5,147.5,DraftKings,HOME,-17.5,6.98,PASS,,0.0,PASS,,0.0
+"Dec 16, 2026 12:56 AM CST",401928816,4.1-production,2026-12-16,pre,Oakland,Toledo,-5.5,153.5,DraftKings,HOME,-5.5,5.18,PASS,,0.0,PASS,,0.0
+"Dec 16, 2026 12:56 AM CST",401921069,4.1-production,2026-12-16,pre,San Francisco,Texas St,-8.5,137.5,DraftKings,HOME,-8.5,4.77,PASS,,0.0,PASS,,0.0
+"Dec 16, 2026 12:56 AM CST",401920713,4.1-production,2026-12-16,pre,Lipscomb,Western KY,-14.5,161.5,DraftKings,HOME,-14.5,5.15,PASS,,0.0,PASS,,0.0
