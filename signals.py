@@ -145,7 +145,7 @@ def _format_total_cell(row: dict[str, Any], graded_info: dict[str, Any] | None =
     edge = float(row.get("total_edge_pts") or 0.0)
     arrow = "🔺 " if t_side == "OVER" else "🔻 "
     signed_edge = f"+{edge:.1f}" if t_side == "OVER" else f"-{edge:.1f}"
-    tier = "💎" if edge >= 7.0 else "🔥"
+    tier = "💎" if edge >= 8.0 else "🔥"
 
     cell = f"{arrow}**{t_side} {line:.1f}** ({juice}) • `{signed_edge}` {tier}"
     if graded_info and graded_info.get("graded"):
@@ -229,7 +229,7 @@ def _build_top_edges_lines(upcoming_active_df: pd.DataFrame) -> list[str]:
         edge = float(r.get("total_edge_pts") or 0.0)
         edge_pct = float(r.get("total_edge_pct") or 0.0)
         signed = f"+{edge:.1f}" if t_side == "OVER" else f"-{edge:.1f}"
-        tier = "💎" if edge >= 7.0 else "🔥"
+        tier = "💎" if edge >= 8.0 else "🔥"
         matchup = f"{r['away_team_name']}/{r['home_team_name']}"
         best_total_txt = f"**{matchup} {t_side} {line:.1f}** ({juice}) • {signed} pts ({edge_pct:+.1f}% Edge) {tier}"
 
@@ -328,7 +328,7 @@ def render_dashboard(
 
     lines: list[str] = []
 
-    # 1. Header Banner (NBA Style)
+    # 1. Header Banner
     lines.append("# 🏀 NCAA D-I Basketball Quantitative Dashboard")
     status_tag = f"⚠️ **ALERT:** {pipeline_alert}" if pipeline_alert else "🟢 **LIVE**"
     lines.append(
@@ -382,7 +382,7 @@ def render_dashboard(
     lines.extend(_build_top_edges_lines(upcoming_active_df))
     lines.append("")
 
-    # 4. Today's Action Board (4-column horizontal NBA style; Upcoming Active Plays)
+    # 4. Today's Action Board
     lines.append("### 🎯 Today's Action Board (Upcoming Active Plays)")
     lines.append("")
     if upcoming_active_df.empty:
@@ -401,7 +401,7 @@ def render_dashboard(
     lines.append(
         f"> **Legend:** ⭐ Sweet Spot ({config.SWEET_SPOT_EDGE_MIN:.1f}–{config.SWEET_SPOT_EDGE_MAX:.1f}, ≤{config.SWEET_SPOT_MAX_BOOK_SPREAD:.0f}) • "
         f"🎯 Value Spread ({config.SPREAD_EDGE_THRESHOLD:.1f}+, cap {config.SPREAD_MAX_SANE_EDGE:.1f}) • "
-        f"💎 Diamond Total (7.0+) • 🔥 Strong Total ({config.TOTAL_EDGE_THRESHOLD:.1f}–6.9) • "
+        f"💎 Diamond Total (8.0+) • 🔥 Strong Total ({config.TOTAL_EDGE_THRESHOLD:.1f}–7.9) • "
         "🛡️ Dog Pts • ⚔️ Fav Pts • 🔺 Over • 🔻 Under • 💰 +EV ML • `—` Pass"
     )
     lines.append("")
@@ -433,7 +433,7 @@ def render_dashboard(
     lines.append("</details>")
     lines.append("")
 
-    # 6. Previous Slate Results Drawer (NBA Table Format)
+    # 6. Previous Slate Results Drawer
     prev_date, prev_df = get_previous_slate_results(log_df, slate_date_et)
     lines.append("<details>")
     if prev_date is None or prev_df.empty:
@@ -527,7 +527,7 @@ def render_dashboard(
     lines.append("</details>")
     lines.append("")
 
-    # 8. Full Model Math, Projections & Real Book Odds Drawer (All Games)
+    # 8. Full Model Math, Projections & Real Book Odds Drawer
     lines.append("<details>")
     lines.append(f"<summary><b>🔬 Full Model Math, Projections & Real Book Odds ({total_games} Games)</b></summary>")
     lines.append("")
