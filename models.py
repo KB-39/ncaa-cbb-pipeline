@@ -32,7 +32,7 @@ from features import (
 logger = logging.getLogger(__name__)
 
 _RIDGE_ALPHAS = np.logspace(1.0, 4.5, 45)
-_MODEL_SCHEMA_REV = 5
+_MODEL_SCHEMA_REV = 6
 
 
 class QuantBlendModel:
@@ -469,7 +469,7 @@ def load_models() -> tuple[QuantBlendModel, QuantBlendModel, dict[str, Any]]:
 
 
 def models_need_retrain(hist_df: pd.DataFrame) -> bool:
-    """Return True if artifacts missing, schema_rev/version bumped, or new games exist."""
+    """Return True if artifacts missing, schema_rev/version/features changed, or new games exist."""
     required = (
         config.MODEL_MARGIN_FILE,
         config.MODEL_TOTAL_FILE,
@@ -482,6 +482,10 @@ def models_need_retrain(hist_df: pd.DataFrame) -> bool:
         if int(meta.get("schema_rev", 0)) != _MODEL_SCHEMA_REV:
             return True
         if str(meta.get("model_version", "")) != str(config.MODEL_VERSION):
+            return True
+        if list(meta.get("margin_feature_cols", [])) != list(MARGIN_FEATURE_COLS):
+            return True
+        if list(meta.get("total_feature_cols", [])) != list(TOTAL_FEATURE_COLS):
             return True
         latest_hist = str(hist_df["game_date"].max()) if not hist_df.empty else ""
         return str(latest_hist) > str(meta.get("latest_game_date", ""))
