@@ -1,5 +1,5 @@
-# Audit Part 1 — Config & ESPN Ingestion (`4.4-production`)
-Generated: Dec 17, 2026 3:59 AM CST
+# Audit Part 1 — Config & ESPN Ingestion (`4.5-production`)
+Generated: Dec 17, 2026 4:11 AM CST
 
 ## Audit Prompt
 ```text
@@ -23,7 +23,7 @@ from pathlib import Path
 # ==============================================================================
 # 1. VERSION, P&L LEDGER & REPOSITORY PATHS
 # ==============================================================================
-MODEL_VERSION = "4.4-production"
+MODEL_VERSION = "4.5-production"
 LIVE_PNL_START_DATE = "2026-12-13"
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -136,8 +136,8 @@ TRANSITION_DI_DRTG_PENALTY = 7.0
 SOS_ITERATIONS = 10
 FOUR_FACTOR_SOS_ITERATIONS = 6
 SOS_HCA_HALF_ORTG = 2.30
-SOS_RECENCY_HALF_LIFE_DAYS = 75.0
-SOS_3PT_LUCK_DAMP_WEIGHT = 0.25
+SOS_RECENCY_HALF_LIFE_DAYS = 0.0
+SOS_3PT_LUCK_DAMP_WEIGHT = 0.0
 PACE_TEMPO_ADJ_COEF = 0.85
 BLOWOUT_CAP_MARGIN = 32.0
 

@@ -1,7 +1,7 @@
 # 🏀 NCAA D-I Basketball Quantitative Dashboard
-🟢 **LIVE** &nbsp;|&nbsp; **Thursday, December 17, 2026** &nbsp;|&nbsp; **Updated:** 3:59 AM CST &nbsp;|&nbsp; **Slate:** 14 Games (3 Active)
+🟢 **LIVE** &nbsp;|&nbsp; **Thursday, December 17, 2026** &nbsp;|&nbsp; **Updated:** 4:11 AM CST &nbsp;|&nbsp; **Slate:** 14 Games (6 Active)
 
-*Real 2026–27 ESPN Box Scores • Anti-Symmetric RidgeCV (`4.4-production`) • Shot-Quality & 3P-Luck SOS • Heteroscedastic σ*
+*Real 2026–27 ESPN Box Scores • Anti-Symmetric RidgeCV (`4.5-production`) • Shot-Quality & 3P-Luck SOS • Heteroscedastic σ*
 
 ---
 
@@ -14,7 +14,7 @@
 | 🔺 **Dedicated Totals** | **3W – 8L (0P)** | **27.3%** | **-5.29u** | **-48.0%** | +0.36 pt |
 | 🐶 **+EV Moneylines** | **0W – 4L (0P)** | **0.0%** | **-4.00u** | **-100.0%** | +1.13 % |
 
-*(Audited: 118 games • Outright Winners: 95W–23L [80.5%] • Live Error: 9.66 / 13.72 pts • OOS CV: 71.4% SU [9.34/13.47] across 11,542 games)*
+*(Audited: 118 games • Outright Winners: 95W–23L [80.5%] • Live Error: 9.66 / 13.72 pts • OOS CV: 70.1% SU [9.79/13.70] across 11,542 games)*
 
 ---
 
@@ -27,9 +27,12 @@
 
 | Matchup (CT) | Spread Play (Juice) | Total Play (Juice) | Winner & Book ML |
 | :--- | :--- | :--- | :---: |
-| **Manhattan @ Wagner** *(6:00 PM CT)* | 🛡️ **Manhattan +1.5** (-118) • `+5.2` ⭐ | — | Manhattan (+103) • 63% |
-| **NC A&T @ Howard** *(7:00 PM CT)* | 🛡️ **NC A&T +6.5** (-110) • `+6.8` 🎯 | — | NC A&T (+219) • 57% |
-| **Nicholls @ Hou Christian** *(7:30 PM CT)* | ⚔️ **Hou Christian -8.5** (-110) • `+6.5` ⭐ | — | 👑 Hou Christian (-470) • 90% |
+| **Illinois St @ Murray St** *(5:00 PM CT)* | ⚔️ **Murray St -9.5** (-108) • `+5.3` ⭐ | — | 👑 Murray St (-436) • 87% |
+| **Manhattan @ Wagner** *(6:00 PM CT)* | 🛡️ **Manhattan +1.5** (-118) • `+5.2` ⭐ | — | 👑 Manhattan (+103) • 73% |
+| **MTSU @ UAB** *(6:30 PM CT)* | ⚔️ **UAB -5.5** (-110) • `+5.0` ⭐ | — | 👑 UAB (-221) • 81% |
+| **NC A&T @ Howard** *(7:00 PM CT)* | 🛡️ **NC A&T +6.5** (-110) • `+6.8` 🎯 | — | NC A&T (+219) • 64% |
+| **Nicholls @ Hou Christian** *(7:30 PM CT)* | ⚔️ **Hou Christian -8.5** (-110) • `+6.5` ⭐ | — | 👑 Hou Christian (-470) • 94% |
+| **Idaho St @ UC Davis** *(8:00 PM CT)* | ⚔️ **UC Davis -4.5** (-120) • `+6.2` ⭐ | — | 👑 UC Davis (-218) • 80% |
 
 > **Legend:** ⭐ Sweet Spot (4.3–6.5, ≤14) • 🎯 Value Spread (4.3+, cap 7.4) • 💎 Diamond Total (8.0+) • 🔥 Strong Total (7.0–7.9) • 🛡️ Dog Pts • ⚔️ Fav Pts • 🔺 Over • 🔻 Under • 💰 +EV ML • `—` Pass
 
@@ -73,19 +76,19 @@ _No active Out/Doubtful injuries or rotation DNP watches affecting today's D-I s
 
 | Matchup | Proj Score | Model Total | Book Total | Total Edge | Model Spread | Book Spread | Book ML (A/H) | Home Win % |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Manhattan @ Wagner** | 70.1 - 66.4 | 136.6 | 137.5 | Under -0.9 | Manhattan -3.7 | Wagner -1.5 | `+103 / -124` | 37.4% |
-| **NC A&T @ Howard** | 73.5 - 71.6 | 145.1 | 145.5 | Under -0.4 | NC A&T -1.9 | Howard -6.5 | `+219 / -271` | 43.4% |
-| **Nicholls @ Hou Christian** | 65.7 - 81.1 | 146.9 | 143.5 | Over +3.4 | Hou Christian -15.4 | Hou Christian -9.5 | `+365 / -470` | 89.7% |
-| **Illinois St @ Murray St** | 68.8 - 80.7 | 149.6 | 152.5 | Under -2.9 | Murray St -11.9 | Murray St -9.5 | `+341 / -436` | 82.9% |
-| **Holy Cross @ Texas A&M** | 62.2 - 101.1 | 163.3 | 161.5 | Over +1.8 | Texas A&M -39.0 | Texas A&M -41.5 | `+10000 / —` | 99.0% |
-| **Mount St Marys @ Nebraska** | 57.0 - 88.9 | 145.9 | 144.5 | Over +1.4 | Nebraska -31.9 | Nebraska -34.5 | `+7300 / —` | 99.0% |
-| **Coppin St @ Liberty** | 55.8 - 80.2 | 136.1 | 134.5 | Over +1.6 | Liberty -24.4 | Liberty -21.5 | `+1740 / -3500` | 98.3% |
-| **MTSU @ UAB** | 70.8 - 77.0 | 147.9 | 149.5 | Under -1.6 | UAB -6.2 | UAB -5.5 | `+181 / -221` | 71.1% |
-| **Grambling @ Duke** | 60.1 - 87.8 | 147.9 | 147.5 | Over +0.4 | Duke -27.8 | Duke -34.5 *(Buy-Game (>16.5pt))* | `+7800 / —` | 98.6% |
-| **Green Bay @ North Dakota** | 75.0 - 76.8 | 151.8 | 148.5 | Over +3.3 | North Dakota -1.8 | North Dakota -1.5 | `-106 / -114` | 56.2% |
-| **Jackson St @ Oklahoma** | 59.2 - 83.8 | 143.1 | 144.5 | Under -1.4 | Oklahoma -24.6 | Oklahoma -27.5 | `+4000 / -10000` | 97.6% |
-| **Idaho St @ UC Davis** | 72.6 - 75.8 | 148.4 | 146.5 | Over +1.9 | UC Davis -3.2 | UC Davis -4.5 | `+178 / -218` | 60.6% |
-| **Bethune @ Iowa** | 59.5 - 80.9 | 140.5 | 140.5 | Under -0.0 | Iowa -21.4 | Iowa -27.5 *(Buy-Game (>16.5pt))* | `+4300 / -10000` | 96.4% |
-| **Cleveland St @ Oregon St** | 67.2 - 90.1 | 157.3 | 157.5 | Under -0.2 | Oregon St -22.9 | Oregon St -22.5 | `+2000 / -4500` | 96.8% |
+| **Illinois St @ Murray St** | 68.6 - 83.4 | 151.9 | 152.5 | Under -0.6 | Murray St -14.8 | Murray St -9.5 | `+341 / -436` | 86.8% |
+| **Manhattan @ Wagner** | 71.8 - 64.2 | 136.0 | 137.5 | Under -1.5 | Manhattan -7.6 | Wagner -1.5 | `+103 / -124` | 26.7% |
+| **MTSU @ UAB** | 68.4 - 78.9 | 147.3 | 149.5 | Under -2.2 | UAB -10.5 | UAB -5.5 | `+181 / -221` | 80.8% |
+| **NC A&T @ Howard** | 74.9 - 70.5 | 145.4 | 145.5 | Under -0.1 | NC A&T -4.3 | Howard -6.5 | `+219 / -271` | 36.3% |
+| **Nicholls @ Hou Christian** | 61.1 - 82.0 | 143.1 | 143.5 | Under -0.4 | Hou Christian -20.9 | Hou Christian -9.5 | `+365 / -470` | 94.3% |
+| **Idaho St @ UC Davis** | 69.0 - 79.7 | 148.7 | 146.5 | Over +2.2 | UC Davis -10.7 | UC Davis -4.5 | `+178 / -218` | 79.6% |
+| **Holy Cross @ Texas A&M** | 61.9 - 99.3 | 161.2 | 161.5 | Under -0.3 | Texas A&M -37.4 | Texas A&M -41.5 | `+10000 / —` | 99.0% |
+| **Mount St Marys @ Nebraska** | 59.6 - 86.2 | 145.8 | 144.5 | Over +1.3 | Nebraska -26.6 | Nebraska -34.5 *(Buy-Game (>16.5pt))* | `+7300 / —` | 97.9% |
+| **Coppin St @ Liberty** | 51.7 - 81.8 | 133.5 | 134.5 | Under -1.0 | Liberty -30.1 | Liberty -21.5 *(Buy-Game (>16.5pt))* | `+1740 / -3500` | 99.0% |
+| **Grambling @ Duke** | 61.2 - 85.8 | 146.9 | 147.5 | Under -0.6 | Duke -24.6 | Duke -34.5 *(Buy-Game (>16.5pt))* | `+7800 / —` | 96.9% |
+| **Green Bay @ North Dakota** | 73.4 - 76.8 | 150.2 | 148.5 | Over +1.7 | North Dakota -3.4 | North Dakota -1.5 | `-106 / -114` | 60.5% |
+| **Jackson St @ Oklahoma** | 57.6 - 86.3 | 143.9 | 144.5 | Under -0.6 | Oklahoma -28.7 | Oklahoma -27.5 | `+4000 / -10000` | 98.4% |
+| **Bethune @ Iowa** | 57.5 - 81.2 | 138.7 | 140.5 | Under -1.8 | Iowa -23.6 | Iowa -27.5 | `+4300 / -10000` | 96.6% |
+| **Cleveland St @ Oregon St** | 66.2 - 91.3 | 157.4 | 157.5 | Under -0.1 | Oregon St -25.1 | Oregon St -22.5 | `+2000 / -4500` | 97.1% |
 
 </details>

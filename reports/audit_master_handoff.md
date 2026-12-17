@@ -1,5 +1,5 @@
 # NCAA D-I CBB Quant Pipeline — Master Handoff & Audit Guide
-Generated: Dec 17, 2026 3:59 AM CST · Model Version: `4.4-production`
+Generated: Dec 17, 2026 4:11 AM CST · Model Version: `4.5-production`
 
 ## 1. Project Background & System Architecture
 - **Target:** Automated prediction of NCAA Division I Men's Basketball Spreads, Dedicated Totals, and +EV Moneylines.
@@ -9,7 +9,7 @@ Generated: Dec 17, 2026 3:59 AM CST · Model Version: `4.4-production`
 ## 2. Key Mathematical Specifications
 - **Regulation Math:** 40.0 minutes regulation (200.0 team minutes), 2 halves. Overtime adds 25 team minutes per period.
 - **Possessions & Pace:** `POSS = 0.96 * (FGA - OREB + TOV + 0.475 * FTA)`. Pace normalized to 40 minutes.
-- **Recency-Weighted SOS & Shot Quality:** 10-pass Point-in-Time HCA-Neutralized Iterative KenPom solver + 6-pass SOS Four Factors (including 2P%, 3PA rate, steal rate, foul rate) with exponential decay (`half_life=75d`) and `0.25` 3PT luck damping strictly enforcing `date < game_date`.
+- **Recency-Weighted SOS & Shot Quality:** 10-pass Point-in-Time HCA-Neutralized Iterative KenPom solver + 6-pass SOS Four Factors (including 2P%, 3PA rate, steal rate, foul rate) with exponential decay (`half_life=0d`) and `0.00` 3PT luck damping strictly enforcing `date < game_date`.
 - **Shot-Quality & 3P% Luck Regression:** Separates sticky 2P% and 3PA rate from Bayesian-shrunk 3P% (`off_prior=220`, `def_prior=420`) to expose offensive/defensive luck gaps.
 - **Tempo SOS & Fatigue:** Damped additive inverse (`game_pace + 0.85 * (game_pace - opp_pace)`), tempo mismatch spread, and pre-game 7-day workload density.
 - **Blowout Soft-Cap & Transition Priors:** Garbage-time margins damped above 32.0 points inside SOS solver; zero-history D-I transition schools penalized `-7.0/+7.0` pts/100 poss.
