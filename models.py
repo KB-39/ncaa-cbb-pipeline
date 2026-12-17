@@ -32,7 +32,7 @@ from features import (
 logger = logging.getLogger(__name__)
 
 _RIDGE_ALPHAS = np.logspace(1.0, 4.5, 45)
-_MODEL_SCHEMA_REV = 4
+_MODEL_SCHEMA_REV = 5
 
 
 class QuantBlendModel:
