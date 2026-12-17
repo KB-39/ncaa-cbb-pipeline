@@ -1,5 +1,5 @@
 # Audit Part 3 — Inference, Guards, Forward Log & Orchestrator
-Generated: Dec 17, 2026 12:42 AM CST
+Generated: Dec 17, 2026 12:44 AM CST
 
 ### File: `predict.py`
 ```python
@@ -22,7 +22,12 @@ from features import (
     build_slate_features,
     compute_sigma_features,
 )
-from models import apply_spread_shrinkage, load_models, predict_sigma_from_meta
+from models import (
+    apply_spread_shrinkage,
+    load_models,
+    predict_sigma_from_meta,
+    train_and_evaluate_models,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -312,6 +317,20 @@ def generate_slate_predictions(
     sticky_slate = apply_sticky_pregame_lines(slate_df)
     feat_df = build_slate_features(hist_df, sticky_slate)
     model_margin, model_total, meta = load_models()
+
+    # Self-healing safety guard: if persisted models don't match active code features, retrain on the fly
+    margin_n = getattr(model_margin.scaler, "n_features_in_", len(MARGIN_FEATURE_COLS))
+    total_n = getattr(model_total.scaler, "n_features_in_", len(TOTAL_FEATURE_COLS))
+    if margin_n != len(MARGIN_FEATURE_COLS) or total_n != len(TOTAL_FEATURE_COLS):
+        logger.warning(
+            "Feature shape mismatch detected (margin: %s vs %d, total: %s vs %d). Retraining models immediately...",
+            margin_n,
+            len(MARGIN_FEATURE_COLS),
+            total_n,
+            len(TOTAL_FEATURE_COLS),
+        )
+        train_and_evaluate_models(hist_df)
+        model_margin, model_total, meta = load_models()
 
     has_calibrated_resid = ("spread_resid_std" in meta) and (
         ("spread_resid_mean_home" in meta) or ("spread_resid_mean" in meta)
