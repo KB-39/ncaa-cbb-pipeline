@@ -1,5 +1,5 @@
-# Audit Part 1 — Config & ESPN Ingestion (`4.2-production`)
-Generated: Dec 17, 2026 12:44 AM CST
+# Audit Part 1 — Config & ESPN Ingestion (`4.3-production`)
+Generated: Dec 17, 2026 1:00 AM CST
 
 ## Audit Prompt
 ```text
@@ -23,7 +23,7 @@ from pathlib import Path
 # ==============================================================================
 # 1. VERSION, P&L LEDGER & REPOSITORY PATHS
 # ==============================================================================
-MODEL_VERSION = "4.2-production"
+MODEL_VERSION = "4.3-production"
 LIVE_PNL_START_DATE = "2026-12-13"
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -172,9 +172,10 @@ SWEET_SPOT_EDGE_MIN = 4.3
 SWEET_SPOT_EDGE_MAX = 6.5
 SWEET_SPOT_MAX_BOOK_SPREAD = 14.0
 
-TOTAL_EDGE_SIGMA_MULT = 0.36
-TOTAL_EDGE_THRESHOLD = 6.0
-MIN_TOTAL_EDGE_PCT = 3.0
+# Calibrated for high-variance D-I totals (sigma ~ 17.02)
+TOTAL_EDGE_SIGMA_MULT = 0.42
+TOTAL_EDGE_THRESHOLD = 7.0
+MIN_TOTAL_EDGE_PCT = 4.0
 TOTAL_MAX_SANE_EDGE = 11.0
 
 ML_MODEL_BLEND_WEIGHT = 0.45
@@ -199,7 +200,7 @@ RECENT_DNP_LOOKBACK_DAYS = 7
 RECENT_DNP_MIN_MPG = 20.0
 RECENT_DNP_MIN_PPG = 8.0
 RECENT_DNP_MAX_PREV_WIN_MARGIN = 15.0
-RECENT_DNP_IMPACT_MULT = 0.0
+RECENT_DNP_IMPACT_MULT = 0.35
 ```
 
 ### File: `data_fetcher.py`

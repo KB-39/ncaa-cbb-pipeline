@@ -1,5 +1,5 @@
 # Audit Part 2 — Feature Engineering & Walk-Forward Models
-Generated: Dec 17, 2026 12:44 AM CST
+Generated: Dec 17, 2026 1:00 AM CST
 
 ### File: `features.py`
 ```python
@@ -1211,8 +1211,9 @@ from features import (
 
 logger = logging.getLogger(__name__)
 
-_RIDGE_ALPHAS = np.logspace(1.0, 4.5, 45)
-_MODEL_SCHEMA_REV = 6
+# Expanded search grid to prevent clipping against alpha=10.0
+_RIDGE_ALPHAS = np.logspace(-1.0, 4.5, 56)
+_MODEL_SCHEMA_REV = 7
 
 
 class QuantBlendModel:
