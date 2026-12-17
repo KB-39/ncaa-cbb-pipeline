@@ -288,6 +288,12 @@ def render_dashboard(
             meta = {}
     cv = meta.get("cv_metrics") or {}
     model_ver = str(meta.get("model_version", config.MODEL_VERSION))
+    w_m = float(meta.get("margin_ridge_weight", 1.0))
+    arch_lbl = (
+        "Anti-Symmetric RidgeCV"
+        if w_m >= 1.0
+        else f"Anti-Symmetric Ridge+HGBR ({w_m:.0%}/{1.0 - w_m:.0%})"
+    )
 
     log_by_gid: dict[str, dict[str, Any]] = {}
     if not log_df.empty:
@@ -337,8 +343,8 @@ def render_dashboard(
     )
     lines.append("")
     lines.append(
-        f"*Real 2026–27 ESPN Box Scores • Anti-Symmetric RidgeCV (`{model_ver}`) • "
-        "Iterative KenPom & Four Factors SOS • Heteroscedastic σ*"
+        f"*Real 2026–27 ESPN Box Scores • {arch_lbl} (`{model_ver}`) • "
+        "Shot-Quality & 3P-Luck SOS • Heteroscedastic σ*"
     )
     lines.append("")
     lines.append("---")
