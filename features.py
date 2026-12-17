@@ -36,7 +36,9 @@ MARGIN_FEATURE_COLS = [
 
 TOTAL_FEATURE_COLS = [
     "tot_kenpom_sum",
+    "maturity_x_tot_dev",
     "tot_exp_pace",
+    "maturity_x_pace_dev",
     "home_tot_ortg",
     "home_tot_drtg",
     "away_tot_ortg",
@@ -843,6 +845,7 @@ def _assemble_matchup_row(
     away_feats: dict[str, Any],
     is_neutral: bool,
     lg_ortg: float,
+    lg_pace: float,
     h_gp: int,
     a_gp: int,
 ) -> dict[str, Any]:
@@ -851,6 +854,7 @@ def _assemble_matchup_row(
     exp_anch_pace = 0.5 * (float(home_feats["anch_pace"]) + float(away_feats["anch_pace"]))
     tot_exp_pace = 0.5 * (float(home_feats["tot_pace"]) + float(away_feats["tot_pace"]))
     lg_safe = max(80.0, float(lg_ortg))
+    lg_pace_safe = max(50.0, float(lg_pace))
 
     h_kp = ((float(home_feats["anch_ortg"]) * float(away_feats["anch_drtg"])) / lg_safe / 100.0) * exp_anch_pace
     a_kp = ((float(away_feats["anch_ortg"]) * float(home_feats["anch_drtg"])) / lg_safe / 100.0) * exp_anch_pace
@@ -865,6 +869,7 @@ def _assemble_matchup_row(
     ) * tot_exp_pace
 
     maturity = min(float(min(h_gp, a_gp)), 15.0) / 15.0
+    lg_tot_base = 2.0 * (lg_safe / 100.0) * lg_pace_safe
 
     return {
         "kenpom_margin": kenpom_margin,
@@ -882,7 +887,9 @@ def _assemble_matchup_row(
         "rest_diff": float(home_feats["rest_days"]) - float(away_feats["rest_days"]),
         "b2b_diff": float(home_feats["is_b2b"]) - float(away_feats["is_b2b"]),
         "tot_kenpom_sum": tot_kp,
+        "maturity_x_tot_dev": maturity * (tot_kp - lg_tot_base),
         "tot_exp_pace": tot_exp_pace,
+        "maturity_x_pace_dev": maturity * (tot_exp_pace - lg_pace_safe),
         "home_tot_ortg": float(home_feats["tot_ortg"]),
         "home_tot_drtg": float(home_feats["tot_drtg"]),
         "away_tot_ortg": float(away_feats["tot_ortg"]),
@@ -939,7 +946,7 @@ def build_historical_matchup_frame(
     }
 
     h_sub = home_p[
-        ["game_id", "season", "game_date", "tipoff_utc", "team_id", "opp_id", "is_neutral", "lg_ortg_pre", "pts_for", "pts_against", *rename_cols.keys()]
+        ["game_id", "season", "game_date", "tipoff_utc", "team_id", "opp_id", "is_neutral", "lg_ortg_pre", "lg_pace_pre", "pts_for", "pts_against", *rename_cols.keys()]
     ].rename(columns={k: f"h_{v}" for k, v in rename_cols.items()})
     h_sub = h_sub.rename(
         columns={
@@ -958,6 +965,7 @@ def build_historical_matchup_frame(
     merged["is_home_court"] = np.where(merged["is_neutral"].astype(int) == 1, 0.0, 1.0)
     exp_anch_pace = 0.5 * (merged["h_anch_pace"] + merged["a_anch_pace"])
     lg_safe = merged["lg_ortg_pre"].clip(lower=80.0)
+    lg_pace_safe = merged["lg_pace_pre"].clip(lower=50.0)
     h_kp = ((merged["h_anch_ortg"] * merged["a_anch_drtg"]) / lg_safe / 100.0) * exp_anch_pace
     a_kp = ((merged["a_anch_ortg"] * merged["h_anch_drtg"]) / lg_safe / 100.0) * exp_anch_pace
 
@@ -981,6 +989,10 @@ def build_historical_matchup_frame(
         ((merged["h_tot_ortg"] * merged["a_tot_drtg"]) + (merged["a_tot_ortg"] * merged["h_tot_drtg"]))
         / (100.0 * lg_safe)
     ) * merged["tot_exp_pace"]
+    lg_tot_base = 2.0 * (lg_safe / 100.0) * lg_pace_safe
+    merged["maturity_x_tot_dev"] = merged["sample_maturity"] * (merged["tot_kenpom_sum"] - lg_tot_base)
+    merged["maturity_x_pace_dev"] = merged["sample_maturity"] * (merged["tot_exp_pace"] - lg_pace_safe)
+
     merged["home_tot_ortg"] = merged["h_tot_ortg"]
     merged["home_tot_drtg"] = merged["h_tot_drtg"]
     merged["away_tot_ortg"] = merged["a_tot_ortg"]
@@ -1146,6 +1158,7 @@ def build_slate_features(
             a_feats,
             is_neutral=bool(row.get("is_neutral", False)),
             lg_ortg=lg_ortg,
+            lg_pace=lg_pace,
             h_gp=h_gp,
             a_gp=a_gp,
         )
