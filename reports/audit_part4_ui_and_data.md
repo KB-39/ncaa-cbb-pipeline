@@ -1,5 +1,5 @@
 # Audit Part 4 — Dashboard UI, CV Metadata & Graded CSV
-Generated: Dec 17, 2026 12:35 AM CST
+Generated: Dec 17, 2026 12:42 AM CST
 
 ### File: `signals.py`
 ```python
@@ -602,11 +602,11 @@ def render_dashboard(
 ## Model Metadata & Regime-Pure Nested Walk-Forward CV (`models/model_meta.pkl`)
 ```json
 {
-  "schema_rev": 5,
+  "schema_rev": 6,
   "model_version": "4.2-production",
   "n_train_games": 11542,
   "latest_game_date": "2026-12-16",
-  "trained_at_ct": "Dec 17, 2026 12:35 AM CST",
+  "trained_at_ct": "Dec 17, 2026 12:42 AM CST",
   "margin_feature_cols": [
     "kenpom_margin",
     "maturity_x_kenpom",
@@ -625,7 +625,9 @@ def render_dashboard(
   ],
   "total_feature_cols": [
     "tot_kenpom_sum",
+    "maturity_x_tot_dev",
     "tot_exp_pace",
+    "maturity_x_pace_dev",
     "home_tot_ortg",
     "home_tot_drtg",
     "away_tot_ortg",
@@ -662,17 +664,17 @@ def render_dashboard(
     "lo": 9.0,
     "hi": 15.5
   },
-  "total_resid_mean": 0.344,
-  "total_resid_std": 17.0176,
-  "total_rmse_raw": 17.0162,
-  "total_sigma": 17.0176,
+  "total_resid_mean": 0.6069,
+  "total_resid_std": 17.0181,
+  "total_rmse_raw": 17.0168,
+  "total_sigma": 17.0181,
   "total_sigma_model": {
-    "intercept": 17.13953,
+    "intercept": 17.13565,
     "coef": [
-      -0.01617,
-      0.7588,
-      0.31042,
-      -0.50609
+      -0.04261,
+      0.75093,
+      0.30606,
+      -0.49486
     ],
     "lo": 12.0,
     "hi": 20.5
@@ -685,8 +687,8 @@ def render_dashboard(
     "ridge_only_spread_mae": 9.3,
     "nested_spread_mae": 9.3,
     "total_mae": 13.48,
-    "ridge_only_total_mae": 13.48,
-    "nested_total_mae": 13.48,
+    "ridge_only_total_mae": 13.47,
+    "nested_total_mae": 13.47,
     "winner_acc": 0.7133,
     "log_loss": 0.5346,
     "brier_score": 0.1823
@@ -717,8 +719,8 @@ def render_dashboard(
       "inner_w_t": 1.0,
       "ridge_spread_mae": 9.11,
       "nested_spread_mae": 9.11,
-      "ridge_total_mae": 13.83,
-      "nested_total_mae": 13.83
+      "ridge_total_mae": 13.82,
+      "nested_total_mae": 13.82
     },
     {
       "fold": 3,
@@ -759,8 +761,8 @@ def render_dashboard(
       "inner_w_t": 1.0,
       "ridge_spread_mae": 9.0,
       "nested_spread_mae": 9.0,
-      "ridge_total_mae": 13.22,
-      "nested_total_mae": 13.22
+      "ridge_total_mae": 13.21,
+      "nested_total_mae": 13.21
     },
     {
       "fold": 6,
@@ -787,8 +789,8 @@ def render_dashboard(
       "inner_w_t": 1.0,
       "ridge_spread_mae": 9.83,
       "nested_spread_mae": 9.83,
-      "ridge_total_mae": 13.37,
-      "nested_total_mae": 13.37
+      "ridge_total_mae": 13.35,
+      "nested_total_mae": 13.35
     }
   ],
   "ridge_alpha_grid": {
@@ -804,7 +806,7 @@ def render_dashboard(
       15199.1108
     ],
     "margin": 10.0,
-    "total": 43.2876
+    "total": 36.0428
   }
 }
 ```
@@ -859,18 +861,18 @@ game_date,model_version,game_state,away_team_name,home_team_name,proj_home_margi
 2026-12-16,4.1-production,post,Utah Valley,Boise St,16.23,163.17,-16.5,162.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,53.0,87.0,,,,,,,,,,,,,True
 2026-12-16,4.1-production,post,Memphis,Texas,14.59,156.54,-15.5,159.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,76.0,88.0,,,,,,,,,,,,,True
 2026-12-16,4.1-production,post,Southern,Oregon,24.4,153.2,-26.5,154.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,85.0,100.0,,,,,,,,,,,,,True
-2026-12-17,4.2-production,pre,Illinois St,Murray St,11.6,150.72,-9.5,151.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2026-12-17,4.2-production,pre,Holy Cross,Texas A&M,37.52,163.58,-41.5,161.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2026-12-17,4.2-production,pre,Mount St Marys,Nebraska,33.18,146.42,-34.5,144.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2026-12-17,4.2-production,pre,Manhattan,Wagner,-1.18,135.84,-1.5,137.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2026-12-17,4.2-production,pre,Coppin St,Liberty,22.97,137.37,-21.5,134.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2026-12-17,4.2-production,pre,MTSU,UAB,6.71,148.25,-5.5,148.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2026-12-17,4.2-production,pre,Grambling,Duke,28.6,146.66,-34.5,147.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2026-12-17,4.2-production,pre,NC A&T,Howard,-0.28,144.36,-6.5,145.5,DraftKings,True,AWAY,6.5,6.84,60.5,8.2,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2026-12-17,4.2-production,pre,Green Bay,North Dakota,2.62,152.26,-1.5,149.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2026-12-17,4.2-production,pre,Nicholls,Hou Christian,14.85,148.14,-9.5,143.5,DraftKings,True,HOME,-8.5,6.46,59.5,7.1,True,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2026-12-17,4.2-production,pre,Jackson St,Oklahoma,24.03,142.74,-27.5,144.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2026-12-17,4.2-production,pre,Idaho St,UC Davis,4.05,147.17,-4.5,146.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2026-12-17,4.2-production,pre,Bethune,Iowa,21.9,141.52,-27.5,140.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2026-12-17,4.2-production,pre,Cleveland St,Oregon St,22.02,156.54,-21.5,156.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
+2026-12-17,4.2-production,pre,Illinois St,Murray St,11.61,150.76,-9.5,151.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
+2026-12-17,4.2-production,pre,Holy Cross,Texas A&M,37.51,163.63,-41.5,161.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
+2026-12-17,4.2-production,pre,Mount St Marys,Nebraska,33.18,146.7,-34.5,144.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
+2026-12-17,4.2-production,pre,Manhattan,Wagner,-1.18,136.06,-1.5,137.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
+2026-12-17,4.2-production,pre,Coppin St,Liberty,22.97,137.43,-21.5,134.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
+2026-12-17,4.2-production,pre,MTSU,UAB,6.71,148.49,-5.5,148.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
+2026-12-17,4.2-production,pre,Grambling,Duke,28.59,146.91,-34.5,147.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
+2026-12-17,4.2-production,pre,NC A&T,Howard,-0.28,144.74,-6.5,145.5,DraftKings,True,AWAY,6.5,6.84,60.5,8.2,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
+2026-12-17,4.2-production,pre,Green Bay,North Dakota,2.62,152.55,-1.5,149.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
+2026-12-17,4.2-production,pre,Nicholls,Hou Christian,14.85,148.21,-9.5,143.5,DraftKings,True,HOME,-8.5,6.46,59.5,7.1,True,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
+2026-12-17,4.2-production,pre,Jackson St,Oklahoma,24.03,142.82,-27.5,144.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
+2026-12-17,4.2-production,pre,Idaho St,UC Davis,4.06,147.48,-4.5,146.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
+2026-12-17,4.2-production,pre,Bethune,Iowa,21.91,141.75,-27.5,140.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
+2026-12-17,4.2-production,pre,Cleveland St,Oregon St,22.01,156.73,-21.5,156.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
 ```
