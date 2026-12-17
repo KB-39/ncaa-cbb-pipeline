@@ -21,8 +21,9 @@ from models import apply_spread_shrinkage, load_models, predict_sigma_from_meta
 
 logger = logging.getLogger(__name__)
 
-# Market-precision weight for realistic Spread/Total cover probabilities
+# Market-precision weights for realistic Spread & Total cover probabilities
 _COVER_MODEL_PRECISION_WEIGHT = 0.45
+_TOTAL_COVER_PRECISION_WEIGHT = 0.40
 
 
 # ==============================================================================
@@ -222,7 +223,7 @@ def audit_active_picks(pred_df: pd.DataFrame) -> None:
             s_line = _clean_opt_float(row.get("spread_pick_line"))
             if s_line is None:
                 violations.append(f"{gid}: missing spread_pick_line")
-            else:
+            elif not s_locked:
                 if abs(s_line) > config.MAX_ACTIVE_BOOK_SPREAD or abs(s_line) > config.MAX_VALID_SPREAD_ABS:
                     violations.append(f"{gid}: |spread_pick_line|={abs(s_line)} > {config.MAX_ACTIVE_BOOK_SPREAD}")
             s_edge = float(row.get("spread_edge_pts") or 0.0)
@@ -272,15 +273,20 @@ def audit_active_picks(pred_df: pd.DataFrame) -> None:
                 violations.append(f"{gid}: ml_odds={m_odds} < {config.ML_MAX_CHALK_ODDS}")
             if m_prob < config.ML_MIN_WIN_PROB:
                 violations.append(f"{gid}: ml_prob={m_prob:.3f} < {config.ML_MIN_WIN_PROB}")
-            if m_edge < (config.ML_EDGE_THRESHOLD * 100.0) - 0.01:
-                violations.append(f"{gid}: ml_edge_pct={m_edge} < {config.ML_EDGE_THRESHOLD * 100.0}")
             if s_side == m_side:
                 violations.append(f"{gid}: correlated same-side spread+ML ({s_side})")
-            if not m_locked and b_sp is not None:
-                if abs(b_sp) > config.MAX_ACTIVE_BOOK_SPREAD:
-                    violations.append(f"{gid}: ML on buy game |book_spread|={abs(b_sp)}")
-                if abs(p_marg + b_sp) > config.SPREAD_MAX_SANE_EDGE:
-                    violations.append(f"{gid}: ML on divergence outlier |gap|={abs(p_marg + b_sp):.2f}")
+            if not m_locked:
+                if m_edge < (config.ML_EDGE_THRESHOLD * 100.0) - 0.01:
+                    violations.append(f"{gid}: ml_edge_pct={m_edge} < {config.ML_EDGE_THRESHOLD * 100.0}")
+                if b_sp is not None:
+                    gap = abs(p_marg + b_sp)
+                    if abs(b_sp) > config.MAX_ACTIVE_BOOK_SPREAD:
+                        violations.append(f"{gid}: ML on buy game |book_spread|={abs(b_sp)}")
+                    if gap > config.SPREAD_MAX_SANE_EDGE:
+                        violations.append(f"{gid}: ML on divergence outlier |gap|={gap:.2f}")
+                    min_gap = float(getattr(config, "ML_MIN_SPREAD_GAP", 3.5))
+                    if gap < min_gap - 0.01:
+                        violations.append(f"{gid}: ML spread gap={gap:.2f} < {min_gap}")
 
     if violations:
         raise RuntimeError("Production guard audit failed: " + " | ".join(violations))
@@ -390,12 +396,14 @@ def generate_slate_predictions(
         "uncalibrated_meta": 0,
         "buy_game_guard": 0,
         "divergence_guard": 0,
+        "spread_gap_too_small": 0,
         "chalk_guard": 0,
         "prob_guard": 0,
         "decorr_guard": 0,
         "edge_below_thresh": 0,
     }
     ml_picked_count = 0
+    ml_min_gap = float(getattr(config, "ML_MIN_SPREAD_GAP", 3.5))
 
     out_rows: list[dict[str, Any]] = []
     for idx, row in feat_df.iterrows():
@@ -560,45 +568,46 @@ def generate_slate_predictions(
 
             if abs(book_spread) > config.MAX_ACTIVE_BOOK_SPREAD:
                 if best_edge >= min_spread_edge:
-                    filter_reasons.append(f"Buy-Game (>{config.MAX_ACTIVE_BOOK_SPREAD:.0f}pt)")
+                    filter_reasons.append(f"Buy-Game (>{config.MAX_ACTIVE_BOOK_SPREAD:.1f}pt)")
             elif best_edge > config.SPREAD_MAX_SANE_EDGE:
                 filter_reasons.append(f"Divergence (>{config.SPREAD_MAX_SANE_EDGE:.1f}pt)")
-            elif ml_is_locked and cand_side == locked_ml_side:
-                filter_reasons.append("De-corr (Locked ML)")
             elif best_edge >= min_spread_edge:
-                if cand_side == "HOME":
-                    cand_team, cand_tid = h_name, h_id
-                    cand_line = round(book_spread, 1)
-                    cand_juice = h_s_juice if h_s_juice is not None else config.DEFAULT_JUICE
-                    picked_cov_margin = home_cover_edge
+                if ml_is_locked and cand_side == locked_ml_side:
+                    filter_reasons.append("De-corr (Locked ML)")
                 else:
-                    cand_team, cand_tid = a_name, a_id
-                    cand_line = round(-book_spread, 1)
-                    cand_juice = a_s_juice if a_s_juice is not None else config.DEFAULT_JUICE
-                    picked_cov_margin = -home_cover_edge
+                    if cand_side == "HOME":
+                        cand_team, cand_tid = h_name, h_id
+                        cand_line = round(book_spread, 1)
+                        cand_juice = h_s_juice if h_s_juice is not None else config.DEFAULT_JUICE
+                        picked_cov_margin = home_cover_edge
+                    else:
+                        cand_team, cand_tid = a_name, a_id
+                        cand_line = round(-book_spread, 1)
+                        cand_juice = a_s_juice if a_s_juice is not None else config.DEFAULT_JUICE
+                        picked_cov_margin = -home_cover_edge
 
-                blended_cov_margin = _COVER_MODEL_PRECISION_WEIGHT * picked_cov_margin
-                cov_p = float(np.clip(norm.cdf(blended_cov_margin / eff_spread_std), 0.01, 0.99))
-                s_imp = american_to_implied_prob(cand_juice) or 0.5238
-                cand_edge_pct = round((cov_p - s_imp) * 100.0, 1)
+                    blended_cov_margin = _COVER_MODEL_PRECISION_WEIGHT * picked_cov_margin
+                    cov_p = float(np.clip(norm.cdf(blended_cov_margin / eff_spread_std), 0.01, 0.99))
+                    s_imp = american_to_implied_prob(cand_juice) or 0.5238
+                    cand_edge_pct = round((cov_p - s_imp) * 100.0, 1)
 
-                if cand_edge_pct < config.MIN_SPREAD_EDGE_PCT:
-                    filter_reasons.append(f"Juice ({cand_juice})")
-                else:
-                    spread_pick_side = cand_side
-                    spread_pick_team = cand_team
-                    spread_pick_team_id = cand_tid
-                    spread_pick_line = cand_line
-                    spread_pick_juice = cand_juice
-                    init_s_line = cand_line
-                    init_s_juice = cand_juice
-                    spread_edge_pts = best_edge
-                    spread_cover_prob = round(cov_p * 100.0, 1)
-                    spread_edge_pct = cand_edge_pct
-                    is_sweet_spot = (
-                        config.SWEET_SPOT_EDGE_MIN <= spread_edge_pts <= config.SWEET_SPOT_EDGE_MAX
-                        and abs(book_spread) <= config.SWEET_SPOT_MAX_BOOK_SPREAD
-                    )
+                    if cand_edge_pct < config.MIN_SPREAD_EDGE_PCT:
+                        filter_reasons.append(f"Juice ({cand_juice})")
+                    else:
+                        spread_pick_side = cand_side
+                        spread_pick_team = cand_team
+                        spread_pick_team_id = cand_tid
+                        spread_pick_line = cand_line
+                        spread_pick_juice = cand_juice
+                        init_s_line = cand_line
+                        init_s_juice = cand_juice
+                        spread_edge_pts = best_edge
+                        spread_cover_prob = round(cov_p * 100.0, 1)
+                        spread_edge_pct = cand_edge_pct
+                        is_sweet_spot = (
+                            config.SWEET_SPOT_EDGE_MIN <= spread_edge_pts <= config.SWEET_SPOT_EDGE_MAX
+                            and abs(book_spread) <= config.SWEET_SPOT_MAX_BOOK_SPREAD
+                        )
 
         # --- 2. Dedicated Totals Play (Immutable once triggered; Juice-Aware EV Check) ---
         total_pick_side = "PASS"
@@ -643,7 +652,7 @@ def generate_slate_predictions(
                     cand_t_juice = u_juice if u_juice is not None else config.DEFAULT_JUICE
                     picked_tot_diff = -tot_diff
 
-                blended_tot_margin = _COVER_MODEL_PRECISION_WEIGHT * picked_tot_diff
+                blended_tot_margin = _TOTAL_COVER_PRECISION_WEIGHT * picked_tot_diff
                 tot_cov_p = float(np.clip(norm.cdf(blended_tot_margin / eff_total_std), 0.01, 0.99))
                 t_imp = american_to_implied_prob(cand_t_juice) or 0.5238
                 cand_tot_edge_pct = round((tot_cov_p - t_imp) * 100.0, 1)
@@ -660,7 +669,7 @@ def generate_slate_predictions(
                     total_cover_prob = round(tot_cov_p * 100.0, 1)
                     total_edge_pct = cand_tot_edge_pct
 
-        # --- 3. Strict De-Correlated, Divergence-Guarded +EV Moneyline ---
+        # --- 3. Strict De-Correlated, Divergence & Spread-Gap Guarded +EV Moneyline ---
         imp_h = american_to_implied_prob(h_ml)
         imp_a = american_to_implied_prob(a_ml)
         if imp_h is not None and imp_a is not None and (imp_h + imp_a) > 0.0:
@@ -703,6 +712,8 @@ def generate_slate_predictions(
             ml_skip_counts["buy_game_guard"] += 1
         elif book_spread is not None and abs(p_margin + book_spread) > config.SPREAD_MAX_SANE_EDGE:
             ml_skip_counts["divergence_guard"] += 1
+        elif book_spread is not None and round(abs(p_margin + book_spread), 2) < ml_min_gap:
+            ml_skip_counts["spread_gap_too_small"] += 1
         else:
             ml_candidates: list[tuple[float, str, str, str, int, float]] = []
             for side_lbl, team_lbl, tid_lbl, ml_odds_val, imp_val, blend_p in (
