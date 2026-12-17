@@ -1,10 +1,6 @@
 name: NCAA CBB Quantitative Pipeline
 
 on:
-  push:
-    branches:
-      - main
-      - master
   workflow_dispatch:
   schedule:
     # 8:00 AM CST (14:00 UTC) - Morning Slate & Yesterday's Grading
@@ -14,7 +10,7 @@ on:
 
 concurrency:
   group: cbb-pipeline-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 permissions:
   contents: write
