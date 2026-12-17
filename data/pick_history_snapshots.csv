@@ -141,3 +141,4 @@ snapshot_logged_at_ct,game_id,model_version,game_date,game_state,away_team_name,
 "Dec 16, 2026 4:07 PM CST",401916310,4.1-production,2026-12-16,pre,Texas Southern,Minnesota,-29.5,144.5,DraftKings,PASS,,0.0,OVER,144.5,5.27,PASS,,0.0
 "Dec 17, 2026 12:11 AM CST",401924957,4.1-production,2026-12-17,pre,Nicholls,Hou Christian,-8.5,143.5,DraftKings,HOME,-8.5,6.46,PASS,,0.0,PASS,,0.0
 "Dec 17, 2026 12:11 AM CST",401921163,4.1-production,2026-12-17,pre,NC A&T,Howard,-6.5,145.5,DraftKings,AWAY,6.5,6.84,PASS,,0.0,PASS,,0.0
+"Dec 17, 2026 3:55 AM CST",401924782,4.4-production,2026-12-17,pre,Manhattan,Wagner,-1.5,137.5,DraftKings,AWAY,1.5,5.19,PASS,,0.0,PASS,,0.0
