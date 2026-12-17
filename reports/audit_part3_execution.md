@@ -1,5 +1,5 @@
 # Audit Part 3 — Inference, Guards, Forward Log & Orchestrator
-Generated: Dec 17, 2026 1:00 AM CST
+Generated: Dec 17, 2026 3:53 AM CST
 
 ### File: `predict.py`
 ```python
@@ -220,6 +220,8 @@ def audit_active_picks(pred_df: pd.DataFrame) -> None:
         & (pred_df["has_active_pick"] == True)  # noqa: E712
     ]
 
+    ml_max_dog = int(getattr(config, "ML_MAX_DOG_ODDS", 220))
+
     for row in pre_active.to_dict(orient="records"):
         gid = str(row["game_id"])
         h_gp = int(row.get("home_games_played", 0))
@@ -279,13 +281,17 @@ def audit_active_picks(pred_df: pd.DataFrame) -> None:
             m_edge = float(row.get("ml_edge_pct") or 0.0)
             b_sp = _clean_opt_float(row.get("book_spread"))
             p_marg = float(row.get("proj_home_margin") or 0.0)
-            if m_odds is None or m_odds < config.ML_MAX_CHALK_ODDS:
-                violations.append(f"{gid}: ml_odds={m_odds} < {config.ML_MAX_CHALK_ODDS}")
-            if m_prob < config.ML_MIN_WIN_PROB:
-                violations.append(f"{gid}: ml_prob={m_prob:.3f} < {config.ML_MIN_WIN_PROB}")
+            if m_odds is None:
+                violations.append(f"{gid}: missing ml_odds")
             if s_side == m_side:
                 violations.append(f"{gid}: correlated same-side spread+ML ({s_side})")
             if not m_locked:
+                if m_odds is not None and (m_odds < config.ML_MAX_CHALK_ODDS or m_odds > ml_max_dog):
+                    violations.append(
+                        f"{gid}: ml_odds={m_odds} outside [{config.ML_MAX_CHALK_ODDS}, {ml_max_dog}]"
+                    )
+                if m_prob < config.ML_MIN_WIN_PROB:
+                    violations.append(f"{gid}: ml_prob={m_prob:.3f} < {config.ML_MIN_WIN_PROB}")
                 if m_edge < (config.ML_EDGE_THRESHOLD * 100.0) - 0.01:
                     violations.append(f"{gid}: ml_edge_pct={m_edge} < {config.ML_EDGE_THRESHOLD * 100.0}")
                 if b_sp is not None:
@@ -294,7 +300,7 @@ def audit_active_picks(pred_df: pd.DataFrame) -> None:
                         violations.append(f"{gid}: ML on buy game |book_spread|={abs(b_sp)}")
                     if gap > config.SPREAD_MAX_SANE_EDGE:
                         violations.append(f"{gid}: ML on divergence outlier |gap|={gap:.2f}")
-                    min_gap = float(getattr(config, "ML_MIN_SPREAD_GAP", 3.5))
+                    min_gap = float(getattr(config, "ML_MIN_SPREAD_GAP", 3.0))
                     if gap < min_gap - 0.01:
                         violations.append(f"{gid}: ML spread gap={gap:.2f} < {min_gap}")
 
@@ -427,7 +433,8 @@ def generate_slate_predictions(
         "edge_below_thresh": 0,
     }
     ml_picked_count = 0
-    ml_min_gap = float(getattr(config, "ML_MIN_SPREAD_GAP", 3.5))
+    ml_min_gap = float(getattr(config, "ML_MIN_SPREAD_GAP", 3.0))
+    ml_max_dog = int(getattr(config, "ML_MAX_DOG_ODDS", 220))
 
     out_rows: list[dict[str, Any]] = []
     for idx, row in feat_df.iterrows():
@@ -749,7 +756,7 @@ def generate_slate_predictions(
                 if spread_pick_side == side_lbl:
                     ml_skip_counts["decorr_guard"] += 1
                     continue
-                if ml_odds_val < config.ML_MAX_CHALK_ODDS:
+                if ml_odds_val < config.ML_MAX_CHALK_ODDS or ml_odds_val > ml_max_dog:
                     ml_skip_counts["chalk_guard"] += 1
                     continue
                 if round(blend_p, 3) < config.ML_MIN_WIN_PROB:

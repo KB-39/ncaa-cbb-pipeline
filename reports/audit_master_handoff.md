@@ -1,5 +1,5 @@
 # NCAA D-I CBB Quant Pipeline — Master Handoff & Audit Guide
-Generated: Dec 17, 2026 1:00 AM CST · Model Version: `4.3-production`
+Generated: Dec 17, 2026 3:53 AM CST · Model Version: `4.4-production`
 
 ## 1. Project Background & System Architecture
 - **Target:** Automated prediction of NCAA Division I Men's Basketball Spreads, Dedicated Totals, and +EV Moneylines.
@@ -18,7 +18,7 @@ Generated: Dec 17, 2026 1:00 AM CST · Model Version: `4.3-production`
 - **Validation Engine:** Regime-Pure Nested Walk-Forward CV across S2026 Early, S2026 Late, and S2027 Active (zero folds cross the offseason).
 - **Calibration & Heteroscedastic Sigma:** Home-court vs. neutral residual bias (`0.0` forced on neutral courts) + out-of-fold Ridge variance estimator.
 - **Spread & Total Guards:** Spread edge >= `4.3` pts (`0.36 * sigma`), max divergence `7.4` pts, buy-game cap `16.5` pts, juice-adjusted edge >= `3.5%`; Totals edge >= `7.0` pts & >= `4.0%`.
-- **Moneyline Risk Controls:** `45%` Model / `55%` Market no-vig blend, max chalk odds `-165`, min win prob `50%`, divergence-guarded & de-correlated from spread picks.
+- **Moneyline Risk Controls:** `45%` Model / `55%` Market no-vig blend, max chalk odds `-135`, min win prob `42%`, divergence-guarded & de-correlated from spread picks.
 - **Injury & DNP Watch:** ESPN summary, `/teams/{id}/injuries`, and global `/injuries` with active-return clearance, Ghost filter (`>= 3` games), multi-game decay (`0.72`), and Rotation DNP Watch (`>=20 MPG`, `>=8 PPG`, impact mult `0.35`).
 - **Integrity & Grading:** Source-first coherent odds selection, immutable locked pre-game triggers, runtime guard assertions (`audit_active_picks`), ID/name-keyed grading, and Closing Line Value (`CLV`) tracking.
 
