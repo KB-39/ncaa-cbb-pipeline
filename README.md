@@ -1,7 +1,7 @@
 # 🏀 NCAA D-I Basketball Quantitative Dashboard
-🟢 **LIVE** &nbsp;|&nbsp; **Thursday, December 17, 2026** &nbsp;|&nbsp; **Updated:** 3:55 AM CST &nbsp;|&nbsp; **Slate:** 14 Games (3 Active)
+🟢 **LIVE** &nbsp;|&nbsp; **Thursday, December 17, 2026** &nbsp;|&nbsp; **Updated:** 3:59 AM CST &nbsp;|&nbsp; **Slate:** 14 Games (3 Active)
 
-*Real 2026–27 ESPN Box Scores • Anti-Symmetric RidgeCV (`4.4-production`) • Iterative KenPom & Four Factors SOS • Heteroscedastic σ*
+*Real 2026–27 ESPN Box Scores • Anti-Symmetric RidgeCV (`4.4-production`) • Shot-Quality & 3P-Luck SOS • Heteroscedastic σ*
 
 ---
 

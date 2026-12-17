@@ -1,5 +1,5 @@
 # Audit Part 1 — Config & ESPN Ingestion (`4.4-production`)
-Generated: Dec 17, 2026 3:55 AM CST
+Generated: Dec 17, 2026 3:59 AM CST
 
 ## Audit Prompt
 ```text
@@ -7,9 +7,9 @@ Act as an elite Quantitative Sports Betting Researcher, Senior Statistician, and
 Audit this production-grade NCAA D-I Men's Basketball quantitative prediction pipeline brutally and honestly.
 
 Check every single item below across the provided files:
-1. Data Integrity & Leakage: Verify .shift(1), point-in-time SOS solver parity (_solve_sos_state), trailing league baselines, and regime-pure nested walk-forward validation. Confirm zero lookahead bias or train-serve skew.
-2. Mathematical Formulation: Verify 40-min/2-half/OT possession formulas, HCA-neutralized SOS, tempo adjustment, opponent-adjusted Four Factors, anti-symmetric margin model, heteroscedastic sigma, and probability calibration.
-3. Odds & Risk Guards: Verify source-first odds selection, line bounds [-65, 65] / [90, 220], buy-game caps (>18 pt), divergence caps, juice-adjusted edge floors, de-vigged ML blending, de-correlation rules, and runtime guard assertions.
+1. Data Integrity & Leakage: Verify .shift(1), point-in-time SOS solver parity (_solve_sos_state), trailing league baselines, 7-day schedule fatigue, and regime-pure nested walk-forward validation. Confirm zero lookahead bias or train-serve skew.
+2. Mathematical Formulation: Verify 40-min/2-half/OT possession formulas, HCA-neutralized & recency-weighted SOS, shot-quality eFG% & 3PT% luck regression, transitioning D-I priors, anti-symmetric Margin QuantBlend, margin-coupled swap-invariant Totals, 5-feature heteroscedastic sigma, and probability calibration.
+3. Odds & Risk Guards: Verify source-first odds selection, line bounds [-65, 65] / [90, 220], buy-game caps (>16.5 pt), divergence caps, juice-adjusted edge floors, de-vigged ML sniping bounds, de-correlation rules, and runtime guard assertions.
 4. Execution & Grading: Verify sticky pre-game lines, immutable locked signals, CLV tracking, ID/team-keyed grading (neutral-site resilience), and append-only snapshot audit trail.
 5. Remaining Vulnerabilities: Identify any remaining mathematical flaws, unhedged risks, or high-ROI feature opportunities.
 ```
