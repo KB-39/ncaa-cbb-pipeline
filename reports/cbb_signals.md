@@ -1,5 +1,5 @@
 # 🏀 NCAA D-I Basketball Quantitative Dashboard
-🟢 **LIVE** &nbsp;|&nbsp; **Thursday, December 17, 2026** &nbsp;|&nbsp; **Updated:** 6:08 PM CST &nbsp;|&nbsp; **Slate:** 14 Games (2 Active)
+🟢 **LIVE** &nbsp;|&nbsp; **Thursday, December 17, 2026** &nbsp;|&nbsp; **Updated:** 7:41 PM CST &nbsp;|&nbsp; **Slate:** 14 Games (0 Active)
 
 *Real 2026–27 ESPN Box Scores • Anti-Symmetric RidgeCV (`4.5-production`) • Shot-Quality & 3P-Luck SOS • Heteroscedastic σ*
 
@@ -14,36 +14,38 @@
 | 🔺 **Dedicated Totals** | **3W – 8L (0P)** | **27.3%** | **-5.29u** | **-48.0%** | +0.36 pt |
 | 🐶 **+EV Moneylines** | **0W – 4L (0P)** | **0.0%** | **-4.00u** | **-100.0%** | +1.13 % |
 
-*(Audited: 118 games • Outright Winners: 95W–23L [80.5%] • Live Error: 9.66 / 13.72 pts • OOS CV: 71.6% SU [9.28/13.47] across 11,542 games)*
+*(Audited: 119 games • Outright Winners: 96W–23L [80.7%] • Live Error: 9.69 / 13.73 pts • OOS CV: 71.6% SU [9.28/13.47] across 11,543 games)*
 
 ---
 
 ### ⚡ Today's Top Edges
-- ⭐ **Best Spread:** **NC A&T +6.5** (-110) • +6.8 pts (+8.2% Edge) 🎯
+- ⭐ **Best Spread:** — No qualifying Spread edges remaining today.
 - 💎 **Best Total:** — No qualifying Total edges remaining today.
 - 💰 **Best Moneyline Value:** — No qualifying +EV ML edges remaining today.
 
 ### 🎯 Today's Action Board (Upcoming Active Plays)
 
-| Matchup (CT) | Spread Play (Juice) | Total Play (Juice) | Winner & Book ML |
-| :--- | :--- | :--- | :---: |
-| **NC A&T @ Howard** *(7:00 PM CT)* | 🛡️ **NC A&T +6.5** (-110) • `+6.8` 🎯 | — | NC A&T (+252) • 52% |
-| **Nicholls @ Hou Christian** *(7:30 PM CT)* | ⚔️ **Hou Christian -8.5** (-110) • `+6.5` ⭐ | — | 👑 Hou Christian (-458) • 88% |
+_No unstarted qualifying plays remaining right now. Check Live & Finished or Full Math drawers below._
 
 > **Legend:** ⭐ Sweet Spot (4.3–6.5, ≤14) • 🎯 Value Spread (4.3+, cap 7.4) • 💎 Diamond Total (8.0+) • 🔥 Strong Total (7.0–7.9) • 🛡️ Dog Pts • ⚔️ Fav Pts • 🔺 Over • 🔻 Under • 💰 +EV ML • `—` Pass
 
 ---
 
 <details>
-<summary><b>🔴 Live & Finished Today (5 Games • 0 Active Plays)</b></summary>
+<summary><b>🔴 Live & Finished Today (10 Games • 2 Active Plays)</b></summary>
 
 | Matchup & Score | Spread Play | Total Play | Winner & Book ML |
 | :--- | :--- | :--- | :---: |
-| **Illinois St @ Murray St** *(Live 32–39)* | — | — | 👑 Murray St (-426) • 83% |
-| **Holy Cross @ Texas A&M** *(Live 6–6)* | — | — | 👑 Texas A&M • 99% |
-| **Mount St Marys @ Nebraska** *(Live 5–10)* | — | — | 👑 Nebraska • 99% |
-| **Manhattan @ Wagner** *(Live 6–4)* | — | — | Manhattan (+112) • 56% |
-| **Coppin St @ Liberty** *(Live 7–8)* | — | — | 👑 Liberty (-5200) • 98% |
+| **NC A&T @ Howard** *(Live 26–27)* | 🛡️ **NC A&T +6.5** (-110) • `+6.8` 🎯 | — | NC A&T (+252) • 52% |
+| **Nicholls @ Hou Christian** *(Live 4–11)* | ⚔️ **Hou Christian -8.5** (-110) • `+6.5` ⭐ | — | 👑 Hou Christian (-458) • 88% |
+| **Illinois St @ Murray St** *(Final 69–95)* | — | — | 👑 Murray St (-426) • 83% |
+| **Holy Cross @ Texas A&M** *(Live 55–68)* | — | — | 👑 Texas A&M • 99% |
+| **Mount St Marys @ Nebraska** *(Live 44–96)* | — | — | 👑 Nebraska • 99% |
+| **Manhattan @ Wagner** *(Live 53–59)* | — | — | Manhattan (+112) • 56% |
+| **Coppin St @ Liberty** *(Live 57–78)* | — | — | 👑 Liberty (-5200) • 98% |
+| **MTSU @ UAB** *(Live 54–39)* | — | — | 👑 UAB (-221) • 70% |
+| **Grambling @ Duke** *(Live 21–27)* | — | — | 👑 Duke • 99% |
+| **Green Bay @ North Dakota** *(Live 24–21)* | — | — | North Dakota (-105) • 57% |
 
 </details>
 
@@ -86,11 +88,11 @@ _No active Out/Doubtful injuries or rotation DNP watches affecting today's D-I s
 | **Manhattan @ Wagner** | 69.0 - 67.3 | 136.3 | 136.5 | Under -0.2 | Manhattan -1.8 | Wagner -2.5 | `+112 / -135` | 43.8% |
 | **Coppin St @ Liberty** | 57.0 - 79.8 | 136.8 | 135.5 | Over +1.3 | Liberty -22.7 | Liberty -20.5 | `+2200 / -5200` | 97.7% |
 | **MTSU @ UAB** | 71.1 - 77.0 | 148.1 | 149.5 | Under -1.4 | UAB -5.9 | UAB -5.5 | `+181 / -221` | 70.4% |
-| **Grambling @ Duke** | 60.2 - 88.0 | 148.1 | 147.5 | Over +0.6 | Duke -27.8 | Duke -35.5 *(Buy-Game (>16.5pt))* | `+7800 / —` | 98.6% |
+| **Grambling @ Duke** | 60.2 - 88.0 | 148.1 | 147.5 | Over +0.6 | Duke -27.8 | Duke -35.5 | `+7800 / —` | 98.6% |
 | **Green Bay @ North Dakota** | 74.8 - 76.8 | 151.6 | 151.5 | Over +0.1 | North Dakota -1.9 | Green Bay -1.5 | `-115 / -105` | 56.6% |
-| **Jackson St @ Oklahoma** | 59.8 - 82.9 | 142.7 | 141.5 | Over +1.2 | Oklahoma -23.1 | Oklahoma -24.5 | `+3400 / -10000` | 96.9% |
-| **Idaho St @ UC Davis** | 72.1 - 76.2 | 148.3 | 147.5 | Over +0.8 | UC Davis -4.0 | UC Davis -5.5 | `+185 / -226` | 63.5% |
-| **Bethune @ Iowa** | 60.0 - 80.6 | 140.7 | 140.5 | Over +0.2 | Iowa -20.6 | Iowa -24.5 | `+2800 / -8000` | 95.9% |
-| **Cleveland St @ Oregon St** | 66.7 - 90.7 | 157.4 | 157.5 | Under -0.1 | Oregon St -24.1 | Oregon St -22.5 | `+2000 / -4500` | 97.4% |
+| **Jackson St @ Oklahoma** | 59.8 - 82.9 | 142.8 | 140.5 | Over +2.2 | Oklahoma -23.1 | Oklahoma -24.5 | `+3400 / -10000` | 96.9% |
+| **Idaho St @ UC Davis** | 72.1 - 76.2 | 148.2 | 147.5 | Over +0.7 | UC Davis -4.1 | UC Davis -5.5 | `+185 / -226` | 63.5% |
+| **Bethune @ Iowa** | 60.1 - 80.7 | 140.7 | 140.5 | Over +0.2 | Iowa -20.6 | Iowa -24.5 | `+2800 / -8000` | 95.9% |
+| **Cleveland St @ Oregon St** | 66.7 - 90.7 | 157.4 | 154.5 | Over +2.9 | Oregon St -24.1 | Oregon St -22.5 | `+2000 / -4500` | 97.4% |
 
 </details>
