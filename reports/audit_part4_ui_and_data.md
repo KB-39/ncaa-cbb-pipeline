@@ -1,5 +1,5 @@
 # Audit Part 4 — Dashboard UI, CV Metadata & Graded CSV
-Generated: Dec 19, 2026 9:02 AM CST
+Generated: Dec 19, 2026 9:56 AM CST
 
 ### File: `signals.py`
 ```python
@@ -150,7 +150,7 @@ def _format_total_cell(row: dict[str, Any], graded_info: dict[str, Any] | None =
     edge = float(row.get("total_edge_pts") or 0.0)
     arrow = "🔺 " if t_side == "OVER" else "🔻 "
     signed_edge = f"+{edge:.1f}" if t_side == "OVER" else f"-{edge:.1f}"
-    tier = "💎" if edge >= 8.0 else "🔥"
+    tier = "💎" if edge >= 7.0 else "🔥"
 
     cell = f"{arrow}**{t_side} {line:.1f}** ({juice}) • `{signed_edge}` {tier}"
     if graded_info and graded_info.get("graded"):
@@ -173,8 +173,10 @@ def _format_winner_ml_cell(row: dict[str, Any], graded_info: dict[str, Any] | No
         ml_odds_val = row.get("ml_pick_odds")
         ml_odds_str = _fmt_odds(ml_odds_val)
         ml_edge = float(row.get("ml_edge_pct") or 0.0)
+        k_u = float(row.get("kelly_stake") or 0.0)
+        k_tag = f" ({k_u:.2f}u)" if k_u > 0.0 else ""
         icon = "🐶 " if (ml_odds_val is not None and pd.notna(ml_odds_val) and float(ml_odds_val) > 0) else "⚔️ "
-        cell = f"{icon}**{ml_team} ({ml_odds_str})** • `+{ml_edge:.1f}%` 💰"
+        cell = f"{icon}**{ml_team} ({ml_odds_str})** • `+{ml_edge:.1f}%`{k_tag} 💰"
         if graded_info and graded_info.get("graded"):
             g = _format_graded_inline(
                 graded_info.get("ml_result"),
@@ -234,7 +236,7 @@ def _build_top_edges_lines(upcoming_active_df: pd.DataFrame) -> list[str]:
         edge = float(r.get("total_edge_pts") or 0.0)
         edge_pct = float(r.get("total_edge_pct") or 0.0)
         signed = f"+{edge:.1f}" if t_side == "OVER" else f"-{edge:.1f}"
-        tier = "💎" if edge >= 8.0 else "🔥"
+        tier = "💎" if edge >= 7.0 else "🔥"
         matchup = f"{r['away_team_name']}/{r['home_team_name']}"
         best_total_txt = f"**{matchup} {t_side} {line:.1f}** ({juice}) • {signed} pts ({edge_pct:+.1f}% Edge) {tier}"
 
@@ -243,7 +245,9 @@ def _build_top_edges_lines(upcoming_active_df: pd.DataFrame) -> list[str]:
         r = ml_rows.sort_values("ml_edge_pct", ascending=False).iloc[0]
         odds_str = _fmt_odds(r.get("ml_pick_odds"))
         ml_edge = float(r.get("ml_edge_pct") or 0.0)
-        best_ml_txt = f"**{r['ml_pick_team']} ({odds_str})** (+{ml_edge:.1f}% Edge)"
+        k_u = float(r.get("kelly_stake") or 0.0)
+        k_tag = f" · {k_u:.2f}u Kelly" if k_u > 0.0 else ""
+        best_ml_txt = f"**{r['ml_pick_team']} ({odds_str})** (+{ml_edge:.1f}% Edge{k_tag})"
 
     return [
         f"- ⭐ **Best Spread:** {best_spread_txt}",
@@ -349,7 +353,7 @@ def render_dashboard(
     lines.append("")
     lines.append(
         f"*Real 2026–27 ESPN Box Scores • {arch_lbl} (`{model_ver}`) • "
-        "Shot-Quality & 3P-Luck SOS • Heteroscedastic σ*"
+        "OT-Mixture Totals & Probit ML • Heteroscedastic σ*"
     )
     lines.append("")
     lines.append("---")
@@ -412,7 +416,7 @@ def render_dashboard(
     lines.append(
         f"> **Legend:** ⭐ Sweet Spot ({config.SWEET_SPOT_EDGE_MIN:.1f}–{config.SWEET_SPOT_EDGE_MAX:.1f}, ≤{config.SWEET_SPOT_MAX_BOOK_SPREAD:.0f}) • "
         f"🎯 Value Spread ({config.SPREAD_EDGE_THRESHOLD:.1f}+, cap {config.SPREAD_MAX_SANE_EDGE:.1f}) • "
-        f"💎 Diamond Total (8.0+) • 🔥 Strong Total ({config.TOTAL_EDGE_THRESHOLD:.1f}–7.9) • "
+        f"💎 Diamond Total (7.0+) • 🔥 Strong Total ({config.TOTAL_EDGE_THRESHOLD:.1f}–6.9) • "
         "🛡️ Dog Pts • ⚔️ Fav Pts • 🔺 Over • 🔻 Under • 💰 +EV ML • `—` Pass"
     )
     lines.append("")
@@ -421,9 +425,11 @@ def render_dashboard(
 
     # 5. Live & Finished Today Drawer
     n_lf_active = int((live_finished_df["has_active_pick"] == True).sum()) if not live_finished_df.empty else 0  # noqa: E712
+    g_word = "Game" if len(live_finished_df) == 1 else "Games"
+    p_word = "Play" if n_lf_active == 1 else "Plays"
     lines.append("<details>")
     lines.append(
-        f"<summary><b>🔴 Live & Finished Today ({len(live_finished_df)} Games • {n_lf_active} Active Plays)</b></summary>"
+        f"<summary><b>🔴 Live & Finished Today ({len(live_finished_df)} {g_word} • {n_lf_active} Active {p_word})</b></summary>"
     )
     lines.append("")
     if live_finished_df.empty:
@@ -608,11 +614,19 @@ def render_dashboard(
 ## Model Metadata & Regime-Pure Nested Walk-Forward CV (`models/model_meta.pkl`)
 ```json
 {
-  "schema_rev": 9,
-  "model_version": "4.5-production",
-  "n_train_games": 11561,
+  "schema_rev": 10,
+  "model_version": "5.0-production",
+  "total_target_mode": "reg_era_centered",
+  "apply_cv_resid_bias_live": false,
+  "ot_model": {
+    "base_prob": 0.085,
+    "scale_margin": 10.0,
+    "avg_added_pts": 16.5,
+    "extra_sigma": 6.5
+  },
+  "n_train_games": 11588,
   "latest_game_date": "2026-12-18",
-  "trained_at_ct": "Dec 18, 2026 6:50 PM CST",
+  "trained_at_ct": "Dec 19, 2026 9:56 AM CST",
   "margin_feature_cols": [
     "kenpom_margin",
     "maturity_x_kenpom",
@@ -634,13 +648,13 @@ def render_dashboard(
     "fatigue_7d_diff"
   ],
   "total_feature_cols": [
-    "tot_kenpom_sum",
+    "tot_kp_dev",
     "maturity_x_tot_dev",
-    "tot_exp_pace",
+    "tot_pace_dev",
     "tot_pace_spread",
     "maturity_x_pace_dev",
-    "tot_ortg_mean",
-    "tot_drtg_mean",
+    "tot_ortg_dev",
+    "tot_drtg_dev",
     "abs_est_margin",
     "close_game_intensity",
     "tot_efg_mean",
@@ -662,54 +676,58 @@ def render_dashboard(
   ],
   "margin_ridge_weight": 1.0,
   "total_ridge_weight": 1.0,
-  "spread_resid_mean": -0.2402,
-  "spread_resid_mean_home": -0.2402,
+  "spread_resid_mean": -0.2468,
+  "spread_resid_mean_home": -0.2468,
   "spread_resid_mean_neutral": 0.0,
-  "spread_resid_mean_global": -0.263,
-  "spread_resid_std": 11.7448,
-  "spread_rmse_raw": 11.744,
-  "spread_sigma": 11.7448,
+  "spread_resid_mean_global": -0.2707,
+  "spread_resid_std": 11.742,
+  "spread_rmse_raw": 11.7442,
+  "spread_sigma": 11.742,
   "spread_sigma_model": {
-    "intercept": 10.88399,
+    "intercept": 10.9416,
     "coef": [
-      1.10701,
-      0.78977,
-      0.61749,
-      0.57057,
-      -0.00018
+      1.09849,
+      0.80301,
+      0.62072,
+      0.51127,
+      -0.04231
     ],
     "lo": 9.0,
     "hi": 15.5
   },
-  "total_resid_mean": 0.5648,
-  "total_resid_std": 17.0248,
-  "total_rmse_raw": 17.0235,
-  "total_sigma": 17.0248,
+  "total_resid_mean": 0.5553,
+  "total_reg_resid_mean": 0.0988,
+  "total_resid_std": 16.114,
+  "total_rmse_raw": 17.0575,
+  "total_sigma": 16.114,
   "total_sigma_model": {
-    "intercept": 17.15308,
+    "intercept": 16.47445,
     "coef": [
-      -0.01887,
-      0.75667,
-      0.34125,
-      -0.55203,
-      -0.12396
+      0.11917,
+      1.0875,
+      0.27312,
+      -0.14001,
+      -0.4537
     ],
-    "lo": 12.0,
-    "hi": 20.5
+    "lo": 11.5,
+    "hi": 19.5
   },
   "cv_metrics": {
-    "n_oos_games": 6450,
+    "n_oos_games": 6477,
     "val_start_date": "2025-11-13",
     "val_end_date": "2026-12-18",
     "spread_mae": 9.29,
     "ridge_only_spread_mae": 9.29,
     "nested_spread_mae": 9.29,
     "total_mae": 13.47,
-    "ridge_only_total_mae": 13.46,
-    "nested_total_mae": 13.46,
-    "winner_acc": 0.7161,
-    "log_loss": 0.5323,
-    "brier_score": 0.1814
+    "ridge_only_total_mae": 13.47,
+    "nested_total_mae": 13.47,
+    "total_reg_mae": 12.85,
+    "total_final_bias": 0.555,
+    "total_reg_bias": 0.099,
+    "winner_acc": 0.7172,
+    "log_loss": 0.5317,
+    "brier_score": 0.1811
   },
   "cv_folds": [
     {
@@ -723,8 +741,8 @@ def render_dashboard(
       "inner_w_t": 1.0,
       "ridge_spread_mae": 9.86,
       "nested_spread_mae": 9.86,
-      "ridge_total_mae": 13.42,
-      "nested_total_mae": 13.42
+      "ridge_total_mae": 13.37,
+      "nested_total_mae": 13.37
     },
     {
       "fold": 2,
@@ -737,8 +755,8 @@ def render_dashboard(
       "inner_w_t": 1.0,
       "ridge_spread_mae": 9.09,
       "nested_spread_mae": 9.09,
-      "ridge_total_mae": 13.77,
-      "nested_total_mae": 13.77
+      "ridge_total_mae": 13.74,
+      "nested_total_mae": 13.74
     },
     {
       "fold": 3,
@@ -751,8 +769,8 @@ def render_dashboard(
       "inner_w_t": 1.0,
       "ridge_spread_mae": 8.84,
       "nested_spread_mae": 8.84,
-      "ridge_total_mae": 13.62,
-      "nested_total_mae": 13.62
+      "ridge_total_mae": 13.59,
+      "nested_total_mae": 13.59
     },
     {
       "fold": 4,
@@ -765,8 +783,8 @@ def render_dashboard(
       "inner_w_t": 1.0,
       "ridge_spread_mae": 8.59,
       "nested_spread_mae": 8.59,
-      "ridge_total_mae": 13.29,
-      "nested_total_mae": 13.29
+      "ridge_total_mae": 13.3,
+      "nested_total_mae": 13.3
     },
     {
       "fold": 5,
@@ -779,8 +797,8 @@ def render_dashboard(
       "inner_w_t": 1.0,
       "ridge_spread_mae": 9.01,
       "nested_spread_mae": 9.01,
-      "ridge_total_mae": 13.24,
-      "nested_total_mae": 13.24
+      "ridge_total_mae": 13.28,
+      "nested_total_mae": 13.28
     },
     {
       "fold": 6,
@@ -793,8 +811,8 @@ def render_dashboard(
       "inner_w_t": 1.0,
       "ridge_spread_mae": 9.7,
       "nested_spread_mae": 9.7,
-      "ridge_total_mae": 11.97,
-      "nested_total_mae": 11.97
+      "ridge_total_mae": 11.88,
+      "nested_total_mae": 11.88
     },
     {
       "fold": 7,
@@ -802,13 +820,13 @@ def render_dashboard(
       "start_date": "2026-11-12",
       "end_date": "2026-12-18",
       "n_train": 10224,
-      "n_val": 1337,
+      "n_val": 1364,
       "inner_w_m": 1.0,
       "inner_w_t": 1.0,
-      "ridge_spread_mae": 9.86,
-      "nested_spread_mae": 9.86,
-      "ridge_total_mae": 13.39,
-      "nested_total_mae": 13.39
+      "ridge_spread_mae": 9.84,
+      "nested_spread_mae": 9.84,
+      "ridge_total_mae": 13.51,
+      "nested_total_mae": 13.51
     }
   ],
   "ridge_alpha_grid": {
@@ -825,7 +843,7 @@ def render_dashboard(
       31622.7766
     ],
     "margin": 3.1623,
-    "total": 38.3119
+    "total": 3.1623
   }
 }
 ```
@@ -834,64 +852,64 @@ def render_dashboard(
 Total logged rows: 609 (showing latest 60)
 ```csv
 game_date,model_version,game_state,away_team_name,home_team_name,proj_home_margin,proj_total_pts,book_spread,book_total,odds_provider,lines_captured,spread_pick_side,spread_pick_line,spread_edge_pts,spread_cover_prob,spread_edge_pct,is_sweet_spot,total_pick_side,total_pick_line,total_edge_pts,total_cover_prob,total_edge_pct,ml_pick_side,ml_pick_odds,ml_edge_pct,ml_model_prob,actual_away_pts,actual_home_pts,spread_result,spread_units,spread_cover_margin,total_result,total_units,total_cover_margin,ml_result,ml_units,ml_win_margin,spread_clv,total_clv,ml_clv,graded
-2026-12-19,4.5-production,pre,MD Eastern,Hampton,13.07,125.59,-13.5,126.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2026-12-19,4.5-production,pre,Wright St,Temple,-5.26,151.36,-1.5,151.5,DraftKings,True,AWAY,1.5,6.76,60.3,4.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2026-12-19,4.5-production,pre,North Carolina,Kentucky,-3.21,152.4,-1.5,150.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2026-12-19,4.5-production,pre,Lafayette,Penn State,12.58,152.02,-14.5,152.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2026-12-19,4.5-production,pre,Texas Southern,Texas St,25.15,146.55,-19.5,145.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2026-12-19,4.5-production,pre,Butler,Georgia Tech,-7.96,165.32,8.5,163.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2026-12-19,4.5-production,pre,GA Southern,Arkansas St,13.43,174.63,-13.5,178.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2026-12-19,4.5-production,pre,James Madison,Southern Miss,-2.71,155.49,3.5,150.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2026-12-19,4.5-production,pre,Bellarmine,Austin Peay,6.13,139.03,-6.5,141.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2026-12-19,4.5-production,pre,VCU,Mississippi St,-3.24,144.86,1.5,146.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2026-12-19,4.5-production,pre,E Illinois,N Illinois,17.28,136.41,-13.5,135.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2026-12-19,4.5-production,pre,Lindenwood,Kansas City,10.27,147.48,-5.5,148.5,DraftKings,True,HOME,-5.5,4.77,57.2,4.4,True,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2026-12-19,4.5-production,pre,Rice,Denver,-2.88,146.46,1.5,148.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2026-12-19,4.5-production,pre,Morgan St,Longwood,13.31,159.26,-13.5,162.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2026-12-19,4.5-production,pre,SMU,UNLV,-7.66,159.17,6.5,156.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2026-12-19,4.5-production,pre,Towson,George Mason,5.62,130.88,-5.5,129.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2026-12-19,4.5-production,pre,Alabama A&M,Tennessee St,16.3,147.09,-13.5,146.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2026-12-19,4.5-production,pre,West Virginia,Wake Forest,-5.65,147.3,6.5,141.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2026-12-19,4.5-production,pre,UNC Greensboro,ETSU,9.56,143.69,-9.5,142.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2026-12-19,4.5-production,pre,W Carolina,Furman,9.07,154.21,-5.5,151.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2026-12-19,4.5-production,pre,App State,Louisiana Tech,3.27,133.39,-3.5,130.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2026-12-19,4.5-production,pre,Marshall,Louisiana,-7.06,134.82,2.5,134.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2026-12-19,4.5-production,pre,Wisconsin,Auburn,8.35,146.84,-6.5,145.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2026-12-19,4.5-production,pre,Queens,North Alabama,-5.65,163.78,5.5,166.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2026-12-19,4.5-production,pre,UAlbany,Drexel,9.61,142.17,-8.5,138.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2026-12-19,4.5-production,pre,Coastal,Troy,-1.12,140.42,-1.5,137.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2026-12-19,4.5-production,pre,Sacramento St,Fresno St,11.4,154.8,-6.5,154.5,DraftKings,True,HOME,-6.5,4.9,57.3,6.3,True,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2026-12-19,4.5-production,pre,Virginia Tech,UCF,-7.09,155.15,1.5,152.5,DraftKings,True,AWAY,-1.5,5.59,58.9,5.2,True,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2026-12-19,4.5-production,pre,Jacksonville,USC,26.33,152.23,-27.5,149.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2026-12-19,4.5-production,pre,Morehead St,UNC Asheville,6.61,143.91,-5.5,144.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2026-12-19,4.5-production,pre,Quinnipiac,UCLA,28.24,148.28,-33.5,146.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2026-12-19,4.5-production,pre,LSU N Orleans,Hou Christian,12.01,153.81,-6.5,151.5,DraftKings,True,HOME,-6.5,5.51,58.3,5.3,True,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2026-12-19,4.5-production,pre,Lamar,Texas A&M-CC,-3.33,158.81,-1.5,158.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2026-12-19,4.5-production,pre,McNeese,N'Western St,-6.78,138.71,8.5,135.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2026-12-19,4.5-production,pre,Wofford,Samford,4.12,157.88,-4.5,157.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2026-12-19,4.5-production,pre,Holy Cross,TCU,34.35,150.25,-35.5,148.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2026-12-19,4.5-production,pre,SE Missouri,Lipscomb,4.78,160.84,-4.5,156.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2026-12-19,4.5-production,pre,Gonzaga,Michigan St,-0.77,150.41,1.5,149.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2026-12-19,4.5-production,pre,Nicholls,Incarnate Word,3.98,140.44,-4.5,139.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2026-12-19,4.5-production,pre,Colorado,Purdue,4.82,140.06,-6.5,139.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2026-12-19,4.5-production,pre,Old Dominion,South Alabama,-1.92,131.77,1.5,131.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2026-12-19,4.5-production,pre,SF Austin,UT Rio Grande,-0.11,145.65,1.5,141.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2026-12-19,4.5-production,pre,Dayton,Liberty,2.08,143.41,1.5,140.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2026-12-19,4.5-production,pre,San Francisco,G Washington,9.21,139.91,-6.5,140.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2026-12-19,4.5-production,pre,SE Louisiana,East Texas A&M,2.38,143.24,-1.5,140.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2026-12-19,4.5-production,pre,North Florida,UT Arlington,8.7,168.72,-8.5,166.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2026-12-19,4.5-production,pre,Arkansas,Arizona,4.79,159.83,-6.5,158.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2026-12-19,4.5-production,pre,Xavier,Marquette,9.23,150.8,-6.5,148.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2026-12-19,4.5-production,pre,NC State,Ole Miss,4.6,146.6,-6.5,144.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2026-12-19,4.5-production,pre,Sam Houston,Utah,-1.59,149.32,-4.5,149.5,DraftKings,True,AWAY,4.5,6.09,58.9,7.9,True,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2026-12-19,4.5-production,pre,Washington St,Seattle U,8.07,141.53,-5.5,142.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2026-12-19,4.5-production,pre,Wyoming,Portland,-14.41,146.84,10.5,150.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2026-12-19,4.5-production,pre,C Arkansas,Oral Roberts,-2.11,148.85,1.5,151.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2026-12-19,4.5-production,pre,Villanova,Creighton,7.67,149.98,-5.5,149.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2026-12-19,4.5-production,pre,DePaul,St John's,10.0,150.5,-11.5,146.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2026-12-19,4.5-production,pre,Utah State,Tulsa,-14.23,155.24,12.5,153.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2026-12-19,4.5-production,pre,Bakersfield,LMU,4.56,150.55,-7.5,148.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2026-12-19,4.5-production,pre,Clemson,Cincinnati,8.94,139.19,-7.5,139.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2026-12-19,4.5-production,pre,Baylor,Washington,-8.38,149.98,7.5,148.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2026-12-19,4.5-production,pre,BYU,San Diego St,-3.94,159.12,5.5,157.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
+2026-12-19,5.0-production,pre,MD Eastern,Hampton,13.35,124.63,-13.5,126.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
+2026-12-19,5.0-production,pre,Wright St,Temple,-5.1,150.18,-1.5,151.5,DraftKings,True,AWAY,1.5,6.76,60.3,4.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
+2026-12-19,5.0-production,pre,North Carolina,Kentucky,-3.17,151.79,-1.5,150.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
+2026-12-19,5.0-production,pre,Lafayette,Penn State,12.78,151.2,-14.5,152.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
+2026-12-19,5.0-production,pre,Texas Southern,Texas St,25.32,147.44,-20.5,146.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
+2026-12-19,5.0-production,pre,Butler,Georgia Tech,-7.84,164.56,7.5,163.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
+2026-12-19,5.0-production,pre,GA Southern,Arkansas St,13.77,173.6,-13.5,178.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
+2026-12-19,5.0-production,pre,James Madison,Southern Miss,-2.34,155.19,3.5,150.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
+2026-12-19,5.0-production,pre,Bellarmine,Austin Peay,6.27,139.23,-5.5,141.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
+2026-12-19,5.0-production,pre,VCU,Mississippi St,-3.27,143.32,1.5,146.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
+2026-12-19,5.0-production,pre,E Illinois,N Illinois,17.52,135.82,-13.5,135.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
+2026-12-19,5.0-production,pre,Lindenwood,Kansas City,10.5,146.23,-5.5,148.5,DraftKings,True,HOME,-5.5,4.77,57.2,4.4,True,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
+2026-12-19,5.0-production,pre,Rice,Denver,-2.7,145.45,1.5,148.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
+2026-12-19,5.0-production,pre,Morgan St,Longwood,13.62,157.16,-13.5,163.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
+2026-12-19,5.0-production,pre,SMU,UNLV,-7.6,159.0,6.5,156.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
+2026-12-19,5.0-production,pre,Towson,George Mason,5.59,128.87,-5.5,130.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
+2026-12-19,5.0-production,pre,Alabama A&M,Tennessee St,16.42,147.54,-13.5,146.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
+2026-12-19,5.0-production,pre,West Virginia,Wake Forest,-5.53,145.95,6.5,141.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
+2026-12-19,5.0-production,pre,UNC Greensboro,ETSU,9.68,142.06,-9.5,143.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
+2026-12-19,5.0-production,pre,W Carolina,Furman,9.45,153.31,-4.5,151.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
+2026-12-19,5.0-production,pre,App State,Louisiana Tech,3.37,131.78,-3.5,130.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
+2026-12-19,5.0-production,pre,Marshall,Louisiana,-6.88,134.71,2.5,134.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
+2026-12-19,5.0-production,pre,Wisconsin,Auburn,8.38,145.54,-6.5,144.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
+2026-12-19,5.0-production,pre,Queens,North Alabama,-5.42,164.32,6.5,165.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
+2026-12-19,5.0-production,pre,UAlbany,Drexel,9.88,141.94,-8.5,138.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
+2026-12-19,5.0-production,pre,Coastal,Troy,-0.79,139.5,-1.5,137.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
+2026-12-19,5.0-production,pre,Sacramento St,Fresno St,11.7,153.93,-6.5,154.5,DraftKings,True,HOME,-6.5,4.9,57.3,6.3,True,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
+2026-12-19,5.0-production,pre,Virginia Tech,UCF,-7.06,155.0,2.5,152.5,DraftKings,True,AWAY,-1.5,5.59,58.9,5.2,True,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
+2026-12-19,5.0-production,pre,Jacksonville,USC,26.54,151.71,-27.5,150.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
+2026-12-19,5.0-production,pre,Morehead St,UNC Asheville,6.91,143.37,-5.5,144.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
+2026-12-19,5.0-production,pre,Quinnipiac,UCLA,28.35,147.39,-33.5,146.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
+2026-12-19,5.0-production,pre,LSU N Orleans,Hou Christian,12.16,152.37,-6.5,151.5,DraftKings,True,HOME,-6.5,5.51,58.3,5.3,True,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
+2026-12-19,5.0-production,pre,Lamar,Texas A&M-CC,-3.1,158.34,-1.5,158.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
+2026-12-19,5.0-production,pre,McNeese,N'Western St,-6.42,137.64,8.5,135.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
+2026-12-19,5.0-production,pre,Wofford,Samford,4.37,157.67,-4.5,157.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
+2026-12-19,5.0-production,pre,Holy Cross,TCU,34.54,150.52,-35.5,148.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
+2026-12-19,5.0-production,pre,SE Missouri,Lipscomb,4.93,159.99,-4.5,157.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
+2026-12-19,5.0-production,pre,Gonzaga,Michigan St,-0.71,149.81,1.5,150.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
+2026-12-19,5.0-production,pre,Nicholls,Incarnate Word,4.24,139.04,-4.5,139.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
+2026-12-19,5.0-production,pre,Colorado,Purdue,4.92,139.26,-6.5,139.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
+2026-12-19,5.0-production,pre,Old Dominion,South Alabama,-1.65,131.46,1.5,131.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
+2026-12-19,5.0-production,pre,SF Austin,UT Rio Grande,0.16,144.8,1.5,144.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
+2026-12-19,5.0-production,pre,Dayton,Liberty,2.36,142.22,-1.5,140.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
+2026-12-19,5.0-production,pre,San Francisco,G Washington,9.16,138.35,-6.5,140.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
+2026-12-19,5.0-production,pre,SE Louisiana,East Texas A&M,2.6,142.52,-1.5,140.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
+2026-12-19,5.0-production,pre,North Florida,UT Arlington,9.11,167.05,-8.5,166.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
+2026-12-19,5.0-production,pre,Arkansas,Arizona,4.8,159.92,-6.5,158.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
+2026-12-19,5.0-production,pre,Xavier,Marquette,9.33,148.97,-6.5,148.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
+2026-12-19,5.0-production,pre,NC State,Ole Miss,4.41,144.75,-5.5,144.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
+2026-12-19,5.0-production,pre,Sam Houston,Utah,-1.36,148.6,-4.5,149.5,DraftKings,True,AWAY,4.5,6.09,58.9,7.9,True,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
+2026-12-19,5.0-production,pre,Washington St,Seattle U,8.0,140.38,-4.5,142.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
+2026-12-19,5.0-production,pre,Wyoming,Portland,-14.12,146.54,10.5,149.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
+2026-12-19,5.0-production,pre,C Arkansas,Oral Roberts,-1.85,147.65,1.5,151.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
+2026-12-19,5.0-production,pre,Villanova,Creighton,7.86,150.03,-5.5,149.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
+2026-12-19,5.0-production,pre,DePaul,St John's,10.21,149.09,-11.5,145.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
+2026-12-19,5.0-production,pre,Utah State,Tulsa,-14.23,155.01,12.5,153.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
+2026-12-19,5.0-production,pre,Bakersfield,LMU,4.69,151.45,-7.5,148.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
+2026-12-19,5.0-production,pre,Clemson,Cincinnati,8.9,138.57,-7.5,139.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
+2026-12-19,5.0-production,pre,Baylor,Washington,-8.11,148.55,7.5,148.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
+2026-12-19,5.0-production,pre,BYU,San Diego St,-3.83,157.77,5.5,157.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
 ```

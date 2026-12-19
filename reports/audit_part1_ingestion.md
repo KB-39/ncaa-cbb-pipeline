@@ -1,5 +1,5 @@
-# Audit Part 1 — Config & ESPN Ingestion (`4.5-production`)
-Generated: Dec 19, 2026 9:02 AM CST
+# Audit Part 1 — Config & ESPN Ingestion (`5.0-production`)
+Generated: Dec 19, 2026 9:56 AM CST
 
 ## Audit Prompt
 ```text
@@ -7,9 +7,9 @@ Act as an elite Quantitative Sports Betting Researcher, Senior Statistician, and
 Audit this production-grade NCAA D-I Men's Basketball quantitative prediction pipeline brutally and honestly.
 
 Check every single item below across the provided files:
-1. Data Integrity & Leakage: Verify .shift(1), point-in-time SOS solver parity (_solve_sos_state), trailing league baselines, 7-day schedule fatigue, and regime-pure nested walk-forward validation. Confirm zero lookahead bias or train-serve skew.
-2. Mathematical Formulation: Verify 40-min/2-half/OT possession formulas, HCA-neutralized & recency-weighted SOS, shot-quality eFG% & 3PT% luck regression, transitioning D-I priors, anti-symmetric Margin QuantBlend, margin-coupled swap-invariant Totals, 5-feature heteroscedastic sigma, and probability calibration.
-3. Odds & Risk Guards: Verify source-first odds selection, line bounds [-65, 65] / [90, 220], buy-game caps (>16.5 pt), divergence caps, juice-adjusted edge floors, de-vigged ML sniping bounds, de-correlation rules, and runtime guard assertions.
+1. Data Integrity & Leakage: Verify .shift(1), point-in-time SOS solver parity (_solve_sos_state), trailing league baselines, 7-day schedule fatigue, and regime-pure walk-forward validation. Confirm zero lookahead bias or train-serve skew.
+2. Mathematical Formulation: Verify 40-min/2-half/OT possession formulas, HCA-neutralized SOS, shot-quality & 3PT% luck regression, transitioning D-I priors, anti-symmetric Margin RidgeCV, era-centered 40-min regulation Totals with decoupled pace/efficiency horizons, 2-component Regulation+OT mixture CDF, Power-method de-vigging, Probit Bayesian ML updating, and 5-feature heteroscedastic sigma.
+3. Odds & Risk Guards: Verify source-first odds selection, line bounds [-65, 65] / [90, 220], buy-game caps (>16.5 pt), divergence caps, juice-adjusted edge floors, de-correlation rules, fractional Kelly sizing, and runtime guard assertions.
 4. Execution & Grading: Verify sticky pre-game lines, immutable locked signals, CLV tracking, ID/team-keyed grading (neutral-site resilience), and append-only snapshot audit trail.
 5. Remaining Vulnerabilities: Identify any remaining mathematical flaws, unhedged risks, or high-ROI feature opportunities.
 ```
@@ -23,7 +23,7 @@ from pathlib import Path
 # ==============================================================================
 # 1. VERSION, P&L LEDGER & REPOSITORY PATHS
 # ==============================================================================
-MODEL_VERSION = "4.5-production"
+MODEL_VERSION = "5.0-production"
 LIVE_PNL_START_DATE = "2026-12-13"
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -147,9 +147,26 @@ ROLLING_WINDOW_5 = 5
 SPREAD_SEASON_WEIGHT = 0.70
 SPREAD_RECENT10_WEIGHT = 0.30
 
-TOTAL_SEASON_WEIGHT = 0.60
-TOTAL_RECENT10_WEIGHT = 0.25
-TOTAL_RECENT5_WEIGHT = 0.15
+# Decoupled Totals Horizons: stable efficiency (70/30), responsive pace (60/25/15)
+TOTAL_EFF_SEASON_WEIGHT = 0.70
+TOTAL_EFF_RECENT10_WEIGHT = 0.30
+TOTAL_PACE_SEASON_WEIGHT = 0.60
+TOTAL_PACE_RECENT10_WEIGHT = 0.25
+TOTAL_PACE_RECENT5_WEIGHT = 0.15
+
+# Legacy aliases for audit compatibility
+TOTAL_SEASON_WEIGHT = TOTAL_EFF_SEASON_WEIGHT
+TOTAL_RECENT10_WEIGHT = TOTAL_EFF_RECENT10_WEIGHT
+TOTAL_RECENT5_WEIGHT = 0.0
+
+# Two-Component Regulation + Overtime Mixture Model (eliminates Mean > Median Over bias)
+OT_BASE_PROB_CLOSE = 0.085
+OT_PROB_SCALE_MARGIN = 10.0
+OT_AVG_ADDED_PTS = 16.5
+OT_EXTRA_SIGMA = 6.5
+
+# Prevent double-counting lagging CV drift on top of full-data refit models
+APPLY_CV_RESID_BIAS_LIVE = False
 
 # Identity shrinkage (no artificial tail compression)
 SPREAD_SHRINKAGE_THRESHOLD = 999.0
@@ -180,23 +197,25 @@ SWEET_SPOT_EDGE_MIN = 4.3
 SWEET_SPOT_EDGE_MAX = 6.5
 SWEET_SPOT_MAX_BOOK_SPREAD = 14.0
 
-# Calibrated for high-variance D-I totals (sigma ~ 17.0)
-TOTAL_EDGE_SIGMA_MULT = 0.42
-TOTAL_EDGE_THRESHOLD = 7.0
-MIN_TOTAL_EDGE_PCT = 4.0
+# Totals EV priced via exact Regulation+OT Mixture CDF (calibrated ~0.38*sigma_reg)
+TOTAL_EDGE_SIGMA_MULT = 0.38
+TOTAL_EDGE_THRESHOLD = 6.0
+MIN_TOTAL_EDGE_PCT = 3.0
 TOTAL_MAX_SANE_EDGE = 11.0
 
-# De-correlated tight-spread Moneyline value sniping
-ML_MODEL_BLEND_WEIGHT = 0.45
-ML_MARKET_BLEND_WEIGHT = 0.55
-ML_EDGE_THRESHOLD = 0.045
+# Moneyline Probit Bayesian Updating + Power De-Vig + Fractional Kelly
+ML_POSTERIOR_WEIGHT = 0.22
+ML_EDGE_THRESHOLD = 0.025
 ML_MIN_SPREAD_GAP = 3.0
-ML_MIN_WIN_PROB = 0.42
-ML_MAX_CHALK_ODDS = -135
-ML_MAX_DOG_ODDS = 220
+ML_MIN_WIN_PROB = 0.35
+ML_MAX_CHALK_ODDS = -220
+ML_MAX_DOG_ODDS = 300
+
+KELLY_FRACTION = 0.25
+MAX_STAKE_UNITS = 1.0
 
 DEFAULT_SPREAD_SIGMA = 11.6
-DEFAULT_TOTAL_SIGMA = 16.5
+DEFAULT_TOTAL_SIGMA = 15.8
 
 # Injuries: ESPN summary + global /injuries + Rotation DNP Watch
 ENABLE_TEAM_INJURY_POLL = False
