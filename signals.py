@@ -145,7 +145,7 @@ def _format_total_cell(row: dict[str, Any], graded_info: dict[str, Any] | None =
     edge = float(row.get("total_edge_pts") or 0.0)
     arrow = "🔺 " if t_side == "OVER" else "🔻 "
     signed_edge = f"+{edge:.1f}" if t_side == "OVER" else f"-{edge:.1f}"
-    tier = "💎" if edge >= 8.0 else "🔥"
+    tier = "💎" if edge >= 7.0 else "🔥"
 
     cell = f"{arrow}**{t_side} {line:.1f}** ({juice}) • `{signed_edge}` {tier}"
     if graded_info and graded_info.get("graded"):
@@ -168,8 +168,10 @@ def _format_winner_ml_cell(row: dict[str, Any], graded_info: dict[str, Any] | No
         ml_odds_val = row.get("ml_pick_odds")
         ml_odds_str = _fmt_odds(ml_odds_val)
         ml_edge = float(row.get("ml_edge_pct") or 0.0)
+        k_u = float(row.get("kelly_stake") or 0.0)
+        k_tag = f" ({k_u:.2f}u)" if k_u > 0.0 else ""
         icon = "🐶 " if (ml_odds_val is not None and pd.notna(ml_odds_val) and float(ml_odds_val) > 0) else "⚔️ "
-        cell = f"{icon}**{ml_team} ({ml_odds_str})** • `+{ml_edge:.1f}%` 💰"
+        cell = f"{icon}**{ml_team} ({ml_odds_str})** • `+{ml_edge:.1f}%`{k_tag} 💰"
         if graded_info and graded_info.get("graded"):
             g = _format_graded_inline(
                 graded_info.get("ml_result"),
@@ -229,7 +231,7 @@ def _build_top_edges_lines(upcoming_active_df: pd.DataFrame) -> list[str]:
         edge = float(r.get("total_edge_pts") or 0.0)
         edge_pct = float(r.get("total_edge_pct") or 0.0)
         signed = f"+{edge:.1f}" if t_side == "OVER" else f"-{edge:.1f}"
-        tier = "💎" if edge >= 8.0 else "🔥"
+        tier = "💎" if edge >= 7.0 else "🔥"
         matchup = f"{r['away_team_name']}/{r['home_team_name']}"
         best_total_txt = f"**{matchup} {t_side} {line:.1f}** ({juice}) • {signed} pts ({edge_pct:+.1f}% Edge) {tier}"
 
@@ -238,7 +240,9 @@ def _build_top_edges_lines(upcoming_active_df: pd.DataFrame) -> list[str]:
         r = ml_rows.sort_values("ml_edge_pct", ascending=False).iloc[0]
         odds_str = _fmt_odds(r.get("ml_pick_odds"))
         ml_edge = float(r.get("ml_edge_pct") or 0.0)
-        best_ml_txt = f"**{r['ml_pick_team']} ({odds_str})** (+{ml_edge:.1f}% Edge)"
+        k_u = float(r.get("kelly_stake") or 0.0)
+        k_tag = f" · {k_u:.2f}u Kelly" if k_u > 0.0 else ""
+        best_ml_txt = f"**{r['ml_pick_team']} ({odds_str})** (+{ml_edge:.1f}% Edge{k_tag})"
 
     return [
         f"- ⭐ **Best Spread:** {best_spread_txt}",
@@ -344,7 +348,7 @@ def render_dashboard(
     lines.append("")
     lines.append(
         f"*Real 2026–27 ESPN Box Scores • {arch_lbl} (`{model_ver}`) • "
-        "Shot-Quality & 3P-Luck SOS • Heteroscedastic σ*"
+        "OT-Mixture Totals & Probit ML • Heteroscedastic σ*"
     )
     lines.append("")
     lines.append("---")
@@ -407,7 +411,7 @@ def render_dashboard(
     lines.append(
         f"> **Legend:** ⭐ Sweet Spot ({config.SWEET_SPOT_EDGE_MIN:.1f}–{config.SWEET_SPOT_EDGE_MAX:.1f}, ≤{config.SWEET_SPOT_MAX_BOOK_SPREAD:.0f}) • "
         f"🎯 Value Spread ({config.SPREAD_EDGE_THRESHOLD:.1f}+, cap {config.SPREAD_MAX_SANE_EDGE:.1f}) • "
-        f"💎 Diamond Total (8.0+) • 🔥 Strong Total ({config.TOTAL_EDGE_THRESHOLD:.1f}–7.9) • "
+        f"💎 Diamond Total (7.0+) • 🔥 Strong Total ({config.TOTAL_EDGE_THRESHOLD:.1f}–6.9) • "
         "🛡️ Dog Pts • ⚔️ Fav Pts • 🔺 Over • 🔻 Under • 💰 +EV ML • `—` Pass"
     )
     lines.append("")
@@ -416,9 +420,11 @@ def render_dashboard(
 
     # 5. Live & Finished Today Drawer
     n_lf_active = int((live_finished_df["has_active_pick"] == True).sum()) if not live_finished_df.empty else 0  # noqa: E712
+    g_word = "Game" if len(live_finished_df) == 1 else "Games"
+    p_word = "Play" if n_lf_active == 1 else "Plays"
     lines.append("<details>")
     lines.append(
-        f"<summary><b>🔴 Live & Finished Today ({len(live_finished_df)} Games • {n_lf_active} Active Plays)</b></summary>"
+        f"<summary><b>🔴 Live & Finished Today ({len(live_finished_df)} {g_word} • {n_lf_active} Active {p_word})</b></summary>"
     )
     lines.append("")
     if live_finished_df.empty:
