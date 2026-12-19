@@ -1,4 +1,4 @@
-"""Live slate predictions, heteroscedastic sigma, immutable picks & guard audit."""
+"""Live slate predictions, OT-mixture Totals, Probit ML & guard audit."""
 
 from __future__ import annotations
 
@@ -19,20 +19,22 @@ from features import (
 )
 from models import (
     apply_spread_shrinkage,
+    compute_ot_prob,
     load_models,
+    mixture_over_prob,
     predict_sigma_from_meta,
     train_and_evaluate_models,
 )
 
 logger = logging.getLogger(__name__)
 
-# Market-precision weights for realistic Spread & Total cover probabilities
+# Market-precision weights for calibrated Spread & Total cover probabilities
 _COVER_MODEL_PRECISION_WEIGHT = 0.45
 _TOTAL_COVER_PRECISION_WEIGHT = 0.40
 
 
 # ==============================================================================
-# 1. ODDS & PROBABILITY CONVERSIONS
+# 1. ODDS, POWER DE-VIG & KELLY CONVERSIONS
 # ==============================================================================
 def american_to_implied_prob(odds: int | float | None) -> float | None:
     """Convert American odds to implied break-even probability."""
@@ -55,6 +57,56 @@ def american_to_profit_per_unit(odds: int | float | None) -> float:
     if val < 0:
         return 100.0 / abs(val)
     return val / 100.0
+
+
+def power_devig_probs(imp_h: float, imp_a: float) -> tuple[float, float]:
+    """Eliminate sportsbook vig & favorite-longshot bias via Power method (q_h^k + q_a^k = 1)."""
+    qh = float(np.clip(imp_h, 1e-4, 0.9999))
+    qa = float(np.clip(imp_a, 1e-4, 0.9999))
+    if qh + qa <= 1.0:
+        s = qh + qa
+        return qh / s, qa / s
+    lo, hi = 1.0, 20.0
+    for _ in range(36):
+        mid = 0.5 * (lo + hi)
+        if (qh ** mid + qa ** mid) > 1.0:
+            lo = mid
+        else:
+            hi = mid
+    k = 0.5 * (lo + hi)
+    ph = qh ** k
+    pa = qa ** k
+    tot = ph + pa
+    return ph / tot, pa / tot
+
+
+def compute_kelly_stake(win_prob: float, odds: int | float | None) -> float:
+    """Compute fractional Kelly stake (capped at MAX_STAKE_UNITS)."""
+    b = american_to_profit_per_unit(odds)
+    if b <= 0.0:
+        return 0.0
+    p = float(np.clip(win_prob, 0.0, 1.0))
+    full_k = (b * p - (1.0 - p)) / b
+    if full_k <= 0.0:
+        return 0.0
+    frac = float(getattr(config, "KELLY_FRACTION", 0.25))
+    max_u = float(getattr(config, "MAX_STAKE_UNITS", 1.0))
+    return round(float(np.clip(frac * full_k, 0.0, max_u)), 2)
+
+
+def _fair_market_margin_from_spread(
+    book_spread: float,
+    h_spread_juice: int | None,
+    a_spread_juice: int | None,
+    eff_spread_std: float,
+) -> float:
+    """Convert book spread + spread juice into fair expected home margin."""
+    imp_h = american_to_implied_prob(h_spread_juice if h_spread_juice is not None else config.DEFAULT_JUICE)
+    imp_a = american_to_implied_prob(a_spread_juice if a_spread_juice is not None else config.DEFAULT_JUICE)
+    if imp_h is None or imp_a is None:
+        return -float(book_spread)
+    p_home_cov, _ = power_devig_probs(imp_h, imp_a)
+    return -float(book_spread) + float(eff_spread_std) * float(norm.ppf(np.clip(p_home_cov, 0.02, 0.98)))
 
 
 def _clean_opt_float(val: Any) -> float | None:
@@ -215,7 +267,7 @@ def audit_active_picks(pred_df: pd.DataFrame) -> None:
         & (pred_df["has_active_pick"] == True)  # noqa: E712
     ]
 
-    ml_max_dog = int(getattr(config, "ML_MAX_DOG_ODDS", 220))
+    ml_max_dog = int(getattr(config, "ML_MAX_DOG_ODDS", 300))
 
     for row in pre_active.to_dict(orient="records"):
         gid = str(row["game_id"])
@@ -311,7 +363,7 @@ def generate_slate_predictions(
     slate_df: pd.DataFrame,
     inj_df: pd.DataFrame | None = None,
 ) -> pd.DataFrame:
-    """Generate anti-symmetric Margin, Dedicated Totals, heteroscedastic sigma & locked signals."""
+    """Generate anti-symmetric Margin, OT-mixture Totals, Probit ML & locked signals."""
     if slate_df.empty:
         return pd.DataFrame()
 
@@ -322,14 +374,12 @@ def generate_slate_predictions(
     # Self-healing safety guard: if persisted models don't match active code features, retrain on the fly
     margin_n = getattr(model_margin.scaler, "n_features_in_", len(MARGIN_FEATURE_COLS))
     total_n = getattr(model_total.scaler, "n_features_in_", len(TOTAL_FEATURE_COLS))
-    if margin_n != len(MARGIN_FEATURE_COLS) or total_n != len(TOTAL_FEATURE_COLS):
-        logger.warning(
-            "Feature shape mismatch detected (margin: %s vs %d, total: %s vs %d). Retraining models immediately...",
-            margin_n,
-            len(MARGIN_FEATURE_COLS),
-            total_n,
-            len(TOTAL_FEATURE_COLS),
-        )
+    if (
+        margin_n != len(MARGIN_FEATURE_COLS)
+        or total_n != len(TOTAL_FEATURE_COLS)
+        or str(meta.get("total_target_mode", "")) != "reg_era_centered"
+    ):
+        logger.warning("Model artifact mismatch detected; retraining models immediately...")
         train_and_evaluate_models(hist_df)
         model_margin, model_total, meta = load_models()
 
@@ -346,30 +396,42 @@ def generate_slate_predictions(
     base_total_std = float(meta.get("total_resid_std", meta.get("total_sigma", config.DEFAULT_TOTAL_SIGMA)))
     total_resid_mean = float(meta.get("total_resid_mean", 0.0))
 
+    apply_bias = bool(meta.get("apply_cv_resid_bias_live", getattr(config, "APPLY_CV_RESID_BIAS_LIVE", False)))
+
     team_impacts, team_inj_notes = _aggregate_team_injury_impacts(
         inj_df if inj_df is not None else pd.DataFrame()
     )
 
     raw_margin = model_margin.predict(feat_df[MARGIN_FEATURE_COLS])
-    raw_total = model_total.predict(feat_df[TOTAL_FEATURE_COLS])
+    raw_reg_rel = model_total.predict(feat_df[TOTAL_FEATURE_COLS])
+    lg_base_vec = feat_df["lg_tot_base"].to_numpy(dtype=float)
+    raw_reg_total = lg_base_vec + raw_reg_rel
 
     X_sig = compute_sigma_features(feat_df)
     eff_spread_std_vec = predict_sigma_from_meta(
         X_sig, meta.get("spread_sigma_model"), base_spread_std, 9.0, 15.5
     )
     eff_total_std_vec = predict_sigma_from_meta(
-        X_sig, meta.get("total_sigma_model"), base_total_std, 12.0, 20.5
+        X_sig, meta.get("total_sigma_model"), base_total_std, 11.5, 19.5
     )
 
     h_inj_vec = np.array([team_impacts.get(str(t), 0.0) for t in feat_df["home_team_id"]], dtype=float)
     a_inj_vec = np.array([team_impacts.get(str(t), 0.0) for t in feat_df["away_team_id"]], dtype=float)
 
     is_neutral_vec = feat_df["is_neutral"].astype(bool).to_numpy()
-    calib_bias_vec = np.where(is_neutral_vec, spread_resid_mean_neutral, spread_resid_mean_home)
+    if apply_bias:
+        calib_bias_vec = np.where(is_neutral_vec, spread_resid_mean_neutral, spread_resid_mean_home)
+        tot_bias = total_resid_mean
+    else:
+        calib_bias_vec = np.zeros(len(feat_df), dtype=float)
+        tot_bias = 0.0
 
-    # Calibrated margin & total applied identically to projections, triggers, and probabilities
+    # Calibrated margin & regulation total, plus exact closeness-dependent OT expectation
     adj_margin = raw_margin + calib_bias_vec - h_inj_vec + a_inj_vec
-    adj_total = raw_total + total_resid_mean - (float(config.INJURY_TOTAL_MULT) * (h_inj_vec + a_inj_vec))
+    mu_reg_vec = raw_reg_total + tot_bias - (float(config.INJURY_TOTAL_MULT) * (h_inj_vec + a_inj_vec))
+    p_ot_vec = compute_ot_prob(adj_margin)
+    ot_pts = float(getattr(config, "OT_AVG_ADDED_PTS", 16.5))
+    adj_total = mu_reg_vec + p_ot_vec * ot_pts
 
     raw_home = 0.5 * (adj_total + adj_margin)
     raw_away = 0.5 * (adj_total - adj_margin)
@@ -429,7 +491,8 @@ def generate_slate_predictions(
     }
     ml_picked_count = 0
     ml_min_gap = float(getattr(config, "ML_MIN_SPREAD_GAP", 3.0))
-    ml_max_dog = int(getattr(config, "ML_MAX_DOG_ODDS", 220))
+    ml_max_dog = int(getattr(config, "ML_MAX_DOG_ODDS", 300))
+    ml_post_w = float(getattr(config, "ML_POSTERIOR_WEIGHT", 0.22))
 
     out_rows: list[dict[str, Any]] = []
     for idx, row in feat_df.iterrows():
@@ -492,6 +555,7 @@ def generate_slate_predictions(
                 "spread_is_locked": False,
                 "total_is_locked": False,
                 "ml_is_locked": False,
+                "kelly_stake": 0.0,
             }
             for f in frozen_fields:
                 frozen[f] = prev_logged.get(f)
@@ -509,6 +573,8 @@ def generate_slate_predictions(
         p_margin = round(p_home - p_away, 2)
         p_spread = round(-p_margin, 2)
         p_total = round(float(adj_total[idx]), 2)
+        mu_reg = float(mu_reg_vec[idx])
+        p_ot = float(p_ot_vec[idx])
 
         eff_spread_std = float(eff_spread_std_vec[idx])
         eff_total_std = float(eff_total_std_vec[idx])
@@ -635,7 +701,7 @@ def generate_slate_predictions(
                             and abs(book_spread) <= config.SWEET_SPOT_MAX_BOOK_SPREAD
                         )
 
-        # --- 2. Dedicated Totals Play (Immutable once triggered; Juice-Aware EV Check) ---
+        # --- 2. Dedicated Totals Play via Two-Component Regulation + OT Mixture CDF ---
         total_pick_side = "PASS"
         total_pick_line = None
         total_pick_juice = None
@@ -669,17 +735,23 @@ def generate_slate_predictions(
             elif abs_tot_diff > config.TOTAL_MAX_SANE_EDGE:
                 filter_reasons.append(f"Total Gap (>{config.TOTAL_MAX_SANE_EDGE:.0f}pt)")
             elif abs_tot_diff >= min_total_edge:
+                book_reg_equiv = book_total - (p_ot * ot_pts)
+                mu_reg_post = (
+                    (1.0 - _TOTAL_COVER_PRECISION_WEIGHT) * book_reg_equiv
+                    + _TOTAL_COVER_PRECISION_WEIGHT * mu_reg
+                )
+                p_over_mix = float(mixture_over_prob(book_total, mu_reg_post, eff_total_std, p_ot))
+                p_under_mix = 1.0 - p_over_mix
+
                 if tot_diff > 0:
                     cand_t_side = "OVER"
                     cand_t_juice = o_juice if o_juice is not None else config.DEFAULT_JUICE
-                    picked_tot_diff = tot_diff
+                    tot_cov_p = p_over_mix
                 else:
                     cand_t_side = "UNDER"
                     cand_t_juice = u_juice if u_juice is not None else config.DEFAULT_JUICE
-                    picked_tot_diff = -tot_diff
+                    tot_cov_p = p_under_mix
 
-                blended_tot_margin = _TOTAL_COVER_PRECISION_WEIGHT * picked_tot_diff
-                tot_cov_p = float(np.clip(norm.cdf(blended_tot_margin / eff_total_std), 0.01, 0.99))
                 t_imp = american_to_implied_prob(cand_t_juice) or 0.5238
                 cand_tot_edge_pct = round((tot_cov_p - t_imp) * 100.0, 1)
 
@@ -695,14 +767,21 @@ def generate_slate_predictions(
                     total_cover_prob = round(tot_cov_p * 100.0, 1)
                     total_edge_pct = cand_tot_edge_pct
 
-        # --- 3. Strict De-Correlated, Divergence & Spread-Gap Guarded +EV Moneyline ---
+        # --- 3. Probit Bayesian + Power De-Vigged +EV Moneyline ---
         imp_h = american_to_implied_prob(h_ml)
         imp_a = american_to_implied_prob(a_ml)
         if imp_h is not None and imp_a is not None and (imp_h + imp_a) > 0.0:
-            novig_h = imp_h / (imp_h + imp_a)
-            novig_a = imp_a / (imp_h + imp_a)
-            blend_h = (config.ML_MODEL_BLEND_WEIGHT * raw_h_prob) + (config.ML_MARKET_BLEND_WEIGHT * novig_h)
-            blend_a = (config.ML_MODEL_BLEND_WEIGHT * raw_a_prob) + (config.ML_MARKET_BLEND_WEIGHT * novig_a)
+            novig_h, novig_a = power_devig_probs(imp_h, imp_a)
+            if book_spread is not None:
+                fair_mkt_margin = _fair_market_margin_from_spread(
+                    book_spread, h_s_juice, a_s_juice, eff_spread_std
+                )
+            else:
+                fair_mkt_margin = eff_spread_std * float(norm.ppf(np.clip(novig_h, 0.02, 0.98)))
+            z_disagree = (p_margin - fair_mkt_margin) / eff_spread_std
+            z_post_h = float(norm.ppf(np.clip(novig_h, 0.01, 0.99))) + ml_post_w * z_disagree
+            blend_h = float(np.clip(norm.cdf(z_post_h), 0.01, 0.99))
+            blend_a = float(1.0 - blend_h)
         else:
             blend_h = raw_h_prob
             blend_a = raw_a_prob
@@ -714,6 +793,7 @@ def generate_slate_predictions(
         ml_edge_pct = 0.0
         ml_model_prob = None
         init_ml_odds = None
+        ml_kelly_stake = 0.0
 
         if ml_is_locked and prev_logged is not None:
             ml_pick_side = locked_ml_side
@@ -727,6 +807,8 @@ def generate_slate_predictions(
             ml_pick_odds = init_ml_odds
             ml_edge_pct = float(prev_logged.get("ml_edge_pct") or 0.0)
             ml_model_prob = _clean_opt_float(prev_logged.get("ml_model_prob"))
+            if ml_model_prob is not None and ml_pick_odds is not None:
+                ml_kelly_stake = compute_kelly_stake(ml_model_prob / 100.0, ml_pick_odds)
             ml_picked_count += 1
         elif is_ood_early:
             ml_skip_counts["ood_early"] += 1
@@ -770,6 +852,7 @@ def generate_slate_predictions(
                 init_ml_odds = ml_pick_odds
                 ml_edge_pct = round(best_ml_edge * 100.0, 2)
                 ml_model_prob = round(ml_blend_p * 100.0, 1)
+                ml_kelly_stake = compute_kelly_stake(ml_blend_p, ml_pick_odds)
                 ml_picked_count += 1
 
         rec = {
@@ -809,6 +892,7 @@ def generate_slate_predictions(
             "spread_is_locked": spread_is_locked,
             "total_is_locked": total_is_locked,
             "ml_is_locked": ml_is_locked,
+            "kelly_stake": ml_kelly_stake,
             "proj_home_pts": p_home,
             "proj_away_pts": p_away,
             "proj_home_margin": p_margin,
