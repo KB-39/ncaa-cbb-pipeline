@@ -1,5 +1,5 @@
 # 🏀 NCAA D-I Basketball Quantitative Dashboard
-🟢 **LIVE** &nbsp;|&nbsp; **Friday, December 18, 2026** &nbsp;|&nbsp; **Updated:** 6:50 PM CST &nbsp;|&nbsp; **Slate:** 32 Games (0 Active)
+🟢 **LIVE** &nbsp;|&nbsp; **Friday, December 18, 2026** &nbsp;|&nbsp; **Updated:** 7:34 PM CST &nbsp;|&nbsp; **Slate:** 32 Games (0 Active)
 
 *Real 2026–27 ESPN Box Scores • Anti-Symmetric RidgeCV (`4.5-production`) • Shot-Quality & 3P-Luck SOS • Heteroscedastic σ*
 
@@ -9,12 +9,12 @@
 
 | Model Segment | Record | Win % | Net Profit | ROI | Avg CLV |
 | :--- | :---: | :---: | :---: | :---: | :---: |
-| ⭐ **Sweet Spot Spreads (4.3–6.5)** | **5W – 3L (0P)** | **62.5%** | **+1.62u** | **+20.3%** | +0.62 pt |
-| 🛡️ **All Spreads ATS** | **8W – 5L (0P)** | **61.5%** | **+2.37u** | **+18.3%** | +0.38 pt |
+| ⭐ **Sweet Spot Spreads (4.3–6.5)** | **6W – 3L (0P)** | **66.7%** | **+2.51u** | **+27.9%** | +0.44 pt |
+| 🛡️ **All Spreads ATS** | **9W – 5L (0P)** | **64.3%** | **+3.26u** | **+23.3%** | +0.29 pt |
 | 🔺 **Dedicated Totals** | **3W – 8L (0P)** | **27.3%** | **-5.29u** | **-48.0%** | +0.36 pt |
 | 🐶 **+EV Moneylines** | **0W – 4L (0P)** | **0.0%** | **-4.00u** | **-100.0%** | +1.13 % |
 
-*(Audited: 137 games • Outright Winners: 110W–27L [80.3%] • Live Error: 10.24 / 13.50 pts • OOS CV: 71.6% SU [9.29/13.47] across 11,561 games)*
+*(Audited: 139 games • Outright Winners: 112W–27L [80.6%] • Live Error: 10.25 / 13.60 pts • OOS CV: 71.6% SU [9.29/13.47] across 11,561 games)*
 
 ---
 
@@ -32,29 +32,34 @@ _No unstarted qualifying plays remaining right now. Check Live & Finished or Ful
 ---
 
 <details>
-<summary><b>🔴 Live & Finished Today (19 Games • 1 Active Plays)</b></summary>
+<summary><b>🔴 Live & Finished Today (24 Games • 1 Active Plays)</b></summary>
 
 | Matchup & Score | Spread Play | Total Play | Winner & Book ML |
 | :--- | :--- | :--- | :---: |
-| **Binghamton @ Niagara** *(Live 65–63)* | 🛡️ **Binghamton +2.5** (-113) • `+5.3` ⭐ | — | Binghamton (+130) • 60% |
+| **Binghamton @ Niagara** *(Final 91–82)* | 🛡️ **Binghamton +2.5** (-113) • `+5.3` ⭐<br><sub>✅ +11.5 (+0.89u · CLV -1.0p)</sub> | — | Binghamton (+130) • 60% |
 | **Charlotte @ UIC** *(Final 67–63)* | — | — | UIC (-126) • 55% |
 | **FAU vs Loyola Chicago** (N) *(Final 50–72)* | — | — | FAU (+114) • 50% |
 | **Colorado St vs Nevada** (N) *(Final 83–96)* | — | — | 👑 Nevada (-219) • 76% |
 | **S Indiana @ Vanderbilt** *(Final 66–93)* | — | — | 👑 Vanderbilt • 99% |
 | **Missouri @ Indiana** *(Final 57–92)* | — | — | 👑 Indiana (-439) • 84% |
-| **Grand Canyon vs Florida** (N) *(Live 60–68)* | — | — | 👑 Florida (-680) • 75% |
-| **New Haven @ Stony Brook** *(Live 41–60)* | — | — | 👑 Stony Brook (-1520) • 93% |
-| **Georgia St @ Pitt** *(Live 32–40)* | — | — | 👑 Pitt (-2800) • 94% |
-| **William & Mary @ Richmond** *(Live 35–23)* | — | — | Richmond (-275) • 60% |
-| **Campbell @ East Carolina** *(Live 36–28)* | — | — | Campbell (-128) • 62% |
-| **FDU @ Loyola MD** *(Live 39–26)* | — | — | FDU (-118) • 56% |
-| **Le Moyne @ Saint Peter's** *(Live 25–20)* | — | — | 👑 Saint Peter's (-228) • 73% |
-| **N Colorado @ Charleston** *(Live 28–49)* | — | — | 👑 Charleston (-800) • 87% |
-| **Drake vs Davidson** (N) *(Live 25–21)* | — | — | 👑 Davidson (-199) • 75% |
-| **SIUE @ Valparaiso** *(Live 28–33)* | — | — | 👑 Valparaiso (-910) • 89% |
-| **S Dakota St @ E Kentucky** *(Live 39–34)* | — | — | 👑 S Dakota St (-162) • 74% |
-| **Miss Valley St @ Tulane** *(Live 13–12)* | — | — | 👑 Tulane (-1060) • 90% |
-| **SC State @ Wichita St** *(Live 12–12)* | — | — | 👑 Wichita St (-9100) • 97% |
+| **Grand Canyon vs Florida** (N) *(Live 88–92)* | — | — | 👑 Florida (-680) • 75% |
+| **New Haven @ Stony Brook** *(Final 53–86)* | — | — | 👑 Stony Brook (-1520) • 93% |
+| **Georgia St @ Pitt** *(Live 61–68)* | — | — | 👑 Pitt (-2800) • 94% |
+| **William & Mary @ Richmond** *(Live 56–50)* | — | — | Richmond (-275) • 60% |
+| **Campbell @ East Carolina** *(Live 54–52)* | — | — | Campbell (-128) • 62% |
+| **FDU @ Loyola MD** *(Live 62–48)* | — | — | FDU (-118) • 56% |
+| **Le Moyne @ Saint Peter's** *(Live 46–48)* | — | — | 👑 Saint Peter's (-228) • 73% |
+| **N Colorado @ Charleston** *(Live 59–71)* | — | — | 👑 Charleston (-800) • 87% |
+| **Drake vs Davidson** (N) *(Live 37–44)* | — | — | 👑 Davidson (-199) • 75% |
+| **SIUE @ Valparaiso** *(Live 49–55)* | — | — | 👑 Valparaiso (-910) • 89% |
+| **S Dakota St @ E Kentucky** *(Live 61–56)* | — | — | 👑 S Dakota St (-162) • 74% |
+| **Miss Valley St @ Tulane** *(Live 30–38)* | — | — | 👑 Tulane (-1060) • 90% |
+| **SC State @ Wichita St** *(Live 27–46)* | — | — | 👑 Wichita St (-9100) • 97% |
+| **Little Rock @ Kansas St** *(Live 22–28)* | — | — | 👑 Kansas St (-1000) • 78% |
+| **High Point @ LSU** *(Live 25–39)* | — | — | 👑 LSU (-373) • 71% |
+| **Belmont @ Bradley** *(Live 28–36)* | — | — | Belmont (-129) • 60% |
+| **Northern Iowa @ S Illinois** *(Live 17–21)* | — | — | 👑 S Illinois (-337) • 81% |
+| **Utah Tech @ UC Riverside** *(Live 19–27)* | — | — | 👑 UC Riverside (-196) • 70% |
 
 </details>
 
@@ -110,13 +115,13 @@ _No unstarted qualifying plays remaining right now. Check Live & Finished or Ful
 | **Belmont @ Bradley** | 66.9 - 63.7 | 130.6 | 131.5 | Under -0.9 | Belmont -3.2 | Belmont -1.5 | `-129 / +107` | 39.5% |
 | **Northern Iowa @ S Illinois** | 72.9 - 83.3 | 156.1 | 155.5 | Over +0.6 | S Illinois -10.4 | S Illinois -8.5 | `+269 / -337` | 81.1% |
 | **Utah Tech @ UC Riverside** | 75.1 - 81.6 | 156.7 | 152.5 | Over +4.2 | UC Riverside -6.5 | UC Riverside -4.5 | `+161 / -196` | 70.5% |
-| **Alabama St @ Air Force** | 70.8 - 83.9 | 154.6 | 157.5 | Under -2.9 | Air Force -13.1 | Air Force -10.5 | `+386 / -499` | 86.3% |
-| **Pepperdine @ Montana** | 70.9 - 68.3 | 139.2 | 140.5 | Under -1.3 | Pepperdine -2.6 | Pepperdine -2.5 | `-159 / +132` | 41.5% |
+| **Alabama St @ Air Force** | 70.8 - 83.9 | 154.6 | 157.5 | Under -2.9 | Air Force -13.1 | Air Force -11.5 | `+425 / -556` | 86.3% |
+| **Pepperdine @ Montana** | 70.9 - 68.3 | 139.2 | 140.5 | Under -1.3 | Pepperdine -2.6 | Pepperdine -2.5 | `-152 / +126` | 41.5% |
 | **Weber St @ Santa Barbara** | 63.4 - 89.5 | 152.9 | 148.5 | Over +4.4 | Santa Barbara -26.1 | Santa Barbara -19.5 *(Buy-Game (>16.5pt))* | `+1520 / -2800` | 97.9% |
 | **Iowa State vs Missouri St** (N) | 79.8 - 53.8 | 133.6 | 133.5 | Over +0.1 | Iowa State -26.0 | Iowa State -30.5 *(Buy-Game (>16.5pt))* | `— / +8200` | 1.4% |
 | **San José St @ Stanford** | 67.8 - 76.9 | 144.7 | 142.5 | Over +2.2 | Stanford -9.1 | Stanford -11.5 | `+530 / -720` | 78.4% |
 | **Iona @ Saint Mary's** | 63.4 - 81.4 | 144.9 | 143.5 | Over +1.4 | Saint Mary's -18.0 | Saint Mary's -21.5 | `+1960 / -4200` | 93.3% |
-| **New Mexico @ UC Irvine** | 78.2 - 76.8 | 154.9 | 149.5 | Over +5.4 | New Mexico -1.4 | New Mexico -4.5 | `-198 / +162` | 45.2% |
+| **New Mexico @ UC Irvine** | 78.2 - 76.8 | 154.9 | 149.5 | Over +5.4 | New Mexico -1.4 | New Mexico -4.5 | `-210 / +172` | 45.2% |
 | **Southern @ Pacific** | 64.3 - 79.8 | 144.0 | 144.5 | Under -0.5 | Pacific -15.4 | Pacific -13.5 | `+790 / -1160` | 91.2% |
 
 </details>
