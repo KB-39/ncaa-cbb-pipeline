@@ -5,7 +5,7 @@ from pathlib import Path
 # ==============================================================================
 # 1. VERSION, P&L LEDGER & REPOSITORY PATHS
 # ==============================================================================
-MODEL_VERSION = "4.5-production"
+MODEL_VERSION = "5.0-production"
 LIVE_PNL_START_DATE = "2026-12-13"
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -129,9 +129,26 @@ ROLLING_WINDOW_5 = 5
 SPREAD_SEASON_WEIGHT = 0.70
 SPREAD_RECENT10_WEIGHT = 0.30
 
-TOTAL_SEASON_WEIGHT = 0.60
-TOTAL_RECENT10_WEIGHT = 0.25
-TOTAL_RECENT5_WEIGHT = 0.15
+# Decoupled Totals Horizons: stable efficiency (70/30), responsive pace (60/25/15)
+TOTAL_EFF_SEASON_WEIGHT = 0.70
+TOTAL_EFF_RECENT10_WEIGHT = 0.30
+TOTAL_PACE_SEASON_WEIGHT = 0.60
+TOTAL_PACE_RECENT10_WEIGHT = 0.25
+TOTAL_PACE_RECENT5_WEIGHT = 0.15
+
+# Legacy aliases for audit compatibility
+TOTAL_SEASON_WEIGHT = TOTAL_EFF_SEASON_WEIGHT
+TOTAL_RECENT10_WEIGHT = TOTAL_EFF_RECENT10_WEIGHT
+TOTAL_RECENT5_WEIGHT = 0.0
+
+# Two-Component Regulation + Overtime Mixture Model (eliminates Mean > Median Over bias)
+OT_BASE_PROB_CLOSE = 0.085
+OT_PROB_SCALE_MARGIN = 10.0
+OT_AVG_ADDED_PTS = 16.5
+OT_EXTRA_SIGMA = 6.5
+
+# Prevent double-counting lagging CV drift on top of full-data refit models
+APPLY_CV_RESID_BIAS_LIVE = False
 
 # Identity shrinkage (no artificial tail compression)
 SPREAD_SHRINKAGE_THRESHOLD = 999.0
@@ -162,23 +179,25 @@ SWEET_SPOT_EDGE_MIN = 4.3
 SWEET_SPOT_EDGE_MAX = 6.5
 SWEET_SPOT_MAX_BOOK_SPREAD = 14.0
 
-# Calibrated for high-variance D-I totals (sigma ~ 17.0)
-TOTAL_EDGE_SIGMA_MULT = 0.42
-TOTAL_EDGE_THRESHOLD = 7.0
-MIN_TOTAL_EDGE_PCT = 4.0
+# Totals EV priced via exact Regulation+OT Mixture CDF (calibrated ~0.38*sigma_reg)
+TOTAL_EDGE_SIGMA_MULT = 0.38
+TOTAL_EDGE_THRESHOLD = 6.0
+MIN_TOTAL_EDGE_PCT = 3.0
 TOTAL_MAX_SANE_EDGE = 11.0
 
-# De-correlated tight-spread Moneyline value sniping
-ML_MODEL_BLEND_WEIGHT = 0.45
-ML_MARKET_BLEND_WEIGHT = 0.55
-ML_EDGE_THRESHOLD = 0.045
+# Moneyline Probit Bayesian Updating + Power De-Vig + Fractional Kelly
+ML_POSTERIOR_WEIGHT = 0.22
+ML_EDGE_THRESHOLD = 0.025
 ML_MIN_SPREAD_GAP = 3.0
-ML_MIN_WIN_PROB = 0.42
-ML_MAX_CHALK_ODDS = -135
-ML_MAX_DOG_ODDS = 220
+ML_MIN_WIN_PROB = 0.35
+ML_MAX_CHALK_ODDS = -220
+ML_MAX_DOG_ODDS = 300
+
+KELLY_FRACTION = 0.25
+MAX_STAKE_UNITS = 1.0
 
 DEFAULT_SPREAD_SIGMA = 11.6
-DEFAULT_TOTAL_SIGMA = 16.5
+DEFAULT_TOTAL_SIGMA = 15.8
 
 # Injuries: ESPN summary + global /injuries + Rotation DNP Watch
 ENABLE_TEAM_INJURY_POLL = False
