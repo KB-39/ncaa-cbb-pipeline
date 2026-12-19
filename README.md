@@ -1,5 +1,5 @@
 # 🏀 NCAA D-I Basketball Quantitative Dashboard
-🟢 **LIVE** &nbsp;|&nbsp; **Friday, December 18, 2026** &nbsp;|&nbsp; **Updated:** 12:42 PM CST &nbsp;|&nbsp; **Slate:** 32 Games (1 Active)
+🟢 **LIVE** &nbsp;|&nbsp; **Friday, December 18, 2026** &nbsp;|&nbsp; **Updated:** 6:50 PM CST &nbsp;|&nbsp; **Slate:** 32 Games (0 Active)
 
 *Real 2026–27 ESPN Box Scores • Anti-Symmetric RidgeCV (`4.5-production`) • Shot-Quality & 3P-Luck SOS • Heteroscedastic σ*
 
@@ -14,31 +14,47 @@
 | 🔺 **Dedicated Totals** | **3W – 8L (0P)** | **27.3%** | **-5.29u** | **-48.0%** | +0.36 pt |
 | 🐶 **+EV Moneylines** | **0W – 4L (0P)** | **0.0%** | **-4.00u** | **-100.0%** | +1.13 % |
 
-*(Audited: 132 games • Outright Winners: 107W–25L [81.1%] • Live Error: 10.15 / 13.45 pts • OOS CV: 71.6% SU [9.28/13.47] across 11,543 games)*
+*(Audited: 137 games • Outright Winners: 110W–27L [80.3%] • Live Error: 10.24 / 13.50 pts • OOS CV: 71.6% SU [9.29/13.47] across 11,561 games)*
 
 ---
 
 ### ⚡ Today's Top Edges
-- ⭐ **Best Spread:** **Binghamton +2.5** (-113) • +5.3 pts (+5.3% Edge) ⭐
+- ⭐ **Best Spread:** — No qualifying Spread edges remaining today.
 - 💎 **Best Total:** — No qualifying Total edges remaining today.
 - 💰 **Best Moneyline Value:** — No qualifying +EV ML edges remaining today.
 
 ### 🎯 Today's Action Board (Upcoming Active Plays)
 
-| Matchup (CT) | Spread Play (Juice) | Total Play (Juice) | Winner & Book ML |
-| :--- | :--- | :--- | :---: |
-| **Binghamton @ Niagara** *(5:30 PM CT)* | 🛡️ **Binghamton +2.5** (-113) • `+5.3` ⭐ | — | Binghamton (+130) • 60% |
+_No unstarted qualifying plays remaining right now. Check Live & Finished or Full Math drawers below._
 
 > **Legend:** ⭐ Sweet Spot (4.3–6.5, ≤14) • 🎯 Value Spread (4.3+, cap 7.4) • 💎 Diamond Total (8.0+) • 🔥 Strong Total (7.0–7.9) • 🛡️ Dog Pts • ⚔️ Fav Pts • 🔺 Over • 🔻 Under • 💰 +EV ML • `—` Pass
 
 ---
 
 <details>
-<summary><b>🔴 Live & Finished Today (1 Games • 0 Active Plays)</b></summary>
+<summary><b>🔴 Live & Finished Today (19 Games • 1 Active Plays)</b></summary>
 
 | Matchup & Score | Spread Play | Total Play | Winner & Book ML |
 | :--- | :--- | :--- | :---: |
-| **Charlotte @ UIC** *(Live 61–61)* | — | — | UIC (-126) • 55% |
+| **Binghamton @ Niagara** *(Live 65–63)* | 🛡️ **Binghamton +2.5** (-113) • `+5.3` ⭐ | — | Binghamton (+130) • 60% |
+| **Charlotte @ UIC** *(Final 67–63)* | — | — | UIC (-126) • 55% |
+| **FAU vs Loyola Chicago** (N) *(Final 50–72)* | — | — | FAU (+114) • 50% |
+| **Colorado St vs Nevada** (N) *(Final 83–96)* | — | — | 👑 Nevada (-219) • 76% |
+| **S Indiana @ Vanderbilt** *(Final 66–93)* | — | — | 👑 Vanderbilt • 99% |
+| **Missouri @ Indiana** *(Final 57–92)* | — | — | 👑 Indiana (-439) • 84% |
+| **Grand Canyon vs Florida** (N) *(Live 60–68)* | — | — | 👑 Florida (-680) • 75% |
+| **New Haven @ Stony Brook** *(Live 41–60)* | — | — | 👑 Stony Brook (-1520) • 93% |
+| **Georgia St @ Pitt** *(Live 32–40)* | — | — | 👑 Pitt (-2800) • 94% |
+| **William & Mary @ Richmond** *(Live 35–23)* | — | — | Richmond (-275) • 60% |
+| **Campbell @ East Carolina** *(Live 36–28)* | — | — | Campbell (-128) • 62% |
+| **FDU @ Loyola MD** *(Live 39–26)* | — | — | FDU (-118) • 56% |
+| **Le Moyne @ Saint Peter's** *(Live 25–20)* | — | — | 👑 Saint Peter's (-228) • 73% |
+| **N Colorado @ Charleston** *(Live 28–49)* | — | — | 👑 Charleston (-800) • 87% |
+| **Drake vs Davidson** (N) *(Live 25–21)* | — | — | 👑 Davidson (-199) • 75% |
+| **SIUE @ Valparaiso** *(Live 28–33)* | — | — | 👑 Valparaiso (-910) • 89% |
+| **S Dakota St @ E Kentucky** *(Live 39–34)* | — | — | 👑 S Dakota St (-162) • 74% |
+| **Miss Valley St @ Tulane** *(Live 13–12)* | — | — | 👑 Tulane (-1060) • 90% |
+| **SC State @ Wichita St** *(Live 12–12)* | — | — | 👑 Wichita St (-9100) • 97% |
 
 </details>
 
@@ -61,7 +77,7 @@
 | **Georgia St** — Jaden Jackson | Recent DNP | **-0.71 pts** (35.3m / 13.0p) |
 | **Le Moyne** — Jayden Teat | Recent DNP | **-0.54 pts** (22.0m / 11.0p) |
 | **Stanford** — Austin Maurer | Recent DNP | **-0.54 pts** (32.0m / 9.0p) |
-| **S Indiana** — Afan Trnka | Recent DNP | **-0.47 pts** (26.0m / 8.0p) |
+| **S Indiana** — Afan Trnka | Recent DNP | **-0.34 pts** (26.0m / 8.0p) |
 
 </details>
 
@@ -89,18 +105,18 @@
 | **S Dakota St @ E Kentucky** | 79.0 - 71.5 | 150.5 | 151.5 | Under -1.0 | S Dakota St -7.4 | S Dakota St -3.5 | `-162 / +133` | 26.2% |
 | **Miss Valley St @ Tulane** | 66.4 - 81.5 | 147.9 | 146.5 | Over +1.4 | Tulane -15.1 | Tulane -13.5 | `+730 / -1060` | 89.9% |
 | **SC State @ Wichita St** | 62.9 - 84.8 | 147.7 | 146.5 | Over +1.2 | Wichita St -21.9 | Wichita St -25.5 | `+2900 / -9100` | 96.8% |
-| **Little Rock @ Kansas St** | 75.6 - 85.2 | 160.8 | 156.5 | Over +4.3 | Kansas St -9.5 | Kansas St -13.5 | `+760 / -1100` | 77.9% |
-| **High Point @ LSU** | 73.3 - 79.5 | 152.8 | 154.5 | Under -1.7 | LSU -6.2 | LSU -7.5 | `+268 / -335` | 70.8% |
-| **Belmont @ Bradley** | 66.8 - 63.7 | 130.5 | 130.5 | Under -0.0 | Belmont -3.1 | Belmont -2.5 | `-137 / +114` | 39.6% |
-| **Northern Iowa @ S Illinois** | 72.9 - 83.2 | 156.1 | 155.5 | Over +0.6 | S Illinois -10.2 | S Illinois -7.5 | `+269 / -337` | 80.9% |
-| **Utah Tech @ UC Riverside** | 75.2 - 81.5 | 156.7 | 154.5 | Over +2.2 | UC Riverside -6.3 | UC Riverside -4.5 | `+161 / -196` | 70.3% |
-| **Alabama St @ Air Force** | 70.6 - 83.9 | 154.5 | 157.5 | Under -3.0 | Air Force -13.2 | Air Force -10.5 | `+374 / -482` | 86.6% |
-| **Pepperdine @ Montana** | 70.9 - 68.2 | 139.2 | 139.5 | Under -0.3 | Pepperdine -2.7 | Pepperdine -3.5 | `-159 / +132` | 41.4% |
-| **Weber St @ Santa Barbara** | 63.3 - 89.2 | 152.6 | 148.5 | Over +4.1 | Santa Barbara -25.9 | Santa Barbara -19.5 *(Buy-Game (>16.5pt))* | `+1520 / -2800` | 97.9% |
-| **Iowa State vs Missouri St** (N) | 79.7 - 53.7 | 133.4 | 133.5 | Under -0.1 | Iowa State -26.0 | Iowa State -29.5 | `— / +8200` | 1.3% |
-| **San José St @ Stanford** | 67.8 - 76.8 | 144.6 | 143.5 | Over +1.1 | Stanford -9.0 | Stanford -11.5 | `+530 / -720` | 78.4% |
-| **Iona @ Saint Mary's** | 63.5 - 81.3 | 144.8 | 144.5 | Over +0.3 | Saint Mary's -17.9 | Saint Mary's -21.5 | `+2000 / -4300` | 93.2% |
-| **New Mexico @ UC Irvine** | 78.2 - 76.7 | 154.9 | 150.5 | Over +4.4 | New Mexico -1.5 | New Mexico -4.5 | `-198 / +162` | 44.9% |
-| **Southern @ Pacific** | 64.4 - 79.7 | 144.1 | 144.5 | Under -0.4 | Pacific -15.4 | Pacific -14.5 | `+830 / -1240` | 91.1% |
+| **Little Rock @ Kansas St** | 75.5 - 85.3 | 160.8 | 156.5 | Over +4.3 | Kansas St -9.7 | Kansas St -13.5 | `+700 / -1000` | 78.3% |
+| **High Point @ LSU** | 73.3 - 79.6 | 152.8 | 154.5 | Under -1.7 | LSU -6.3 | LSU -8.5 | `+296 / -373` | 71.2% |
+| **Belmont @ Bradley** | 66.9 - 63.7 | 130.6 | 131.5 | Under -0.9 | Belmont -3.2 | Belmont -1.5 | `-129 / +107` | 39.5% |
+| **Northern Iowa @ S Illinois** | 72.9 - 83.3 | 156.1 | 155.5 | Over +0.6 | S Illinois -10.4 | S Illinois -8.5 | `+269 / -337` | 81.1% |
+| **Utah Tech @ UC Riverside** | 75.1 - 81.6 | 156.7 | 152.5 | Over +4.2 | UC Riverside -6.5 | UC Riverside -4.5 | `+161 / -196` | 70.5% |
+| **Alabama St @ Air Force** | 70.8 - 83.9 | 154.6 | 157.5 | Under -2.9 | Air Force -13.1 | Air Force -10.5 | `+386 / -499` | 86.3% |
+| **Pepperdine @ Montana** | 70.9 - 68.3 | 139.2 | 140.5 | Under -1.3 | Pepperdine -2.6 | Pepperdine -2.5 | `-159 / +132` | 41.5% |
+| **Weber St @ Santa Barbara** | 63.4 - 89.5 | 152.9 | 148.5 | Over +4.4 | Santa Barbara -26.1 | Santa Barbara -19.5 *(Buy-Game (>16.5pt))* | `+1520 / -2800` | 97.9% |
+| **Iowa State vs Missouri St** (N) | 79.8 - 53.8 | 133.6 | 133.5 | Over +0.1 | Iowa State -26.0 | Iowa State -30.5 *(Buy-Game (>16.5pt))* | `— / +8200` | 1.4% |
+| **San José St @ Stanford** | 67.8 - 76.9 | 144.7 | 142.5 | Over +2.2 | Stanford -9.1 | Stanford -11.5 | `+530 / -720` | 78.4% |
+| **Iona @ Saint Mary's** | 63.4 - 81.4 | 144.9 | 143.5 | Over +1.4 | Saint Mary's -18.0 | Saint Mary's -21.5 | `+1960 / -4200` | 93.3% |
+| **New Mexico @ UC Irvine** | 78.2 - 76.8 | 154.9 | 149.5 | Over +5.4 | New Mexico -1.4 | New Mexico -4.5 | `-198 / +162` | 45.2% |
+| **Southern @ Pacific** | 64.3 - 79.8 | 144.0 | 144.5 | Under -0.5 | Pacific -15.4 | Pacific -13.5 | `+790 / -1160` | 91.2% |
 
 </details>
