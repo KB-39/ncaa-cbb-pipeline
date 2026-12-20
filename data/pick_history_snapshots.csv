@@ -157,3 +157,4 @@ snapshot_logged_at_ct,game_id,model_version,game_date,game_state,away_team_name,
 "Dec 19, 2026 9:02 AM CST",401909540,4.5-production,2026-12-19,pre,Syracuse,Providence,-4.5,142.5,DraftKings,AWAY,4.5,4.51,PASS,,0.0,PASS,,0.0
 "Dec 19, 2026 9:56 AM CST",401911268,5.0-production,2026-12-19,pre,Mercyhurst,St Bonaventure,-14.5,133.5,DraftKings,HOME,-14.5,5.15,PASS,,0.0,PASS,,0.0
 "Dec 19, 2026 12:11 PM CST",401912714,5.0-production,2026-12-19,pre,North Carolina,Kentucky,-1.5,151.5,DraftKings,AWAY,1.5,4.67,PASS,,0.0,PASS,,0.0
+"Dec 20, 2026 9:27 AM CST",401917582,5.0-production,2026-12-20,pre,San Diego,Arizona St,-13.5,140.5,DraftKings,AWAY,13.5,4.86,PASS,,0.0,PASS,,0.0
