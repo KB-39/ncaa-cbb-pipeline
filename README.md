@@ -1,5 +1,5 @@
 # 🏀 NCAA D-I Basketball Quantitative Dashboard
-🟢 **LIVE** &nbsp;|&nbsp; **Saturday, December 19, 2026** &nbsp;|&nbsp; **Updated:** 3:57 PM CST &nbsp;|&nbsp; **Slate:** 83 Games (1 Active)
+🟢 **LIVE** &nbsp;|&nbsp; **Saturday, December 19, 2026** &nbsp;|&nbsp; **Updated:** 7:21 PM CST &nbsp;|&nbsp; **Slate:** 83 Games (0 Active)
 
 *Real 2026–27 ESPN Box Scores • Anti-Symmetric RidgeCV (`5.0-production`) • OT-Mixture Totals & Probit ML • Heteroscedastic σ*
 
@@ -9,32 +9,30 @@
 
 | Model Segment | Record | Win % | Net Profit | ROI | Avg CLV |
 | :--- | :---: | :---: | :---: | :---: | :---: |
-| ⭐ **Sweet Spot Spreads (4.3–6.5)** | **9W – 3L (0P)** | **75.0%** | **+5.32u** | **+44.4%** | +0.25 pt |
-| 🛡️ **All Spreads ATS** | **12W – 7L (0P)** | **63.2%** | **+4.07u** | **+21.4%** | +0.32 pt |
+| ⭐ **Sweet Spot Spreads (4.3–6.5)** | **10W – 7L (0P)** | **58.8%** | **+2.21u** | **+13.0%** | +0.24 pt |
+| 🛡️ **All Spreads ATS** | **13W – 11L (0P)** | **54.2%** | **+0.96u** | **+4.0%** | +0.29 pt |
 | 🔺 **Dedicated Totals** | **3W – 8L (0P)** | **27.3%** | **-5.29u** | **-48.0%** | +0.36 pt |
 | 🐶 **+EV Moneylines** | **0W – 4L (0P)** | **0.0%** | **-4.00u** | **-100.0%** | +1.13 % |
 
-*(Audited: 192 games • Outright Winners: 155W–37L [80.7%] • Live Error: 10.17 / 14.14 pts • OOS CV: 71.7% SU [9.30/13.47] across 11,616 games)*
+*(Audited: 232 games • Outright Winners: 179W–53L [77.2%] • Live Error: 10.45 / 13.67 pts • OOS CV: 71.7% SU [9.30/13.47] across 11,616 games)*
 
 ---
 
 ### ⚡ Today's Top Edges
-- ⭐ **Best Spread:** **Sam Houston +4.5** (-104) • +6.1 pts (+7.9% Edge) ⭐
+- ⭐ **Best Spread:** — No qualifying Spread edges remaining today.
 - 💎 **Best Total:** — No qualifying Total edges remaining today.
 - 💰 **Best Moneyline Value:** — No qualifying +EV ML edges remaining today.
 
 ### 🎯 Today's Action Board (Upcoming Active Plays)
 
-| Matchup (CT) | Spread Play (Juice) | Total Play (Juice) | Winner & Book ML |
-| :--- | :--- | :--- | :---: |
-| **Sam Houston @ Utah** *(6:00 PM CT)* | 🛡️ **Sam Houston +4.5** (-104) • `+6.1` ⭐ | — | Sam Houston (+179) • 55% |
+_No unstarted qualifying plays remaining right now. Check Live & Finished or Full Math drawers below._
 
 > **Legend:** ⭐ Sweet Spot (4.3–6.5, ≤14) • 🎯 Value Spread (4.3+, cap 7.4) • 💎 Diamond Total (7.0+) • 🔥 Strong Total (6.0–6.9) • 🛡️ Dog Pts • ⚔️ Fav Pts • 🔺 Over • 🔻 Under • 💰 +EV ML • `—` Pass
 
 ---
 
 <details>
-<summary><b>🔴 Live & Finished Today (57 Games • 10 Active Plays)</b></summary>
+<summary><b>🔴 Live & Finished Today (77 Games • 11 Active Plays)</b></summary>
 
 | Matchup & Score | Spread Play | Total Play | Winner & Book ML |
 | :--- | :--- | :--- | :---: |
@@ -43,11 +41,12 @@
 | **Seton Hall @ Georgetown** *(Final 69–66)* | 🛡️ **Seton Hall +2.5** (-107) • `+4.7` ⭐<br><sub>✅ +5.5 (+0.93u · CLV +0.0p)</sub> | — | Seton Hall (+123) • 57% |
 | **Monmouth @ Penn** *(Final 59–73)* | ⚔️ **Penn -8.5** (-104) • `+5.3` ⭐<br><sub>✅ +5.5 (+0.96u · CLV -1.0p)</sub> | — | 👑 Penn (-394) • 89% |
 | **Wright St @ Temple** *(Final 78–85)* | 🛡️ **Wright St +1.5** (-129) • `+6.8` 🎯<br><sub>❌ -5.5 (-1.00u · CLV +3.0p)</sub> | — | 👑 Wright St (-110) • 67% |
-| **North Carolina vs Kentucky** (N) *(Live 70–97)* | 🛡️ **North Carolina +1.5** (-106) • `+4.7` ⭐ | — | North Carolina (+100) • 61% |
-| **Lindenwood @ Kansas City** *(Live 67–65)* | ⚔️ **Kansas City -5.5** (-112) • `+4.8` ⭐ | — | 👑 Kansas City (-245) • 81% |
-| **Sacramento St @ Fresno St** *(Live 18–21)* | ⚔️ **Fresno St -6.5** (-104) • `+4.9` ⭐ | — | 👑 Fresno St (-267) • 83% |
-| **Virginia Tech vs UCF** (N) *(Live 14–16)* | ⚔️ **Virginia Tech -1.5** (-116) • `+5.6` ⭐ | — | 👑 Virginia Tech (-149) • 74% |
-| **LSU N Orleans @ Hou Christian** *(Live 10–24)* | ⚔️ **Hou Christian -6.5** (-113) • `+5.5` ⭐ | — | 👑 Hou Christian (-317) • 85% |
+| **North Carolina vs Kentucky** (N) *(Final 74–105)* | 🛡️ **North Carolina +1.5** (-106) • `+4.7` ⭐<br><sub>❌ -29.5 (-1.00u · CLV +0.0p)</sub> | — | North Carolina (+100) • 61% |
+| **Lindenwood @ Kansas City** *(Final 75–80)* | ⚔️ **Kansas City -5.5** (-112) • `+4.8` ⭐<br><sub>❌ -0.5 (-1.00u · CLV +0.0p)</sub> | — | 👑 Kansas City (-245) • 81% |
+| **Sacramento St @ Fresno St** *(Final 88–68)* | ⚔️ **Fresno St -6.5** (-104) • `+4.9` ⭐<br><sub>❌ -26.5 (-1.00u · CLV +0.0p)</sub> | — | 👑 Fresno St (-267) • 83% |
+| **Virginia Tech vs UCF** (N) *(Final 69–68)* | ⚔️ **Virginia Tech -1.5** (-116) • `+5.6` ⭐<br><sub>❌ -0.5 (-1.00u · CLV +1.0p)</sub> | — | 👑 Virginia Tech (-149) • 74% |
+| **LSU N Orleans @ Hou Christian** *(Final 67–91)* | ⚔️ **Hou Christian -6.5** (-113) • `+5.5` ⭐<br><sub>✅ +17.5 (+0.89u · CLV +0.0p)</sub> | — | 👑 Hou Christian (-317) • 85% |
+| **Sam Houston @ Utah** *(Live 49–45)* | 🛡️ **Sam Houston +4.5** (-104) • `+6.1` ⭐ | — | Sam Houston (+179) • 55% |
 | **Kansas vs Ohio State** (N) *(Final 90–82)* | — | — | 👑 Kansas (-279) • 74% |
 | **Chicago St @ South Dakota** *(Final 53–71)* | — | — | 👑 South Dakota (-387) • 69% |
 | **Ball State @ Miami OH** *(Final 54–85)* | — | — | 👑 Miami OH (-850) • 89% |
@@ -70,31 +69,50 @@
 | **MD Eastern @ Hampton** *(Final 49–58)* | — | — | 👑 Hampton (-1140) • 89% |
 | **Lafayette @ Penn State** *(Final 45–68)* | — | — | 👑 Penn State (-1300) • 85% |
 | **Texas Southern @ Texas St** *(Final 55–102)* | — | — | 👑 Texas St (-4000) • 99% |
-| **Butler vs Georgia Tech** (N) *(Live 66–52)* | — | — | 👑 Butler (-372) • 73% |
-| **GA Southern @ Arkansas St** *(Live 69–89)* | — | — | 👑 Arkansas St (-1000) • 85% |
+| **Butler vs Georgia Tech** (N) *(Final 76–68)* | — | — | 👑 Butler (-372) • 73% |
+| **GA Southern @ Arkansas St** *(Final 69–93)* | — | — | 👑 Arkansas St (-1000) • 85% |
 | **James Madison @ Southern Miss** *(Final 83–55)* | — | — | James Madison (-168) • 58% |
-| **Bellarmine @ Austin Peay** *(Live 68–58)* | — | — | 👑 Austin Peay (-256) • 72% |
-| **VCU vs Mississippi St** (N) *(Live 77–77)* | — | — | VCU (-117) • 61% |
+| **Bellarmine @ Austin Peay** *(Final 72–65)* | — | — | 👑 Austin Peay (-256) • 72% |
+| **VCU vs Mississippi St** (N) *(Final 86–90)* | — | — | VCU (-117) • 61% |
 | **E Illinois @ N Illinois** *(Final 54–73)* | — | — | 👑 N Illinois (-1120) • 93% |
 | **Rice @ Denver** *(Final 81–83)* | — | — | Rice (-116) • 59% |
-| **Morgan St @ Longwood** *(Live 64–90)* | — | — | 👑 Longwood (-940) • 87% |
-| **SMU vs UNLV** (N) *(Live 49–46)* | — | — | 👑 SMU (-296) • 74% |
-| **Towson vs George Mason** (N) *(Live 35–34)* | — | — | 👑 George Mason (-251) • 70% |
-| **West Virginia vs Wake Forest** (N) *(Live 46–38)* | — | — | 👑 West Virginia (-303) • 68% |
-| **UNC Greensboro @ ETSU** *(Live 26–35)* | — | — | 👑 ETSU (-447) • 79% |
-| **W Carolina @ Furman** *(Live 31–45)* | — | — | 👑 Furman (-231) • 77% |
-| **App State @ Louisiana Tech** *(Live 21–27)* | — | — | Louisiana Tech (-153) • 62% |
-| **Marshall @ Louisiana** *(Live 26–36)* | — | — | 👑 Marshall (-159) • 72% |
-| **Wisconsin vs Auburn** (N) *(Live 35–24)* | — | — | 👑 Auburn (-297) • 76% |
-| **Queens @ North Alabama** *(Live 35–35)* | — | — | 👑 Queens (-264) • 67% |
-| **UAlbany @ Drexel** *(Live 32–24)* | — | — | 👑 Drexel (-410) • 79% |
-| **Coastal @ Troy** *(Live 10–22)* | — | — | Coastal (+102) • 53% |
-| **Alabama A&M @ Tennessee St** *(Live 13–17)* | — | — | 👑 Tennessee St (-1100) • 92% |
-| **Jacksonville @ USC** *(Live 16–16)* | — | — | 👑 USC (-10000) • 98% |
-| **Morehead St @ UNC Asheville** *(Live 25–9)* | — | — | 👑 UNC Asheville (-249) • 73% |
-| **Quinnipiac @ UCLA** *(Live 12–23)* | — | — | 👑 UCLA • 99% |
-| **Lamar @ Texas A&M-CC** *(Live 10–27)* | — | — | Lamar (-107) • 60% |
-| **McNeese @ N'Western St** *(Live 15–17)* | — | — | 👑 McNeese (-397) • 72% |
+| **Morgan St @ Longwood** *(Final 68–90)* | — | — | 👑 Longwood (-940) • 87% |
+| **SMU vs UNLV** (N) *(Final 73–68)* | — | — | 👑 SMU (-296) • 74% |
+| **Towson vs George Mason** (N) *(Final 56–66)* | — | — | 👑 George Mason (-251) • 70% |
+| **West Virginia vs Wake Forest** (N) *(Final 83–69)* | — | — | 👑 West Virginia (-303) • 68% |
+| **UNC Greensboro @ ETSU** *(Final 67–73)* | — | — | 👑 ETSU (-447) • 79% |
+| **W Carolina @ Furman** *(Final 60–78)* | — | — | 👑 Furman (-231) • 77% |
+| **App State @ Louisiana Tech** *(Final 51–47)* | — | — | Louisiana Tech (-153) • 62% |
+| **Marshall @ Louisiana** *(Final 69–75)* | — | — | 👑 Marshall (-159) • 72% |
+| **Wisconsin vs Auburn** (N) *(Final 74–60)* | — | — | 👑 Auburn (-297) • 76% |
+| **Queens @ North Alabama** *(Final 84–68)* | — | — | 👑 Queens (-264) • 67% |
+| **UAlbany @ Drexel** *(Final 69–74)* | — | — | 👑 Drexel (-410) • 79% |
+| **Coastal @ Troy** *(Final 86–71)* | — | — | Coastal (+102) • 53% |
+| **Alabama A&M @ Tennessee St** *(Final 63–81)* | — | — | 👑 Tennessee St (-1100) • 92% |
+| **Jacksonville @ USC** *(Final 52–97)* | — | — | 👑 USC (-10000) • 98% |
+| **Morehead St @ UNC Asheville** *(Final 93–63)* | — | — | 👑 UNC Asheville (-249) • 73% |
+| **Quinnipiac @ UCLA** *(Final 46–114)* | — | — | 👑 UCLA • 99% |
+| **Lamar @ Texas A&M-CC** *(Final 74–82)* | — | — | Lamar (-107) • 60% |
+| **McNeese @ N'Western St** *(Final 73–70)* | — | — | 👑 McNeese (-397) • 72% |
+| **Wofford @ Samford** *(Final 74–72)* | — | — | Samford (-192) • 64% |
+| **Holy Cross @ TCU** *(Final 67–90)* | — | — | 👑 TCU • 99% |
+| **SE Missouri @ Lipscomb** *(Final 84–81)* | — | — | 👑 Lipscomb (-195) • 66% |
+| **Gonzaga vs Michigan St** (N) *(Final 74–76)* | — | — | Gonzaga (-118) • 53% |
+| **Nicholls @ Incarnate Word** *(Final 64–62)* | — | — | Incarnate Word (-202) • 64% |
+| **Colorado vs Purdue** (N) *(Final 70–77)* | — | — | 👑 Purdue (-279) • 66% |
+| **Old Dominion @ South Alabama** *(Final 84–56)* | — | — | Old Dominion (-124) • 56% |
+| **SF Austin @ UT Rio Grande** *(Final 70–74)* | — | — | UT Rio Grande (+105) • 50% |
+| **Dayton @ Liberty** *(Final 81–85)* | — | — | Liberty (-117) • 58% |
+| **San Francisco vs G Washington** (N) *(Live 72–76)* | — | — | 👑 G Washington (-290) • 78% |
+| **SE Louisiana @ East Texas A&M** *(Final 96–79)* | — | — | East Texas A&M (-132) • 59% |
+| **North Florida @ UT Arlington** *(Final 100–79)* | — | — | 👑 UT Arlington (-404) • 77% |
+| **Arkansas vs Arizona** (N) *(Live 67–70)* | — | — | 👑 Arizona (-305) • 67% |
+| **Xavier @ Marquette** *(Live 46–67)* | — | — | 👑 Marquette (-280) • 79% |
+| **NC State vs Ole Miss** (N) *(Live 37–46)* | — | — | 👑 Ole Miss (-270) • 65% |
+| **Washington St vs Seattle U** (N) *(Live 23–31)* | — | — | 👑 Seattle U (-199) • 75% |
+| **Wyoming @ Portland** *(Live 13–12)* | — | — | 👑 Wyoming (-535) • 88% |
+| **C Arkansas @ Oral Roberts** *(Live 17–20)* | — | — | C Arkansas (-133) • 56% |
+| **Villanova @ Creighton** *(Live 14–18)* | — | — | 👑 Creighton (-253) • 74% |
 
 </details>
 
@@ -108,27 +126,32 @@
 </details>
 
 <details>
-<summary><b>🚨 Active Injuries & Rotation Watch (18 Listed)</b></summary>
+<summary><b>🚨 Active Injuries & Rotation Watch (23 Listed)</b></summary>
 
 | Team / Player | Status | Model Impact & 14d Stats |
 | :--- | :---: | :--- |
-| **Troy** — Donovan Oday | Recent DNP | **-1.29 pts** (40.0m / 29.0p) |
-| **Alabama A&M** — Bilal Abdur-Rahman | Recent DNP | **-0.78 pts** (32.0m / 16.0p) |
-| **East Texas A&M** — Alonzo Dodd | Recent DNP | **-0.75 pts** (36.5m / 14.0p) |
+| **Wofford** — Evan Ramsey | Recent DNP | **-1.09 pts** (29.5m / 25.5p) |
+| **Troy** — Donovan Oday | Recent DNP | **-0.93 pts** (40.0m / 29.0p) |
+| **SF Austin** — Erik Makke | Recent DNP | **-0.83 pts** (28.0m / 18.3p) |
+| **Georgia Tech** — Colby Garland | Recent DNP | **-0.81 pts** (28.0m / 17.7p) |
+| **Rhode Island** — Jonah Hinton | Recent DNP | **-0.77 pts** (35.0m / 15.0p) |
 | **Southern Miss** — Isaac Taveras | Recent DNP | **-0.71 pts** (26.5m / 15.0p) |
-| **GA Southern** — Eltramon Smith | Recent DNP | **-0.69 pts** (26.5m / 14.5p) |
+| **UNLV** — Tyrin Jones | Recent DNP | **-0.68 pts** (34.5m / 12.5p) |
 | **Indiana St** — Karmani Gregory | Recent DNP | **-0.62 pts** (35.0m / 17.5p) |
-| **Drexel** — Panagiotis Pagonis | Recent DNP | **-0.61 pts** (31.0m / 11.0p) |
+| **Wofford** — Brian Sumpter | Recent DNP | **-0.57 pts** (26.5m / 11.0p) |
+| **Alabama A&M** — Bilal Abdur-Rahman | Recent DNP | **-0.56 pts** (32.0m / 16.0p) |
 | **Ball State** — K'Jei Parker | Recent DNP | **-0.56 pts** (21.7m / 11.7p) |
 | **St Bonaventure** — Benjamin Bill | Recent DNP | **-0.54 pts** (27.0m / 16.0p) |
 | **MD Eastern** — Bobby Gardner | Recent DNP | **-0.53 pts** (27.5m / 9.5p) |
-| **Lindenwood** — Makhan Diouf | Recent DNP | **-0.53 pts** (26.0m / 10.0p) |
-| **Stetson** — Collin Kuhl | Recent DNP | **-0.53 pts** (30.0m / 15.0p) |
-| **East Texas A&M** — Gasper Skorjanc | Recent DNP | **-0.52 pts** (26.0m / 9.5p) |
 | **Radford** — Frederik Erichsen | Recent DNP | **-0.51 pts** (27.0m / 15.0p) |
-| **Georgia Tech** — Kam Craft | Recent DNP | **-0.50 pts** (29.0m / 8.5p) |
-| **SE Louisiana** — Tybo Bailey | Recent DNP | **-0.47 pts** (22.0m / 9.0p) |
-| **Nicholls** — Sheridan Sharp | Recent DNP | **-0.45 pts** (21.5m / 8.5p) |
+| **Lamar** — Niccolo Moretti | Recent DNP | **-0.50 pts** (27.5m / 8.8p) |
+| **GA Southern** — Eltramon Smith | Recent DNP | **-0.50 pts** (26.5m / 14.5p) |
+| **Alabama A&M** — Sami Pissis | Recent DNP | **-0.46 pts** (25.0m / 8.0p) |
+| **Butler** — Jalen Jackson | Recent DNP | **-0.41 pts** (20.0m / 12.5p) |
+| **Lindenwood** — Makhan Diouf | Recent DNP | **-0.38 pts** (26.0m / 10.0p) |
+| **Stetson** — Collin Kuhl | Recent DNP | **-0.38 pts** (30.0m / 15.0p) |
+| **East Texas A&M** — Gasper Skorjanc | Recent DNP | **-0.37 pts** (26.0m / 9.5p) |
+| **Nicholls** — Sheridan Sharp | Recent DNP | **-0.32 pts** (21.5m / 8.5p) |
 | **Seton Hall** — Darien Moore Jr. | Recent DNP | **-0.29 pts** (24.0m / 11.0p) |
 
 </details>
@@ -215,11 +238,11 @@
 | **Wyoming @ Portland** | 80.3 - 66.0 | 146.4 | 149.5 | Under -3.1 | Wyoming -14.3 | Wyoming -10.5 | `-535 / +411` | 12.0% |
 | **C Arkansas @ Oral Roberts** | 74.7 - 72.8 | 147.6 | 151.5 | Under -3.9 | C Arkansas -1.9 | C Arkansas -1.5 | `-133 / +110` | 44.2% |
 | **Villanova @ Creighton** | 71.0 - 79.0 | 150.0 | 149.5 | Over +0.5 | Creighton -7.9 | Creighton -5.5 | `+206 / -253` | 74.4% |
-| **DePaul @ St John's** | 69.4 - 79.6 | 149.0 | 146.5 | Over +2.5 | St John's -10.2 | St John's -11.5 | `+516 / -700` | 79.4% |
-| **Utah State vs Tulsa** (N) | 84.6 - 70.4 | 155.0 | 154.5 | Over +0.5 | Utah State -14.3 | Utah State -12.5 | `-800 / +583` | 12.4% |
-| **Bakersfield @ LMU** | 73.3 - 78.1 | 151.4 | 148.5 | Over +2.9 | LMU -4.9 | LMU -7.5 | `+249 / -310` | 66.5% |
+| **DePaul @ St John's** | 69.4 - 79.6 | 149.0 | 145.5 | Over +3.5 | St John's -10.2 | St John's -11.5 | `+516 / -700` | 79.4% |
+| **Utah State vs Tulsa** (N) | 84.6 - 70.4 | 155.0 | 153.5 | Over +1.5 | Utah State -14.3 | Utah State -11.5 | `-770 / +562` | 12.4% |
+| **Bakersfield @ LMU** | 73.3 - 78.1 | 151.4 | 150.5 | Over +0.9 | LMU -4.9 | LMU -7.5 | `+249 / -310` | 66.5% |
 | **Clemson vs Cincinnati** (N) | 64.9 - 73.7 | 138.6 | 140.5 | Under -1.9 | Cincinnati -8.8 | Cincinnati -7.5 | `+276 / -346` | 77.3% |
 | **Baylor @ Washington** | 78.3 - 70.2 | 148.5 | 148.5 | Over +0.0 | Baylor -8.0 | Baylor -7.5 | `-351 / +279` | 25.5% |
-| **BYU vs San Diego St** (N) | 80.9 - 77.0 | 157.9 | 157.5 | Over +0.4 | BYU -4.0 | BYU -6.5 | `-255 / +207` | 37.2% |
+| **BYU vs San Diego St** (N) | 80.9 - 77.0 | 157.9 | 157.5 | Over +0.4 | BYU -4.0 | BYU -6.5 | `-242 / +197` | 37.2% |
 
 </details>
