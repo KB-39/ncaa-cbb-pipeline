@@ -248,7 +248,7 @@ def _odds_completeness_score(parsed: dict[str, Any]) -> int:
 
 
 def _extract_single_provider_odds(primary_odd: dict[str, Any]) -> dict[str, Any]:
-    """Extract Spread, Total, Juice, and ML from ONE coherent sportsbook entry."""
+    """Extract Spread, Total, Juice, ML & Opening Lines from ONE coherent sportsbook entry."""
     home_odds = primary_odd.get("homeTeamOdds") or {}
     away_odds = primary_odd.get("awayTeamOdds") or {}
     home_cur = home_odds.get("current") or {}
@@ -270,6 +270,17 @@ def _extract_single_provider_odds(primary_odd: dict[str, Any]) -> dict[str, Any]
             book_spread = val
             break
 
+    open_spread = None
+    for cand in (
+        ((nested_ps.get("home") or {}).get("open") or {}).get("line"),
+        ((home_odds.get("open") or {}).get("pointSpread") or {}).get("alternateDisplayValue"),
+        (home_odds.get("open") or {}).get("spread"),
+    ):
+        val = parse_point_spread_value(cand)
+        if val is not None:
+            open_spread = val
+            break
+
     book_total = None
     for cand in (
         primary_odd.get("overUnder"),
@@ -279,6 +290,16 @@ def _extract_single_provider_odds(primary_odd: dict[str, Any]) -> dict[str, Any]
         val = parse_total_line_value(cand)
         if val is not None:
             book_total = val
+            break
+
+    open_total = None
+    for cand in (
+        ((nested_tot.get("over") or {}).get("open") or {}).get("line"),
+        (primary_odd.get("open") or {}).get("overUnder"),
+    ):
+        val = parse_total_line_value(cand)
+        if val is not None:
+            open_total = val
             break
 
     home_spread_juice = None
@@ -365,10 +386,17 @@ def _extract_single_provider_odds(primary_odd: dict[str, Any]) -> dict[str, Any]
             )
             book_spread = None
 
+    if open_spread is not None and book_spread is not None and abs(open_spread - book_spread) > 12.0:
+        open_spread = None
+    if open_total is not None and book_total is not None and abs(open_total - book_total) > 15.0:
+        open_total = None
+
     provider_name = str((primary_odd.get("provider") or {}).get("name") or "").strip()
     return {
         "book_spread": book_spread,
         "book_total": book_total,
+        "open_spread": open_spread,
+        "open_total": open_total,
         "home_spread_juice": home_spread_juice,
         "away_spread_juice": away_spread_juice,
         "over_juice": over_juice,
@@ -384,6 +412,8 @@ def extract_odds_from_list(odds_list: list[dict[str, Any]] | None) -> dict[str, 
     empty_res: dict[str, Any] = {
         "book_spread": None,
         "book_total": None,
+        "open_spread": None,
+        "open_total": None,
         "home_spread_juice": None,
         "away_spread_juice": None,
         "over_juice": None,
@@ -1174,6 +1204,8 @@ def fetch_todays_slate(
         odds_fields = (
             "book_spread",
             "book_total",
+            "open_spread",
+            "open_total",
             "home_spread_juice",
             "away_spread_juice",
             "over_juice",
@@ -1210,6 +1242,16 @@ def fetch_todays_slate(
                     if pc_score > sb_score:
                         for f in odds_fields:
                             game[f] = pick_odds[f]
+                    else:
+                        same_book = (
+                            not game.get("odds_provider")
+                            or _norm_provider_key(str(pick_odds.get("odds_provider") or ""))
+                            == _norm_provider_key(str(game.get("odds_provider") or ""))
+                        )
+                        if same_book:
+                            for f in ("open_spread", "open_total"):
+                                if game.get(f) is None and pick_odds.get(f) is not None:
+                                    game[f] = pick_odds[f]
 
                     raw_injuries.extend(_extract_injuries_from_summary(summ))
 
