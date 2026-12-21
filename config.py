@@ -5,7 +5,7 @@ from pathlib import Path
 # ==============================================================================
 # 1. VERSION, P&L LEDGER & REPOSITORY PATHS
 # ==============================================================================
-MODEL_VERSION = "5.1-production"
+MODEL_VERSION = "5.2-production"
 LIVE_PNL_START_DATE = "2026-12-13"
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -212,16 +212,29 @@ MAX_STAKE_UNITS = 1.0
 DEFAULT_SPREAD_SIGMA = 11.6
 DEFAULT_TOTAL_SIGMA = 15.8
 
-# Injuries: ESPN summary + global /injuries + Rotation DNP Watch
-ENABLE_TEAM_INJURY_POLL = False
-INJURY_ACTIVE_LOOKBACK_DAYS = 14
+# ==============================================================================
+# 9. MULTI-SOURCE INJURIES, FULL-SEASON DNP TRACKING & NEWS WATCH
+# ==============================================================================
+ENABLE_TEAM_INJURY_POLL = True
+ENABLE_CBS_INJURY_SCRAPE = True
+ENABLE_COVERS_INJURY_SCRAPE = True
+ENABLE_NEWS_WATCH_RSS = True
+NEWS_WATCH_LOOKBACK_HOURS = 48
+
+# Full current season player-minute retention (catches multi-week unlisted illnesses)
+PLAYER_MINUTES_LOOKBACK_DAYS = 180
+INJURY_ACTIVE_LOOKBACK_DAYS = 180
 INJURY_GHOST_MIN_TEAM_GAMES = 3
 INJURY_ALLOWED_STATUSES = ("Out", "Doubtful")
-INJURY_MAX_GAME_IMPACT_PTS = 3.5
+INJURY_MAX_GAME_IMPACT_PTS = 5.0
 INJURY_TOTAL_MULT = 0.35
 INJURY_MULTI_GAME_DECAY = 0.72
+
 RECENT_DNP_LOOKBACK_DAYS = 7
-RECENT_DNP_MIN_MPG = 20.0
-RECENT_DNP_MIN_PPG = 8.0
+RECENT_DNP_MIN_MPG = 18.0
+RECENT_DNP_MIN_PPG = 7.5
+RECENT_DNP_MIN_APG = 3.5
 RECENT_DNP_MAX_PREV_WIN_MARGIN = 15.0
-RECENT_DNP_IMPACT_MULT = 0.35
+RECENT_DNP_1G_MULT = 0.40
+RECENT_DNP_MULTI_MULT = 1.00
+RECENT_DNP_IMPACT_MULT = RECENT_DNP_1G_MULT
