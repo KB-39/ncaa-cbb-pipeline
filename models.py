@@ -1,4 +1,4 @@
-"""Era-centered regulation Totals + Anti-Symmetric Margin RidgeCV & OT Mixture."""
+"""Era-centered regulation Totals + Anti-Symmetric Margin RidgeCV & 6-feature Sigma."""
 
 from __future__ import annotations
 
@@ -33,8 +33,9 @@ logger = logging.getLogger(__name__)
 
 # Floored at alpha ~ 3.16 to prevent collinear overfitting while unclipping old 10.0 bound
 _RIDGE_ALPHAS = np.logspace(0.5, 4.5, 49)
-_MODEL_SCHEMA_REV = 10
+_MODEL_SCHEMA_REV = 11
 _TOTAL_TARGET_MODE = "reg_era_centered"
+_SIGMA_FEATURE_DIM = 6
 
 
 def compute_ot_prob(est_margin: np.ndarray | float) -> np.ndarray:
@@ -241,7 +242,7 @@ def _evaluate_nested_walk_forward(train_df: pd.DataFrame) -> dict[str, Any]:
     - Total model trains on era-centered 40-min regulation totals (target_reg_total_rel).
     - OOS Total MAE/RMSE are evaluated against TRUE un-normalized final scores (incl. OT)
       using the exact two-component Regulation + OT expected total.
-    - Residual bias diagnostics are logged WITHOUT double-adding onto live full-data refits.
+    - Estimates 6-feature heteroscedastic sigma including empirical team volatility.
     """
     folds = _build_regime_pure_folds(train_df)
     ot_pts = float(getattr(config, "OT_AVG_ADDED_PTS", 16.5))
@@ -332,7 +333,6 @@ def _evaluate_nested_walk_forward(train_df: pd.DataFrame) -> dict[str, Any]:
     m_rmse_raw = float(root_mean_squared_error(y_m_all, eval_pm))
     spread_sigma = float(np.clip(m_resid_std, 9.0, 15.5))
 
-    # Regulation-normalized residuals drive sigma_reg inside the two-component OT mixture
     t_reg_resid = y_t_reg_all - eval_pt_reg
     t_reg_resid_mean = float(np.mean(t_reg_resid))
     t_reg_resid_std = float(np.std(t_reg_resid, ddof=1))
@@ -412,6 +412,7 @@ def train_and_evaluate_models(hist_df: pd.DataFrame) -> dict[str, Any]:
         | {
             "lg_tot_base",
             "tot_exp_pace",
+            "team_vol_mean",
             "target_home_pts",
             "target_away_pts",
             "target_total_pts",
@@ -443,6 +444,7 @@ def train_and_evaluate_models(hist_df: pd.DataFrame) -> dict[str, Any]:
         "schema_rev": _MODEL_SCHEMA_REV,
         "model_version": config.MODEL_VERSION,
         "total_target_mode": _TOTAL_TARGET_MODE,
+        "n_sigma_features": _SIGMA_FEATURE_DIM,
         "apply_cv_resid_bias_live": bool(getattr(config, "APPLY_CV_RESID_BIAS_LIVE", False)),
         "ot_model": {
             "base_prob": float(getattr(config, "OT_BASE_PROB_CLOSE", 0.085)),
@@ -528,6 +530,8 @@ def models_need_retrain(hist_df: pd.DataFrame) -> bool:
         if str(meta.get("model_version", "")) != str(config.MODEL_VERSION):
             return True
         if str(meta.get("total_target_mode", "")) != _TOTAL_TARGET_MODE:
+            return True
+        if int(meta.get("n_sigma_features", 0)) != _SIGMA_FEATURE_DIM:
             return True
         if list(meta.get("margin_feature_cols", [])) != list(MARGIN_FEATURE_COLS):
             return True
