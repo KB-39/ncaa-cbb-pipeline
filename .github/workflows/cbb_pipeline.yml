@@ -5,8 +5,14 @@ on:
   schedule:
     # 8:00 AM CST (14:00 UTC) - Morning Slate & Yesterday's Grading
     - cron: "0 14 * * *"
-    # 4:30 PM CST (22:30 UTC) - Pre-Tip Closing Line & Injury Check
+    # 10:30 AM CST (16:30 UTC) - Early Noon/11 AM CT Tip & Shootaround Check
+    - cron: "30 16 * * *"
+    # 12:30 PM CST (18:30 UTC) - Afternoon Tip & Availability Report Check
+    - cron: "30 18 * * *"
+    # 4:30 PM CST (22:30 UTC) - Evening Pre-Tip Closing Line & Injury Check
     - cron: "30 22 * * *"
+    # 6:30 PM CST (00:30 UTC) - Late Slate / West Coast Pre-Tip Check
+    - cron: "30 0 * * *"
 
 concurrency:
   group: cbb-pipeline-${{ github.ref }}
