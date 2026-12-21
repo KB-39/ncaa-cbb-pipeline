@@ -1,5 +1,5 @@
 # Audit Part 3 — Inference, Guards, Forward Log & Orchestrator
-Generated: Dec 21, 2026 3:59 PM CST
+Generated: Dec 21, 2026 4:53 PM CST
 
 ### File: `predict.py`
 ```python
@@ -1656,6 +1656,7 @@ import pandas as pd
 
 import config
 from data_fetcher import (
+    fetch_active_pick_news_watch,
     fetch_di_teams,
     fetch_injuries,
     fetch_todays_slate,
@@ -1676,7 +1677,7 @@ logger = logging.getLogger(__name__)
 
 
 def main(force_retrain: bool = False, force_backfill: bool = False) -> None:
-    """Execute full daily CBB data sync, training, grading, inference, and reporting."""
+    """Execute full daily CBB data sync, training, grading, inference, news watch & reporting."""
     t_total = time.perf_counter()
     config.ensure_directories()
     today_et = get_eastern_today().isoformat()
@@ -1705,7 +1706,10 @@ def main(force_retrain: bool = False, force_backfill: bool = False) -> None:
 
     t_inj = 0.0
     t_pred = 0.0
+    t_news = 0.0
     pipeline_alert: str | None = None
+    news_alerts: dict[str, list[str]] = {}
+
     if slate_df.empty:
         inj_df = pd.DataFrame()
         pred_df = pd.DataFrame()
@@ -1732,12 +1736,22 @@ def main(force_retrain: bool = False, force_backfill: bool = False) -> None:
             pred_df = pd.DataFrame()
         t_pred = time.perf_counter() - t0
 
+        if not pred_df.empty:
+            t0 = time.perf_counter()
+            try:
+                news_alerts = fetch_active_pick_news_watch(pred_df)
+            except Exception as exc:
+                logger.warning("News Watch RSS check failed safely: %s", exc)
+                news_alerts = {}
+            t_news = time.perf_counter() - t0
+
     render_dashboard(
         pred_df=pred_df,
         log_df=log_df,
         inj_df=inj_df,
         slate_date_et=today_et,
         pipeline_alert=pipeline_alert,
+        news_alerts=news_alerts,
     )
 
     try:
@@ -1746,13 +1760,14 @@ def main(force_retrain: bool = False, force_backfill: bool = False) -> None:
         logger.warning("Audit bundle export failed: %s", exc)
 
     logger.info(
-        "Pipeline completed in %.1fs (sync=%.1fs, train=%.1fs, slate=%.1fs, inj=%.1fs, pred=%.1fs).",
+        "Pipeline completed in %.1fs (sync=%.1fs, train=%.1fs, slate=%.1fs, inj=%.1fs, pred=%.1fs, news=%.1fs).",
         time.perf_counter() - t_total,
         t_sync,
         t_train,
         t_slate,
         t_inj,
         t_pred,
+        t_news,
     )
 
 

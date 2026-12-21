@@ -1,5 +1,5 @@
-# Audit Part 1 — Config & ESPN Ingestion (`5.1-production`)
-Generated: Dec 21, 2026 3:59 PM CST
+# Audit Part 1 — Config & ESPN Ingestion (`5.2-production`)
+Generated: Dec 21, 2026 4:53 PM CST
 
 ## Audit Prompt
 ```text
@@ -9,9 +9,9 @@ Audit this production-grade NCAA D-I Men's Basketball quantitative prediction pi
 Check every single item below across the provided files:
 1. Data Integrity & Leakage: Verify .shift(1), point-in-time SOS solver parity (_solve_sos_state), trailing league baselines, 7-day schedule fatigue, open/current odds extraction, and regime-pure walk-forward validation. Confirm zero lookahead bias or train-serve skew.
 2. Mathematical Formulation: Verify 40-min/2-half/OT possession formulas, HCA-neutralized SOS, shot-quality & 3PT% luck regression, transitioning D-I priors, schedule-strength interaction, venue-specific HCA, team volatility tracking, anti-symmetric Margin RidgeCV with concave precision shrinkage, era-centered 40-min regulation Totals with decoupled pace/efficiency horizons, 2-component Regulation+OT mixture CDF, Power-method de-vigging, Probit Bayesian ML updating, and 6-feature heteroscedastic sigma.
-3. Odds & Risk Guards: Verify source-first odds selection, line bounds [-65, 65] / [90, 220], buy-game caps (>16.5 pt), divergence caps, toxic adverse-steam guards (spread & total), juice-adjusted edge floors, de-correlation rules, fractional Kelly sizing, and runtime guard assertions.
-4. Execution & Grading: Verify sticky pre-game lines, immutable locked signals, CLV tracking, ID/team-keyed grading (neutral-site resilience), and append-only snapshot audit trail.
-5. Remaining Vulnerabilities: Identify any remaining mathematical flaws, unhedged risks, or high-ROI feature opportunities.
+3. Injury & Availability Coverage: Verify full-season player minutes + AST extraction, share_in_rating decay vs multi-game unlisted DNPs, CBS/Covers/ESPN team-endpoint merging with exact athlete_id resolution, and Google News RSS News Watch alerts.
+4. Odds & Risk Guards: Verify source-first odds selection, line bounds [-65, 65] / [90, 220], buy-game caps (>16.5 pt), divergence caps, toxic adverse-steam guards (spread & total), juice-adjusted edge floors, de-correlation rules, fractional Kelly sizing, and runtime guard assertions.
+5. Execution & Grading: Verify sticky pre-game lines, immutable locked signals, CLV tracking, ID/team-keyed grading (neutral-site resilience), and append-only snapshot audit trail.
 ```
 
 ### File: `config.py`
@@ -23,7 +23,7 @@ from pathlib import Path
 # ==============================================================================
 # 1. VERSION, P&L LEDGER & REPOSITORY PATHS
 # ==============================================================================
-MODEL_VERSION = "5.1-production"
+MODEL_VERSION = "5.2-production"
 LIVE_PNL_START_DATE = "2026-12-13"
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -230,32 +230,48 @@ MAX_STAKE_UNITS = 1.0
 DEFAULT_SPREAD_SIGMA = 11.6
 DEFAULT_TOTAL_SIGMA = 15.8
 
-# Injuries: ESPN summary + global /injuries + Rotation DNP Watch
-ENABLE_TEAM_INJURY_POLL = False
-INJURY_ACTIVE_LOOKBACK_DAYS = 14
+# ==============================================================================
+# 9. MULTI-SOURCE INJURIES, FULL-SEASON DNP TRACKING & NEWS WATCH
+# ==============================================================================
+ENABLE_TEAM_INJURY_POLL = True
+ENABLE_CBS_INJURY_SCRAPE = True
+ENABLE_COVERS_INJURY_SCRAPE = True
+ENABLE_NEWS_WATCH_RSS = True
+NEWS_WATCH_LOOKBACK_HOURS = 48
+
+# Full current season player-minute retention (catches multi-week unlisted illnesses)
+PLAYER_MINUTES_LOOKBACK_DAYS = 180
+INJURY_ACTIVE_LOOKBACK_DAYS = 180
 INJURY_GHOST_MIN_TEAM_GAMES = 3
 INJURY_ALLOWED_STATUSES = ("Out", "Doubtful")
-INJURY_MAX_GAME_IMPACT_PTS = 3.5
+INJURY_MAX_GAME_IMPACT_PTS = 5.0
 INJURY_TOTAL_MULT = 0.35
 INJURY_MULTI_GAME_DECAY = 0.72
+
 RECENT_DNP_LOOKBACK_DAYS = 7
-RECENT_DNP_MIN_MPG = 20.0
-RECENT_DNP_MIN_PPG = 8.0
+RECENT_DNP_MIN_MPG = 18.0
+RECENT_DNP_MIN_PPG = 7.5
+RECENT_DNP_MIN_APG = 3.5
 RECENT_DNP_MAX_PREV_WIN_MARGIN = 15.0
-RECENT_DNP_IMPACT_MULT = 0.35
+RECENT_DNP_1G_MULT = 0.40
+RECENT_DNP_MULTI_MULT = 1.00
+RECENT_DNP_IMPACT_MULT = RECENT_DNP_1G_MULT
 ```
 
 ### File: `data_fetcher.py`
 ```python
-"""ESPN NCAA Division I Men's Basketball data ingestion, rosters & coherent odds."""
+"""ESPN NCAA D-I ingestion, coherent open/live odds, multi-source injuries & news watch."""
 
 from __future__ import annotations
 
+import html as html_lib
 import json
 import logging
 import re
+import xml.etree.ElementTree as ET
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
+from email.utils import parsedate_to_datetime
 from typing import Any
 from zoneinfo import ZoneInfo
 
@@ -283,6 +299,15 @@ _PREFERRED_BOOK_PROVIDERS = (
     "betmgm",
 )
 _SIMULATOR_PROVIDERS = ("numberfire", "teamrankings", "bpi")
+
+_CBS_INJURIES_URL = "https://www.cbssports.com/college-basketball/injuries/"
+_COVERS_INJURIES_URL = "https://www.covers.com/sport/basketball/ncaab/injuries"
+_GOOGLE_NEWS_RSS_URL = "https://news.google.com/rss/search"
+_INJURY_NEWS_RE = re.compile(
+    r"\b(out|injur\w*|illness|sick|virus|flu|sidelined|suspend\w*|will miss|miss\w* game|"
+    r"ruled out|doubtful|questionable|game-time decision|gtd|concussion|ankle|knee|hamstring|foot|shoulder|torn)\b",
+    re.IGNORECASE,
+)
 
 
 # ==============================================================================
@@ -328,6 +353,23 @@ def fetch_json(
         return None
 
 
+def fetch_text(
+    session: requests.Session,
+    url: str,
+    params: dict[str, Any] | None = None,
+    timeout: int = 6,
+) -> str | None:
+    """Perform a safe GET request returning raw text/HTML/XML or None."""
+    try:
+        resp = session.get(url, params=params, timeout=timeout)
+        if resp.status_code != 200:
+            return None
+        return resp.text
+    except Exception as exc:
+        logger.debug("Text request failed (%s): %s", url, exc)
+        return None
+
+
 def get_eastern_today() -> date:
     """Return current calendar date in US Eastern time."""
     return datetime.now(ZoneInfo(config.EASTERN_TZ)).date()
@@ -338,6 +380,19 @@ def get_central_now_str() -> str:
     now_ct = datetime.now(ZoneInfo(config.CENTRAL_TZ))
     tz_abbr = now_ct.tzname() or "CT"
     return now_ct.strftime(f"%b %d, %Y %I:%M %p {tz_abbr}").replace(" 0", " ")
+
+
+def _get_active_season_start(today_et: date) -> str:
+    """Return YYYY-MM-DD start date of the active NCAA D-I season."""
+    today_iso = today_et.isoformat()
+    for _, (s_start, s_end) in sorted(config.SEASONS.items()):
+        if s_start <= today_iso <= s_end:
+            return s_start
+    past_starts = [s_start for s_start, _ in config.SEASONS.values() if s_start <= today_iso]
+    if past_starts:
+        return max(past_starts)
+    lookback = int(getattr(config, "PLAYER_MINUTES_LOOKBACK_DAYS", 180))
+    return (today_et - timedelta(days=lookback)).isoformat()
 
 
 def utc_iso_to_eastern_date(utc_str: str) -> str:
@@ -413,12 +468,7 @@ def parse_minutes_str(val: Any) -> float:
 
 
 def parse_american_odds(val: Any) -> int | None:
-    """
-    Validate and convert American betting odds.
-
-    Rejects values with abs(val) < 100 (so ESPN percentages never masquerade
-    as odds) and values with abs(val) > 25000.
-    """
+    """Reject values with abs(val) < 100 or abs(val) > 25000."""
     if val is None:
         return None
     if isinstance(val, str):
@@ -470,6 +520,13 @@ def parse_total_line_value(val: Any) -> float | None:
 
 def _norm_provider_key(name: str) -> str:
     return re.sub(r"[^a-z0-9]", "", str(name or "").lower())
+
+
+def _norm_text_key(name: str) -> str:
+    s = html_lib.unescape(str(name or "")).lower()
+    s = re.sub(r"\bst\.\b", "state", s)
+    s = re.sub(r"\b(jr|sr|ii|iii|iv|v)\.?$", "", s.strip())
+    return re.sub(r"[^a-z0-9]", "", s)
 
 
 def _provider_rank(odd_entry: dict[str, Any]) -> tuple[int, int]:
@@ -957,7 +1014,7 @@ def _extract_player_minutes_from_summary(
     game_id: str,
     game_date: str,
 ) -> list[dict[str, Any]]:
-    """Extract per-player minutes and scoring for active-rotation injury filtering."""
+    """Extract per-player minutes, scoring & assists for full-season DNP tracking."""
     rows: list[dict[str, Any]] = []
     players_groups = (summary_json.get("boxscore") or {}).get("players") or []
     for team_group in players_groups:
@@ -973,6 +1030,7 @@ def _extract_player_minutes_from_summary(
             continue
         min_idx = labels.index("MIN")
         pts_idx = labels.index("PTS") if "PTS" in labels else None
+        ast_idx = labels.index("AST") if "AST" in labels else None
 
         for ath_row in block.get("athletes") or []:
             athlete = ath_row.get("athlete") or {}
@@ -987,6 +1045,11 @@ def _extract_player_minutes_from_summary(
                 if pts_idx is not None and pts_idx < len(stats)
                 else 0
             )
+            ast = (
+                safe_int(stats[ast_idx], 0)
+                if ast_idx is not None and ast_idx < len(stats)
+                else 0
+            )
             if mins > 0:
                 rows.append(
                     {
@@ -997,6 +1060,7 @@ def _extract_player_minutes_from_summary(
                         "athlete_name": aname,
                         "minutes": round(mins, 2),
                         "pts": pts,
+                        "ast": ast,
                     }
                 )
     return rows
@@ -1138,7 +1202,7 @@ def parse_summary_to_game_record(
 
 
 # ==============================================================================
-# 5. HISTORICAL BACKFILL & INCREMENTAL SYNC
+# 5. HISTORICAL BACKFILL & FULL-SEASON PLAYER MINUTES SYNC
 # ==============================================================================
 def _enumerate_season_dates(
     today_et: date,
@@ -1188,8 +1252,12 @@ def _save_recent_player_minutes(
         combined = existing_df.copy()
 
     if not combined.empty:
+        if "ast" not in combined.columns:
+            combined["ast"] = 0
+        combined["ast"] = combined["ast"].fillna(0).astype(int)
         combined = combined[combined["game_date"] >= cutoff_date].drop_duplicates(
-            subset=["game_id", "team_id", "athlete_id"]
+            subset=["game_id", "team_id", "athlete_id"],
+            keep="last",
         )
         combined.to_parquet(RECENT_PLAYER_MINUTES_FILE, index=False)
     return combined
@@ -1199,13 +1267,13 @@ def sync_historical_games(
     di_teams: dict[str, dict[str, str]] | None = None,
     force_full: bool = False,
 ) -> pd.DataFrame:
-    """Sync 100% real completed NCAA D-I games from ESPN across configured seasons."""
+    """Sync 100% real completed NCAA D-I games & full-season player minutes/assists."""
     config.ensure_directories()
     session = build_espn_session()
     try:
         di_map = di_teams or fetch_di_teams(session)
         today_et = get_eastern_today()
-        minutes_cutoff = (today_et - timedelta(days=21)).isoformat()
+        minutes_cutoff = _get_active_season_start(today_et)
 
         if config.HISTORICAL_GAMES_FILE.exists() and not force_full:
             hist_df = pd.read_parquet(config.HISTORICAL_GAMES_FILE)
@@ -1220,6 +1288,7 @@ def sync_historical_games(
         else:
             mins_df = pd.DataFrame()
 
+        needs_ast_upgrade = (not mins_df.empty) and ("ast" not in mins_df.columns)
         existing_ids = set(hist_df["game_id"].tolist()) if not hist_df.empty else set()
 
         incremental_from: date | None = None
@@ -1250,20 +1319,21 @@ def sync_historical_games(
                             completed_candidates.append(ev)
 
         if not hist_df.empty:
-            mins_backfill_days = (
-                config.INJURY_ACTIVE_LOOKBACK_DAYS
-                if mins_df.empty
-                else config.INCREMENTAL_LOOKBACK_DAYS
-            )
-            mins_backfill_cutoff = (today_et - timedelta(days=mins_backfill_days)).isoformat()
-            recent_hist_games = hist_df[hist_df["game_date"] >= mins_backfill_cutoff].to_dict(orient="records")
-            cached_minutes_gids = set(mins_df["game_id"].astype(str).tolist()) if not mins_df.empty else set()
-            missing_mins_games = [
-                g for g in recent_hist_games
-                if str(g["game_id"]) not in cached_minutes_gids
-            ]
+            season_games = hist_df[hist_df["game_date"] >= minutes_cutoff].to_dict(orient="records")
+            if mins_df.empty or needs_ast_upgrade:
+                missing_mins_games = season_games
+            else:
+                cached_minutes_gids = set(mins_df["game_id"].astype(str).tolist())
+                missing_mins_games = [
+                    g for g in season_games
+                    if str(g["game_id"]) not in cached_minutes_gids
+                ]
             if missing_mins_games:
-                logger.info("Found %d recent games missing player minutes; fetching box scores...", len(missing_mins_games))
+                logger.info(
+                    "Backfilling full-season player minutes/assists for %d games (>= %s)...",
+                    len(missing_mins_games),
+                    minutes_cutoff,
+                )
                 completed_candidates.extend(missing_mins_games)
 
         seen_candidates: dict[str, dict[str, Any]] = {}
@@ -1336,7 +1406,7 @@ def sync_historical_games(
 
 
 # ==============================================================================
-# 6. LIVE SLATE, SOURCE-FIRST ODDS & MULTI-SOURCE INJURIES / DNPs
+# 6. LIVE SLATE, SOURCE-FIRST ODDS & MULTI-SOURCE INJURIES / FULL-SEASON DNPs
 # ==============================================================================
 def _needs_summary_enrichment(game: dict[str, Any]) -> bool:
     """Determine if a slate game needs summary?event= call for odds/injuries."""
@@ -1433,6 +1503,147 @@ def _fetch_team_endpoint_injuries(
     return entries
 
 
+def _build_team_name_lookup() -> dict[str, str]:
+    """Build normalized team name -> team_id map from cached D-I directory."""
+    if not config.DI_TEAMS_FILE.exists():
+        return {}
+    try:
+        with open(config.DI_TEAMS_FILE, "r", encoding="utf-8") as fh:
+            di_map = json.load(fh)
+    except Exception:
+        return {}
+    lookup: dict[str, str] = {}
+    for tid, info in di_map.items():
+        for field in ("shortDisplayName", "displayName"):
+            raw = str(info.get(field) or "").strip()
+            if not raw:
+                continue
+            key = _norm_text_key(raw)
+            if key and key not in lookup:
+                lookup[key] = str(tid)
+            # Strip trailing mascot word for displayName variants (e.g. "Missouri State Bears")
+            if field == "displayName" and " " in raw:
+                parts = raw.split()
+                if len(parts) >= 2:
+                    school_only = _norm_text_key(" ".join(parts[:-1]))
+                    if school_only and school_only not in lookup:
+                        lookup[school_only] = str(tid)
+    return lookup
+
+
+def _strip_html(raw: str) -> str:
+    txt = re.sub(r"<[^>]+>", " ", raw)
+    return re.sub(r"\s+", " ", html_lib.unescape(txt)).strip()
+
+
+def _resolve_athlete_id(
+    name_map: dict[tuple[str, str], str],
+    tid: str,
+    player_name: str,
+) -> str | None:
+    pkey = _norm_text_key(player_name)
+    if not pkey:
+        return None
+    return name_map.get((tid, pkey))
+
+
+def _fetch_cbs_injuries(
+    session: requests.Session,
+    slate_team_ids: set[str],
+    team_lookup: dict[str, str],
+    athlete_lookup: dict[tuple[str, str], str],
+) -> list[dict[str, Any]]:
+    """Best-effort pure-stdlib scraper for CBS Sports CBB injury tables."""
+    if not team_lookup or not athlete_lookup:
+        return []
+    page = fetch_text(session, _CBS_INJURIES_URL, timeout=6)
+    if not page:
+        return []
+
+    entries: list[dict[str, Any]] = []
+    # Split by team section header blocks
+    sections = re.split(r'class="TeamName"[^>]*>', page)
+    for sec in sections[1:]:
+        hdr_match = re.match(r"(.+?)</(?:span|div|a|h\d)>", sec, re.DOTALL)
+        if not hdr_match:
+            continue
+        t_name = _strip_html(hdr_match.group(1))
+        tid = team_lookup.get(_norm_text_key(t_name))
+        if not tid or (slate_team_ids and tid not in slate_team_ids):
+            continue
+        for row_html in re.findall(r'<tr[^>]*class="[^"]*TableBase-bodyTr[^"]*"[^>]*>(.*?)</tr>', sec, re.DOTALL):
+            cells = [_strip_html(c) for c in re.findall(r"<td[^>]*>(.*?)</td>", row_html, re.DOTALL)]
+            if len(cells) < 4:
+                continue
+            p_name = cells[0].split(" - ")[0].strip()
+            status_txt = cells[-1]
+            status_norm = _normalize_injury_status(status_txt)
+            if status_norm not in config.INJURY_ALLOWED_STATUSES:
+                continue
+            aid = _resolve_athlete_id(athlete_lookup, tid, p_name)
+            if aid:
+                entries.append(
+                    {
+                        "team_id": tid,
+                        "athlete_id": aid,
+                        "athlete_name": p_name,
+                        "status": status_norm,
+                        "inj_date": "",
+                        "source": "cbs",
+                        "source_priority": 1,
+                    }
+                )
+    return entries
+
+
+def _fetch_covers_injuries(
+    session: requests.Session,
+    slate_team_ids: set[str],
+    team_lookup: dict[str, str],
+    athlete_lookup: dict[tuple[str, str], str],
+) -> list[dict[str, Any]]:
+    """Best-effort pure-stdlib scraper for Covers.com CBB injury tables."""
+    if not team_lookup or not athlete_lookup:
+        return []
+    page = fetch_text(session, _COVERS_INJURIES_URL, timeout=6)
+    if not page:
+        return []
+
+    entries: list[dict[str, Any]] = []
+    team_blocks = re.findall(
+        r'class="covers-CoversMatchups-teamName[^"]*"[^>]*>(.*?)</[^>]+>(.*?)(?=class="covers-CoversMatchups-teamName|$)',
+        page,
+        re.DOTALL,
+    )
+    for t_hdr, body in team_blocks:
+        t_name = _strip_html(t_hdr)
+        tid = team_lookup.get(_norm_text_key(t_name))
+        if not tid or (slate_team_ids and tid not in slate_team_ids):
+            continue
+        for row_html in re.findall(r"<tr[^>]*>(.*?)</tr>", body, re.DOTALL):
+            cells = [_strip_html(c) for c in re.findall(r"<td[^>]*>(.*?)</td>", row_html, re.DOTALL)]
+            if len(cells) < 3:
+                continue
+            p_name = cells[0]
+            status_norm = _normalize_injury_status(" ".join(cells[1:4]))
+            if status_norm not in config.INJURY_ALLOWED_STATUSES:
+                continue
+            aid = _resolve_athlete_id(athlete_lookup, tid, p_name)
+            if aid:
+                entries.append(
+                    {
+                        "team_id": tid,
+                        "athlete_id": aid,
+                        "athlete_name": p_name,
+                        "status": status_norm,
+                        "inj_date": "",
+                        "source": "covers",
+                        "source_priority": 1,
+                    }
+                )
+    return entries
+
+
 def fetch_todays_slate(
     target_date: str | None = None,
     di_teams: dict[str, dict[str, str]] | None = None,
@@ -1517,24 +1728,33 @@ def fetch_todays_slate(
 
 
 def _normalize_injury_status(raw_status: str) -> str:
-    """Map ESPN MBB injury labels cleanly."""
+    """Map ESPN/CBS/Covers MBB injury labels cleanly."""
     s = str(raw_status or "").strip().title()
-    if s.startswith("Out") or "Suspend" in s:
+    if "Out" in s or "Suspend" in s or "Season" in s or "Indefinite" in s:
         return "Out"
-    if s.startswith("Doubtful"):
+    if "Doubtful" in s:
         return "Doubtful"
     return s
 
 
 def _compute_team_player_recency(
     recent_df: pd.DataFrame,
-) -> tuple[dict[str, list[tuple[str, str]]], dict[tuple[str, str], dict[str, Any]]]:
-    """Build per-team ordered recent games and per-player active game history."""
+) -> tuple[
+    dict[str, list[tuple[str, str]]],
+    dict[tuple[str, str], dict[str, Any]],
+    dict[tuple[str, str], str],
+]:
+    """Build per-team ordered games, full-season player history & name lookup."""
     if recent_df.empty:
-        return {}, {}
+        return {}, {}, {}
+
+    if "ast" not in recent_df.columns:
+        recent_df = recent_df.copy()
+        recent_df["ast"] = 0
 
     team_games: dict[str, list[tuple[str, str]]] = {}
     player_stats: dict[tuple[str, str], dict[str, Any]] = {}
+    athlete_lookup: dict[tuple[str, str], str] = {}
 
     for tid, tgrp in recent_df.groupby("team_id"):
         tid_s = str(tid)
@@ -1558,17 +1778,33 @@ def _compute_team_player_recency(
 
             agrp_sorted = agrp.sort_values(["game_date", "game_id"])
             last_row = agrp_sorted.iloc[-1]
+            aname = str(last_row.get("athlete_name") or "").strip()
+            if aname:
+                athlete_lookup[(tid_s, _norm_text_key(aname))] = aid_s
+
             player_stats[(tid_s, aid_s)] = {
-                "games_14d": int(agrp["game_id"].nunique()),
-                "total_min_14d": float(agrp["minutes"].sum()),
-                "total_pts_14d": float(agrp["pts"].sum()),
+                "games_szn": int(agrp["game_id"].nunique()),
+                "total_min_szn": float(agrp["minutes"].sum()),
+                "total_pts_szn": float(agrp["pts"].sum()),
+                "total_ast_szn": float(agrp["ast"].fillna(0.0).sum()),
                 "last_played_gid": str(last_row["game_id"]),
                 "last_played_date": str(last_row["game_date"]),
                 "last_game_mins": float(last_row["minutes"]),
                 "missed_consec": int(missed_consec),
             }
 
-    return team_games, player_stats
+    return team_games, player_stats, athlete_lookup
+
+
+def _compute_share_in_rating(games_with_player: int, team_games: int) -> float:
+    """
+    Fraction of the team's effective season rating still containing games the
+    missing player actually played (includes half-prior for established >=3g regulars).
+    """
+    if team_games <= 0 or games_with_player <= 0:
+        return 0.0
+    prior_term = 0.5 * float(config.PRIOR_GAMES_WEIGHT) if games_with_player >= 3 else 0.0
+    return float(min(1.0, (games_with_player + prior_term) / (team_games + prior_term)))
 
 
 def _detect_recent_rotation_dnps(
@@ -1580,11 +1816,15 @@ def _detect_recent_rotation_dnps(
     hist_df: pd.DataFrame | None = None,
 ) -> pd.DataFrame:
     """
-    Detect key rotation players (>=20 MPG, >=8 PPG in 14d) who sat out their
-    team's most recent completed game within 7 days (excluding blowout wins > 15 pts).
+    Full-season rotation DNP detector: catches both 1-game surprises (0.40x) and
+    multi-week unlisted illnesses (1.00x, share_in_rating weighted, APG included).
     """
     if recent_df.empty or not slate_team_ids:
         return pd.DataFrame()
+
+    if "ast" not in recent_df.columns:
+        recent_df = recent_df.copy()
+        recent_df["ast"] = 0
 
     team_game_margin: dict[tuple[str, str], tuple[float, int]] = {}
     if hist_df is not None and not hist_df.empty:
@@ -1597,6 +1837,12 @@ def _detect_recent_rotation_dnps(
             team_game_margin[(gid, str(r["away_team_id"]))] = (a_pts - h_pts, per)
 
     dnp_cutoff = (today_et - timedelta(days=config.RECENT_DNP_LOOKBACK_DAYS)).isoformat()
+    min_mpg = float(config.RECENT_DNP_MIN_MPG)
+    min_ppg = float(config.RECENT_DNP_MIN_PPG)
+    min_apg = float(getattr(config, "RECENT_DNP_MIN_APG", 3.5))
+    mult_1g = float(getattr(config, "RECENT_DNP_1G_MULT", 0.40))
+    mult_multi = float(getattr(config, "RECENT_DNP_MULTI_MULT", 1.00))
+
     sub = recent_df[recent_df["team_id"].isin(slate_team_ids)].copy()
     if sub.empty:
         return pd.DataFrame()
@@ -1605,7 +1851,8 @@ def _detect_recent_rotation_dnps(
     for tid, tgrp in sub.groupby("team_id"):
         tid_s = str(tid)
         g_list = team_games_map.get(tid_s, [])
-        if len(g_list) < 2:
+        n_team_games = len(g_list)
+        if n_team_games < 2:
             continue
         last_gid, last_gdate = g_list[-1]
         if last_gdate < dnp_cutoff:
@@ -1626,39 +1873,50 @@ def _detect_recent_rotation_dnps(
             games_prior=("game_id", "nunique"),
             avg_min=("minutes", "mean"),
             avg_pts=("pts", "mean"),
+            avg_ast=("ast", "mean"),
         )
+        min_req_games = 1 if n_team_games <= 4 else 2
         missing = p_agg[
             (~p_agg["athlete_id"].astype(str).isin(last_active_ids))
-            & (p_agg["games_prior"] >= 1)
-            & (p_agg["avg_min"] >= config.RECENT_DNP_MIN_MPG)
-            & (p_agg["avg_pts"] >= config.RECENT_DNP_MIN_PPG)
+            & (p_agg["games_prior"] >= min_req_games)
+            & (p_agg["avg_min"] >= min_mpg)
+            & ((p_agg["avg_pts"] >= min_ppg) | (p_agg["avg_ast"] >= min_apg))
         ]
         for r in missing.to_dict(orient="records"):
             aid_s = str(r["athlete_id"])
             p_info = player_stats_map.get((tid_s, aid_s), {})
             missed_consec = max(1, int(p_info.get("missed_consec", 1)))
-            decay = float(config.INJURY_MULTI_GAME_DECAY) ** max(0, missed_consec - 1)
+            games_prior = int(r["games_prior"])
+
+            # Retire long-term absences already baked into recent & season ratings
+            if missed_consec >= 8 or (games_prior < 2 and n_team_games >= 5):
+                continue
+
             mpg = float(r["avg_min"])
             ppg = float(r["avg_pts"])
-            imp = round(
-                (ppg * 0.14 + mpg * 0.03) * 0.70 * decay * float(config.RECENT_DNP_IMPACT_MULT),
-                2,
-            )
+            apg = float(r["avg_ast"])
+            share = _compute_share_in_rating(games_prior, n_team_games)
+            conf_mult = mult_multi if missed_consec >= 2 else mult_1g
+            raw_imp = ppg * 0.17 + apg * 0.16 + mpg * 0.04
+            imp = round(raw_imp * share * conf_mult, 2)
+            status_lbl = f"DNP ({missed_consec}g)" if missed_consec >= 2 else "Recent DNP"
+
             dnp_rows.append(
                 {
                     "team_id": tid_s,
                     "athlete_id": aid_s,
                     "athlete_name": str(r["athlete_name"]),
-                    "status": "Recent DNP",
-                    "status_clean": "Recent DNP",
-                    "games_14d": int(r["games_prior"]),
-                    "total_min_14d": round(mpg * int(r["games_prior"]), 1),
-                    "total_pts_14d": round(ppg * int(r["games_prior"]), 1),
-                    "team_games_14d": int(len(g_list)),
+                    "status": status_lbl,
+                    "status_clean": status_lbl,
+                    "games_14d": games_prior,
+                    "total_min_14d": round(mpg * games_prior, 1),
+                    "total_pts_14d": round(ppg * games_prior, 1),
+                    "team_games_14d": n_team_games,
                     "missed_consec": missed_consec,
                     "is_ghost": False,
                     "mpg_14d": round(mpg, 1),
                     "ppg_14d": round(ppg, 1),
+                    "apg_14d": round(apg, 1),
                     "impact_pts": imp,
                 }
             )
@@ -1672,13 +1930,28 @@ def fetch_injuries(
     hist_df: pd.DataFrame | None = None,
 ) -> pd.DataFrame:
     """
-    Combine ESPN summary and global injuries with active-return clearance,
-    Ghost Player filtering, multi-game decay, and Rotation DNP Watch detection.
+    Combine ESPN summary, team endpoints, global injuries, CBS/Covers fallbacks,
+    and full-season share_in_rating DNP tracking (including APG star weighting).
     """
+    today_et = get_eastern_today()
+    season_start = _get_active_season_start(today_et)
+    if RECENT_PLAYER_MINUTES_FILE.exists():
+        mins_df = pd.read_parquet(RECENT_PLAYER_MINUTES_FILE)
+        recent = mins_df[mins_df["game_date"] >= season_start].copy()
+        if "ast" not in recent.columns:
+            recent["ast"] = 0
+    else:
+        recent = pd.DataFrame()
+
+    team_games_map, player_stats_map, athlete_lookup = _compute_team_player_recency(recent)
+    team_lookup = _build_team_name_lookup()
+
     session = build_espn_session()
     global_entries: list[dict[str, Any]] = []
     summary_entries: list[dict[str, Any]] = list(summary_injuries or [])
     team_endpoint_entries: list[dict[str, Any]] = []
+    cbs_entries: list[dict[str, Any]] = []
+    covers_entries: list[dict[str, Any]] = []
 
     try:
         payload = fetch_json(session, config.ESPN_INJURIES_URL)
@@ -1712,22 +1985,20 @@ def fetch_injuries(
                             }
                         )
 
-        if slate_team_ids and bool(getattr(config, "ENABLE_TEAM_INJURY_POLL", False)):
+        if slate_team_ids and bool(getattr(config, "ENABLE_TEAM_INJURY_POLL", True)):
             team_endpoint_entries = _fetch_team_endpoint_injuries(session, slate_team_ids)
+
+        if slate_team_ids and bool(getattr(config, "ENABLE_CBS_INJURY_SCRAPE", True)):
+            cbs_entries = _fetch_cbs_injuries(session, slate_team_ids, team_lookup, athlete_lookup)
+
+        if slate_team_ids and bool(getattr(config, "ENABLE_COVERS_INJURY_SCRAPE", True)):
+            covers_entries = _fetch_covers_injuries(session, slate_team_ids, team_lookup, athlete_lookup)
     finally:
         session.close()
 
-    combined_entries = summary_entries + team_endpoint_entries + global_entries
-
-    today_et = get_eastern_today()
-    if RECENT_PLAYER_MINUTES_FILE.exists():
-        mins_df = pd.read_parquet(RECENT_PLAYER_MINUTES_FILE)
-        cutoff = (today_et - timedelta(days=config.INJURY_ACTIVE_LOOKBACK_DAYS)).isoformat()
-        recent = mins_df[mins_df["game_date"] >= cutoff].copy()
-    else:
-        recent = pd.DataFrame()
-
-    team_games_map, player_stats_map = _compute_team_player_recency(recent)
+    combined_entries = (
+        summary_entries + team_endpoint_entries + cbs_entries + covers_entries + global_entries
+    )
 
     inj_df = pd.DataFrame()
     if combined_entries:
@@ -1755,20 +2026,24 @@ def fetch_injuries(
                 p_info = player_stats_map.get((tid, aid))
 
                 if p_info is None:
-                    games_14d = 0
+                    games_szn = 0
                     tot_min = 0.0
                     tot_pts = 0.0
+                    tot_ast = 0.0
                     mpg = 0.0
                     ppg = 0.0
+                    apg = 0.0
                     missed_consec = n_team_games
                     last_played_date = ""
                     last_game_mins = 0.0
                 else:
-                    games_14d = int(p_info["games_14d"])
-                    tot_min = float(p_info["total_min_14d"])
-                    tot_pts = float(p_info["total_pts_14d"])
-                    mpg = tot_min / games_14d if games_14d > 0 else 0.0
-                    ppg = tot_pts / games_14d if games_14d > 0 else 0.0
+                    games_szn = int(p_info["games_szn"])
+                    tot_min = float(p_info["total_min_szn"])
+                    tot_pts = float(p_info["total_pts_szn"])
+                    tot_ast = float(p_info["total_ast_szn"])
+                    mpg = tot_min / games_szn if games_szn > 0 else 0.0
+                    ppg = tot_pts / games_szn if games_szn > 0 else 0.0
+                    apg = tot_ast / games_szn if games_szn > 0 else 0.0
                     missed_consec = int(p_info["missed_consec"])
                     last_played_date = str(p_info["last_played_date"])
                     last_game_mins = float(p_info["last_game_mins"])
@@ -1782,12 +2057,12 @@ def fetch_injuries(
                 if missed_consec == 0 and n_team_games > 0:
                     if inj_date and last_played_date > inj_date:
                         is_stale_return = True
-                    elif source != "summary" and games_14d >= 2 and last_game_mins >= max(10.0, 0.55 * mpg):
+                    elif source != "summary" and games_szn >= 2 and last_game_mins >= max(10.0, 0.55 * mpg):
                         is_stale_return = True
 
                 status_mult = 1.0 if r["status_clean"] == "Out" else 0.65
-                decay = float(config.INJURY_MULTI_GAME_DECAY) ** max(0, missed_consec - 1) if missed_consec >= 1 else 1.0
-                raw_imp = (ppg * 0.16 + mpg * 0.04) * status_mult * decay
+                share = _compute_share_in_rating(games_szn, n_team_games) if missed_consec >= 1 else 1.0
+                raw_imp = (ppg * 0.17 + apg * 0.16 + mpg * 0.04) * status_mult * share
 
                 final_imp = 0.0 if (is_ghost or is_stale_return) else round(raw_imp, 2)
 
@@ -1798,7 +2073,7 @@ def fetch_injuries(
                         "athlete_name": str(r.get("athlete_name") or ""),
                         "status": str(r["status"]),
                         "status_clean": str(r["status_clean"]),
-                        "games_14d": games_14d,
+                        "games_14d": games_szn,
                         "total_min_14d": round(tot_min, 1),
                         "total_pts_14d": round(tot_pts, 1),
                         "team_games_14d": n_team_games,
@@ -1806,6 +2081,7 @@ def fetch_injuries(
                         "is_ghost": bool(is_ghost or is_stale_return),
                         "mpg_14d": round(mpg, 1),
                         "ppg_14d": round(ppg, 1),
+                        "apg_14d": round(apg, 1),
                         "impact_pts": final_imp,
                     }
                 )
@@ -1831,12 +2107,105 @@ def fetch_injuries(
             inj_df = inj_df.drop_duplicates(subset=["team_id", "athlete_id"], keep="first")
 
     logger.info(
-        "Injury sources -> summary=%d, team_endpoint=%d, global=%d, dnp=%d | slate_active=%d",
+        "Injury sources -> summary=%d, team_ep=%d, cbs=%d, covers=%d, global=%d, dnp=%d | slate_active=%d",
         len(summary_entries),
         len(team_endpoint_entries),
+        len(cbs_entries),
+        len(covers_entries),
         len(global_entries),
         dnp_count,
         len(inj_df) if not inj_df.empty else 0,
     )
     return inj_df.reset_index(drop=True) if not inj_df.empty else pd.DataFrame()
+
+
+def fetch_active_pick_news_watch(pred_df: pd.DataFrame) -> dict[str, list[str]]:
+    """
+    Zero-auth Google News RSS check strictly for teams on Today's Action Board.
+    Returns {team_id: [headline, ...]} as informational alerts (never mutates math).
+    """
+    if (
+        pred_df is None
+        or pred_df.empty
+        or not bool(getattr(config, "ENABLE_NEWS_WATCH_RSS", True))
+    ):
+        return {}
+
+    active_pre = pred_df[
+        (pred_df["game_state"].astype(str).str.lower() == "pre")
+        & (pred_df["has_active_pick"] == True)  # noqa: E712
+    ]
+    if active_pre.empty:
+        return {}
+
+    teams_to_check: dict[str, str] = {}
+    for r in active_pre[["home_team_id", "home_team_name", "away_team_id", "away_team_name"]].to_dict(
+        orient="records"
+    ):
+        teams_to_check[str(r["home_team_id"])] = str(r["home_team_name"])
+        teams_to_check[str(r["away_team_id"])] = str(r["away_team_name"])
+        if len(teams_to_check) >= 20:
+            break
+
+    lookback_h = float(getattr(config, "NEWS_WATCH_LOOKBACK_HOURS", 48))
+    cutoff_utc = datetime.now(timezone.utc) - timedelta(hours=lookback_h)
+    alerts: dict[str, list[str]] = {}
+    session = build_espn_session()
+
+    def _query_team(tid: str, tname: str) -> tuple[str, list[str]]:
+        clean_name = re.sub(r"\bSt$", "State", tname.strip())
+        query = f'"{clean_name}" basketball (out OR injury OR injured OR illness OR sidelined OR miss)'
+        xml_txt = fetch_text(
+            session,
+            _GOOGLE_NEWS_RSS_URL,
+            params={"q": query, "hl": "en-US", "gl": "US", "ceid": "US:en"},
+            timeout=5,
+        )
+        if not xml_txt:
+            return tid, []
+        hits: list[str] = []
+        try:
+            root = ET.fromstring(xml_txt)
+        except ET.ParseError:
+            return tid, []
+        name_token = clean_name.lower().split()[0]
+        for item in root.findall("./channel/item"):
+            title = str(item.findtext("title") or "").strip()
+            pub_raw = str(item.findtext("pubDate") or "").strip()
+            if not title or not _INJURY_NEWS_RE.search(title):
+                continue
+            if name_token and name_token not in title.lower():
+                continue
+            if pub_raw:
+                try:
+                    pub_dt = parsedate_to_datetime(pub_raw)
+                    if pub_dt.tzinfo is None:
+                        pub_dt = pub_dt.replace(tzinfo=timezone.utc)
+                    if pub_dt < cutoff_utc:
+                        continue
+                except Exception:
+                    pass
+            short_title = title.split(" - ")[0].strip()
+            if short_title and short_title not in hits:
+                hits.append(short_title[:110])
+            if len(hits) >= 2:
+                break
+        return tid, hits
+
+    try:
+        with ThreadPoolExecutor(max_workers=min(6, len(teams_to_check))) as pool:
+            futures = [pool.submit(_query_team, tid, tname) for tid, tname in teams_to_check.items()]
+            for fut in as_completed(futures):
+                try:
+                    tid, hits = fut.result()
+                except Exception:
+                    continue
+                if hits:
+                    alerts[tid] = hits
+    finally:
+        session.close()
+
+    if alerts:
+        logger.info("News Watch flagged %d team(s) on active plays.", len(alerts))
+    return alerts
 ```

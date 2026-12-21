@@ -1,10 +1,10 @@
 # NCAA D-I CBB Quant Pipeline — Master Handoff & Audit Guide
-Generated: Dec 21, 2026 3:59 PM CST · Model Version: `5.1-production`
+Generated: Dec 21, 2026 4:53 PM CST · Model Version: `5.2-production`
 
 ## 1. Project Background & System Architecture
 - **Target:** Automated prediction of NCAA Division I Men's Basketball Spreads, Dedicated Totals, and +EV Moneylines.
-- **Data Source:** Free, unblocked ESPN Public API (`site.api.espn.com`) capturing all ~362 D-I programs (`groups=50&limit=400`).
-- **Automation:** Fully autonomous cloud execution via GitHub Actions (`.github/workflows/cbb_pipeline.yml`).
+- **Data Source:** Free, unblocked ESPN Public API (`site.api.espn.com`) capturing all ~362 D-I programs (`groups=50&limit=400`), plus fail-safe CBS Sports / Covers injury fallbacks and Google News RSS Watch.
+- **Automation:** Fully autonomous cloud execution via GitHub Actions (`.github/workflows/cbb_pipeline.yml`, 5 scheduled CST runs + manual dispatch).
 
 ## 2. Key Mathematical Specifications
 - **Regulation Math:** 40.0 minutes regulation (200.0 team minutes), 2 halves. Overtime adds 25 team minutes per period.
@@ -22,7 +22,7 @@ Generated: Dec 21, 2026 3:59 PM CST · Model Version: `5.1-production`
 - **Calibration & Heteroscedastic Sigma:** `apply_cv_resid_bias_live=False` (no double-counted CV lag drift on full refits) + 6-feature out-of-fold Ridge variance estimator.
 - **Spread & Total Guards:** Spread edge >= `4.3` pts (`0.36 * sigma`), max divergence `7.4` pts, buy-game cap `16.5` pts, juice-adjusted edge >= `3.5%`; Totals edge >= `6.0` pts (`0.38 * sigma_reg`) & >= `3.0%` via OT-Mixture CDF.
 - **Moneyline Risk Controls:** Power-method de-vigging + Probit Bayesian updating (`w=0.22`) centered on juice-adjusted fair spread, bounds `[-220, +300]`, min win prob `35%`, min edge `2.5%`, spread gap `>= 3.0`, divergence-guarded, de-correlated from spreads, with `0.25x` Kelly sizing (cap `1.00u`).
-- **Injury & DNP Watch:** ESPN summary, `/teams/{id}/injuries`, and global `/injuries` with active-return clearance, Ghost filter (`>= 3` games), multi-game decay (`0.72`), and Rotation DNP Watch (`>=20 MPG`, `>=8 PPG`, impact mult `0.35`).
+- **Multi-Source Injuries & Full-Season DNP Tracking:** ESPN summary + `/teams/{id}/injuries` + global `/injuries` + CBS Sports & Covers fallback scrapers + full-season player minutes/assists (`share_in_rating` decay, Ghost filter `>= 3`g, 2-tier DNP `0.40x` 1g / `1.00x` 2+g, `>=18 MPG`, `>=7.5 PPG` or `>=3.5 APG`, cap `5.0p`) + `48h` Google News RSS Watch on active plays.
 - **Integrity & Grading:** Source-first coherent odds selection, immutable locked pre-game triggers, runtime guard assertions (`audit_active_picks`), ID/name-keyed grading, and Closing Line Value (`CLV`) tracking.
 
 ## 3. Master Audit Prompt for Auditor AI
@@ -33,9 +33,9 @@ Audit this production-grade NCAA D-I Men's Basketball quantitative prediction pi
 Check every single item below across the provided files:
 1. Data Integrity & Leakage: Verify .shift(1), point-in-time SOS solver parity (_solve_sos_state), trailing league baselines, 7-day schedule fatigue, open/current odds extraction, and regime-pure walk-forward validation. Confirm zero lookahead bias or train-serve skew.
 2. Mathematical Formulation: Verify 40-min/2-half/OT possession formulas, HCA-neutralized SOS, shot-quality & 3PT% luck regression, transitioning D-I priors, schedule-strength interaction, venue-specific HCA, team volatility tracking, anti-symmetric Margin RidgeCV with concave precision shrinkage, era-centered 40-min regulation Totals with decoupled pace/efficiency horizons, 2-component Regulation+OT mixture CDF, Power-method de-vigging, Probit Bayesian ML updating, and 6-feature heteroscedastic sigma.
-3. Odds & Risk Guards: Verify source-first odds selection, line bounds [-65, 65] / [90, 220], buy-game caps (>16.5 pt), divergence caps, toxic adverse-steam guards (spread & total), juice-adjusted edge floors, de-correlation rules, fractional Kelly sizing, and runtime guard assertions.
-4. Execution & Grading: Verify sticky pre-game lines, immutable locked signals, CLV tracking, ID/team-keyed grading (neutral-site resilience), and append-only snapshot audit trail.
-5. Remaining Vulnerabilities: Identify any remaining mathematical flaws, unhedged risks, or high-ROI feature opportunities.
+3. Injury & Availability Coverage: Verify full-season player minutes + AST extraction, share_in_rating decay vs multi-game unlisted DNPs, CBS/Covers/ESPN team-endpoint merging with exact athlete_id resolution, and Google News RSS News Watch alerts.
+4. Odds & Risk Guards: Verify source-first odds selection, line bounds [-65, 65] / [90, 220], buy-game caps (>16.5 pt), divergence caps, toxic adverse-steam guards (spread & total), juice-adjusted edge floors, de-correlation rules, fractional Kelly sizing, and runtime guard assertions.
+5. Execution & Grading: Verify sticky pre-game lines, immutable locked signals, CLV tracking, ID/team-keyed grading (neutral-site resilience), and append-only snapshot audit trail.
 ```
 
 ## 4. File Manifest for Audit
