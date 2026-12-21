@@ -158,3 +158,7 @@ snapshot_logged_at_ct,game_id,model_version,game_date,game_state,away_team_name,
 "Dec 19, 2026 9:56 AM CST",401911268,5.0-production,2026-12-19,pre,Mercyhurst,St Bonaventure,-14.5,133.5,DraftKings,HOME,-14.5,5.15,PASS,,0.0,PASS,,0.0
 "Dec 19, 2026 12:11 PM CST",401912714,5.0-production,2026-12-19,pre,North Carolina,Kentucky,-1.5,151.5,DraftKings,AWAY,1.5,4.67,PASS,,0.0,PASS,,0.0
 "Dec 20, 2026 9:27 AM CST",401917582,5.0-production,2026-12-20,pre,San Diego,Arizona St,-13.5,140.5,DraftKings,AWAY,13.5,4.86,PASS,,0.0,PASS,,0.0
+"Dec 21, 2026 1:55 PM CST",401922517,5.1-production,2026-12-21,pre,Belmont,Illinois St,-7.5,140.5,Draft Kings,HOME,-7.5,5.59,PASS,,0.0,PASS,,0.0
+"Dec 21, 2026 1:55 PM CST",401928628,5.1-production,2026-12-21,pre,UIC,Missouri St,9.5,134.5,Draft Kings,HOME,9.5,5.45,PASS,,0.0,PASS,,0.0
+"Dec 21, 2026 1:55 PM CST",401922518,5.1-production,2026-12-21,pre,Bradley,Northern Iowa,-4.5,138.5,Draft Kings,HOME,-4.5,4.41,PASS,,0.0,PASS,,0.0
+"Dec 21, 2026 1:55 PM CST",401919038,5.1-production,2026-12-21,pre,Jax State,Wichita St,-15.5,144.5,Draft Kings,HOME,-15.5,4.47,PASS,,0.0,PASS,,0.0
