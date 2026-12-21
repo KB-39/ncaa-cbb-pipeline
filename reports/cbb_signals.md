@@ -1,5 +1,5 @@
 # 🏀 NCAA D-I Basketball Quantitative Dashboard
-🟢 **LIVE** &nbsp;|&nbsp; **Sunday, December 20, 2026** &nbsp;|&nbsp; **Updated:** 7:30 PM CST &nbsp;|&nbsp; **Slate:** 33 Games (0 Active)
+🟢 **LIVE** &nbsp;|&nbsp; **Sunday, December 20, 2026** &nbsp;|&nbsp; **Updated:** 8:13 PM CST &nbsp;|&nbsp; **Slate:** 33 Games (0 Active)
 
 *Real 2026–27 ESPN Box Scores • Anti-Symmetric RidgeCV (`5.0-production`) • OT-Mixture Totals & Probit ML • Heteroscedastic σ*
 
@@ -9,12 +9,12 @@
 
 | Model Segment | Record | Win % | Net Profit | ROI | Avg CLV |
 | :--- | :---: | :---: | :---: | :---: | :---: |
-| ⭐ **Sweet Spot Spreads (4.3–6.5)** | **11W – 7L (0P)** | **61.1%** | **+3.17u** | **+17.6%** | +0.17 pt |
-| 🛡️ **All Spreads ATS** | **14W – 11L (0P)** | **56.0%** | **+1.92u** | **+7.7%** | +0.24 pt |
+| ⭐ **Sweet Spot Spreads (4.3–6.5)** | **11W – 8L (0P)** | **57.9%** | **+2.17u** | **+11.4%** | +0.16 pt |
+| 🛡️ **All Spreads ATS** | **14W – 12L (0P)** | **53.8%** | **+0.92u** | **+3.5%** | +0.23 pt |
 | 🔺 **Dedicated Totals** | **3W – 8L (0P)** | **27.3%** | **-5.29u** | **-48.0%** | +0.36 pt |
 | 🐶 **+EV Moneylines** | **0W – 4L (0P)** | **0.0%** | **-4.00u** | **-100.0%** | +1.13 % |
 
-*(Audited: 274 games • Outright Winners: 211W–63L [77.0%] • Live Error: 10.60 / 13.76 pts • OOS CV: 71.7% SU [9.33/13.46] across 11,698 games)*
+*(Audited: 276 games • Outright Winners: 213W–63L [77.2%] • Live Error: 10.57 / 13.77 pts • OOS CV: 71.7% SU [9.33/13.46] across 11,698 games)*
 
 ---
 
@@ -32,11 +32,11 @@ _No unstarted qualifying plays remaining right now. Check Live & Finished or Ful
 ---
 
 <details>
-<summary><b>🔴 Live & Finished Today (30 Games • 1 Active Play)</b></summary>
+<summary><b>🔴 Live & Finished Today (31 Games • 1 Active Play)</b></summary>
 
 | Matchup & Score | Spread Play | Total Play | Winner & Book ML |
 | :--- | :--- | :--- | :---: |
-| **San Diego @ Arizona St** *(Live 50–57)* | 🛡️ **San Diego +13.5** (-108) • `+4.9` ⭐ | — | 👑 Arizona St (-980) • 78% |
+| **San Diego @ Arizona St** *(Final 59–78)* | 🛡️ **San Diego +13.5** (-108) • `+4.9` ⭐<br><sub>❌ -5.5 (-1.00u · CLV +0.0p)</sub> | — | 👑 Arizona St (-980) • 78% |
 | **New Haven @ Boston College** *(Final 46–82)* | — | — | 👑 Boston College (-9900) • 97% |
 | **Army @ Rutgers** *(Final 54–85)* | — | — | 👑 Rutgers • 97% |
 | **Siena @ Colgate** *(Final 82–102)* | — | — | Siena (-182) • 64% |
@@ -64,8 +64,9 @@ _No unstarted qualifying plays remaining right now. Check Live & Finished or Ful
 | **Utah Tech @ Fullerton** *(Final 74–96)* | — | — | 👑 Fullerton (-452) • 85% |
 | **Colorado St vs FAU** (N) *(Final 96–74)* | — | — | Colorado St (-229) • 53% |
 | **North Dakota @ Montana St** *(Final 55–82)* | — | — | 👑 Montana St (-600) • 75% |
-| **Omaha vs Kent State** (N) *(Live 42–47)* | — | — | 👑 Kent State (-536) • 83% |
-| **Illinois vs Missouri** (N) *(Live 50–37)* | — | — | 👑 Illinois (-2900) • 94% |
+| **Omaha vs Kent State** (N) *(Final 56–63)* | — | — | 👑 Kent State (-536) • 83% |
+| **Illinois vs Missouri** (N) *(Live 67–61)* | — | — | 👑 Illinois (-2900) • 94% |
+| **Nevada vs Loyola Chicago** (N) *(Live 36–23)* | — | — | 👑 Nevada (-309) • 72% |
 
 </details>
 
@@ -135,7 +136,7 @@ _No unstarted qualifying plays remaining right now. Check Live & Finished or Ful
 | **Omaha vs Kent State** (N) | 66.7 - 77.8 | 144.5 | 144.5 | Under -0.0 | Kent State -11.1 | Kent State -10.5 | `+412 / -536` | 82.9% |
 | **Illinois vs Missouri** (N) | 94.2 - 73.8 | 168.0 | 170.5 | Under -2.5 | Illinois -20.3 | Illinois -19.5 | `-2900 / +1540` | 5.7% |
 | **Nevada vs Loyola Chicago** (N) | 74.7 - 67.9 | 142.6 | 141.5 | Over +1.1 | Nevada -6.8 | Nevada -6.5 | `-309 / +248` | 27.6% |
-| **Howard @ UTEP** | 66.4 - 73.7 | 140.1 | 141.5 | Under -1.4 | UTEP -7.3 | UTEP -6.5 | `+238 / -295` | 73.3% |
+| **Howard @ UTEP** | 66.4 - 73.7 | 140.1 | 141.5 | Under -1.4 | UTEP -7.3 | UTEP -6.5 | `+228 / -282` | 73.3% |
 | **UC Irvine @ Hawai'i** | 74.1 - 72.7 | 146.8 | 140.5 | **Over +6.3** | UC Irvine -1.3 | Hawai'i -1.5 *(Tot Juice (-112))* | `+108 / -130` | 45.5% |
 
 </details>

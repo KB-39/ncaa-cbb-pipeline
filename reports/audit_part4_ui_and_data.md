@@ -1,5 +1,5 @@
 # Audit Part 4 — Dashboard UI, CV Metadata & Graded CSV
-Generated: Dec 20, 2026 7:30 PM CST
+Generated: Dec 20, 2026 8:13 PM CST
 
 ### File: `signals.py`
 ```python
@@ -906,10 +906,10 @@ game_date,model_version,game_state,away_team_name,home_team_name,proj_home_margi
 2026-12-20,5.0-production,post,Utah Tech,Fullerton,12.93,169.73,-9.5,168.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,74.0,96.0,,,,,,,,,,,,,True
 2026-12-20,5.0-production,post,Colorado St,FAU,-0.81,157.32,4.5,156.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,96.0,74.0,,,,,,,,,,,,,True
 2026-12-20,5.0-production,post,North Dakota,Montana St,8.45,148.09,-10.5,150.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,55.0,82.0,,,,,,,,,,,,,True
-2026-12-20,5.0-production,in,San Diego,Arizona St,8.64,142.35,-13.5,140.5,DraftKings,True,AWAY,13.5,4.86,57.6,5.7,True,PASS,,0.0,0.0,0.0,PASS,,0.0,,50.0,57.0,,,,,,,,,,,,,False
-2026-12-20,5.0-production,in,Omaha,Kent State,11.13,144.49,-10.5,144.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,42.0,47.0,,,,,,,,,,,,,False
-2026-12-20,5.0-production,in,Illinois,Missouri,-20.34,167.97,19.5,170.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,50.0,37.0,,,,,,,,,,,,,False
-2026-12-20,5.0-production,pre,Nevada,Loyola Chicago,-6.8,142.6,6.5,141.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
+2026-12-20,5.0-production,post,San Diego,Arizona St,8.64,142.35,-13.5,140.5,DraftKings,True,AWAY,13.5,4.86,57.6,5.7,True,PASS,,0.0,0.0,0.0,PASS,,0.0,,59.0,78.0,LOSS,-1.0,-5.5,,,,,,,0.0,,,True
+2026-12-20,5.0-production,post,Omaha,Kent State,11.13,144.49,-10.5,144.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,56.0,63.0,,,,,,,,,,,,,True
+2026-12-20,5.0-production,in,Illinois,Missouri,-20.34,167.97,19.5,170.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,67.0,61.0,,,,,,,,,,,,,False
+2026-12-20,5.0-production,in,Nevada,Loyola Chicago,-6.8,142.6,6.5,141.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,36.0,23.0,,,,,,,,,,,,,False
 2026-12-20,5.0-production,pre,Howard,UTEP,7.27,140.12,-6.5,141.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
 2026-12-20,5.0-production,pre,UC Irvine,Hawai'i,-1.33,146.78,-1.5,140.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
 ```
