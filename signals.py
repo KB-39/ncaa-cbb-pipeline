@@ -91,7 +91,10 @@ def _format_graded_inline(
     return f"{icon}{margin_str} ({u:+.2f}u{clv_str})"
 
 
-def _format_matchup_cell(row: dict[str, Any]) -> str:
+def _format_matchup_cell(
+    row: dict[str, Any],
+    news_alerts: dict[str, list[str]] | None = None,
+) -> str:
     away = str(row["away_team_name"])
     home = str(row["home_team_name"])
     sep = "vs" if bool(row.get("is_neutral", False)) else "@"
@@ -105,7 +108,14 @@ def _format_matchup_cell(row: dict[str, Any]) -> str:
     else:
         tag = str(row.get("tipoff_ct") or "TBD")
 
-    return f"**{away} {sep} {home}**{neutral_tag} *({tag})*"
+    warn = ""
+    if state == "pre" and news_alerts:
+        h_id = str(row.get("home_team_id") or "")
+        a_id = str(row.get("away_team_id") or "")
+        if (h_id in news_alerts) or (a_id in news_alerts):
+            warn = " ⚠️"
+
+    return f"**{away} {sep} {home}**{neutral_tag}{warn} *({tag})*"
 
 
 def _format_spread_cell(row: dict[str, Any], graded_info: dict[str, Any] | None = None) -> str:
@@ -276,6 +286,7 @@ def render_dashboard(
     inj_df: pd.DataFrame,
     slate_date_et: str,
     pipeline_alert: str | None = None,
+    news_alerts: dict[str, list[str]] | None = None,
 ) -> str:
     """Build NBA-style CBB dashboard synced to README.md and reports/cbb_signals.md."""
     config.ensure_directories()
@@ -348,7 +359,7 @@ def render_dashboard(
     lines.append("")
     lines.append(
         f"*Real 2026–27 ESPN Box Scores • {arch_lbl} (`{model_ver}`) • "
-        "OT-Mixture Totals & Probit ML • Heteroscedastic σ*"
+        "Multi-Source Injuries, Steam Guard & OT-Mixture*"
     )
     lines.append("")
     lines.append("---")
@@ -402,7 +413,7 @@ def render_dashboard(
         lines.append("| :--- | :--- | :--- | :---: |")
         for row in upcoming_active_df.to_dict(orient="records"):
             lines.append(
-                f"| {_format_matchup_cell(row)} "
+                f"| {_format_matchup_cell(row, news_alerts=news_alerts)} "
                 f"| {_format_spread_cell(row)} "
                 f"| {_format_total_cell(row)} "
                 f"| {_format_winner_ml_cell(row)} |"
@@ -412,7 +423,7 @@ def render_dashboard(
         f"> **Legend:** ⭐ Sweet Spot ({config.SWEET_SPOT_EDGE_MIN:.1f}–{config.SWEET_SPOT_EDGE_MAX:.1f}, ≤{config.SWEET_SPOT_MAX_BOOK_SPREAD:.0f}) • "
         f"🎯 Value Spread ({config.SPREAD_EDGE_THRESHOLD:.1f}+, cap {config.SPREAD_MAX_SANE_EDGE:.1f}) • "
         f"💎 Diamond Total (7.0+) • 🔥 Strong Total ({config.TOTAL_EDGE_THRESHOLD:.1f}–6.9) • "
-        "🛡️ Dog Pts • ⚔️ Fav Pts • 🔺 Over • 🔻 Under • 💰 +EV ML • `—` Pass"
+        "🛡️ Dog Pts • ⚔️ Fav Pts • 🔺 Over • 🔻 Under • 💰 +EV ML • ⚠️ News Watch • `—` Pass"
     )
     lines.append("")
     lines.append("---")
@@ -507,34 +518,47 @@ def render_dashboard(
     lines.append("</details>")
     lines.append("")
 
-    # 7. Active Injuries & Rotation Watch Drawer
+    # 7. Active Injuries, Rotation DNP & News Watch Drawer
     inj_count = int(len(inj_df)) if inj_df is not None and not inj_df.empty else 0
+    news_count = sum(len(v) for v in (news_alerts or {}).values())
+    news_tag = f" • {news_count} News Alert{'s' if news_count != 1 else ''}" if news_count > 0 else ""
     lines.append("<details>")
-    lines.append(f"<summary><b>🚨 Active Injuries & Rotation Watch ({inj_count} Listed)</b></summary>")
+    lines.append(f"<summary><b>🚨 Active Injuries & Rotation Watch ({inj_count} Listed{news_tag})</b></summary>")
     lines.append("")
-    if inj_df is None or inj_df.empty:
-        lines.append("_No active Out/Doubtful injuries or rotation DNP watches affecting today's D-I slate._")
+    if (inj_df is None or inj_df.empty) and not news_alerts:
+        lines.append("_No active Out/Doubtful injuries, rotation DNP watches, or news alerts affecting today's D-I slate._")
     else:
-        lines.append("| Team / Player | Status | Model Impact & 14d Stats |")
-        lines.append("| :--- | :---: | :--- |")
-        for r in inj_df.sort_values(["is_ghost", "impact_pts"], ascending=[True, False]).to_dict(
-            orient="records"
-        ):
-            t_id = str(r["team_id"])
-            t_name = team_name_map.get(t_id, t_id)
-            imp_val = float(r.get("impact_pts") or 0.0)
-            if r.get("is_ghost"):
-                tag = "Ghost / Cleared (0.0)"
-            elif imp_val <= 0.0:
-                tag = "Watch Only (0.0)"
-            else:
-                tag = f"**-{imp_val:.2f} pts**"
-            stats_14d = f"{float(r.get('mpg_14d') or 0.0):.1f}m / {float(r.get('ppg_14d') or 0.0):.1f}p"
-            lines.append(
-                f"| **{t_name}** — {r.get('athlete_name', 'Player')} "
-                f"| {r.get('status_clean', '')} "
-                f"| {tag} ({stats_14d}) |"
-            )
+        if inj_df is not None and not inj_df.empty:
+            lines.append("| Team / Player | Status | Model Impact & Season Stats |")
+            lines.append("| :--- | :---: | :--- |")
+            for r in inj_df.sort_values(["is_ghost", "impact_pts"], ascending=[True, False]).to_dict(
+                orient="records"
+            ):
+                t_id = str(r["team_id"])
+                t_name = team_name_map.get(t_id, t_id)
+                imp_val = float(r.get("impact_pts") or 0.0)
+                if r.get("is_ghost"):
+                    tag = "Ghost / Cleared (0.0)"
+                elif imp_val <= 0.0:
+                    tag = "Watch Only (0.0)"
+                else:
+                    tag = f"**-{imp_val:.2f} pts**"
+                apg_str = f" / {float(r.get('apg_14d') or 0.0):.1f}a" if "apg_14d" in r else ""
+                stats_szn = f"{float(r.get('mpg_14d') or 0.0):.1f}m / {float(r.get('ppg_14d') or 0.0):.1f}p{apg_str}"
+                lines.append(
+                    f"| **{t_name}** — {r.get('athlete_name', 'Player')} "
+                    f"| {r.get('status_clean', '')} "
+                    f"| {tag} ({stats_szn}) |"
+                )
+
+        if news_alerts:
+            lines.append("")
+            lines.append("**⚠️ Active-Pick News Watch (48h Injury / Illness Headlines — Verify Before Betting):**")
+            lines.append("")
+            for tid, headlines in news_alerts.items():
+                t_name = team_name_map.get(str(tid), str(tid))
+                for hl in headlines:
+                    lines.append(f"- **{t_name}:** {hl}")
     lines.append("")
     lines.append("</details>")
     lines.append("")
