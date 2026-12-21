@@ -5,7 +5,7 @@ from pathlib import Path
 # ==============================================================================
 # 1. VERSION, P&L LEDGER & REPOSITORY PATHS
 # ==============================================================================
-MODEL_VERSION = "5.0-production"
+MODEL_VERSION = "5.1-production"
 LIVE_PNL_START_DATE = "2026-12-13"
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -111,6 +111,12 @@ PRIOR_DEF_FG3A_WEIGHT = 420.0
 PRIOR_SEASON_CARRYOVER_DECAY = 0.42
 FOUR_FACTOR_CARRYOVER_DECAY = 0.25
 
+# Empirical Team Volatility & Venue HCA priors
+PRIOR_VOL_WEIGHT = 8.0
+DEFAULT_TEAM_VOL = 13.5
+PRIOR_HCA_GAMES_WEIGHT = 25.0
+HCA_CARRYOVER_DECAY = 0.65
+
 # First-year transitioning D-II -> D-I prior penalty (pts / 100 poss)
 TRANSITION_DI_ORTG_PENALTY = 7.0
 TRANSITION_DI_DRTG_PENALTY = 7.0
@@ -169,11 +175,18 @@ MIN_VALID_TOTAL = 90.0
 MAX_VALID_TOTAL = 220.0
 TOTAL_PLAUSIBILITY_MAX_DEV = 35.0
 
+# Spread precision & concave Bayesian saturation on large outliers
 SPREAD_EDGE_SIGMA_MULT = 0.36
 SPREAD_EDGE_THRESHOLD = 4.3
 MIN_SPREAD_EDGE_PCT = 3.5
 SPREAD_MAX_SANE_EDGE = 7.4
+SPREAD_PRECISION_WEIGHT = 0.48
+SPREAD_CONCAVE_SCALE = 7.5
 MAX_ACTIVE_BOOK_SPREAD = 16.5
+
+# Toxic adverse steam guards (open -> current movement against our pick)
+MAX_ADVERSE_SPREAD_STEAM_PTS = 1.5
+MAX_ADVERSE_TOTAL_STEAM_PTS = 2.0
 
 SWEET_SPOT_EDGE_MIN = 4.3
 SWEET_SPOT_EDGE_MAX = 6.5
