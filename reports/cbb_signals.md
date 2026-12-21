@@ -1,5 +1,5 @@
 # 🏀 NCAA D-I Basketball Quantitative Dashboard
-🟢 **LIVE** &nbsp;|&nbsp; **Sunday, December 20, 2026** &nbsp;|&nbsp; **Updated:** 12:12 PM CST &nbsp;|&nbsp; **Slate:** 33 Games (1 Active)
+🟢 **LIVE** &nbsp;|&nbsp; **Sunday, December 20, 2026** &nbsp;|&nbsp; **Updated:** 7:30 PM CST &nbsp;|&nbsp; **Slate:** 33 Games (0 Active)
 
 *Real 2026–27 ESPN Box Scores • Anti-Symmetric RidgeCV (`5.0-production`) • OT-Mixture Totals & Probit ML • Heteroscedastic σ*
 
@@ -14,38 +14,58 @@
 | 🔺 **Dedicated Totals** | **3W – 8L (0P)** | **27.3%** | **-5.29u** | **-48.0%** | +0.36 pt |
 | 🐶 **+EV Moneylines** | **0W – 4L (0P)** | **0.0%** | **-4.00u** | **-100.0%** | +1.13 % |
 
-*(Audited: 247 games • Outright Winners: 192W–55L [77.7%] • Live Error: 10.27 / 13.77 pts • OOS CV: 71.7% SU [9.30/13.47] across 11,616 games)*
+*(Audited: 274 games • Outright Winners: 211W–63L [77.0%] • Live Error: 10.60 / 13.76 pts • OOS CV: 71.7% SU [9.33/13.46] across 11,698 games)*
 
 ---
 
 ### ⚡ Today's Top Edges
-- ⭐ **Best Spread:** **San Diego +13.5** (-108) • +4.9 pts (+5.7% Edge) ⭐
+- ⭐ **Best Spread:** — No qualifying Spread edges remaining today.
 - 💎 **Best Total:** — No qualifying Total edges remaining today.
 - 💰 **Best Moneyline Value:** — No qualifying +EV ML edges remaining today.
 
 ### 🎯 Today's Action Board (Upcoming Active Plays)
 
-| Matchup (CT) | Spread Play (Juice) | Total Play (Juice) | Winner & Book ML |
-| :--- | :--- | :--- | :---: |
-| **San Diego @ Arizona St** *(6:00 PM CT)* | 🛡️ **San Diego +13.5** (-108) • `+4.9` ⭐ | — | 👑 Arizona St (-980) • 78% |
+_No unstarted qualifying plays remaining right now. Check Live & Finished or Full Math drawers below._
 
 > **Legend:** ⭐ Sweet Spot (4.3–6.5, ≤14) • 🎯 Value Spread (4.3+, cap 7.4) • 💎 Diamond Total (7.0+) • 🔥 Strong Total (6.0–6.9) • 🛡️ Dog Pts • ⚔️ Fav Pts • 🔺 Over • 🔻 Under • 💰 +EV ML • `—` Pass
 
 ---
 
 <details>
-<summary><b>🔴 Live & Finished Today (8 Games • 0 Active Plays)</b></summary>
+<summary><b>🔴 Live & Finished Today (30 Games • 1 Active Play)</b></summary>
 
 | Matchup & Score | Spread Play | Total Play | Winner & Book ML |
 | :--- | :--- | :--- | :---: |
-| **New Haven @ Boston College** *(Live 31–49)* | — | — | 👑 Boston College (-9900) • 97% |
-| **Army @ Rutgers** *(Live 30–45)* | — | — | 👑 Rutgers • 97% |
-| **Siena @ Colgate** *(Live 56–73)* | — | — | Siena (-182) • 64% |
-| **Houston vs Florida St** (N) *(Live 13–9)* | — | — | 👑 Houston (-880) • 91% |
-| **Northwestern vs Oklahoma St** (N) *(Live 15–9)* | — | — | 👑 Oklahoma St (-1420) • 91% |
-| **Delaware @ Bryant** *(Live 12–16)* | — | — | Delaware (-146) • 60% |
-| **Manhattan @ New Hampshire** *(Live 7–13)* | — | — | New Hampshire (-121) • 57% |
-| **Boston U @ UMass Lowell** *(Live 19–13)* | — | — | UMass Lowell (-104) • 53% |
+| **San Diego @ Arizona St** *(Live 50–57)* | 🛡️ **San Diego +13.5** (-108) • `+4.9` ⭐ | — | 👑 Arizona St (-980) • 78% |
+| **New Haven @ Boston College** *(Final 46–82)* | — | — | 👑 Boston College (-9900) • 97% |
+| **Army @ Rutgers** *(Final 54–85)* | — | — | 👑 Rutgers • 97% |
+| **Siena @ Colgate** *(Final 82–102)* | — | — | Siena (-182) • 64% |
+| **Houston vs Florida St** (N) *(Final 81–70)* | — | — | 👑 Houston (-880) • 91% |
+| **Northwestern vs Oklahoma St** (N) *(Final 71–96)* | — | — | 👑 Oklahoma St (-1420) • 91% |
+| **Delaware @ Bryant** *(Final 94–99)* | — | — | Delaware (-146) • 60% |
+| **Manhattan @ New Hampshire** *(Final 64–55)* | — | — | New Hampshire (-121) • 57% |
+| **Boston U @ UMass Lowell** *(Final 84–61)* | — | — | UMass Lowell (-104) • 53% |
+| **Gardner-Webb @ Georgia** *(Final 50–71)* | — | — | 👑 Georgia (-10000) • 98% |
+| **C Connecticut @ Fordham** *(Final 57–75)* | — | — | 👑 Fordham (-3600) • 93% |
+| **Alcorn St @ Minnesota** *(Final 59–113)* | — | — | 👑 Minnesota • 99% |
+| **Sacred Heart @ Dartmouth** *(Final 63–89)* | — | — | 👑 Dartmouth (-163) • 68% |
+| **Vermont @ Robert Morris** *(Final 74–43)* | — | — | Vermont (-117) • 59% |
+| **Idaho St @ N Dakota St** *(Final 68–89)* | — | — | 👑 N Dakota St (-338) • 70% |
+| **Niagara @ Duquesne** *(Final 79–76)* | — | — | 👑 Duquesne (-1720) • 95% |
+| **Lehigh @ FIU** *(Final 71–93)* | — | — | 👑 FIU (-630) • 77% |
+| **Jackson St @ Saint Louis** *(Final 63–79)* | — | — | 👑 Saint Louis (-9400) • 98% |
+| **Southern @ California** *(Final 57–101)* | — | — | 👑 California (-10000) • 98% |
+| **UConn vs Virginia** (N) *(Final 59–70)* | — | — | UConn (-178) • 53% |
+| **Marist @ Tennessee** *(Final 33–62)* | — | — | 👑 Tennessee • 96% |
+| **FDU @ Nebraska** *(Final 57–99)* | — | — | 👑 Nebraska • 99% |
+| **N Kentucky @ Harvard** *(Final 66–58)* | — | — | Harvard (-307) • 64% |
+| **Bethune @ North Texas** *(Final 66–62)* | — | — | 👑 North Texas (-600) • 73% |
+| **Portland St @ Oregon** *(Final 76–86)* | — | — | 👑 Oregon (-1140) • 84% |
+| **Utah Tech @ Fullerton** *(Final 74–96)* | — | — | 👑 Fullerton (-452) • 85% |
+| **Colorado St vs FAU** (N) *(Final 96–74)* | — | — | Colorado St (-229) • 53% |
+| **North Dakota @ Montana St** *(Final 55–82)* | — | — | 👑 Montana St (-600) • 75% |
+| **Omaha vs Kent State** (N) *(Live 42–47)* | — | — | 👑 Kent State (-536) • 83% |
+| **Illinois vs Missouri** (N) *(Live 50–37)* | — | — | 👑 Illinois (-2900) • 94% |
 
 </details>
 
@@ -73,9 +93,9 @@
 
 | Team / Player | Status | Model Impact & 14d Stats |
 | :--- | :---: | :--- |
-| **Florida St** — Martay Barnes | Recent DNP | **-0.73 pts** (24.0m / 16.0p) |
-| **Oklahoma St** — Jordan Burks | Recent DNP | **-0.70 pts** (30.0m / 14.0p) |
-| **Northwestern** — Jake West | Recent DNP | **-0.62 pts** (38.0m / 10.0p) |
+| **UMass Lowell** — Christian Jones | Recent DNP | **-0.68 pts** (29.0m / 13.5p) |
+| **Oregon** — Andrew Meadow | Recent DNP | **-0.62 pts** (28.5m / 12.0p) |
+| **Northwestern** — Jake West | Recent DNP | **-0.45 pts** (38.0m / 10.0p) |
 
 </details>
 
@@ -95,7 +115,7 @@
 | **Boston U @ UMass Lowell** | 69.2 - 70.2 | 139.4 | 140.5 | Under -1.1 | UMass Lowell -1.0 | Boston U -1.5 | `-116 / -104` | 53.3% |
 | **Gardner-Webb @ Georgia** | 61.8 - 87.5 | 149.3 | 152.5 | Under -3.2 | Georgia -25.6 | Georgia -29.5 | `+4800 / -10000` | 97.9% |
 | **C Connecticut @ Fordham** | 57.9 - 75.6 | 133.5 | 135.5 | Under -2.0 | Fordham -17.7 | Fordham -18.5 | `+1780 / -3600` | 93.4% |
-| **Alcorn St @ Minnesota** | 61.3 - 91.7 | 152.9 | 149.5 | Over +3.4 | Minnesota -30.4 | Minnesota -35.5 *(Buy-Game (>16.5pt))* | `— / —` | 99.0% |
+| **Alcorn St @ Minnesota** | 61.3 - 91.7 | 152.9 | 149.5 | Over +3.4 | Minnesota -30.4 | Minnesota -35.5 | `— / —` | 99.0% |
 | **Sacred Heart @ Dartmouth** | 74.5 - 80.4 | 155.0 | 154.5 | Over +0.5 | Dartmouth -5.9 | Dartmouth -3.5 | `+135 / -163` | 68.4% |
 | **Vermont @ Robert Morris** | 68.1 - 65.7 | 133.8 | 133.5 | Over +0.3 | Vermont -2.4 | Vermont -1.5 | `-117 / -104` | 41.4% |
 | **Idaho St @ N Dakota St** | 74.1 - 80.2 | 154.4 | 154.5 | Under -0.1 | N Dakota St -6.1 | N Dakota St -7.5 | `+270 / -338` | 70.0% |
@@ -104,7 +124,7 @@
 | **Jackson St @ Saint Louis** | 65.2 - 93.3 | 158.6 | 156.5 | Over +2.1 | Saint Louis -28.1 | Saint Louis -29.5 | `+2900 / -9400` | 98.4% |
 | **Southern @ California** | 64.3 - 89.8 | 154.1 | 155.5 | Under -1.4 | California -25.5 | California -23.5 | `+3000 / -10000` | 98.5% |
 | **UConn vs Virginia** (N) | 73.2 - 72.2 | 145.4 | 142.5 | Over +2.9 | UConn -1.0 | UConn -3.5 | `-178 / +147` | 46.8% |
-| **Marist @ Tennessee** | 55.8 - 75.9 | 131.7 | 131.5 | Over +0.2 | Tennessee -20.1 | Tennessee -28.5 *(Buy-Game (>16.5pt))* | `— / —` | 95.8% |
+| **Marist @ Tennessee** | 55.8 - 75.9 | 131.7 | 131.5 | Over +0.2 | Tennessee -20.1 | Tennessee -28.5 | `— / —` | 95.8% |
 | **FDU @ Nebraska** | 60.0 - 89.6 | 149.7 | 148.5 | Over +1.2 | Nebraska -29.6 | Nebraska -33.5 | `— / —` | 99.0% |
 | **N Kentucky @ Harvard** | 67.8 - 72.0 | 139.8 | 139.5 | Over +0.3 | Harvard -4.2 | Harvard -7.5 | `+247 / -307` | 64.4% |
 | **Bethune @ North Texas** | 68.0 - 74.7 | 142.7 | 142.5 | Over +0.2 | North Texas -6.7 | North Texas -10.5 | `+455 / -600` | 72.9% |
@@ -114,8 +134,8 @@
 | **North Dakota @ Montana St** | 69.8 - 78.3 | 148.1 | 150.5 | Under -2.4 | Montana St -8.4 | Montana St -10.5 | `+456 / -600` | 75.4% |
 | **Omaha vs Kent State** (N) | 66.7 - 77.8 | 144.5 | 144.5 | Under -0.0 | Kent State -11.1 | Kent State -10.5 | `+412 / -536` | 82.9% |
 | **Illinois vs Missouri** (N) | 94.2 - 73.8 | 168.0 | 170.5 | Under -2.5 | Illinois -20.3 | Illinois -19.5 | `-2900 / +1540` | 5.7% |
-| **Nevada vs Loyola Chicago** (N) | 74.8 - 68.0 | 142.8 | 141.5 | Over +1.3 | Nevada -6.8 | Nevada -6.5 | `-309 / +248` | 27.7% |
-| **Howard @ UTEP** | 66.5 - 73.8 | 140.3 | 140.5 | Under -0.2 | UTEP -7.3 | UTEP -6.5 | `+249 / -310` | 73.4% |
-| **UC Irvine @ Hawai'i** | 74.2 - 72.8 | 146.9 | 141.5 | Over +5.4 | UC Irvine -1.4 | Hawai'i -1.5 | `-101 / -120` | 45.2% |
+| **Nevada vs Loyola Chicago** (N) | 74.7 - 67.9 | 142.6 | 141.5 | Over +1.1 | Nevada -6.8 | Nevada -6.5 | `-309 / +248` | 27.6% |
+| **Howard @ UTEP** | 66.4 - 73.7 | 140.1 | 141.5 | Under -1.4 | UTEP -7.3 | UTEP -6.5 | `+238 / -295` | 73.3% |
+| **UC Irvine @ Hawai'i** | 74.1 - 72.7 | 146.8 | 140.5 | **Over +6.3** | UC Irvine -1.3 | Hawai'i -1.5 *(Tot Juice (-112))* | `+108 / -130` | 45.5% |
 
 </details>
