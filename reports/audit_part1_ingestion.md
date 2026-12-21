@@ -1,5 +1,5 @@
-# Audit Part 1 — Config & ESPN Ingestion (`5.0-production`)
-Generated: Dec 20, 2026 8:13 PM CST
+# Audit Part 1 — Config & ESPN Ingestion (`5.1-production`)
+Generated: Dec 20, 2026 9:44 PM CST
 
 ## Audit Prompt
 ```text
@@ -7,9 +7,9 @@ Act as an elite Quantitative Sports Betting Researcher, Senior Statistician, and
 Audit this production-grade NCAA D-I Men's Basketball quantitative prediction pipeline brutally and honestly.
 
 Check every single item below across the provided files:
-1. Data Integrity & Leakage: Verify .shift(1), point-in-time SOS solver parity (_solve_sos_state), trailing league baselines, 7-day schedule fatigue, and regime-pure walk-forward validation. Confirm zero lookahead bias or train-serve skew.
-2. Mathematical Formulation: Verify 40-min/2-half/OT possession formulas, HCA-neutralized SOS, shot-quality & 3PT% luck regression, transitioning D-I priors, anti-symmetric Margin RidgeCV, era-centered 40-min regulation Totals with decoupled pace/efficiency horizons, 2-component Regulation+OT mixture CDF, Power-method de-vigging, Probit Bayesian ML updating, and 5-feature heteroscedastic sigma.
-3. Odds & Risk Guards: Verify source-first odds selection, line bounds [-65, 65] / [90, 220], buy-game caps (>16.5 pt), divergence caps, juice-adjusted edge floors, de-correlation rules, fractional Kelly sizing, and runtime guard assertions.
+1. Data Integrity & Leakage: Verify .shift(1), point-in-time SOS solver parity (_solve_sos_state), trailing league baselines, 7-day schedule fatigue, open/current odds extraction, and regime-pure walk-forward validation. Confirm zero lookahead bias or train-serve skew.
+2. Mathematical Formulation: Verify 40-min/2-half/OT possession formulas, HCA-neutralized SOS, shot-quality & 3PT% luck regression, transitioning D-I priors, schedule-strength interaction, venue-specific HCA, team volatility tracking, anti-symmetric Margin RidgeCV with concave precision shrinkage, era-centered 40-min regulation Totals with decoupled pace/efficiency horizons, 2-component Regulation+OT mixture CDF, Power-method de-vigging, Probit Bayesian ML updating, and 6-feature heteroscedastic sigma.
+3. Odds & Risk Guards: Verify source-first odds selection, line bounds [-65, 65] / [90, 220], buy-game caps (>16.5 pt), divergence caps, toxic adverse-steam guards (spread & total), juice-adjusted edge floors, de-correlation rules, fractional Kelly sizing, and runtime guard assertions.
 4. Execution & Grading: Verify sticky pre-game lines, immutable locked signals, CLV tracking, ID/team-keyed grading (neutral-site resilience), and append-only snapshot audit trail.
 5. Remaining Vulnerabilities: Identify any remaining mathematical flaws, unhedged risks, or high-ROI feature opportunities.
 ```
@@ -23,7 +23,7 @@ from pathlib import Path
 # ==============================================================================
 # 1. VERSION, P&L LEDGER & REPOSITORY PATHS
 # ==============================================================================
-MODEL_VERSION = "5.0-production"
+MODEL_VERSION = "5.1-production"
 LIVE_PNL_START_DATE = "2026-12-13"
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -129,6 +129,12 @@ PRIOR_DEF_FG3A_WEIGHT = 420.0
 PRIOR_SEASON_CARRYOVER_DECAY = 0.42
 FOUR_FACTOR_CARRYOVER_DECAY = 0.25
 
+# Empirical Team Volatility & Venue HCA priors
+PRIOR_VOL_WEIGHT = 8.0
+DEFAULT_TEAM_VOL = 13.5
+PRIOR_HCA_GAMES_WEIGHT = 25.0
+HCA_CARRYOVER_DECAY = 0.65
+
 # First-year transitioning D-II -> D-I prior penalty (pts / 100 poss)
 TRANSITION_DI_ORTG_PENALTY = 7.0
 TRANSITION_DI_DRTG_PENALTY = 7.0
@@ -187,11 +193,18 @@ MIN_VALID_TOTAL = 90.0
 MAX_VALID_TOTAL = 220.0
 TOTAL_PLAUSIBILITY_MAX_DEV = 35.0
 
+# Spread precision & concave Bayesian saturation on large outliers
 SPREAD_EDGE_SIGMA_MULT = 0.36
 SPREAD_EDGE_THRESHOLD = 4.3
 MIN_SPREAD_EDGE_PCT = 3.5
 SPREAD_MAX_SANE_EDGE = 7.4
+SPREAD_PRECISION_WEIGHT = 0.48
+SPREAD_CONCAVE_SCALE = 7.5
 MAX_ACTIVE_BOOK_SPREAD = 16.5
+
+# Toxic adverse steam guards (open -> current movement against our pick)
+MAX_ADVERSE_SPREAD_STEAM_PTS = 1.5
+MAX_ADVERSE_TOTAL_STEAM_PTS = 2.0
 
 SWEET_SPOT_EDGE_MIN = 4.3
 SWEET_SPOT_EDGE_MAX = 6.5
@@ -484,7 +497,7 @@ def _odds_completeness_score(parsed: dict[str, Any]) -> int:
 
 
 def _extract_single_provider_odds(primary_odd: dict[str, Any]) -> dict[str, Any]:
-    """Extract Spread, Total, Juice, and ML from ONE coherent sportsbook entry."""
+    """Extract Spread, Total, Juice, ML & Opening Lines from ONE coherent sportsbook entry."""
     home_odds = primary_odd.get("homeTeamOdds") or {}
     away_odds = primary_odd.get("awayTeamOdds") or {}
     home_cur = home_odds.get("current") or {}
@@ -506,6 +519,17 @@ def _extract_single_provider_odds(primary_odd: dict[str, Any]) -> dict[str, Any]
             book_spread = val
             break
 
+    open_spread = None
+    for cand in (
+        ((nested_ps.get("home") or {}).get("open") or {}).get("line"),
+        ((home_odds.get("open") or {}).get("pointSpread") or {}).get("alternateDisplayValue"),
+        (home_odds.get("open") or {}).get("spread"),
+    ):
+        val = parse_point_spread_value(cand)
+        if val is not None:
+            open_spread = val
+            break
+
     book_total = None
     for cand in (
         primary_odd.get("overUnder"),
@@ -515,6 +539,16 @@ def _extract_single_provider_odds(primary_odd: dict[str, Any]) -> dict[str, Any]
         val = parse_total_line_value(cand)
         if val is not None:
             book_total = val
+            break
+
+    open_total = None
+    for cand in (
+        ((nested_tot.get("over") or {}).get("open") or {}).get("line"),
+        (primary_odd.get("open") or {}).get("overUnder"),
+    ):
+        val = parse_total_line_value(cand)
+        if val is not None:
+            open_total = val
             break
 
     home_spread_juice = None
@@ -601,10 +635,17 @@ def _extract_single_provider_odds(primary_odd: dict[str, Any]) -> dict[str, Any]
             )
             book_spread = None
 
+    if open_spread is not None and book_spread is not None and abs(open_spread - book_spread) > 12.0:
+        open_spread = None
+    if open_total is not None and book_total is not None and abs(open_total - book_total) > 15.0:
+        open_total = None
+
     provider_name = str((primary_odd.get("provider") or {}).get("name") or "").strip()
     return {
         "book_spread": book_spread,
         "book_total": book_total,
+        "open_spread": open_spread,
+        "open_total": open_total,
         "home_spread_juice": home_spread_juice,
         "away_spread_juice": away_spread_juice,
         "over_juice": over_juice,
@@ -620,6 +661,8 @@ def extract_odds_from_list(odds_list: list[dict[str, Any]] | None) -> dict[str, 
     empty_res: dict[str, Any] = {
         "book_spread": None,
         "book_total": None,
+        "open_spread": None,
+        "open_total": None,
         "home_spread_juice": None,
         "away_spread_juice": None,
         "over_juice": None,
@@ -1410,6 +1453,8 @@ def fetch_todays_slate(
         odds_fields = (
             "book_spread",
             "book_total",
+            "open_spread",
+            "open_total",
             "home_spread_juice",
             "away_spread_juice",
             "over_juice",
@@ -1446,6 +1491,16 @@ def fetch_todays_slate(
                     if pc_score > sb_score:
                         for f in odds_fields:
                             game[f] = pick_odds[f]
+                    else:
+                        same_book = (
+                            not game.get("odds_provider")
+                            or _norm_provider_key(str(pick_odds.get("odds_provider") or ""))
+                            == _norm_provider_key(str(game.get("odds_provider") or ""))
+                        )
+                        if same_book:
+                            for f in ("open_spread", "open_total"):
+                                if game.get(f) is None and pick_odds.get(f) is not None:
+                                    game[f] = pick_odds[f]
 
                     raw_injuries.extend(_extract_injuries_from_summary(summ))
 

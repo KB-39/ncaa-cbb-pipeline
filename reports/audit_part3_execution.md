@@ -1,9 +1,9 @@
 # Audit Part 3 — Inference, Guards, Forward Log & Orchestrator
-Generated: Dec 20, 2026 8:13 PM CST
+Generated: Dec 20, 2026 9:44 PM CST
 
 ### File: `predict.py`
 ```python
-"""Live slate predictions, OT-mixture Totals, Probit ML & guard audit."""
+"""Live slate predictions, adverse-steam guard, concave precision & OT-mixture Totals."""
 
 from __future__ import annotations
 
@@ -33,8 +33,7 @@ from models import (
 
 logger = logging.getLogger(__name__)
 
-# Market-precision weights for calibrated Spread & Total cover probabilities
-_COVER_MODEL_PRECISION_WEIGHT = 0.45
+# Market-precision fallback for Totals cover probability
 _TOTAL_COVER_PRECISION_WEIGHT = 0.40
 
 
@@ -162,8 +161,8 @@ def _is_swapped_home_away(prev: dict[str, Any], row: dict[str, Any] | pd.Series)
 def _prev_aligned_odds_value(prev: dict[str, Any], col: str, swapped: bool) -> Any:
     if not swapped:
         return prev.get(col)
-    if col == "book_spread":
-        v = _clean_opt_float(prev.get("book_spread"))
+    if col in ("book_spread", "open_spread"):
+        v = _clean_opt_float(prev.get(col))
         return -v if v is not None else None
     swap_pairs = {
         "home_spread_juice": "away_spread_juice",
@@ -188,6 +187,8 @@ def apply_sticky_pregame_lines(slate_df: pd.DataFrame) -> pd.DataFrame:
     odds_cols = (
         "book_spread",
         "book_total",
+        "open_spread",
+        "open_total",
         "home_spread_juice",
         "away_spread_juice",
         "over_juice",
@@ -368,7 +369,7 @@ def generate_slate_predictions(
     slate_df: pd.DataFrame,
     inj_df: pd.DataFrame | None = None,
 ) -> pd.DataFrame:
-    """Generate anti-symmetric Margin, OT-mixture Totals, Probit ML & locked signals."""
+    """Generate anti-symmetric Margin, OT-mixture Totals, Probit ML & steam-guarded signals."""
     if slate_df.empty:
         return pd.DataFrame()
 
@@ -383,6 +384,7 @@ def generate_slate_predictions(
         margin_n != len(MARGIN_FEATURE_COLS)
         or total_n != len(TOTAL_FEATURE_COLS)
         or str(meta.get("total_target_mode", "")) != "reg_era_centered"
+        or int(meta.get("n_sigma_features", 0)) != 6
     ):
         logger.warning("Model artifact mismatch detected; retraining models immediately...")
         train_and_evaluate_models(hist_df)
@@ -489,6 +491,7 @@ def generate_slate_predictions(
         "buy_game_guard": 0,
         "divergence_guard": 0,
         "spread_gap_too_small": 0,
+        "adverse_steam_guard": 0,
         "chalk_guard": 0,
         "prob_guard": 0,
         "decorr_guard": 0,
@@ -498,6 +501,11 @@ def generate_slate_predictions(
     ml_min_gap = float(getattr(config, "ML_MIN_SPREAD_GAP", 3.0))
     ml_max_dog = int(getattr(config, "ML_MAX_DOG_ODDS", 300))
     ml_post_w = float(getattr(config, "ML_POSTERIOR_WEIGHT", 0.22))
+
+    trust_scale = max(1.0, float(getattr(config, "SPREAD_CONCAVE_SCALE", 7.5)))
+    spread_prec_w = float(getattr(config, "SPREAD_PRECISION_WEIGHT", 0.48))
+    max_adverse_sp = float(getattr(config, "MAX_ADVERSE_SPREAD_STEAM_PTS", 1.5))
+    max_adverse_tot = float(getattr(config, "MAX_ADVERSE_TOTAL_STEAM_PTS", 2.0))
 
     out_rows: list[dict[str, Any]] = []
     for idx, row in feat_df.iterrows():
@@ -596,6 +604,8 @@ def generate_slate_predictions(
 
         book_spread = _clean_opt_float(row.get("book_spread"))
         book_total = _clean_opt_float(row.get("book_total"))
+        open_spread = _clean_opt_float(row.get("open_spread"))
+        open_total = _clean_opt_float(row.get("open_total"))
         h_s_juice = _clean_opt_int(row.get("home_spread_juice"))
         a_s_juice = _clean_opt_int(row.get("away_spread_juice"))
         o_juice = _clean_opt_int(row.get("over_juice"))
@@ -627,7 +637,7 @@ def generate_slate_predictions(
         if ml_is_locked and prev_logged is not None:
             locked_ml_side = ("AWAY" if prev_m_side == "HOME" else "HOME") if swapped_prev else prev_m_side
 
-        # --- 1. Spread Play (Immutable once triggered; Juice-Aware EV Check) ---
+        # --- 1. Spread Play (Immutable; Concave Saturation + Adverse Steam Guard) ---
         spread_pick_side = "PASS"
         spread_pick_team = ""
         spread_pick_team_id = ""
@@ -663,13 +673,23 @@ def generate_slate_predictions(
             best_edge = round(abs(home_cover_edge), 2)
             cand_side = "HOME" if home_cover_edge > 0 else "AWAY"
 
+            adverse_steam = 0.0
+            if open_spread is not None:
+                adverse_steam = (
+                    (book_spread - open_spread)
+                    if cand_side == "HOME"
+                    else (open_spread - book_spread)
+                )
+
             if abs(book_spread) > config.MAX_ACTIVE_BOOK_SPREAD:
                 if best_edge >= min_spread_edge:
                     filter_reasons.append(f"Buy-Game (>{config.MAX_ACTIVE_BOOK_SPREAD:.1f}pt)")
             elif best_edge > config.SPREAD_MAX_SANE_EDGE:
                 filter_reasons.append(f"Divergence (>{config.SPREAD_MAX_SANE_EDGE:.1f}pt)")
             elif best_edge >= min_spread_edge:
-                if ml_is_locked and cand_side == locked_ml_side:
+                if open_spread is not None and adverse_steam >= max_adverse_sp:
+                    filter_reasons.append(f"Adverse Steam (+{adverse_steam:.1f}p)")
+                elif ml_is_locked and cand_side == locked_ml_side:
                     filter_reasons.append("De-corr (Locked ML)")
                 else:
                     if cand_side == "HOME":
@@ -683,7 +703,8 @@ def generate_slate_predictions(
                         cand_juice = a_s_juice if a_s_juice is not None else config.DEFAULT_JUICE
                         picked_cov_margin = -home_cover_edge
 
-                    blended_cov_margin = _COVER_MODEL_PRECISION_WEIGHT * picked_cov_margin
+                    eff_cov_edge = trust_scale * float(np.tanh(picked_cov_margin / trust_scale))
+                    blended_cov_margin = spread_prec_w * eff_cov_edge
                     cov_p = float(np.clip(norm.cdf(blended_cov_margin / eff_spread_std), 0.01, 0.99))
                     s_imp = american_to_implied_prob(cand_juice) or 0.5238
                     cand_edge_pct = round((cov_p - s_imp) * 100.0, 1)
@@ -706,7 +727,7 @@ def generate_slate_predictions(
                             and abs(book_spread) <= config.SWEET_SPOT_MAX_BOOK_SPREAD
                         )
 
-        # --- 2. Dedicated Totals Play via Two-Component Regulation + OT Mixture CDF ---
+        # --- 2. Dedicated Totals Play via Two-Component OT Mixture + Steam Guard ---
         total_pick_side = "PASS"
         total_pick_line = None
         total_pick_juice = None
@@ -732,6 +753,16 @@ def generate_slate_predictions(
         elif not is_ood_early and book_total is not None:
             tot_diff = p_total - book_total
             abs_tot_diff = round(abs(tot_diff), 2)
+            cand_t_side = "OVER" if tot_diff > 0 else "UNDER"
+
+            adverse_tot_steam = 0.0
+            if open_total is not None:
+                adverse_tot_steam = (
+                    (open_total - book_total)
+                    if cand_t_side == "OVER"
+                    else (book_total - open_total)
+                )
+
             if (
                 median_slate_total is not None
                 and abs(book_total - median_slate_total) >= config.TOTAL_PLAUSIBILITY_MAX_DEV
@@ -740,37 +771,38 @@ def generate_slate_predictions(
             elif abs_tot_diff > config.TOTAL_MAX_SANE_EDGE:
                 filter_reasons.append(f"Total Gap (>{config.TOTAL_MAX_SANE_EDGE:.0f}pt)")
             elif abs_tot_diff >= min_total_edge:
-                book_reg_equiv = book_total - (p_ot * ot_pts)
-                mu_reg_post = (
-                    (1.0 - _TOTAL_COVER_PRECISION_WEIGHT) * book_reg_equiv
-                    + _TOTAL_COVER_PRECISION_WEIGHT * mu_reg
-                )
-                p_over_mix = float(mixture_over_prob(book_total, mu_reg_post, eff_total_std, p_ot))
-                p_under_mix = 1.0 - p_over_mix
-
-                if tot_diff > 0:
-                    cand_t_side = "OVER"
-                    cand_t_juice = o_juice if o_juice is not None else config.DEFAULT_JUICE
-                    tot_cov_p = p_over_mix
+                if open_total is not None and adverse_tot_steam >= max_adverse_tot:
+                    filter_reasons.append(f"Tot Steam (+{adverse_tot_steam:.1f}p)")
                 else:
-                    cand_t_side = "UNDER"
-                    cand_t_juice = u_juice if u_juice is not None else config.DEFAULT_JUICE
-                    tot_cov_p = p_under_mix
+                    book_reg_equiv = book_total - (p_ot * ot_pts)
+                    mu_reg_post = (
+                        (1.0 - _TOTAL_COVER_PRECISION_WEIGHT) * book_reg_equiv
+                        + _TOTAL_COVER_PRECISION_WEIGHT * mu_reg
+                    )
+                    p_over_mix = float(mixture_over_prob(book_total, mu_reg_post, eff_total_std, p_ot))
+                    p_under_mix = 1.0 - p_over_mix
 
-                t_imp = american_to_implied_prob(cand_t_juice) or 0.5238
-                cand_tot_edge_pct = round((tot_cov_p - t_imp) * 100.0, 1)
+                    if cand_t_side == "OVER":
+                        cand_t_juice = o_juice if o_juice is not None else config.DEFAULT_JUICE
+                        tot_cov_p = p_over_mix
+                    else:
+                        cand_t_juice = u_juice if u_juice is not None else config.DEFAULT_JUICE
+                        tot_cov_p = p_under_mix
 
-                if cand_tot_edge_pct < config.MIN_TOTAL_EDGE_PCT:
-                    filter_reasons.append(f"Tot Juice ({cand_t_juice})")
-                else:
-                    total_pick_side = cand_t_side
-                    total_pick_line = round(book_total, 1)
-                    total_pick_juice = cand_t_juice
-                    init_t_line = total_pick_line
-                    init_t_juice = cand_t_juice
-                    total_edge_pts = abs_tot_diff
-                    total_cover_prob = round(tot_cov_p * 100.0, 1)
-                    total_edge_pct = cand_tot_edge_pct
+                    t_imp = american_to_implied_prob(cand_t_juice) or 0.5238
+                    cand_tot_edge_pct = round((tot_cov_p - t_imp) * 100.0, 1)
+
+                    if cand_tot_edge_pct < config.MIN_TOTAL_EDGE_PCT:
+                        filter_reasons.append(f"Tot Juice ({cand_t_juice})")
+                    else:
+                        total_pick_side = cand_t_side
+                        total_pick_line = round(book_total, 1)
+                        total_pick_juice = cand_t_juice
+                        init_t_line = total_pick_line
+                        init_t_juice = cand_t_juice
+                        total_edge_pts = abs_tot_diff
+                        total_cover_prob = round(tot_cov_p * 100.0, 1)
+                        total_edge_pct = cand_tot_edge_pct
 
         # --- 3. Probit Bayesian + Power De-Vigged +EV Moneyline ---
         imp_h = american_to_implied_prob(h_ml)
@@ -837,6 +869,13 @@ def generate_slate_predictions(
                     continue
                 if spread_pick_side == side_lbl:
                     ml_skip_counts["decorr_guard"] += 1
+                    continue
+                if (
+                    open_spread is not None
+                    and book_spread is not None
+                    and ((book_spread - open_spread) if side_lbl == "HOME" else (open_spread - book_spread)) >= max_adverse_sp
+                ):
+                    ml_skip_counts["adverse_steam_guard"] += 1
                     continue
                 if ml_odds_val < config.ML_MAX_CHALK_ODDS or ml_odds_val > ml_max_dog:
                     ml_skip_counts["chalk_guard"] += 1

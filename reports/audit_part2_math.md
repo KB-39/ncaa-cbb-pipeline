@@ -1,12 +1,13 @@
 # Audit Part 2 — Feature Engineering & Walk-Forward Models
-Generated: Dec 20, 2026 8:13 PM CST
+Generated: Dec 20, 2026 9:44 PM CST
 
 ### File: `features.py`
 ```python
-"""Era-centered, zero-lookahead NCAA D-I feature engine with decoupled Totals & 3P luck."""
+"""Zero-lookahead NCAA D-I feature engine with Schedule Strength, Venue HCA & Team Volatility."""
 
 from __future__ import annotations
 
+import math
 from datetime import date
 from typing import Any
 
@@ -34,6 +35,9 @@ MARGIN_FEATURE_COLS = [
     "maturity_x_kenpom",
     "anch_ortg_diff",
     "anch_drtg_diff",
+    "opp_sos_diff",
+    "early_unc_x_sos_diff",
+    "home_venue_hca_bonus",
     "efg_diff",
     "opp_efg_diff",
     "efg_luck_diff",
@@ -101,13 +105,15 @@ def _damp_blowout_points(
 
 
 def compute_sigma_features(df: pd.DataFrame) -> np.ndarray:
-    """Compute canonical game-level volatility features for heteroscedastic sigma."""
+    """Compute canonical game-level + team-volatility features for heteroscedastic sigma."""
     early_unc = 1.0 - np.clip(df["sample_maturity"].to_numpy(dtype=float), 0.0, 1.0)
     pace_dev = (df["tot_exp_pace"].to_numpy(dtype=float) - float(config.DEFAULT_LEAGUE_PACE)) / 10.0
     fg3_dev = (df["tot_fg3a_rate_mean"].to_numpy(dtype=float) - DEFAULT_FG3A_RATE) / 0.05
     abs_kp = np.abs(df["kenpom_margin"].to_numpy(dtype=float)) / 15.0
     close_int = df["close_game_intensity"].to_numpy(dtype=float)
-    return np.column_stack([early_unc, pace_dev, fg3_dev, abs_kp, close_int])
+    default_vol = float(getattr(config, "DEFAULT_TEAM_VOL", 13.5))
+    vol_dev = (df["team_vol_mean"].to_numpy(dtype=float) - default_vol) / 4.0
+    return np.column_stack([early_unc, pace_dev, fg3_dev, abs_kp, close_int, vol_dev])
 
 
 def _count_prior_7d(day_arr: np.ndarray) -> np.ndarray:
@@ -468,11 +474,59 @@ def _solve_factor_sos_state(
     return po, pd_, g_off, g_def
 
 
+def _compute_contextual_team_states(
+    end: int,
+    ti_sub: np.ndarray,
+    oi_sub: np.ndarray,
+    is_true_home_sub: np.ndarray,
+    po: np.ndarray,
+    pd_: np.ndarray,
+    g_sos_o: np.ndarray,
+    g_sos_d: np.ndarray,
+    prior_hca: np.ndarray,
+    prior_vol: np.ndarray,
+    n_teams: int,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Compute point-in-time schedule strength, empirical venue HCA & team volatility."""
+    w_prior = float(config.PRIOR_GAMES_WEIGHT)
+    w_hca = float(getattr(config, "PRIOR_HCA_GAMES_WEIGHT", 25.0))
+    w_vol = float(getattr(config, "PRIOR_VOL_WEIGHT", 8.0))
+
+    if end == 0:
+        return (
+            np.zeros(n_teams, dtype=float),
+            np.clip(prior_hca, -4.0, 4.0),
+            np.clip(prior_vol, 8.0, 22.0),
+        )
+
+    cnt_all = np.bincount(ti_sub, minlength=n_teams).astype(float)
+    net_day = po - pd_
+    opp_sos = np.bincount(ti_sub, weights=net_day[oi_sub], minlength=n_teams) / (w_prior + cnt_all)
+
+    th_ti = ti_sub[is_true_home_sub]
+    th_cnt = np.bincount(th_ti, minlength=n_teams).astype(float)
+    g_net = g_sos_o - g_sos_d
+    th_dev = g_net[is_true_home_sub] - net_day[th_ti]
+    hca_res = np.clip(
+        (w_hca * prior_hca + np.bincount(th_ti, weights=th_dev, minlength=n_teams)) / (w_hca + th_cnt),
+        -4.0,
+        4.0,
+    )
+
+    g_vol_obs = np.abs(g_net - net_day[ti_sub]) * 0.685 * math.sqrt(math.pi / 2.0)
+    team_vol = np.clip(
+        (w_vol * prior_vol + np.bincount(ti_sub, weights=g_vol_obs, minlength=n_teams)) / (w_vol + cnt_all),
+        8.0,
+        22.0,
+    )
+    return opp_sos, hca_res, team_vol
+
+
 def compute_team_panel_with_sos(
     hist_df: pd.DataFrame,
     snapshot_before_date: str | None = None,
 ) -> tuple[pd.DataFrame, pd.DataFrame, dict[str, float]]:
-    """Run Point-in-Time HCA-Neutralized Iterative KenPom SOS + Decoupled Totals."""
+    """Run Point-in-Time HCA-Neutralized Iterative KenPom SOS + Context & Volatility."""
     panel = build_team_game_panel(hist_df)
     if panel.empty:
         return pd.DataFrame(), pd.DataFrame(), {
@@ -504,6 +558,8 @@ def compute_team_panel_with_sos(
 
     eff_decay = float(config.PRIOR_SEASON_CARRYOVER_DECAY)
     ff_decay = float(config.FOUR_FACTOR_CARRYOVER_DECAY)
+    hca_decay = float(getattr(config, "HCA_CARRYOVER_DECAY", 0.65))
+    default_vol = float(getattr(config, "DEFAULT_TEAM_VOL", 13.5))
     fta_prior_w = float(config.PRIOR_FTA_WEIGHT)
     off_3pa_prior_w = float(config.PRIOR_OFF_FG3A_WEIGHT)
     def_3pa_prior_w = float(config.PRIOR_DEF_FG3A_WEIGHT)
@@ -648,6 +704,7 @@ def compute_team_panel_with_sos(
         pg_all = sdf["game_pace"].to_numpy(dtype=float)
         dates_all = sdf["game_date"].to_numpy()
         day_ints_all = sdf["day_int"].to_numpy(dtype=np.int32)
+        is_true_home_all = ((sdf["is_home_listed"] == 1) & (sdf["is_neutral"] == 0)).to_numpy(dtype=bool)
 
         unique_days, day_bounds = np.unique(dates_all, return_index=True)
 
@@ -662,6 +719,8 @@ def compute_team_panel_with_sos(
         prior_o = np.full(n_teams, default_o_val, dtype=float)
         prior_d = np.full(n_teams, default_d_val, dtype=float)
         prior_p = np.full(n_teams, season_start_lg_p, dtype=float)
+        prior_hca = np.zeros(n_teams, dtype=float)
+        prior_vol = np.full(n_teams, default_vol + (2.0 if s_idx > 0 else 0.0), dtype=float)
 
         ff_arrays: dict[str, dict[str, Any]] = {}
         for f_name, off_col, def_col, lg_key, lo, hi in sos_factor_specs:
@@ -693,6 +752,8 @@ def compute_team_panel_with_sos(
                 prior_o[idx_t] = season_start_lg_o + eff_decay * (pr["sos_ortg_season"] - prev_lg["ortg"])
                 prior_d[idx_t] = season_start_lg_o + eff_decay * (pr["sos_drtg_season"] - prev_lg["ortg"])
                 prior_p[idx_t] = season_start_lg_p + eff_decay * (pr["sos_pace_season"] - prev_lg["pace"])
+                prior_hca[idx_t] = hca_decay * float(pr.get("hca_res_season", 0.0))
+                prior_vol[idx_t] = default_vol + 0.35 * (float(pr.get("team_vol_season", default_vol)) - default_vol)
                 for f_name, _, _, lg_key, _, _ in sos_factor_specs:
                     lg_s = start_lg[lg_key]
                     ff_arrays[f_name]["prior_off"][idx_t] = lg_s + ff_decay * (pr[f"{f_name}_season"] - prev_lg[f_name])
@@ -709,6 +770,9 @@ def compute_team_panel_with_sos(
         sos_d_10_arr = np.zeros(n_rows, dtype=float)
         sos_p_10_arr = np.zeros(n_rows, dtype=float)
         sos_p_5_arr = np.zeros(n_rows, dtype=float)
+        opp_sos_arr = np.zeros(n_rows, dtype=float)
+        hca_res_arr = np.zeros(n_rows, dtype=float)
+        team_vol_arr = np.zeros(n_rows, dtype=float)
 
         for d_idx, d_str in enumerate(unique_days):
             end = int(day_bounds[d_idx])
@@ -729,6 +793,20 @@ def compute_team_panel_with_sos(
             po, pd_, pp, g_sos_o, g_sos_d, g_sos_p = _solve_sos_state(
                 ti_all[:end], oi_all[:end], og_all[:end], dg_all[:end], pg_all[:end],
                 w_sub, prior_o, prior_d, prior_p, lg_o, n_teams,
+            )
+
+            opp_sos_day, hca_res_day, team_vol_day = _compute_contextual_team_states(
+                end,
+                ti_all[:end],
+                oi_all[:end],
+                is_true_home_all[:end],
+                po,
+                pd_,
+                g_sos_o,
+                g_sos_d,
+                prior_hca,
+                prior_vol,
+                n_teams,
             )
 
             ff_day_res: dict[str, tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]] = {}
@@ -752,6 +830,9 @@ def compute_team_panel_with_sos(
                 sos_o_s_arr[r] = po[t]
                 sos_d_s_arr[r] = pd_[t]
                 sos_p_s_arr[r] = pp[t]
+                opp_sos_arr[r] = opp_sos_day[t]
+                hca_res_arr[r] = hca_res_day[t]
+                team_vol_arr[r] = team_vol_day[t]
 
                 k_games = int(np.searchsorted(team_dates[t], d_str, side="left"))
                 if k_games <= 0:
@@ -789,13 +870,15 @@ def compute_team_panel_with_sos(
                         f10_d = (k10 * float(g_def_f[idxs10].mean()) + (w10 - k10) * f_s_d) / float(w10)
                         f_cfg["anch_off"][r] = sp_sw * f_s_o + sp_r10 * f10_o
                         f_cfg["anch_def"][r] = sp_sw * f_s_d + sp_r10 * f10_d
-                        # Stable 70/30 efficiency/Four-Factor horizon (no 5G shooting noise)
                         f_cfg["tot_off"][r] = te_sw * f_s_o + te_r10 * f10_o
                         f_cfg["tot_def"][r] = te_sw * f_s_d + te_r10 * f10_d
 
         sdf["anch_ortg_pre"] = sp_sw * sos_o_s_arr + sp_r10 * sos_o_10_arr
         sdf["anch_drtg_pre"] = sp_sw * sos_d_s_arr + sp_r10 * sos_d_10_arr
         sdf["anch_pace_pre"] = sp_sw * sos_p_s_arr + sp_r10 * sos_p_10_arr
+        sdf["opp_sos_pre"] = opp_sos_arr
+        sdf["hca_res_pre"] = hca_res_arr
+        sdf["team_vol_pre"] = team_vol_arr
 
         # Decoupled Totals: 70/30 efficiency (stable), 60/25/15 pace (responsive style)
         sdf["tot_ortg_pre"] = te_sw * sos_o_s_arr + te_r10 * sos_o_10_arr
@@ -859,6 +942,20 @@ def compute_team_panel_with_sos(
         po_full, pd_full, pp_full, full_sos_o, full_sos_d, full_sos_p = _solve_sos_state(
             ti_all[:snap_end], oi_all[:snap_end], og_all[:snap_end], dg_all[:snap_end], pg_all[:snap_end],
             w_snap, prior_o, prior_d, prior_p, end_lg_o, n_teams,
+        )
+
+        opp_sos_full, hca_res_full, team_vol_full = _compute_contextual_team_states(
+            snap_end,
+            ti_all[:snap_end],
+            oi_all[:snap_end],
+            is_true_home_all[:snap_end],
+            po_full,
+            pd_full,
+            full_sos_o,
+            full_sos_d,
+            prior_hca,
+            prior_vol,
+            n_teams,
         )
 
         ff_full_res: dict[str, tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]] = {}
@@ -946,6 +1043,11 @@ def compute_team_panel_with_sos(
                 "anch_ortg": sp_sw * s_ortg + sp_r10 * o10,
                 "anch_drtg": sp_sw * s_drtg + sp_r10 * d10,
                 "anch_pace": sp_sw * s_pace + sp_r10 * p10,
+                "opp_sos": float(opp_sos_full[t_idx]),
+                "hca_res": float(hca_res_full[t_idx]),
+                "hca_res_season": float(hca_res_full[t_idx]),
+                "team_vol": float(team_vol_full[t_idx]),
+                "team_vol_season": float(team_vol_full[t_idx]),
                 "tot_ortg": te_sw * s_ortg + te_r10 * o10,
                 "tot_drtg": te_sw * s_drtg + te_r10 * d10,
                 "tot_pace": tp_sw * s_pace + tp_r10 * p10 + tp_r5 * p5,
@@ -1030,6 +1132,7 @@ def _assemble_matchup_row(
     ) * tot_exp_pace
 
     maturity = min(float(min(h_gp, a_gp)), 15.0) / 15.0
+    opp_sos_diff = float(home_feats["opp_sos"]) - float(away_feats["opp_sos"])
     lg_tot_base = 2.0 * (lg_safe / 100.0) * lg_pace_safe
     tot_kp_dev = tot_kp - lg_tot_base
     tot_pace_dev = tot_exp_pace - lg_pace_safe
@@ -1038,10 +1141,14 @@ def _assemble_matchup_row(
     return {
         "lg_tot_base": lg_tot_base,
         "tot_exp_pace": tot_exp_pace,
+        "team_vol_mean": 0.5 * (float(home_feats["team_vol"]) + float(away_feats["team_vol"])),
         "kenpom_margin": kenpom_margin,
         "maturity_x_kenpom": maturity * kenpom_margin,
         "anch_ortg_diff": float(home_feats["anch_ortg"]) - float(away_feats["anch_ortg"]),
         "anch_drtg_diff": float(home_feats["anch_drtg"]) - float(away_feats["anch_drtg"]),
+        "opp_sos_diff": opp_sos_diff,
+        "early_unc_x_sos_diff": (1.0 - maturity) * opp_sos_diff,
+        "home_venue_hca_bonus": is_home_court * float(home_feats["hca_res"]),
         "efg_diff": float(home_feats["efg_anch"]) - float(away_feats["efg_anch"]),
         "opp_efg_diff": float(home_feats["opp_efg_anch"]) - float(away_feats["opp_efg_anch"]),
         "efg_luck_diff": float(home_feats["efg_luck_anch"]) - float(away_feats["efg_luck_anch"]),
@@ -1101,6 +1208,9 @@ def build_historical_matchup_frame(
         "anch_ortg_pre": "anch_ortg",
         "anch_drtg_pre": "anch_drtg",
         "anch_pace_pre": "anch_pace",
+        "opp_sos_pre": "opp_sos",
+        "hca_res_pre": "hca_res",
+        "team_vol_pre": "team_vol",
         "tot_ortg_pre": "tot_ortg",
         "tot_drtg_pre": "tot_drtg",
         "tot_pace_pre": "tot_pace",
@@ -1159,6 +1269,10 @@ def build_historical_matchup_frame(
     merged["maturity_x_kenpom"] = merged["sample_maturity"] * merged["kenpom_margin"]
     merged["anch_ortg_diff"] = merged["h_anch_ortg"] - merged["a_anch_ortg"]
     merged["anch_drtg_diff"] = merged["h_anch_drtg"] - merged["a_anch_drtg"]
+    merged["opp_sos_diff"] = merged["h_opp_sos"] - merged["a_opp_sos"]
+    merged["early_unc_x_sos_diff"] = (1.0 - merged["sample_maturity"]) * merged["opp_sos_diff"]
+    merged["home_venue_hca_bonus"] = merged["is_home_court"] * merged["h_hca_res"]
+    merged["team_vol_mean"] = 0.5 * (merged["h_team_vol"] + merged["a_team_vol"])
     merged["efg_diff"] = merged["h_efg_anch"] - merged["a_efg_anch"]
     merged["opp_efg_diff"] = merged["h_opp_efg_anch"] - merged["a_opp_efg_anch"]
     merged["efg_luck_diff"] = merged["h_efg_luck_anch"] - merged["a_efg_luck_anch"]
@@ -1229,6 +1343,7 @@ def build_historical_matchup_frame(
                 "away_n_prev",
                 "lg_tot_base",
                 "tot_exp_pace",
+                "team_vol_mean",
                 "target_home_pts",
                 "target_away_pts",
                 "target_total_pts",
@@ -1278,6 +1393,8 @@ def build_slate_features(
     current_season = int(league_meta.get("latest_season", max(config.SEASONS.keys())))
     eff_decay = float(config.PRIOR_SEASON_CARRYOVER_DECAY)
     ff_decay = float(config.FOUR_FACTOR_CARRYOVER_DECAY)
+    hca_decay = float(getattr(config, "HCA_CARRYOVER_DECAY", 0.65))
+    default_vol = float(getattr(config, "DEFAULT_TEAM_VOL", 13.5))
     trans_o_pen = float(config.TRANSITION_DI_ORTG_PENALTY)
     trans_d_pen = float(config.TRANSITION_DI_DRTG_PENALTY)
 
@@ -1320,6 +1437,9 @@ def build_slate_features(
                 "anch_ortg": adj_o,
                 "anch_drtg": adj_d,
                 "anch_pace": adj_p,
+                "opp_sos": 0.0,
+                "hca_res": hca_decay * float(s.get("hca_res_season", 0.0)),
+                "team_vol": default_vol + 0.35 * (float(s.get("team_vol_season", default_vol)) - default_vol),
                 "tot_ortg": adj_o,
                 "tot_drtg": adj_d,
                 "tot_pace": adj_p,
@@ -1362,6 +1482,9 @@ def build_slate_features(
             "anch_ortg": lg_ortg - trans_o_pen,
             "anch_drtg": lg_ortg + trans_d_pen,
             "anch_pace": lg_pace,
+            "opp_sos": 0.0,
+            "hca_res": 0.0,
+            "team_vol": default_vol + 2.0,
             "tot_ortg": lg_ortg - trans_o_pen,
             "tot_drtg": lg_ortg + trans_d_pen,
             "tot_pace": lg_pace,
@@ -1392,7 +1515,11 @@ def build_slate_features(
         }, 0
 
     feature_rows: list[dict[str, Any]] = []
-    copy_cols = set(MARGIN_FEATURE_COLS) | set(TOTAL_FEATURE_COLS) | {"lg_tot_base", "tot_exp_pace"}
+    copy_cols = (
+        set(MARGIN_FEATURE_COLS)
+        | set(TOTAL_FEATURE_COLS)
+        | {"lg_tot_base", "tot_exp_pace", "team_vol_mean"}
+    )
     for row in slate_df.to_dict(orient="records"):
         gid = str(row["game_id"])
         if gid in hist_by_gid:
@@ -1426,7 +1553,7 @@ def build_slate_features(
 
 ### File: `models.py`
 ```python
-"""Era-centered regulation Totals + Anti-Symmetric Margin RidgeCV & OT Mixture."""
+"""Era-centered regulation Totals + Anti-Symmetric Margin RidgeCV & 6-feature Sigma."""
 
 from __future__ import annotations
 
@@ -1461,8 +1588,9 @@ logger = logging.getLogger(__name__)
 
 # Floored at alpha ~ 3.16 to prevent collinear overfitting while unclipping old 10.0 bound
 _RIDGE_ALPHAS = np.logspace(0.5, 4.5, 49)
-_MODEL_SCHEMA_REV = 10
+_MODEL_SCHEMA_REV = 11
 _TOTAL_TARGET_MODE = "reg_era_centered"
+_SIGMA_FEATURE_DIM = 6
 
 
 def compute_ot_prob(est_margin: np.ndarray | float) -> np.ndarray:
@@ -1669,7 +1797,7 @@ def _evaluate_nested_walk_forward(train_df: pd.DataFrame) -> dict[str, Any]:
     - Total model trains on era-centered 40-min regulation totals (target_reg_total_rel).
     - OOS Total MAE/RMSE are evaluated against TRUE un-normalized final scores (incl. OT)
       using the exact two-component Regulation + OT expected total.
-    - Residual bias diagnostics are logged WITHOUT double-adding onto live full-data refits.
+    - Estimates 6-feature heteroscedastic sigma including empirical team volatility.
     """
     folds = _build_regime_pure_folds(train_df)
     ot_pts = float(getattr(config, "OT_AVG_ADDED_PTS", 16.5))
@@ -1760,7 +1888,6 @@ def _evaluate_nested_walk_forward(train_df: pd.DataFrame) -> dict[str, Any]:
     m_rmse_raw = float(root_mean_squared_error(y_m_all, eval_pm))
     spread_sigma = float(np.clip(m_resid_std, 9.0, 15.5))
 
-    # Regulation-normalized residuals drive sigma_reg inside the two-component OT mixture
     t_reg_resid = y_t_reg_all - eval_pt_reg
     t_reg_resid_mean = float(np.mean(t_reg_resid))
     t_reg_resid_std = float(np.std(t_reg_resid, ddof=1))
@@ -1840,6 +1967,7 @@ def train_and_evaluate_models(hist_df: pd.DataFrame) -> dict[str, Any]:
         | {
             "lg_tot_base",
             "tot_exp_pace",
+            "team_vol_mean",
             "target_home_pts",
             "target_away_pts",
             "target_total_pts",
@@ -1871,6 +1999,7 @@ def train_and_evaluate_models(hist_df: pd.DataFrame) -> dict[str, Any]:
         "schema_rev": _MODEL_SCHEMA_REV,
         "model_version": config.MODEL_VERSION,
         "total_target_mode": _TOTAL_TARGET_MODE,
+        "n_sigma_features": _SIGMA_FEATURE_DIM,
         "apply_cv_resid_bias_live": bool(getattr(config, "APPLY_CV_RESID_BIAS_LIVE", False)),
         "ot_model": {
             "base_prob": float(getattr(config, "OT_BASE_PROB_CLOSE", 0.085)),
@@ -1956,6 +2085,8 @@ def models_need_retrain(hist_df: pd.DataFrame) -> bool:
         if str(meta.get("model_version", "")) != str(config.MODEL_VERSION):
             return True
         if str(meta.get("total_target_mode", "")) != _TOTAL_TARGET_MODE:
+            return True
+        if int(meta.get("n_sigma_features", 0)) != _SIGMA_FEATURE_DIM:
             return True
         if list(meta.get("margin_feature_cols", [])) != list(MARGIN_FEATURE_COLS):
             return True
