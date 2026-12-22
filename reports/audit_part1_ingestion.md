@@ -1,5 +1,5 @@
 # Audit Part 1 — Config & ESPN Ingestion (`5.2-production`)
-Generated: Dec 22, 2026 3:38 PM CST
+Generated: Dec 22, 2026 5:25 PM CST
 
 ## Audit Prompt
 ```text
