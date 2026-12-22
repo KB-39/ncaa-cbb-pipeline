@@ -1,5 +1,5 @@
 # 🏀 NCAA D-I Basketball Quantitative Dashboard
-🟢 **LIVE** &nbsp;|&nbsp; **Tuesday, December 22, 2026** &nbsp;|&nbsp; **Updated:** 2:18 PM CST &nbsp;|&nbsp; **Slate:** 75 Games (3 Active)
+🟢 **LIVE** &nbsp;|&nbsp; **Tuesday, December 22, 2026** &nbsp;|&nbsp; **Updated:** 3:38 PM CST &nbsp;|&nbsp; **Slate:** 75 Games (2 Active)
 
 *Real 2026–27 ESPN Box Scores • Anti-Symmetric RidgeCV (`5.2-production`) • Multi-Source Injuries, Steam Guard & OT-Mixture*
 
@@ -14,7 +14,7 @@
 | 🔺 **Dedicated Totals** | **3W – 8L (0P)** | **27.3%** | **-5.29u** | **-48.0%** | +0.36 pt |
 | 🐶 **+EV Moneylines** | **0W – 4L (0P)** | **0.0%** | **-4.00u** | **-100.0%** | +1.13 % |
 
-*(Audited: 335 games • Outright Winners: 259W–76L [77.3%] • Live Error: 10.33 / 13.61 pts • OOS CV: 71.7% SU [9.28/13.46] across 11,759 games)*
+*(Audited: 337 games • Outright Winners: 261W–76L [77.4%] • Live Error: 10.30 / 13.67 pts • OOS CV: 71.7% SU [9.28/13.46] across 11,759 games)*
 
 ---
 
@@ -27,8 +27,7 @@
 
 | Matchup (CT) | Spread Play (Juice) | Total Play (Juice) | Winner & Book ML |
 | :--- | :--- | :--- | :---: |
-| **Stony Brook @ Brown** *(3:00 PM CT)* | ⚔️ **Stony Brook -4.5** (-115) • `+5.5` ⭐ | — | 👑 Stony Brook (-232) • 81% |
-| **UC San Diego @ San José St** *(6:30 PM CT)* | ⚔️ **San José St -7.5** (-112) • `+6.5` 🎯 | — | 👑 San José St (-361) • 89% |
+| **UC San Diego @ San José St** *(6:30 PM CT)* | ⚔️ **San José St -7.5** (-112) • `+6.5` 🎯 | — | 👑 San José St (-337) • 89% |
 | **Southern Utah @ Utah** ⚠️ *(8:00 PM CT)* | — | 🔻 **UNDER 148.5** (-109) • `-6.5` 🔥 | 👑 Utah (-1560) • 84% |
 
 > **Legend:** ⭐ Sweet Spot (4.3–6.5, ≤14) • 🎯 Value Spread (4.3+, cap 7.4) • 💎 Diamond Total (7.0+) • 🔥 Strong Total (6.0–6.9) • 🛡️ Dog Pts • ⚔️ Fav Pts • 🔺 Over • 🔻 Under • 💰 +EV ML • ⚠️ News Watch • `—` Pass
@@ -36,10 +35,11 @@
 ---
 
 <details>
-<summary><b>🔴 Live & Finished Today (13 Games • 0 Active Plays)</b></summary>
+<summary><b>🔴 Live & Finished Today (22 Games • 1 Active Play)</b></summary>
 
 | Matchup & Score | Spread Play | Total Play | Winner & Book ML |
 | :--- | :--- | :--- | :---: |
+| **Stony Brook @ Brown** *(Live 9–27)* | ⚔️ **Stony Brook -4.5** (-115) • `+5.5` ⭐ | — | 👑 Stony Brook (-232) • 81% |
 | **Charleston So @ IU Indy** *(Final 78–98)* | — | — | 👑 IU Indy (-176) • 70% |
 | **Coastal @ William & Mary** *(Final 80–88)* | — | — | 👑 William & Mary (-301) • 77% |
 | **Western KY vs Tulane** (N) *(Final 93–88)* | — | — | 👑 Western KY (-488) • 84% |
@@ -47,12 +47,20 @@
 | **Towson @ UCF** *(Final 48–83)* | — | — | 👑 UCF (-536) • 74% |
 | **Sacred Heart @ Kentucky** *(Final 66–91)* | — | — | 👑 Kentucky • 99% |
 | **Fairfield @ New Hampshire** *(Final 70–66)* | — | — | Fairfield (-177) • 64% |
-| **Colgate @ Clemson** *(Live 41–46)* | — | — | 👑 Clemson (-950) • 79% |
-| **Texas Southern @ Rice** *(Live 35–36)* | — | — | 👑 Rice (-1060) • 91% |
-| **UT Martin @ Davidson** *(Live 57–51)* | — | — | 👑 Davidson (-451) • 78% |
-| **North Dakota @ Colorado** *(Live 12–18)* | — | — | 👑 Colorado (-3100) • 94% |
-| **Jackson St @ Louisiana Tech** *(Live 10–10)* | — | — | 👑 Louisiana Tech (-950) • 93% |
-| **Coppin St @ James Madison** *(Live 7–18)* | — | — | 👑 James Madison (-2600) • 96% |
+| **Colgate @ Clemson** *(Final 61–72)* | — | — | 👑 Clemson (-950) • 79% |
+| **Texas Southern @ Rice** *(Live 82–79)* | — | — | 👑 Rice (-1060) • 91% |
+| **UT Martin @ Davidson** *(Final 79–98)* | — | — | 👑 Davidson (-451) • 78% |
+| **North Dakota @ Colorado** *(Live 48–93)* | — | — | 👑 Colorado (-3100) • 94% |
+| **Jackson St @ Louisiana Tech** *(Live 35–53)* | — | — | 👑 Louisiana Tech (-950) • 93% |
+| **Coppin St @ James Madison** *(Live 47–65)* | — | — | 👑 James Madison (-2600) • 96% |
+| **Binghamton @ Syracuse** *(Live 15–28)* | — | — | 👑 Syracuse (-10000) • 98% |
+| **Presbyterian @ Wake Forest** *(Live 28–33)* | — | — | 👑 Wake Forest (-2200) • 95% |
+| **Miss Valley St @ Ohio State** *(Live 18–28)* | — | — | 👑 Ohio State • 99% |
+| **Bakersfield @ San Diego** *(Live 20–32)* | — | — | 👑 San Diego (-478) • 83% |
+| **NC Central @ South Carolina** *(Live 15–48)* | — | — | 👑 South Carolina (-9400) • 97% |
+| **MD Eastern @ Liberty** *(Live 12–33)* | — | — | 👑 Liberty (-10000) • 99% |
+| **UC Riverside @ UCLA** *(Live 12–26)* | — | — | 👑 UCLA (-9400) • 99% |
+| **Southern Miss vs Ole Miss** (N) *(Live 17–28)* | — | — | 👑 Ole Miss (-7300) • 99% |
 
 </details>
 
@@ -70,13 +78,14 @@
 </details>
 
 <details>
-<summary><b>🚨 Active Injuries & Rotation Watch (33 Listed • 2 News Alerts)</b></summary>
+<summary><b>🚨 Active Injuries & Rotation Watch (34 Listed • 2 News Alerts)</b></summary>
 
 | Team / Player | Status | Model Impact & Season Stats |
 | :--- | :---: | :--- |
 | **Indiana St** — Karmani Gregory | DNP (2g) | **-4.29 pts** (34.6m / 16.8p / 4.9a) |
 | **BYU** — Collin Chandler | DNP (4g) | **-3.70 pts** (28.2m / 19.9p / 2.8a) |
 | **Alabama A&M** — Sami Pissis | DNP (2g) | **-3.36 pts** (33.6m / 11.9p / 3.9a) |
+| **Colgate** — Andrew Alekseyenko | DNP (4g) | **-3.35 pts** (30.8m / 16.2p / 3.8a) |
 | **Rice** — Jacob Dar | DNP (2g) | **-3.33 pts** (31.2m / 14.7p / 1.0a) |
 | **Radford** — Frederik Erichsen | DNP (2g) | **-3.15 pts** (28.3m / 13.6p / 1.6a) |
 | **UC San Diego** — Rahmir Barno | DNP (3g) | **-3.02 pts** (28.0m / 13.5p / 4.0a) |
@@ -121,7 +130,7 @@
 | Matchup | Proj Score | Model Total | Book Total | Total Edge | Model Spread | Book Spread | Book ML (A/H) | Home Win % |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | **Stony Brook @ Brown** | 73.6 - 63.4 | 137.1 | 136.5 | Over +0.6 | Stony Brook -10.2 | Stony Brook -5.5 | `-232 / +189` | 19.3% |
-| **UC San Diego @ San José St** | 67.9 - 82.0 | 149.9 | 150.5 | Under -0.6 | San José St -14.2 | San José St -8.5 | `+287 / -361` | 88.9% |
+| **UC San Diego @ San José St** | 67.9 - 82.0 | 149.9 | 150.5 | Under -0.6 | San José St -14.2 | San José St -7.5 | `+269 / -337` | 88.9% |
 | **Southern Utah @ Utah** | 65.2 - 77.0 | 142.2 | 147.5 | Under -5.3 | Utah -11.7 | Utah -15.5 | `+1000 / -1560` | 84.4% |
 | **Charleston So @ IU Indy** | 75.4 - 82.0 | 157.3 | 162.5 | Under -5.2 | IU Indy -6.6 | IU Indy -4.5 | `+145 / -176` | 70.1% |
 | **Coastal @ William & Mary** | 75.0 - 83.9 | 158.9 | 158.5 | Over +0.4 | William & Mary -8.9 | William & Mary -7.5 | `+242 / -301` | 77.1% |
@@ -140,27 +149,27 @@
 | **Presbyterian @ Wake Forest** | 65.3 - 84.9 | 150.2 | 147.5 | Over +2.7 | Wake Forest -19.7 | Wake Forest -18.5 | `+1300 / -2200` | 95.1% |
 | **Miss Valley St @ Ohio State** | 60.3 - 91.5 | 151.9 | 152.5 | Under -0.6 | Ohio State -31.2 | Ohio State -32.5 | `+7600 / —` | 99.0% |
 | **Bakersfield @ San Diego** | 67.8 - 77.9 | 145.6 | 143.5 | Over +2.1 | San Diego -10.1 | San Diego -9.5 | `+372 / -478` | 82.6% |
-| **NC Central @ South Carolina** | 58.7 - 80.2 | 138.9 | 137.5 | Over +1.4 | South Carolina -21.6 | South Carolina -27.5 *(Buy-Game (>16.5pt))* | `+3000 / -9400` | 97.4% |
+| **NC Central @ South Carolina** | 58.7 - 80.2 | 138.9 | 137.5 | Over +1.4 | South Carolina -21.6 | South Carolina -27.5 | `+3000 / -9400` | 97.4% |
 | **MD Eastern @ Liberty** | 51.0 - 79.2 | 130.2 | 130.5 | Under -0.3 | Liberty -28.2 | Liberty -25.5 | `+3700 / -10000` | 99.0% |
-| **UC Riverside @ UCLA** | 59.2 - 94.2 | 153.4 | 152.5 | Over +0.9 | UCLA -35.0 | UCLA -28.5 *(Buy-Game (>16.5pt))* | `+3000 / -9400` | 99.0% |
+| **UC Riverside @ UCLA** | 59.2 - 94.2 | 153.4 | 152.5 | Over +0.9 | UCLA -35.0 | UCLA -28.5 | `+3000 / -9400` | 99.0% |
 | **Southern Miss vs Ole Miss** (N) | 62.4 - 87.5 | 149.9 | 147.5 | Over +2.4 | Ole Miss -25.2 | Ole Miss -27.5 | `+2600 / -7300` | 98.6% |
 | **Portland @ Long Beach St** | 71.3 - 76.7 | 147.9 | 145.5 | Over +2.4 | Long Beach St -5.4 | Long Beach St -1.5 | `+100 / -120` | 67.7% |
-| **Bethune @ Florida St** | 70.3 - 86.5 | 156.8 | 157.5 | Under -0.7 | Florida St -16.3 | Florida St -21.5 *(Buy-Game (>16.5pt))* | `+2100 / -4600` | 92.5% |
-| **Indiana St @ Kansas** | 58.1 - 95.3 | 153.4 | 154.5 | Under -1.1 | Kansas -37.2 | Kansas -32.5 *(Buy-Game (>16.5pt))* | `+6300 / —` | 99.0% |
+| **Bethune @ Florida St** | 70.3 - 86.5 | 156.8 | 156.5 | Over +0.3 | Florida St -16.3 | Florida St -21.5 *(Buy-Game (>16.5pt))* | `+2100 / -4600` | 92.5% |
+| **Indiana St @ Kansas** | 58.1 - 95.3 | 153.4 | 153.5 | Under -0.1 | Kansas -37.2 | Kansas -32.5 *(Buy-Game (>16.5pt))* | `+6300 / —` | 99.0% |
 | **Buffalo @ Rhode Island** | 68.2 - 75.1 | 143.3 | 143.5 | Under -0.2 | Rhode Island -6.8 | Rhode Island -6.5 | `+229 / -283` | 71.8% |
 | **W Carolina @ Wofford** | 77.2 - 74.6 | 151.8 | 151.5 | Over +0.3 | W Carolina -2.6 | W Carolina -1.5 | `-112 / -108` | 41.2% |
 | **American @ Penn** | 74.0 - 79.1 | 153.1 | 150.5 | Over +2.6 | Penn -5.0 | Penn -5.5 | `+170 / -207` | 66.7% |
 | **Wyoming @ LMU** | 74.6 - 64.8 | 139.4 | 142.5 | Under -3.1 | Wyoming -9.8 | Wyoming -5.5 | `-256 / +208` | 20.6% |
-| **Northeastern @ California** | 68.4 - 85.9 | 154.3 | 153.5 | Over +0.8 | California -17.5 | California -16.5 | `+1100 / -1780` | 93.3% |
+| **Northeastern @ California** | 68.4 - 85.9 | 154.3 | 152.5 | Over +1.8 | California -17.5 | California -16.5 | `+1100 / -1780` | 93.3% |
 | **Long Island @ San Diego St** | 57.6 - 88.7 | 146.3 | 144.5 | Over +1.8 | San Diego St -31.0 | San Diego St -27.5 | `+3200 / -10000` | 99.0% |
 | **NC A&T @ Charlotte** | 65.0 - 76.8 | 141.8 | 144.5 | Under -2.7 | Charlotte -11.8 | Charlotte -14.5 | `+950 / -1460` | 84.7% |
 | **Louisiana @ LSU** | 54.1 - 83.5 | 137.6 | 137.5 | Over +0.1 | LSU -29.4 | LSU -27.5 | `+3200 / -10000` | 99.0% |
 | **Oakland @ Michigan St** | 62.0 - 88.3 | 150.3 | 145.5 | Over +4.8 | Michigan St -26.3 | Michigan St -27.5 | `+3200 / -10000` | 98.7% |
-| **Norfolk St @ Drexel** | 65.6 - 74.7 | 140.4 | 138.5 | Over +1.9 | Drexel -9.1 | Drexel -7.5 | `+264 / -330` | 77.9% |
+| **Norfolk St @ Drexel** | 65.6 - 74.7 | 140.4 | 139.5 | Over +0.9 | Drexel -9.1 | Drexel -7.5 | `+264 / -330` | 77.9% |
 | **Providence @ Villanova** | 71.0 - 70.9 | 141.9 | 144.5 | Under -2.6 | Providence -0.1 | Villanova -1.5 | `-104 / -116` | 49.7% |
-| **Stonehill @ Boston College** | 56.2 - 77.6 | 133.8 | 131.5 | Over +2.3 | Boston College -21.4 | Boston College -23.5 | `+3200 / -10000` | 96.3% |
+| **Stonehill @ Boston College** | 56.2 - 77.6 | 133.8 | 132.5 | Over +1.3 | Boston College -21.4 | Boston College -23.5 | `+3200 / -10000` | 96.3% |
 | **C Michigan @ Arkansas** | 64.5 - 90.5 | 155.0 | 155.5 | Under -0.5 | Arkansas -25.9 | Arkansas -28.5 | `+3500 / -10000` | 98.8% |
-| **Wright St @ Miami OH** | 76.3 - 78.6 | 154.9 | 159.5 | Under -4.6 | Miami OH -2.2 | Miami OH -4.5 | `+146 / -177` | 57.6% |
+| **Wright St @ Miami OH** | 76.3 - 78.6 | 154.9 | 160.5 | Under -5.6 | Miami OH -2.2 | Miami OH -4.5 | `+146 / -177` | 57.6% |
 | **Furman @ ETSU** | 71.8 - 74.8 | 146.6 | 147.5 | Under -0.9 | ETSU -3.0 | ETSU -1.5 | `+101 / -121` | 60.1% |
 | **Samford @ Chattanooga** | 75.3 - 77.2 | 152.5 | 149.5 | Over +3.0 | Chattanooga -1.9 | Chattanooga -3.5 | `+134 / -163` | 56.2% |
 | **FDU @ Indiana** | 57.8 - 93.2 | 151.0 | 149.5 | Over +1.5 | Indiana -35.5 | Indiana -34.5 | `+8800 / —` | 99.0% |
@@ -174,7 +183,7 @@
 | **S Illinois @ Drake** | 73.6 - 73.8 | 147.4 | 147.5 | Under -0.1 | Drake -0.3 | Drake -4.5 | `+147 / -178` | 50.9% |
 | **Temple @ Princeton** | 72.8 - 75.6 | 148.4 | 146.5 | Over +1.9 | Princeton -2.9 | Princeton -1.5 | `-106 / -114` | 59.8% |
 | **Santa Barbara @ Fresno St** | 78.3 - 68.7 | 147.0 | 144.5 | Over +2.5 | Santa Barbara -9.7 | Santa Barbara -5.5 | `-224 / +183` | 21.0% |
-| **Mercer @ Tennessee Tech** | 82.0 - 96.2 | 178.2 | 179.5 | Under -1.3 | Tennessee Tech -14.2 | Tennessee Tech -13.5 | `+700 / -1000` | 87.0% |
+| **Mercer @ Tennessee Tech** | 82.0 - 96.2 | 178.2 | 179.5 | Under -1.3 | Tennessee Tech -14.2 | Tennessee Tech -13.5 | `+670 / -940` | 87.0% |
 | **Canisius @ DePaul** | 55.4 - 86.2 | 141.5 | 140.5 | Over +1.0 | DePaul -30.8 | DePaul -35.5 *(Buy-Game (>16.5pt))* | `+8900 / —` | 99.0% |
 | **UMBC @ Grand Canyon** | 63.9 - 86.5 | 150.3 | 151.5 | Under -1.2 | Grand Canyon -22.6 | Grand Canyon -28.5 *(Buy-Game (>16.5pt))* | `+4000 / -10000` | 96.5% |
 | **Little Rock @ Memphis** | 70.8 - 91.5 | 162.4 | 163.5 | Under -1.1 | Memphis -20.7 | Memphis -16.5 | `+1160 / -1900` | 96.4% |
