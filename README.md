@@ -1,5 +1,5 @@
 # 🏀 NCAA D-I Basketball Quantitative Dashboard
-🟢 **LIVE** &nbsp;|&nbsp; **Wednesday, December 23, 2026** &nbsp;|&nbsp; **Updated:** 12:20 AM CST &nbsp;|&nbsp; **Slate:** 9 Games (1 Active)
+🟢 **LIVE** &nbsp;|&nbsp; **Wednesday, December 23, 2026** &nbsp;|&nbsp; **Updated:** 8:50 AM CST &nbsp;|&nbsp; **Slate:** 9 Games (2 Active)
 
 *Real 2026–27 ESPN Box Scores • Anti-Symmetric RidgeCV (`5.2-production`) • Multi-Source Injuries, Steam Guard & OT-Mixture*
 
@@ -14,12 +14,12 @@
 | 🔺 **Dedicated Totals** | **4W – 8L (0P)** | **33.3%** | **-4.37u** | **-36.4%** | +0.42 pt |
 | 🐶 **+EV Moneylines** | **0W – 4L (0P)** | **0.0%** | **-4.00u** | **-100.0%** | +1.13 % |
 
-*(Audited: 402 games • Outright Winners: 315W–87L [78.4%] • Live Error: 10.01 / 13.56 pts • OOS CV: 71.7% SU [9.28/13.46] across 11,759 games)*
+*(Audited: 403 games • Outright Winners: 316W–87L [78.4%] • Live Error: 10.00 / 13.54 pts • OOS CV: 71.7% SU [9.28/13.46] across 11,759 games)*
 
 ---
 
 ### ⚡ Today's Top Edges
-- ⭐ **Best Spread:** **Seton Hall +8.5** (-110) • +4.3 pts (+4.2% Edge) ⭐
+- ⭐ **Best Spread:** **UConn -13.5** (-116) • +5.9 pts (+4.2% Edge) ⭐
 - 💎 **Best Total:** — No qualifying Total edges remaining today.
 - 💰 **Best Moneyline Value:** — No qualifying +EV ML edges remaining today.
 
@@ -27,7 +27,8 @@
 
 | Matchup (CT) | Spread Play (Juice) | Total Play (Juice) | Winner & Book ML |
 | :--- | :--- | :--- | :---: |
-| **St John's @ Seton Hall** ⚠️ *(7:00 PM CT)* | 🛡️ **Seton Hall +8.5** (-110) • `+4.3` ⭐ | — | St John's (-339) • 64% |
+| **Georgetown @ UConn** ⚠️ *(2:00 PM CT)* | ⚔️ **UConn -13.5** (-116) • `+5.9` ⭐ | — | 👑 UConn (-1180) • 95% |
+| **St John's @ Seton Hall** ⚠️ *(7:00 PM CT)* | 🛡️ **Seton Hall +8.5** (-110) • `+4.3` ⭐ | — | St John's (-370) • 64% |
 
 > **Legend:** ⭐ Sweet Spot (4.3–6.5, ≤14) • 🎯 Value Spread (4.3+, cap 7.4) • 💎 Diamond Total (7.0+) • 🔥 Strong Total (6.0–6.9) • 🛡️ Dog Pts • ⚔️ Fav Pts • 🔺 Over • 🔻 Under • 💰 +EV ML • ⚠️ News Watch • `—` Pass
 
@@ -52,7 +53,7 @@ _No games have tipped off yet today._
 </details>
 
 <details>
-<summary><b>🚨 Active Injuries & Rotation Watch (2 Listed • 1 News Alert)</b></summary>
+<summary><b>🚨 Active Injuries & Rotation Watch (2 Listed • 3 News Alerts)</b></summary>
 
 | Team / Player | Status | Model Impact & Season Stats |
 | :--- | :---: | :--- |
@@ -62,6 +63,8 @@ _No games have tipped off yet today._
 **⚠️ Active-Pick News Watch (48h Injury / Illness Headlines — Verify Before Betting):**
 
 - **St John's:** St. John’s forward Zsombor Maronka suffers injury setback, will miss another six weeks
+- **UConn:** UConn men’s basketball senior Silas Demary Jr. suffers hand injury
+- **UConn:** UConn's Silas Demary Jr. out at least 4-6 weeks with hand injury
 
 </details>
 
@@ -70,14 +73,14 @@ _No games have tipped off yet today._
 
 | Matchup | Proj Score | Model Total | Book Total | Total Edge | Model Spread | Book Spread | Book ML (A/H) | Home Win % |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **St John's @ Seton Hall** | 73.7 - 69.5 | 143.2 | 142.5 | Over +0.7 | St John's -4.2 | St John's -8.5 | `-339 / +271` | 35.6% |
-| **NJIT @ Wagner** | 63.0 - 67.3 | 130.3 | 131.5 | Under -1.2 | Wagner -4.3 | Wagner -2.5 | `+127 / -154` | 64.9% |
-| **Ohio @ Robert Morris** | 76.6 - 68.1 | 144.7 | 147.5 | Under -2.8 | Ohio -8.4 | Ohio -5.5 | `-266 / +216` | 23.7% |
-| **Georgetown @ UConn** | 66.9 - 86.3 | 153.2 | 148.5 | Over +4.7 | UConn -19.4 | UConn -15.5 | `+930 / -1420` | 95.0% |
-| **New Mexico vs Boise St** (N) | 80.6 - 82.2 | 162.8 | 163.5 | Under -0.7 | Boise St -1.6 | New Mexico -2.5 | `-150 / +124` | 55.1% |
-| **Santa Clara vs Oregon St** (N) | 81.4 - 85.9 | 167.3 | 167.5 | Under -0.2 | Oregon St -4.5 | Oregon St -2.5 | `+115 / -139` | 64.2% |
-| **Marquette @ Butler** | 78.8 - 66.5 | 145.3 | 146.5 | Under -1.2 | Marquette -12.3 | Marquette -8.5 | `-335 / +268` | 16.8% |
-| **SE Louisiana @ Dayton** | 63.8 - 78.0 | 141.9 | 142.5 | Under -0.6 | Dayton -14.2 | Dayton -17.5 | `+1260 / -2100` | 88.1% |
+| **Georgetown @ UConn** | 66.9 - 86.3 | 153.2 | 147.5 | Over +5.7 | UConn -19.4 | UConn -13.5 | `+800 / -1180` | 95.0% |
+| **St John's @ Seton Hall** | 73.7 - 69.5 | 143.2 | 140.5 | Over +2.7 | St John's -4.2 | St John's -8.5 | `-370 / +294` | 35.6% |
+| **NJIT @ Wagner** | 63.0 - 67.3 | 130.3 | 130.5 | Under -0.2 | Wagner -4.3 | Wagner -3.5 | `+143 / -173` | 64.9% |
+| **Ohio @ Robert Morris** | 76.6 - 68.1 | 144.7 | 148.5 | Under -3.8 | Ohio -8.4 | Ohio -6.5 | `-265 / +215` | 23.7% |
+| **New Mexico vs Boise St** (N) | 80.6 - 82.2 | 162.8 | 163.5 | Under -0.7 | Boise St -1.6 | New Mexico -3.5 *(Juice (-116))* | `-158 / +131` | 55.1% |
+| **Santa Clara vs Oregon St** (N) | 81.4 - 85.9 | 167.3 | 168.5 | Under -1.2 | Oregon St -4.5 | Oregon St -2.5 | `+120 / -144` | 64.2% |
+| **Marquette @ Butler** | 78.8 - 66.5 | 145.3 | 146.5 | Under -1.2 | Marquette -12.3 | Marquette -7.5 *(Juice (-117))* | `-335 / +268` | 16.8% |
+| **SE Louisiana @ Dayton** | 63.8 - 78.0 | 141.8 | 142.5 | Under -0.7 | Dayton -14.2 | Dayton -16.5 | `+1260 / -2100` | 88.1% |
 | **Idaho @ Arizona St** | 63.8 - 82.2 | 146.0 | 145.5 | Over +0.5 | Arizona St -18.4 | Arizona St -21.5 | `+2000 / -4500` | 93.8% |
 
 </details>

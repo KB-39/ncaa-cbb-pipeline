@@ -1,5 +1,5 @@
 # Audit Part 4 — Dashboard UI, CV Metadata & Graded CSV
-Generated: Dec 23, 2026 12:20 AM CST
+Generated: Dec 23, 2026 8:50 AM CST
 
 ### File: `signals.py`
 ```python
@@ -932,14 +932,14 @@ game_date,model_version,game_state,away_team_name,home_team_name,proj_home_margi
 2026-12-22,5.2-production,post,N Dakota St,CSU Northridge,7.06,167.98,-5.5,165.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,74.0,90.0,,,,,,,,,,,,,True
 2026-12-22,5.2-production,post,Washington St,E Washington,-6.55,146.62,4.5,148.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,65.0,59.0,,,,,,,,,,,,,True
 2026-12-22,5.2-production,post,W Michigan,USC,20.69,147.34,-22.5,149.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,62.0,82.0,,,,,,,,,,,,,True
-2026-12-22,5.2-production,pre,Alabama St,Hawai'i,21.02,140.56,-22.5,135.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2026-12-23,5.2-production,pre,NJIT,Wagner,4.34,130.34,-2.5,131.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2026-12-23,5.2-production,pre,Ohio,Robert Morris,-8.45,144.67,5.5,147.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2026-12-23,5.2-production,pre,Georgetown,UConn,19.41,153.21,-15.5,148.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2026-12-23,5.2-production,pre,New Mexico,Boise St,1.62,162.78,2.5,163.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2026-12-23,5.2-production,pre,Santa Clara,Oregon St,4.47,167.32,-2.5,167.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2026-12-23,5.2-production,pre,Marquette,Butler,-12.28,145.26,8.5,146.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2026-12-23,5.2-production,pre,SE Louisiana,Dayton,14.22,141.86,-17.5,142.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2026-12-23,5.2-production,pre,St John's,Seton Hall,-4.18,143.22,8.5,142.5,DraftKings,True,HOME,8.5,4.32,56.6,4.2,True,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
+2026-12-22,5.2-production,post,Alabama St,Hawai'i,21.02,140.56,-22.5,135.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,67.0,79.0,,,,,,,,,,,,,True
+2026-12-23,5.2-production,pre,NJIT,Wagner,4.34,130.34,-3.5,130.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
+2026-12-23,5.2-production,pre,Ohio,Robert Morris,-8.45,144.67,6.5,148.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
+2026-12-23,5.2-production,pre,Georgetown,UConn,19.41,153.21,-13.5,147.5,DraftKings,True,HOME,-13.5,5.91,57.9,4.2,True,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
+2026-12-23,5.2-production,pre,New Mexico,Boise St,1.62,162.78,3.5,163.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
+2026-12-23,5.2-production,pre,Santa Clara,Oregon St,4.47,167.32,-2.5,168.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
+2026-12-23,5.2-production,pre,Marquette,Butler,-12.28,145.26,7.5,146.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
+2026-12-23,5.2-production,pre,SE Louisiana,Dayton,14.21,141.85,-16.5,142.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
+2026-12-23,5.2-production,pre,St John's,Seton Hall,-4.18,143.22,8.5,140.5,DraftKings,True,HOME,8.5,4.32,56.6,4.2,True,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
 2026-12-23,5.2-production,pre,Idaho,Arizona St,18.42,145.98,-21.5,145.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
 ```
