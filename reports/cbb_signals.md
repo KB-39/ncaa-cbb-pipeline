@@ -1,5 +1,5 @@
 # 🏀 NCAA D-I Basketball Quantitative Dashboard
-🟢 **LIVE** &nbsp;|&nbsp; **Wednesday, December 23, 2026** &nbsp;|&nbsp; **Updated:** 3:27 PM CST &nbsp;|&nbsp; **Slate:** 9 Games (1 Active)
+🟢 **LIVE** &nbsp;|&nbsp; **Wednesday, December 23, 2026** &nbsp;|&nbsp; **Updated:** 5:21 PM CST &nbsp;|&nbsp; **Slate:** 9 Games (1 Active)
 
 *Real 2026–27 ESPN Box Scores • Anti-Symmetric RidgeCV (`5.2-production`) • Multi-Source Injuries, Steam Guard & OT-Mixture*
 
@@ -9,12 +9,12 @@
 
 | Model Segment | Record | Win % | Net Profit | ROI | Avg CLV |
 | :--- | :---: | :---: | :---: | :---: | :---: |
-| ⭐ **Sweet Spot Spreads (4.3–6.5)** | **12W – 12L (0P)** | **50.0%** | **-0.91u** | **-3.8%** | +0.12 pt |
-| 🛡️ **All Spreads ATS** | **16W – 17L (0P)** | **48.5%** | **-2.27u** | **-6.9%** | +0.15 pt |
+| ⭐ **Sweet Spot Spreads (4.3–6.5)** | **13W – 12L (0P)** | **52.0%** | **-0.05u** | **-0.2%** | +0.12 pt |
+| 🛡️ **All Spreads ATS** | **17W – 17L (0P)** | **50.0%** | **-1.41u** | **-4.1%** | +0.15 pt |
 | 🔺 **Dedicated Totals** | **4W – 8L (0P)** | **33.3%** | **-4.37u** | **-36.4%** | +0.42 pt |
 | 🐶 **+EV Moneylines** | **0W – 4L (0P)** | **0.0%** | **-4.00u** | **-100.0%** | +1.13 % |
 
-*(Audited: 405 games • Outright Winners: 318W–87L [78.5%] • Live Error: 9.98 / 13.55 pts • OOS CV: 71.8% SU [9.27/13.46] across 11,829 games)*
+*(Audited: 407 games • Outright Winners: 319W–88L [78.4%] • Live Error: 9.98 / 13.57 pts • OOS CV: 71.8% SU [9.27/13.46] across 11,829 games)*
 
 ---
 
@@ -34,14 +34,16 @@
 ---
 
 <details>
-<summary><b>🔴 Live & Finished Today (4 Games • 1 Active Play)</b></summary>
+<summary><b>🔴 Live & Finished Today (6 Games • 1 Active Play)</b></summary>
 
 | Matchup & Score | Spread Play | Total Play | Winner & Book ML |
 | :--- | :--- | :--- | :---: |
-| **Georgetown @ UConn** *(Live 29–52)* | ⚔️ **UConn -13.5** (-116) • `+5.9` ⭐ | — | 👑 UConn (-940) • 95% |
+| **Georgetown @ UConn** *(Final 63–87)* | ⚔️ **UConn -13.5** (-116) • `+5.9` ⭐<br><sub>✅ +10.5 (+0.86u · CLV +0.0p)</sub> | — | 👑 UConn (-940) • 95% |
 | **NJIT @ Wagner** *(Final 69–71)* | — | — | Wagner (-173) • 65% |
 | **Ohio @ Robert Morris** *(Final 92–74)* | — | — | 👑 Ohio (-265) • 76% |
-| **New Mexico vs Boise St** (N) *(Live 33–23)* | — | — | Boise St (+130) • 55% |
+| **New Mexico vs Boise St** (N) *(Final 73–61)* | — | — | Boise St (+130) • 55% |
+| **Santa Clara vs Oregon St** (N) *(Live 8–2)* | — | — | Oregon St (-155) • 64% |
+| **Marquette @ Butler** *(Live 22–12)* | — | — | 👑 Marquette (-369) • 83% |
 
 </details>
 
@@ -66,10 +68,10 @@
 
 **⚠️ Active-Pick News Watch (48h Injury / Illness Headlines — Verify Before Betting):**
 
-- **St John's:** Ian Jackson will miss St. John's basketball game against Seton Hall with bone bruise
-- **St John's:** Ian Jackson ruled out with bone bruise for St. John’s men’s basketball battle vs. Seton Hall
 - **Seton Hall:** Ian Jackson will miss St. John's basketball game against Seton Hall with bone bruise
-- **Seton Hall:** Ian Jackson out for St. John’s crucial Seton Hall showdown in injury blow
+- **Seton Hall:** Ian Jackson ruled out with bone bruise for St. John’s men’s basketball battle vs. Seton Hall
+- **St John's:** Ian Jackson ruled out with bone bruise for St. John’s men’s basketball battle vs. Seton Hall
+- **St John's:** Ian Jackson will miss St. John's basketball game against Seton Hall with bone bruise
 
 </details>
 
