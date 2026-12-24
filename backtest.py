@@ -3,9 +3,9 @@
 from __future__ import annotations
 
 import argparse
+import json
 import logging
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from datetime import datetime, timezone
 from typing import Any
 
 import numpy as np
@@ -45,6 +45,7 @@ from models import (
     predict_sigma_from_meta,
 )
 from predict import (
+    _TOTAL_COVER_PRECISION_WEIGHT,
     _fair_market_margin_from_spread,
     american_to_implied_prob,
     american_to_profit_per_unit,
@@ -204,7 +205,6 @@ def compute_calibration_audit(oos_df: pd.DataFrame) -> dict[str, Any]:
             }
         )
 
-    # 6-feature sigma Z-score calibration across volatility terciles (strictly out-of-fold)
     m_res = oos_df["target_home_margin"].to_numpy(float) - oos_df["proj_home_margin"].to_numpy(float)
     sp_sig = oos_df["eff_spread_std"].to_numpy(float)
     t_res = oos_df["target_reg_total_pts"].to_numpy(float) - oos_df["proj_reg_total"].to_numpy(float)
@@ -216,6 +216,8 @@ def compute_calibration_audit(oos_df: pd.DataFrame) -> dict[str, Any]:
     for lbl, idx_t in (("Low Vol", 0), ("Mid Vol", 1), ("High Vol", 2)):
         m_mask = (sp_sig >= q_sp[idx_t]) & (sp_sig <= q_sp[idx_t + 1] + (1e-6 if idx_t == 2 else -1e-9))
         t_mask = (tot_sig >= q_tot[idx_t]) & (tot_sig <= q_tot[idx_t + 1] + (1e-6 if idx_t == 2 else -1e-9))
+        if int(m_mask.sum()) < 2 or int(t_mask.sum()) < 2:
+            continue
         z_rows.append(
             {
                 "tier": lbl,
@@ -229,7 +231,6 @@ def compute_calibration_audit(oos_df: pd.DataFrame) -> dict[str, Any]:
             }
         )
 
-    # OT-Mixture Totals calibration by game closeness
     abs_m = np.abs(oos_df["proj_home_margin"].to_numpy(float))
     y_tot = oos_df["target_total_pts"].to_numpy(float)
     p_tot = oos_df["proj_total_pts"].to_numpy(float)
@@ -281,7 +282,6 @@ def fetch_historical_espn_odds(
     cached_gids = set(cache_df["game_id"].tolist())
     uncached = oos_df[~oos_df["game_id"].astype(str).isin(cached_gids)].copy()
 
-    # Sample evenly across regimes so S2026 Early, S2026 Late & S2027 Active are all covered
     if len(uncached) > max_games and max_games > 0:
         step = max(1, len(uncached) // max_games)
         uncached = uncached.iloc[::step].head(max_games).copy()
@@ -371,7 +371,6 @@ def replay_sportsbook_and_exchange_sim(merged_df: pd.DataFrame) -> dict[str, Any
     tot_plays, ml_plays = [], []
     regime_sp: dict[str, list[dict[str, Any]]] = {}
 
-    # Binary Exchange Fee Simulation (1u = $1 cost basis per contract)
     ex_sim: dict[str, list[dict[str, Any]]] = {
         "Maker 0% (Spread >=3.5%)": [],
         "Kalshi Taker (Spread >=3.5%)": [],
@@ -441,7 +440,6 @@ def replay_sportsbook_and_exchange_sim(merged_df: pd.DataFrame) -> dict[str, Any
                     else:
                         sp_buckets["6.5–7.4"].append(bet_rec)
 
-                    # Binary Spread Contract Simulation at fair market price (0.50 + 0.01 spread)
                     if res != "PUSH":
                         buy_px = 0.51
                         bin_win = 1.0 if res == "WIN" else 0.0
@@ -509,7 +507,6 @@ def replay_sportsbook_and_exchange_sim(merged_df: pd.DataFrame) -> dict[str, Any
                         u = american_to_profit_per_unit(ml_o) if won else -1.0
                         ml_plays.append({"result": res, "units": u, "risk": 1.0})
 
-                        # Binary Exchange Simulation using Power De-Vigged market mid + 1c taker half-spread
                         for lbl, fee_fn, slip in (
                             ("Maker 0% (ML >=2.5%)", lambda p: 0.0, 0.0),
                             ("Kalshi Taker (ML >=2.5%)", lambda p: exchange_fee_for_venue("kalshi", p, "taker"), 0.01),
@@ -545,7 +542,6 @@ def replay_settled_exchange_contracts(
     """Fetch settled Kalshi & Polymarket contracts and evaluate pre-tip EV against outcomes."""
     di_teams = None
     if config.DI_TEAMS_FILE.exists():
-        import json
         with open(config.DI_TEAMS_FILE, "r", encoding="utf-8") as fh:
             di_teams = json.load(fh)
 
@@ -561,9 +557,14 @@ def replay_settled_exchange_contracts(
 
     all_contracts = kalshi_settled + poly_settled
     if all_contracts:
-        pd.DataFrame(all_contracts).to_parquet(EXCHANGE_ODDS_CACHE_FILE, index=False)
+        try:
+            ex_df = pd.DataFrame(all_contracts)
+            if "settled_yes" in ex_df.columns:
+                ex_df["settled_yes"] = ex_df["settled_yes"].astype("boolean")
+            ex_df.to_parquet(EXCHANGE_ODDS_CACHE_FILE, index=False)
+        except Exception as exc:
+            logger.warning("Could not write exchange cache parquet (%s); continuing.", exc)
 
-    # Index OOS predictions by (game_date, min_tid, max_tid)
     oos_lookup: dict[tuple[str, str, str], dict[str, Any]] = {}
     for r in oos_df.to_dict(orient="records"):
         gd = str(r["game_date"])[:10]
@@ -574,6 +575,8 @@ def replay_settled_exchange_contracts(
     matched_pretip = 0
     maker_bets, taker_bets = [], []
     ml_post_w = float(getattr(config, "ML_POSTERIOR_WEIGHT", 0.22))
+    trust_scale = max(1.0, float(getattr(config, "SPREAD_CONCAVE_SCALE", 7.5)))
+    spread_prec_w = float(getattr(config, "SPREAD_PRECISION_WEIGHT", 0.48))
 
     for c in all_contracts:
         if c.get("settled_yes") is None:
@@ -584,7 +587,6 @@ def replay_settled_exchange_contracts(
         if game is None:
             continue
 
-        # Require strictly verified pre-tip prices inside realistic trading range [0.05, 0.95]
         mid_px = c.get("yes_mid")
         ask_px = c.get("yes_ask")
         is_verified_pretip = bool(c.get("pretip_verified", False))
@@ -607,10 +609,10 @@ def replay_settled_exchange_contracts(
             z_mod = float(norm.ppf(np.clip(model_p_raw, 0.02, 0.98)))
             q_prob = float(np.clip(norm.cdf(z_mkt + ml_post_w * (z_mod - z_mkt)), 0.01, 0.99))
         elif mtype == "spread":
-            # target_team wins by > abs(line) points
-            strike = abs(float(c["line"]))
             team_proj_margin = p_m if str(c["target_team_id"]) == h_id else -p_m
-            q_prob = float(np.clip(norm.cdf((0.48 * (team_proj_margin - strike)) / sp_std), 0.01, 0.99))
+            raw_edge = team_proj_margin + float(c["line"])
+            eff_e = trust_scale * float(np.tanh(raw_edge / trust_scale))
+            q_prob = float(np.clip(norm.cdf((spread_prec_w * eff_e) / sp_std), 0.01, 0.99))
         elif mtype == "total":
             line_v = float(c["line"])
             p_ov = float(mixture_over_prob(line_v, mu_reg, tot_std, p_ot))
@@ -621,14 +623,12 @@ def replay_settled_exchange_contracts(
         won_yes = bool(c["settled_yes"])
         res_lbl = "WIN" if won_yes else "LOSS"
 
-        # Maker at mid/bid
         maker_px = float(c["yes_bid"]) if c.get("yes_bid") is not None and 0.04 <= float(c["yes_bid"]) <= 0.96 else float(mid_px)
         ev_m = evaluate_binary_contract_ev(q_prob, maker_px, 0.0)
         if ev_m["edge_pct"] >= 3.0:
             pnl = (1.0 - ev_m["cost"]) if won_yes else -ev_m["cost"]
             maker_bets.append({"result": res_lbl, "units": pnl, "risk": ev_m["cost"]})
 
-        # Taker at ask (after fee)
         taker_px = float(ask_px) if ask_px is not None and 0.04 <= float(ask_px) <= 0.96 else float(mid_px)
         fee_t = exchange_fee_for_venue(c["venue"], taker_px, "taker")
         ev_t = evaluate_binary_contract_ev(q_prob, taker_px, fee_t)
