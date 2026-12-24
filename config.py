@@ -175,14 +175,14 @@ MIN_VALID_TOTAL = 90.0
 MAX_VALID_TOTAL = 220.0
 TOTAL_PLAUSIBILITY_MAX_DEV = 35.0
 
-# Spread precision & concave Bayesian saturation on large outliers
+# Spread precision & concave Bayesian saturation (tightened to OOS-verified Sweet Spot)
 SPREAD_EDGE_SIGMA_MULT = 0.36
 SPREAD_EDGE_THRESHOLD = 4.3
 MIN_SPREAD_EDGE_PCT = 3.5
-SPREAD_MAX_SANE_EDGE = 7.4
+SPREAD_MAX_SANE_EDGE = 6.5
 SPREAD_PRECISION_WEIGHT = 0.48
 SPREAD_CONCAVE_SCALE = 7.5
-MAX_ACTIVE_BOOK_SPREAD = 16.5
+MAX_ACTIVE_BOOK_SPREAD = 14.0
 
 # Toxic adverse steam guards (open -> current movement against our pick)
 MAX_ADVERSE_SPREAD_STEAM_PTS = 1.5
