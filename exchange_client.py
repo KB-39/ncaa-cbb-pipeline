@@ -43,11 +43,12 @@ KALSHI_CBB_SERIES = {
     "KXNCAAMBSPREAD": "spread",
     "KXNCAAMBTOTAL": "total",
 }
-# All three Kalshi CBB series carry the 0.0175x maker fee schedule (2026)
 KALSHI_CBB_MAKER_FEE_RATE = 0.0175
 
 POLY_US_BASE_URL = "https://gateway.polymarket.us"
 POLY_GAMMA_BASE_URL = "https://gamma-api.polymarket.com"
+POLY_CLOB_BASE_URL = "https://clob.polymarket.com"
+POLY_DATA_API_BASE_URL = "https://data-api.polymarket.com"
 
 # Guard against half, quarter, team-total, and player-prop markets masquerading as full-game lines
 _NON_FULLGAME_RE = re.compile(
@@ -62,7 +63,6 @@ _MONTH_MAP = {
     "JUL": 7, "AUG": 8, "SEP": 9, "OCT": 10, "NOV": 11, "DEC": 12,
 }
 
-# Common exchange naming variants mapped to normalized ESPN display substrings
 _TEAM_SYNONYMS: dict[str, tuple[str, ...]] = {
     "connecticut": ("uconn",),
     "uconn": ("connecticut",),
@@ -442,7 +442,6 @@ def fetch_kalshi_cbb_markets(
 
     try:
         for series_ticker, mkt_type in KALSHI_CBB_SERIES.items():
-            # 1. Live / recent route: prefer /events?with_nested_markets=true for open discovery
             if status == "open":
                 cursor = ""
                 ev_ok = False
@@ -471,7 +470,6 @@ def fetch_kalshi_cbb_markets(
                 if ev_ok:
                     continue
 
-            # 2. /markets route with mve_filter=exclude
             cursor = ""
             for _ in range(max_pages_per_series):
                 params: dict[str, Any] = {
@@ -492,7 +490,6 @@ def fetch_kalshi_cbb_markets(
                 if not cursor or len(raw_mkts) < 1000:
                     break
 
-            # 3. For settled replay: also query Kalshi's /historical/markets archive tier
             if status == "settled":
                 h_cursor = ""
                 for _ in range(max_pages_per_series):
@@ -587,7 +584,6 @@ def _parse_kalshi_market_entries(
             return []
         other_tid = t2 if target_tid == t1 else t1
 
-        # Emit YES side (target_tid wins)
         out.append({
             "venue": "Kalshi",
             "series_ticker": series_ticker,
@@ -611,7 +607,6 @@ def _parse_kalshi_market_entries(
             "open_interest": oi,
             "is_historical_archive": archived,
         })
-        # Also emit NO side (other_tid wins) for cross-book price improvement
         if no_bid is not None or no_ask is not None:
             out.append({
                 "venue": "Kalshi",
@@ -650,7 +645,6 @@ def _parse_kalshi_market_entries(
             return []
 
         abs_strike = abs(float(strike))
-        # YES = favorite wins by > strike (-abs_strike); NO = opponent covers +abs_strike
         out.append({
             "venue": "Kalshi",
             "series_ticker": series_ticker,
@@ -867,7 +861,7 @@ def enrich_kalshi_pretip_prices(
 
 
 # ==============================================================================
-# 4. POLYMARKET CLIENT (POLYMARKET US FULL-EVENT EXPANSION + GAMMA FALLBACK)
+# 4. POLYMARKET CLIENT (POLYMARKET US FULL-EVENT + GAMMA + CLOB PRE-TIP)
 # ==============================================================================
 def fetch_polymarket_cbb_markets(
     closed: bool = False,
@@ -895,7 +889,6 @@ def fetch_polymarket_cbb_markets(
             )
             us_events = (us_payload or {}).get("events") or []
 
-            # Expand event details (/v1/events/slug/{slug}) to retrieve spreads & totals
             slugs_to_expand: list[str] = []
             direct_events: list[dict[str, Any]] = []
             for ev in us_events:
@@ -946,44 +939,154 @@ def fetch_polymarket_cbb_markets(
             if contracts and fetch_us_bbo:
                 _enrich_polymarket_us_bbo(session, contracts, max_bbo=250)
 
-        # 2. Polymarket Gamma API (for closed historical replay or fallback)
+        # 2. Polymarket Gamma API (for closed historical replay or active fallback)
         if not contracts:
             sports_list = fetch_json(session, f"{POLY_GAMMA_BASE_URL}/sports")
-            cbb_series = None
+            cbb_series: list[Any] = []
             if isinstance(sports_list, list):
                 for sp in sports_list:
                     code = str(sp.get("sport") or "").lower()
-                    if code in ("cbb", "ncaab", "ncaam", "college-basketball"):
+                    if any(tok in code for tok in ("cbb", "ncaab", "ncaam", "ncaa-basketball", "college-basketball")):
                         raw_ser = sp.get("series")
-                        if isinstance(raw_ser, list) and raw_ser:
-                            cbb_series = raw_ser[0]
+                        if isinstance(raw_ser, list):
+                            cbb_series.extend(raw_ser)
                         elif raw_ser:
-                            cbb_series = raw_ser
-                        break
+                            cbb_series.append(raw_ser)
 
-            for page in range(3 if closed else 1):
-                gamma_params: dict[str, Any] = {
-                    "limit": 100,
-                    "offset": page * 100,
-                    "closed": "true" if closed else "false",
-                    "order": "startDate",
-                    "ascending": "false",
-                }
-                if cbb_series:
-                    gamma_params["series_id"] = cbb_series
-                else:
-                    gamma_params["tag_slug"] = "ncaab"
-                gamma_events = fetch_json(session, f"{POLY_GAMMA_BASE_URL}/events", params=gamma_params)
-                if not isinstance(gamma_events, list) or not gamma_events:
-                    break
-                for ev in gamma_events:
-                    contracts.extend(_parse_polymarket_event(ev, matcher, venue="Polymarket"))
-                if len(gamma_events) < 100:
+            query_specs: list[dict[str, Any]] = [
+                {"series_id": s, "tag_id": "100639"} for s in dict.fromkeys(cbb_series)
+            ]
+            query_specs.extend(
+                {"tag_slug": slug, "tag_id": "100639"}
+                for slug in ("ncaa-basketball", "cbb", "ncaab")
+            )
+            query_specs.extend(
+                {"tag_slug": slug}
+                for slug in ("ncaa-basketball", "cbb", "ncaab")
+            )
+
+            seen_gamma_tickers: set[str] = set()
+            for q_spec in query_specs:
+                spec_hits = 0
+                for page in range(3 if closed else 1):
+                    gamma_params: dict[str, Any] = {
+                        "limit": 100,
+                        "offset": page * 100,
+                        "closed": "true" if closed else "false",
+                        "order": "closed_time" if closed else "volume_24hr",
+                        "ascending": "false",
+                        **q_spec,
+                    }
+                    gamma_events = fetch_json(session, f"{POLY_GAMMA_BASE_URL}/events", params=gamma_params)
+                    if not isinstance(gamma_events, list) or not gamma_events:
+                        break
+                    for ev in gamma_events:
+                        for c in _parse_polymarket_event(ev, matcher, venue="Polymarket"):
+                            if c["ticker"] not in seen_gamma_tickers:
+                                seen_gamma_tickers.add(c["ticker"])
+                                contracts.append(c)
+                                spec_hits += 1
+                    if len(gamma_events) < 100:
+                        break
+                if spec_hits > 0:
                     break
     finally:
         session.close()
 
     logger.info("Fetched %d Polymarket CBB contract sides (closed=%s).", len(contracts), closed)
+    return contracts
+
+
+def enrich_polymarket_pretip_prices(
+    contracts: list[dict[str, Any]],
+    tipoff_utc_by_pair: dict[tuple[str, str, str], str],
+    max_requests: int = 200,
+) -> list[dict[str, Any]]:
+    """
+    Fetch strictly pre-tip Polymarket probabilities via CLOB prices-history / Data API v2
+    so settled Polymarket CBB contracts can be replayed without resolution leakage.
+    """
+    targets: list[tuple[dict[str, Any], int]] = []
+    for c in contracts:
+        tok = str(c.get("clob_token_id") or "").strip()
+        if not tok or not c.get("event_date"):
+            continue
+        key_a = (c["event_date"], c["team1_id"], c["team2_id"])
+        key_b = (c["event_date"], c["team2_id"], c["team1_id"])
+        tip_iso = tipoff_utc_by_pair.get(key_a) or tipoff_utc_by_pair.get(key_b)
+        if not tip_iso:
+            continue
+        try:
+            dt = datetime.fromisoformat(tip_iso.replace("Z", "+00:00"))
+            if dt.tzinfo is None:
+                dt = dt.replace(tzinfo=timezone.utc)
+            tip_ts = int(dt.timestamp())
+            targets.append((c, tip_ts))
+        except Exception:
+            continue
+        if len(targets) >= max_requests:
+            break
+
+    if not targets:
+        return contracts
+
+    session = build_espn_session()
+
+    def _pull_poly_hist(item: tuple[dict[str, Any], int]) -> tuple[dict[str, Any], float | None]:
+        c, tip_ts = item
+        tok = str(c["clob_token_id"])
+        p_clob = fetch_json(
+            session,
+            f"{POLY_CLOB_BASE_URL}/prices-history",
+            params={
+                "market": tok,
+                "startTs": tip_ts - 7200,
+                "endTs": tip_ts,
+                "fidelity": 15,
+            },
+        )
+        hist = (p_clob or {}).get("history") or []
+        valid = [pt for pt in hist if int(pt.get("t") or 0) <= tip_ts]
+        if valid:
+            px = _parse_price_prob(valid[-1].get("p"))
+            if px is not None:
+                return c, px
+
+        p_v2 = fetch_json(
+            session,
+            f"{POLY_DATA_API_BASE_URL}/v2/prices-history",
+            params={
+                "token_id": tok,
+                "start": tip_ts - 7200,
+                "end": tip_ts,
+                "bucket_seconds": 900,
+            },
+        )
+        rows = (p_v2 or {}).get("history") or (p_v2 or {}).get("prices") or []
+        if isinstance(rows, list) and rows:
+            px = _parse_price_prob(rows[-1].get("p") or rows[-1].get("price"))
+            if px is not None:
+                return c, px
+        return c, None
+
+    updated = 0
+    try:
+        with ThreadPoolExecutor(max_workers=min(6, config.MAX_WORKERS)) as pool:
+            futures = [pool.submit(_pull_poly_hist, t) for t in targets]
+            for fut in as_completed(futures):
+                try:
+                    c, px = fut.result()
+                except Exception:
+                    continue
+                if px is not None and 0.02 <= px <= 0.98:
+                    c["yes_mid"] = round(px, 4)
+                    c["last_price"] = round(px, 4)
+                    c["pretip_verified"] = True
+                    updated += 1
+    finally:
+        session.close()
+
+    logger.info("Enriched %d/%d settled Polymarket contracts with pre-tip CLOB prices.", updated, len(targets))
     return contracts
 
 
@@ -1024,6 +1127,7 @@ def _parse_polymarket_event(
             continue
 
         market_sides = m.get("marketSides") or []
+        clob_tokens = _parse_json_list(m.get("clobTokenIds"))
         line_val = safe_float(m.get("line"))
         is_closed = bool(m.get("closed", ev.get("closed", False)))
         vol = float(safe_float(m.get("volumeNum") or m.get("volume"), 0.0) or 0.0)
@@ -1077,6 +1181,7 @@ def _parse_polymarket_event(
                     "market_type": mkt_type,
                     "ticker": f"{slug}::{c_side}",
                     "raw_slug": slug,
+                    "clob_token_id": str(clob_tokens[i]) if i < len(clob_tokens) else "",
                     "contract_side": c_side,
                     "is_long_side": is_long,
                     "outcome_idx": i,
@@ -1148,6 +1253,7 @@ def _parse_polymarket_event(
                 "market_type": mkt_type,
                 "ticker": f"{slug}::{c_side}",
                 "raw_slug": slug,
+                "clob_token_id": str(clob_tokens[i]) if i < len(clob_tokens) else "",
                 "contract_side": c_side,
                 "is_long_side": (i == 0),
                 "outcome_idx": i,
@@ -1203,7 +1309,6 @@ def _enrich_polymarket_us_bbo(
             except Exception:
                 continue
             for c in by_slug.get(slug, []):
-                # Polymarket US BBO quotes the `long=True` side explicitly
                 is_long = bool(c.get("is_long_side", int(c.get("outcome_idx", 0)) == 0))
                 if is_long:
                     c["yes_bid"] = bid
@@ -1258,8 +1363,8 @@ def fetch_and_score_live_exchanges(
 ) -> pd.DataFrame:
     """
     Fetch open Kalshi & Polymarket US contracts for today's unstarted D-I slate,
-    price every ML / Spread / Total strike using sportsbook-anchored calibrated
-    posteriors + OT-Mixture CDF, and emit ranked Maker Limit & Taker opportunities.
+    apply the Dead-Zone Disagreement Gate (<4.3p spread / <6.0p total clamped to
+    pure sportsbook fair value), guard against stale feeds, and emit ranked targets.
     """
     if pred_df is None or pred_df.empty:
         return pd.DataFrame()
@@ -1339,6 +1444,10 @@ def fetch_and_score_live_exchanges(
         a_name = str(game["away_team_name"])
         sp_std, tot_std = _recover_game_sigmas(game, meta_sp_sigma, meta_tot_sigma)
 
+        min_sp_edge = max(config.SPREAD_EDGE_THRESHOLD, config.SPREAD_EDGE_SIGMA_MULT * sp_std)
+        min_tot_edge = max(config.TOTAL_EDGE_THRESHOLD, config.TOTAL_EDGE_SIGMA_MULT * tot_std)
+        filter_note = str(game.get("filter_note") or "")
+
         p_margin = float(game["proj_home_margin"])
         p_total = float(game["proj_total_pts"])
         p_ot = float(compute_ot_prob(p_margin))
@@ -1351,7 +1460,6 @@ def fetch_and_score_live_exchanges(
         h_ml = game.get("home_ml")
         a_ml = game.get("away_ml")
 
-        # Require clean sportsbook anchor & guard against buy-games / unpriced divergence
         if b_sp is not None and abs(b_sp) > config.MAX_ACTIVE_BOOK_SPREAD:
             continue
 
@@ -1360,8 +1468,11 @@ def fetch_and_score_live_exchanges(
         target_label = ""
         side_dedup_key = ""
         book_ref_str = ""
+        is_pure_arb = False
 
         if mkt_type == "moneyline":
+            if "Adverse Steam" in filter_note:
+                continue
             imp_h = american_to_implied_prob(h_ml)
             imp_a = american_to_implied_prob(a_ml)
             if imp_h is None or imp_a is None:
@@ -1376,18 +1487,27 @@ def fetch_and_score_live_exchanges(
                 )
             else:
                 fair_m = sp_std * float(norm.ppf(np.clip(nv_h, 0.02, 0.98)))
-            if abs(p_margin - fair_m) > config.SPREAD_MAX_SANE_EDGE:
+            disagree = p_margin - fair_m
+            if abs(disagree) > config.SPREAD_MAX_SANE_EDGE:
                 continue
-            z_post_h = float(norm.ppf(np.clip(nv_h, 0.01, 0.99))) + ml_post_w * ((p_margin - fair_m) / sp_std)
-            post_h = float(np.clip(norm.cdf(z_post_h), 0.01, 0.99))
+            # Dead-Zone Gate: clamp sub-threshold (<4.3) noise to pure sharp no-vig ML
+            if abs(disagree) >= min_sp_edge:
+                z_post_h = float(norm.ppf(np.clip(nv_h, 0.01, 0.99))) + ml_post_w * (disagree / sp_std)
+                post_h = float(np.clip(norm.cdf(z_post_h), 0.01, 0.99))
+            else:
+                post_h = nv_h
+                is_pure_arb = True
             is_home_t = str(c["target_team_id"]) == h_id
             model_prob = post_h if is_home_t else (1.0 - post_h)
             t_name = h_name if is_home_t else a_name
             target_label = f"{t_name} ML"
             side_dedup_key = f"ML_{c['target_team_id']}"
-            book_ref_str = f"NV {nv_h * 100.0 if is_home_t else (1.0 - nv_h) * 100.0:.1f}%"
+            nv_pct = nv_h * 100.0 if is_home_t else (1.0 - nv_h) * 100.0
+            book_ref_str = f"NV {nv_pct:.1f}% ({'Arb' if is_pure_arb else f'+{abs(disagree):.1f}p'})"
 
         elif mkt_type == "spread":
+            if "Adverse Steam" in filter_note:
+                continue
             if b_sp is not None:
                 fair_m = _fair_market_margin_from_spread(
                     b_sp,
@@ -1405,35 +1525,52 @@ def fetch_and_score_live_exchanges(
             disagree = p_margin - fair_m
             if abs(disagree) > config.SPREAD_MAX_SANE_EDGE:
                 continue
-            eff_disagree = trust_scale * float(np.tanh(disagree / trust_scale))
-            mu_post_home = fair_m + spread_prec_w * eff_disagree
+            # Dead-Zone Gate: only shift market mean if edge clears >= min_sp_edge
+            if abs(disagree) >= min_sp_edge:
+                eff_disagree = trust_scale * float(np.tanh(disagree / trust_scale))
+                mu_post_home = fair_m + spread_prec_w * eff_disagree
+            else:
+                mu_post_home = fair_m
+                is_pure_arb = True
+
             line_v = float(c["line"])
             is_home_t = str(c["target_team_id"]) == h_id
             mu_post_team = mu_post_home if is_home_t else -mu_post_home
             model_prob = float(np.clip(norm.cdf((mu_post_team + line_v) / sp_std), 0.01, 0.99))
             t_name = h_name if is_home_t else a_name
-            line_str = f"{line_v:+.1f}"
-            target_label = f"{t_name} {line_str}"
+            target_label = f"{t_name} {line_v:+.1f}"
             side_dedup_key = f"SP_{c['target_team_id']}"
-            book_ref_str = f"Book {(-b_sp if not is_home_t else b_sp):+.1f}" if b_sp is not None else "Book ML"
+            bk_disp = f"Book {(-b_sp if not is_home_t else b_sp):+.1f}" if b_sp is not None else "Book ML"
+            book_ref_str = f"{bk_disp} ({'Arb' if is_pure_arb else f'+{abs(disagree):.1f}p'})"
 
         elif mkt_type == "total":
+            if "Tot Steam" in filter_note:
+                continue
             if b_tot is None or abs(p_total - b_tot) > config.TOTAL_MAX_SANE_EDGE:
                 continue
+            tot_diff = p_total - b_tot
             book_reg_equiv = b_tot - (p_ot * ot_pts)
-            mu_reg_post = book_reg_equiv + _TOTAL_COVER_PRECISION_WEIGHT * (mu_reg - book_reg_equiv)
+            if abs(tot_diff) >= min_tot_edge:
+                mu_reg_post = book_reg_equiv + _TOTAL_COVER_PRECISION_WEIGHT * (mu_reg - book_reg_equiv)
+            else:
+                mu_reg_post = book_reg_equiv
+                is_pure_arb = True
             line_v = float(c["line"])
             p_over = float(mixture_over_prob(line_v, mu_reg_post, tot_std, p_ot))
             s_lbl = str(c["side_label"]).upper()
             model_prob = p_over if s_lbl == "OVER" else (1.0 - p_over)
             target_label = f"{s_lbl} {line_v:.1f}"
             side_dedup_key = f"TOT_{s_lbl}"
-            book_ref_str = f"Book {b_tot:.1f}"
+            book_ref_str = f"Book {b_tot:.1f} ({'Arb' if is_pure_arb else f'+{abs(tot_diff):.1f}p'})"
         else:
             continue
 
-        # Avoid extreme tail contracts where Gaussian tails understate CBB blowout noise
         if model_prob is None or not (0.15 <= model_prob <= 0.85):
+            continue
+
+        # Stale-Feed Guard: if exchange mid differs >15% from pure sportsbook anchor, market likely knows breaking news
+        mid_px = 0.5 * (bid + ask)
+        if is_pure_arb and (model_prob - mid_px) > 0.15:
             continue
 
         venue = str(c["venue"])
@@ -1491,7 +1628,6 @@ def fetch_and_score_live_exchanges(
         return pd.DataFrame()
 
     df = pd.DataFrame(scored_rows)
-    # Keep single highest-EV rung per (game, venue, market_type, side) so alt ladders don't spam
     df = (
         df.sort_values(["maker_edge_pct", "taker_edge_pct", "volume"], ascending=[False, False, False])
         .drop_duplicates(subset=["game_id", "venue", "side_dedup_key"], keep="first")
