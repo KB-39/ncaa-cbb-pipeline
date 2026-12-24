@@ -1,5 +1,5 @@
 # NCAA D-I CBB Quant Pipeline — Master Handoff & Audit Guide
-Generated: Dec 24, 2026 4:56 PM CST · Model Version: `5.2-production`
+Generated: Dec 24, 2026 5:08 PM CST · Model Version: `5.2-production`
 
 ## 1. Project Background & System Architecture
 - **Target:** Automated prediction of NCAA Division I Men's Basketball Spreads, Dedicated Totals, and +EV Moneylines.
@@ -21,7 +21,7 @@ Generated: Dec 24, 2026 4:56 PM CST · Model Version: `5.2-production`
 - **Validation Engine:** Regime-Pure Walk-Forward CV across S2026 Early, S2026 Late, and S2027 Active (zero folds cross the offseason).
 - **Calibration & Heteroscedastic Sigma:** `apply_cv_resid_bias_live=False` (no double-counted CV lag drift on full refits) + 6-feature out-of-fold Ridge variance estimator.
 - **Spread & Total Guards:** Spread edge >= `4.3` pts (`0.36 * sigma`), max divergence `6.5` pts, buy-game cap `14.0` pts, juice-adjusted edge >= `3.5%`; Totals edge >= `6.0` pts (`0.38 * sigma_reg`) & >= `3.0%` via OT-Mixture CDF.
-- **Moneyline Risk Controls:** Power-method de-vigging + Probit Bayesian updating (`w=0.22`) centered on juice-adjusted fair spread, bounds `[-220, +300]`, min win prob `35%`, min edge `2.5%`, spread gap `>= 3.0`, divergence-guarded, de-correlated from spreads, with `0.25x` Kelly sizing (cap `1.00u`).
+- **Moneyline Risk Controls:** Power-method de-vigging + Probit Bayesian updating (`w=0.22`) centered on juice-adjusted fair spread, bounds `[-220, +300]`, min win prob `35%`, min edge `2.5%`, spread gap `>= 4.3`, divergence-guarded, de-correlated from spreads, with `0.25x` Kelly sizing (cap `1.00u`).
 - **Multi-Source Injuries & Full-Season DNP Tracking:** ESPN summary + `/teams/{id}/injuries` + global `/injuries` + CBS Sports & Covers fallback scrapers + full-season player minutes/assists (`share_in_rating` decay, Ghost filter `>= 3`g, 2-tier DNP `0.40x` 1g / `1.00x` 2+g, `>=18 MPG`, `>=7.5 PPG` or `>=3.5 APG`, cap `5.0p`) + `48h` Google News RSS Watch on active plays.
 - **Integrity & Grading:** Source-first coherent odds selection, immutable locked pre-game triggers, runtime guard assertions (`audit_active_picks`), ID/name-keyed grading, and Closing Line Value (`CLV`) tracking.
 

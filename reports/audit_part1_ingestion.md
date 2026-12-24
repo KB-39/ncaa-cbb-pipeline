@@ -1,5 +1,5 @@
 # Audit Part 1 — Config & ESPN Ingestion (`5.2-production`)
-Generated: Dec 24, 2026 4:56 PM CST
+Generated: Dec 24, 2026 5:08 PM CST
 
 ## Audit Prompt
 ```text
@@ -217,9 +217,10 @@ MIN_TOTAL_EDGE_PCT = 3.0
 TOTAL_MAX_SANE_EDGE = 11.0
 
 # Moneyline Probit Bayesian Updating + Power De-Vig + Fractional Kelly
+# Aligned to SPREAD_EDGE_THRESHOLD (4.3) to eliminate 3.0-4.3 negative-EV dead zone
 ML_POSTERIOR_WEIGHT = 0.22
 ML_EDGE_THRESHOLD = 0.025
-ML_MIN_SPREAD_GAP = 3.0
+ML_MIN_SPREAD_GAP = 4.3
 ML_MIN_WIN_PROB = 0.35
 ML_MAX_CHALK_ODDS = -220
 ML_MAX_DOG_ODDS = 300
