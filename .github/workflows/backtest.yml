@@ -1,0 +1,65 @@
+name: NCAA CBB Calibration & Exchange Backtest
+
+on:
+  workflow_dispatch:
+    inputs:
+      max_espn_odds_games:
+        description: "Max historical games to fetch from ESPN Core v2 odds (cached locally)"
+        required: false
+        default: "1500"
+      fetch_exchange_settled:
+        description: "Pull settled Kalshi & Polymarket CBB contracts for replay (true/false)"
+        required: false
+        default: "true"
+
+concurrency:
+  group: cbb-backtest-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  run-cbb-backtest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run Calibration & Prediction Market Backtest
+        run: |
+          EXTRA_ARGS=""
+          if [ "${{ github.event.inputs.fetch_exchange_settled }}" = "false" ]; then
+            EXTRA_ARGS="--skip-exchanges"
+          fi
+          python backtest.py --max-odds-games "${{ github.event.inputs.max_espn_odds_games || '1500' }}" $EXTRA_ARGS
+
+      - name: Commit backtest report and cached odds
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add reports/backtest_report.md data/historical_odds_cache.parquet data/exchange_odds_cache.parquet 2>/dev/null || true
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(cbb): backtest & calibration audit [skip ci]"
+            git push || {
+              git pull --rebase -X theirs origin "${GITHUB_REF_NAME}"
+              git push
+            }
+          else
+            echo "No backtest changes to commit."
+          fi
