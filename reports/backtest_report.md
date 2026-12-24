@@ -1,5 +1,5 @@
 # NCAA D-I CBB Calibration & Prediction-Market Backtest (`5.2-production`)
-Generated: Dec 24, 2026 4:29 PM CST | OOS Games Evaluated: **6,725**
+Generated: Dec 24, 2026 5:00 PM CST | OOS Games Evaluated: **6,725**
 
 - **OOS Spread MAE:** `9.27` | **OOS Total MAE:** `13.46` | **LogLoss:** `0.5282` | **Brier:** `0.1799`
 
@@ -37,58 +37,59 @@ Generated: Dec 24, 2026 4:29 PM CST | OOS Games Evaluated: **6,725**
 ---
 
 ## 4. `5.2` Replay on Captured Pre-Game Lines (`data/historical_projections.csv`)
-*(Strictly OOS model predictions replayed on your captured Dec pre-game DraftKings lines.)*
+*(Strictly OOS Fold-7 model predictions without in-season refit, daily injuries, or steam guard.)*
 
 | Segment | Bets | Record | Win % | Net Units | ROI % |
 | :--- | :---: | :---: | :---: | :---: | :---: |
-| Sweet Spot Spreads (4.3–6.5) | 43 | 17W–26L (0P) | 39.5% | -10.11u | **-23.5%** |
-| All Spreads ATS | 53 | 22W–31L (0P) | 41.5% | -10.69u | **-20.2%** |
+| Sweet Spot Spreads (4.3–6.5, ≤14) | 43 | 17W–26L (0P) | 39.5% | -10.11u | **-23.5%** |
+| All Spreads ATS | 43 | 17W–26L (0P) | 39.5% | -10.11u | **-23.5%** |
 | OT-Mixture Totals | 42 | 23W–19L (0P) | 54.8% | +1.68u | **+4.0%** |
 | Probit Moneylines | 0 | 0W–0L (0P) | — | +0.00u | **—** |
 
 ---
 
-## 5. Multi-Season ESPN Historical Closing-Odds Backtest (1,499 OOS Games)
+## 5. Multi-Season ESPN Historical Closing-Odds Backtest (2,999 OOS Games)
 *(Note: Closing lines are sharper than morning openers and omit historical daily injury tags.)*
 
 | Segment | Bets | Record | Win % | Net Units | ROI % |
 | :--- | :---: | :---: | :---: | :---: | :---: |
-| Sweet Spot Spreads (4.3–6.5) | 56 | 31W–25L (0P) | 55.4% | +3.23u | **+5.8%** |
-| Outlier Spreads (>6.5 or >14) | 22 | 8W–14L (0P) | 36.4% | -6.73u | **-30.6%** |
-| All Spreads ATS | 78 | 39W–39L (0P) | 50.0% | -3.50u | **-4.5%** |
-| OT-Mixture Totals | 51 | 24W–27L (0P) | 47.1% | -5.06u | **-9.9%** |
+| Active Spreads (Sweet Spot 4.3–6.5, ≤14) | 125 | 70W–55L (0P) | 56.0% | +8.98u | **+7.2%** |
+| Shadow Excluded (>6.5 or >14) | 39 | 21W–18L (0P) | 53.8% | +0.91u | **+2.3%** |
+| OT-Mixture Totals | 108 | 60W–48L (0P) | 55.6% | +6.55u | **+6.1%** |
 | Probit Moneylines | 0 | 0W–0L (0P) | — | +0.00u | **—** |
 
 ### Spread Performance by Edge Bucket & Season Regime
 
 | Bucket / Regime | Bets | Record | Win % | Net Units | ROI % |
 | :--- | :---: | :---: | :---: | :---: | :---: |
-| Edge 3.5–4.3 pts | 41 | 17W–24L (0P) | 41.5% | -7.95u | **-19.4%** |
-| Edge 4.3–5.5 pts | 37 | 20W–17L (0P) | 54.1% | +1.44u | **+3.9%** |
-| Edge 5.5–6.5 pts | 26 | 16W–10L (0P) | 61.5% | +4.41u | **+16.9%** |
-| Edge 6.5–7.4 pts | 15 | 3W–12L (0P) | 20.0% | -9.34u | **-62.3%** |
-| Regime: S2026 Early | 48 | 22W–26L (0P) | 45.8% | -5.93u | **-12.4%** |
-| Regime: S2026 Late | 13 | 8W–5L (0P) | 61.5% | +2.18u | **+16.7%** |
-| Regime: S2027 Active | 17 | 9W–8L (0P) | 52.9% | +0.26u | **+1.5%** |
+| Edge 3.5–4.3 pts | 67 | 26W–41L (0P) | 38.8% | -16.58u | **-24.7%** |
+| Edge 4.3–5.5 pts | 80 | 45W–35L (0P) | 56.2% | +6.16u | **+7.7%** |
+| Edge 5.5–6.5 pts | 45 | 25W–20L (0P) | 55.6% | +2.82u | **+6.3%** |
+| Edge 6.5–7.4 (Shadow) pts | 28 | 14W–14L (0P) | 50.0% | -1.54u | **-5.5%** |
+| Regime: S2026 Early | 67 | 37W–30L (0P) | 55.2% | +3.69u | **+5.5%** |
+| Regime: S2026 Late | 24 | 15W–9L (0P) | 62.5% | +4.57u | **+19.0%** |
+| Regime: S2027 Active | 34 | 18W–16L (0P) | 52.9% | +0.71u | **+2.1%** |
 
 ### Kalshi & Polymarket Fee-Adjusted Binary Execution Simulation
-*(Compares 0% Maker limit orders vs. Taker orders with Kalshi `0.07*p*(1-p)` & Polymarket US `0.0695*p*(1-p)` fees + 1¢ spread.)*
+*(Compares Poly US 0% Maker & Kalshi 0.0175x Maker vs. Kalshi 0.07x & Poly US App 0.11x Taker + 1¢ spread.)*
 
 | Venue / Execution | Bets | Record | Win % | Net Units | ROI % |
 | :--- | :---: | :---: | :---: | :---: | :---: |
-| Maker 0% (Spread >=3.5%) | 78 | 39W–39L (0P) | 50.0% | +0.00u | **+0.0%** |
-| Kalshi Taker (Spread >=3.5%) | 77 | 38W–39L (0P) | 49.4% | -2.62u | **-6.4%** |
-| Poly US Taker (Spread >=3.5%) | 78 | 39W–39L (0P) | 50.0% | -2.14u | **-5.2%** |
-| Maker 0% (ML >=2.5%) | 0 | 0W–0L (0P) | — | +0.00u | **—** |
-| Kalshi Taker (ML >=2.5%) | 0 | 0W–0L (0P) | — | +0.00u | **—** |
-| Poly US Taker (ML >=2.5%) | 0 | 0W–0L (0P) | — | +0.00u | **—** |
+| Poly US Maker (0% fee, Spread >=3.5%) | 125 | 70W–55L (0P) | 56.0% | +7.50u | **+12.0%** |
+| Kalshi Maker (0.0175x, Spread >=3.5%) | 125 | 70W–55L (0P) | 56.0% | +6.95u | **+11.0%** |
+| Kalshi Taker (0.07x, Spread >=3.5%) | 124 | 69W–55L (0P) | 55.6% | +3.59u | **+5.5%** |
+| Poly US App Taker (0.11x, Spread >=3.5%) | 71 | 44W–27L (0P) | 62.0% | +5.84u | **+15.3%** |
+| Poly US Maker (0% fee, ML >=2.5%) | 64 | 29W–35L (0P) | 45.3% | -3.32u | **-10.3%** |
+| Kalshi Maker (0.0175x, ML >=2.5%) | 26 | 13W–13L (0P) | 50.0% | +0.28u | **+2.2%** |
+| Kalshi Taker (0.07x, ML >=2.5%) | 0 | 0W–0L (0P) | — | +0.00u | **—** |
+| Poly US App Taker (0.11x, ML >=2.5%) | 0 | 0W–0L (0P) | — | +0.00u | **—** |
 
 ---
 
 ## 6. Settled Kalshi & Polymarket Pre-Tip Contract Replay
-- **Fetched:** Kalshi `9` | Polymarket `0` | **Matched Verified Pre-Tip Contracts:** `0`
+- **Fetched Contract Sides:** Kalshi `908` | Polymarket `0` | **Matched Verified Pre-Tip:** `516`
 
 | Execution Mode | Bets | Record | Win % | Net Units | ROI % |
 | :--- | :---: | :---: | :---: | :---: | :---: |
-| Maker Limit (0% fee) | 0 | 0W–0L (0P) | — | +0.00u | **—** |
-| Taker Market (After Exchange Fees) | 0 | 0W–0L (0P) | — | +0.00u | **—** |
+| Maker Limit (Venue Fee-Adjusted ≥3.5%) | 8 | 6W–2L (0P) | 75.0% | +1.80u | **+42.8%** |
+| Taker Market (After Venue Fees ≥3.0%) | 0 | 0W–0L (0P) | — | +0.00u | **—** |
