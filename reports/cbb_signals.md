@@ -1,5 +1,5 @@
 # 🏀 NCAA D-I Basketball Quantitative Dashboard
-🟢 **LIVE** &nbsp;|&nbsp; **Wednesday, December 23, 2026** &nbsp;|&nbsp; **Updated:** 8:54 PM CST &nbsp;|&nbsp; **Slate:** 9 Games (0 Active)
+🟢 **LIVE** &nbsp;|&nbsp; **Thursday, December 24, 2026** &nbsp;|&nbsp; **Updated:** 12:28 AM CST &nbsp;|&nbsp; **Slate:** 0 Games (0 Active)
 
 *Real 2026–27 ESPN Box Scores • Anti-Symmetric RidgeCV (`5.2-production`) • Multi-Source Injuries, Steam Guard & OT-Mixture*
 
@@ -9,12 +9,12 @@
 
 | Model Segment | Record | Win % | Net Profit | ROI | Avg CLV |
 | :--- | :---: | :---: | :---: | :---: | :---: |
-| ⭐ **Sweet Spot Spreads (4.3–6.5)** | **13W – 12L (0P)** | **52.0%** | **-0.05u** | **-0.2%** | +0.12 pt |
-| 🛡️ **All Spreads ATS** | **17W – 17L (0P)** | **50.0%** | **-1.41u** | **-4.1%** | +0.15 pt |
+| ⭐ **Sweet Spot Spreads (4.3–6.5)** | **14W – 12L (0P)** | **53.8%** | **+0.86u** | **+3.3%** | +0.15 pt |
+| 🛡️ **All Spreads ATS** | **18W – 17L (0P)** | **51.4%** | **-0.50u** | **-1.4%** | +0.17 pt |
 | 🔺 **Dedicated Totals** | **4W – 8L (0P)** | **33.3%** | **-4.37u** | **-36.4%** | +0.42 pt |
 | 🐶 **+EV Moneylines** | **0W – 4L (0P)** | **0.0%** | **-4.00u** | **-100.0%** | +1.13 % |
 
-*(Audited: 410 games • Outright Winners: 321W–89L [78.3%] • Live Error: 9.98 / 13.58 pts • OOS CV: 71.8% SU [9.27/13.46] across 11,829 games)*
+*(Audited: 412 games • Outright Winners: 323W–89L [78.4%] • Live Error: 9.96 / 13.55 pts • OOS CV: 71.8% SU [9.27/13.46] across 11,829 games)*
 
 ---
 
@@ -32,57 +32,32 @@ _No unstarted qualifying plays remaining right now. Check Live & Finished or Ful
 ---
 
 <details>
-<summary><b>🔴 Live & Finished Today (9 Games • 2 Active Plays)</b></summary>
+<summary><b>🔴 Live & Finished Today (0 Games • 0 Active Plays)</b></summary>
 
-| Matchup & Score | Spread Play | Total Play | Winner & Book ML |
-| :--- | :--- | :--- | :---: |
-| **Georgetown @ UConn** *(Final 63–87)* | ⚔️ **UConn -13.5** (-116) • `+5.9` ⭐<br><sub>✅ +10.5 (+0.86u · CLV +0.0p)</sub> | — | 👑 UConn (-940) • 95% |
-| **St John's @ Seton Hall** *(Live 66–47)* | 🛡️ **Seton Hall +8.5** (-110) • `+4.3` ⭐ | — | St John's (-349) • 64% |
-| **NJIT @ Wagner** *(Final 69–71)* | — | — | Wagner (-173) • 65% |
-| **Ohio @ Robert Morris** *(Final 92–74)* | — | — | 👑 Ohio (-265) • 76% |
-| **New Mexico vs Boise St** (N) *(Final 73–61)* | — | — | Boise St (+130) • 55% |
-| **Santa Clara vs Oregon St** (N) *(Final 100–85)* | — | — | Oregon St (-155) • 64% |
-| **Marquette @ Butler** *(Final 80–77)* | — | — | 👑 Marquette (-369) • 83% |
-| **SE Louisiana @ Dayton** *(Final 54–71)* | — | — | 👑 Dayton (-1960) • 88% |
-| **Idaho @ Arizona St** *(Live 58–67)* | — | — | 👑 Arizona St (-4500) • 94% |
+_No games have tipped off yet today._
 
 </details>
 
 <details>
-<summary><b>📅 Previous Slate Results (2026-12-22 • 2W–1L • +0.81u)</b></summary>
+<summary><b>📅 Previous Slate Results (2026-12-23 • 2W–0L • +1.77u)</b></summary>
 
 | Matchup | Final Score | Spread | Total | ML / Winner |
 | :--- | :---: | :--- | :--- | :--- |
-| **Stony Brook @ Brown** | Stony Brook 71 – Brown 78 | ❌ Stony Brook -4.5 • -11.5 (-1.00u · CLV +1.0p) | — | ❌ Stony Brook |
-| **UC San Diego @ San José St** | UC San Diego 67 – San José St 83 | ✅ San José St -7.5 • +8.5 (+0.89u · CLV +0.0p) | — | ✅ San José St |
-| **Southern Utah @ Utah** | Southern Utah 58 – Utah 68 | — | ✅ UNDER 148.5 • +22.5 (+0.92u · CLV +1.0p) | ✅ Utah |
+| **Georgetown @ UConn** | Georgetown 63 – UConn 87 | ✅ UConn -13.5 • +10.5 (+0.86u · CLV +0.0p) | — | ✅ UConn |
+| **St John's @ Seton Hall** | St John's 75 – Seton Hall 68 | ✅ Seton Hall +8.5 • +1.5 (+0.91u · CLV +1.0p) | — | ✅ St John's |
 
 </details>
 
 <details>
-<summary><b>🚨 Active Injuries & Rotation Watch (3 Listed)</b></summary>
+<summary><b>🚨 Active Injuries & Rotation Watch (0 Listed)</b></summary>
 
-| Team / Player | Status | Model Impact & Season Stats |
-| :--- | :---: | :--- |
-| **Santa Clara** — Sash Gavalyugov | DNP (7g) | **-2.60 pts** (27.4m / 15.5p / 3.5a) |
-| **SE Louisiana** — Tyler Rolison | Recent DNP | **-1.74 pts** (31.1m / 16.2p / 3.9a) |
-| **Marquette** — Nigel James Jr. | Recent DNP | **-1.36 pts** (25.8m / 9.8p / 5.8a) |
+_No active Out/Doubtful injuries, rotation DNP watches, or news alerts affecting today's D-I slate._
 
 </details>
 
 <details>
-<summary><b>🔬 Full Model Math, Projections & Real Book Odds (9 Games)</b></summary>
+<summary><b>🔬 Full Model Math, Projections & Real Book Odds (0 Games)</b></summary>
 
-| Matchup | Proj Score | Model Total | Book Total | Total Edge | Model Spread | Book Spread | Book ML (A/H) | Home Win % |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Georgetown @ UConn** | 66.9 - 86.3 | 153.2 | 144.5 | **Over +8.7** | UConn -19.4 | UConn -13.5 | `+660 / -940` | 95.0% |
-| **St John's @ Seton Hall** | 73.6 - 69.5 | 143.1 | 140.5 | Over +2.6 | St John's -4.1 | St John's -7.5 | `-349 / +278` | 35.7% |
-| **NJIT @ Wagner** | 63.0 - 67.3 | 130.3 | 130.5 | Under -0.2 | Wagner -4.3 | Wagner -3.5 | `+143 / -173` | 64.9% |
-| **Ohio @ Robert Morris** | 76.6 - 68.1 | 144.7 | 148.5 | Under -3.8 | Ohio -8.4 | Ohio -6.5 | `-265 / +215` | 23.7% |
-| **New Mexico vs Boise St** (N) | 80.6 - 82.2 | 162.8 | 162.5 | Over +0.3 | Boise St -1.6 | New Mexico -3.5 | `-158 / +130` | 55.1% |
-| **Santa Clara vs Oregon St** (N) | 81.2 - 85.7 | 167.0 | 167.5 | Under -0.5 | Oregon St -4.5 | Oregon St -2.5 | `+128 / -155` | 64.2% |
-| **Marquette @ Butler** | 78.5 - 66.4 | 144.9 | 145.5 | Under -0.6 | Marquette -12.1 | Marquette -8.5 | `-369 / +293` | 17.1% |
-| **SE Louisiana @ Dayton** | 63.8 - 78.0 | 141.9 | 142.5 | Under -0.6 | Dayton -14.2 | Dayton -16.5 | `+1180 / -1960` | 88.1% |
-| **Idaho @ Arizona St** | 63.8 - 82.3 | 146.1 | 145.5 | Over +0.6 | Arizona St -18.5 | Arizona St -21.5 | `+2000 / -4500` | 93.9% |
+_No games scheduled on today's D-I slate._
 
 </details>

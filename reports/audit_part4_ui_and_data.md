@@ -1,5 +1,5 @@
 # Audit Part 4 — Dashboard UI, CV Metadata & Graded CSV
-Generated: Dec 23, 2026 8:54 PM CST
+Generated: Dec 24, 2026 12:28 AM CST
 
 ### File: `signals.py`
 ```python
@@ -940,6 +940,6 @@ game_date,model_version,game_state,away_team_name,home_team_name,proj_home_margi
 2026-12-23,5.2-production,post,Santa Clara,Oregon St,4.46,166.96,-2.5,167.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,100.0,85.0,,,,,,,,,,,,,True
 2026-12-23,5.2-production,post,Marquette,Butler,-12.09,144.94,8.5,145.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,80.0,77.0,,,,,,,,,,,,,True
 2026-12-23,5.2-production,post,SE Louisiana,Dayton,14.21,141.89,-16.5,142.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,54.0,71.0,,,,,,,,,,,,,True
-2026-12-23,5.2-production,in,St John's,Seton Hall,-4.14,143.09,7.5,140.5,DraftKings,True,HOME,8.5,4.32,56.6,4.2,True,PASS,,0.0,0.0,0.0,PASS,,0.0,,66.0,47.0,,,,,,,,,,,,,False
-2026-12-23,5.2-production,in,Idaho,Arizona St,18.47,146.05,-21.5,145.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,58.0,67.0,,,,,,,,,,,,,False
+2026-12-23,5.2-production,post,St John's,Seton Hall,-4.14,143.09,7.5,140.5,DraftKings,True,HOME,8.5,4.32,56.6,4.2,True,PASS,,0.0,0.0,0.0,PASS,,0.0,,75.0,68.0,WIN,0.9091,1.5,,,,,,,1.0,,,True
+2026-12-23,5.2-production,post,Idaho,Arizona St,18.47,146.05,-21.5,145.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,60.0,72.0,,,,,,,,,,,,,True
 ```
