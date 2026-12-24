@@ -26,6 +26,7 @@ from data_fetcher import (
 from exchange_client import (
     compute_binary_kelly_units,
     enrich_kalshi_pretip_prices,
+    enrich_polymarket_pretip_prices,
     evaluate_binary_contract_ev,
     exchange_fee_for_venue,
     fetch_kalshi_cbb_markets,
@@ -363,7 +364,7 @@ def replay_sportsbook_and_exchange_sim(merged_df: pd.DataFrame) -> dict[str, Any
     spread_prec_w = float(getattr(config, "SPREAD_PRECISION_WEIGHT", 0.48))
     ot_pts = float(getattr(config, "OT_AVG_ADDED_PTS", 16.5))
     ml_post_w = float(getattr(config, "ML_POSTERIOR_WEIGHT", 0.22))
-    ml_min_gap = float(getattr(config, "ML_MIN_SPREAD_GAP", 3.0))
+    ml_min_gap = float(getattr(config, "ML_MIN_SPREAD_GAP", 4.3))
     ml_max_dog = int(getattr(config, "ML_MAX_DOG_ODDS", 300))
 
     sp_sweet, sp_all, sp_shadow_excl = [], [], []
@@ -378,10 +379,10 @@ def replay_sportsbook_and_exchange_sim(merged_df: pd.DataFrame) -> dict[str, Any
         "Kalshi Maker (0.0175x, Spread >=3.5%)": [],
         "Kalshi Taker (0.07x, Spread >=3.5%)": [],
         "Poly US App Taker (0.11x, Spread >=3.5%)": [],
-        "Poly US Maker (0% fee, ML >=2.5%)": [],
-        "Kalshi Maker (0.0175x, ML >=2.5%)": [],
-        "Kalshi Taker (0.07x, ML >=2.5%)": [],
-        "Poly US App Taker (0.11x, ML >=2.5%)": [],
+        "Poly US Maker (0% fee, ML Sweet Spot)": [],
+        "Kalshi Maker (0.0175x, ML Sweet Spot)": [],
+        "Kalshi Taker (0.07x, ML Sweet Spot)": [],
+        "Poly US App Taker (0.11x, ML Sweet Spot)": [],
     }
 
     for r in merged_df.to_dict(orient="records"):
@@ -486,7 +487,6 @@ def replay_sportsbook_and_exchange_sim(merged_df: pd.DataFrame) -> dict[str, Any
             and abs(float(h_ml)) >= 100 and abs(float(a_ml)) >= 100
             and b_sp is not None and not pd.isna(b_sp)
             and abs(float(b_sp)) <= config.MAX_ACTIVE_BOOK_SPREAD
-            and ml_min_gap <= abs(p_m + float(b_sp)) <= config.SPREAD_MAX_SANE_EDGE
             and act_m != 0.0
         ):
             imp_h = american_to_implied_prob(h_ml)
@@ -499,34 +499,36 @@ def replay_sportsbook_and_exchange_sim(merged_df: pd.DataFrame) -> dict[str, Any
                     int(a_sj) if a_sj is not None and not pd.isna(a_sj) else None,
                     sp_std,
                 )
-                z_post = float(norm.ppf(np.clip(nv_h, 0.01, 0.99))) + ml_post_w * ((p_m - fair_m) / sp_std)
-                bh = float(np.clip(norm.cdf(z_post), 0.01, 0.99))
-                ba = 1.0 - bh
-                for side_l, ml_o, imp_v, bp, nv in (("HOME", int(h_ml), imp_h, bh, nv_h), ("AWAY", int(a_ml), imp_a, ba, nv_a)):
-                    if picked_sp_side == side_l:
-                        continue
-                    if ml_o < config.ML_MAX_CHALK_ODDS or ml_o > ml_max_dog or bp < config.ML_MIN_WIN_PROB:
-                        continue
-                    won = (act_m > 0.0) if side_l == "HOME" else (act_m < 0.0)
-                    res = "WIN" if won else "LOSS"
+                disagree = p_m - fair_m
+                eff_gap = round(abs(disagree), 2)
+                if max(min_sp_edge, ml_min_gap) <= eff_gap <= config.SPREAD_MAX_SANE_EDGE:
+                    z_post = float(norm.ppf(np.clip(nv_h, 0.01, 0.99))) + ml_post_w * (disagree / sp_std)
+                    bh = float(np.clip(norm.cdf(z_post), 0.01, 0.99))
+                    ba = 1.0 - bh
+                    for side_l, ml_o, imp_v, bp, nv in (("HOME", int(h_ml), imp_h, bh, nv_h), ("AWAY", int(a_ml), imp_a, ba, nv_a)):
+                        if ml_o < config.ML_MAX_CHALK_ODDS or ml_o > ml_max_dog or bp < config.ML_MIN_WIN_PROB:
+                            continue
+                        won = (act_m > 0.0) if side_l == "HOME" else (act_m < 0.0)
+                        res = "WIN" if won else "LOSS"
 
-                    if (bp - imp_v) >= config.ML_EDGE_THRESHOLD:
-                        u = american_to_profit_per_unit(ml_o) if won else -1.0
-                        ml_plays.append({"result": res, "units": u, "risk": 1.0})
+                        if picked_sp_side != side_l and (bp - imp_v) >= config.ML_EDGE_THRESHOLD:
+                            u = american_to_profit_per_unit(ml_o) if won else -1.0
+                            ml_plays.append({"result": res, "units": u, "risk": 1.0})
 
-                    for lbl, venue, mode, slip in (
-                        ("Poly US Maker (0% fee, ML >=2.5%)", "polymarket us", "maker", 0.0),
-                        ("Kalshi Maker (0.0175x, ML >=2.5%)", "kalshi", "maker", 0.0),
-                        ("Kalshi Taker (0.07x, ML >=2.5%)", "kalshi", "taker", 0.01),
-                        ("Poly US App Taker (0.11x, ML >=2.5%)", "polymarket us", "taker", 0.01),
-                    ):
-                        px = float(np.clip(nv + slip, 0.04, 0.96))
-                        fee = exchange_fee_for_venue(venue, px, mode)
-                        ev_info = evaluate_binary_contract_ev(bp, px, fee)
-                        if ev_info["edge_pct"] >= 2.5:
-                            pnl = (1.0 - ev_info["cost"]) if won else -ev_info["cost"]
-                            ex_sim[lbl].append({"result": res, "units": pnl, "risk": ev_info["cost"]})
-                    break
+                        # Exchange ML tested independently on Sweet Spot (4.3-6.5) with dead-zone eliminated
+                        for lbl, venue, mode, slip in (
+                            ("Poly US Maker (0% fee, ML Sweet Spot)", "polymarket us", "maker", 0.0),
+                            ("Kalshi Maker (0.0175x, ML Sweet Spot)", "kalshi", "maker", 0.0),
+                            ("Kalshi Taker (0.07x, ML Sweet Spot)", "kalshi", "taker", 0.01),
+                            ("Poly US App Taker (0.11x, ML Sweet Spot)", "polymarket us", "taker", 0.01),
+                        ):
+                            px = float(np.clip(nv + slip, 0.04, 0.96))
+                            fee = exchange_fee_for_venue(venue, px, mode)
+                            ev_info = evaluate_binary_contract_ev(bp, px, fee)
+                            if ev_info["edge_pct"] >= 2.5:
+                                pnl = (1.0 - ev_info["cost"]) if won else -ev_info["cost"]
+                                ex_sim[lbl].append({"result": res, "units": pnl, "risk": ev_info["cost"]})
+                        break
 
     return {
         "sweet_spot": _summarize_bets(sp_sweet),
@@ -541,7 +543,7 @@ def replay_sportsbook_and_exchange_sim(merged_df: pd.DataFrame) -> dict[str, Any
 
 
 # ==============================================================================
-# 5. SETTLED KALSHI & POLYMARKET CONTRACT REPLAY (ANCHORED & FEE-EXACT)
+# 5. SETTLED KALSHI & POLYMARKET CONTRACT REPLAY (DEAD-ZONE GATED & FEE-EXACT)
 # ==============================================================================
 def replay_settled_exchange_contracts(
     oos_df: pd.DataFrame,
@@ -550,7 +552,8 @@ def replay_settled_exchange_contracts(
 ) -> dict[str, Any]:
     """
     Fetch settled Kalshi & Polymarket contracts and evaluate strictly pre-tip EV
-    using sportsbook-anchored posteriors, OT-Mixture CDF, and exact venue fees.
+    using sportsbook-anchored posteriors, Dead-Zone Disagreement Gate, OT-Mixture CDF,
+    and exact venue fees.
     """
     di_teams = None
     if config.DI_TEAMS_FILE.exists():
@@ -566,6 +569,8 @@ def replay_settled_exchange_contracts(
 
     if kalshi_settled:
         kalshi_settled = enrich_kalshi_pretip_prices(kalshi_settled, tipoff_lookup, max_requests=400)
+    if poly_settled:
+        poly_settled = enrich_polymarket_pretip_prices(poly_settled, tipoff_lookup, max_requests=250)
 
     all_contracts = kalshi_settled + poly_settled
     if all_contracts:
@@ -575,6 +580,9 @@ def replay_settled_exchange_contracts(
                 ex_df["settled_yes"] = ex_df["settled_yes"].astype("boolean")
             if "line" in ex_df.columns:
                 ex_df["line"] = pd.to_numeric(ex_df["line"], errors="coerce")
+            for str_col in ("clob_token_id", "contract_side", "target_team_id"):
+                if str_col in ex_df.columns:
+                    ex_df[str_col] = ex_df[str_col].fillna("").astype(str)
             ex_df.to_parquet(EXCHANGE_ODDS_CACHE_FILE, index=False)
         except Exception as exc:
             logger.warning("Could not write exchange cache parquet (%s); continuing.", exc)
@@ -626,6 +634,9 @@ def replay_settled_exchange_contracts(
         p_ot = float(game["p_ot"])
         p_tot = float(game["proj_total_pts"])
 
+        min_sp_edge = max(config.SPREAD_EDGE_THRESHOLD, config.SPREAD_EDGE_SIGMA_MULT * sp_std)
+        min_tot_edge = max(config.TOTAL_EDGE_THRESHOLD, config.TOTAL_EDGE_SIGMA_MULT * tot_std)
+
         book_row = book_by_gid.get(gid, {})
         b_sp = safe_float(book_row.get("book_spread"))
         b_tot = safe_float(book_row.get("book_total"))
@@ -640,6 +651,7 @@ def replay_settled_exchange_contracts(
         mtype = str(c["market_type"])
         q_prob: float | None = None
         side_dedup = ""
+        is_pure_arb = False
 
         if mtype == "moneyline":
             is_home_t = str(c["target_team_id"]) == h_id
@@ -658,13 +670,24 @@ def replay_settled_exchange_contracts(
                     if b_sp is not None
                     else sp_std * float(norm.ppf(np.clip(nv_h, 0.02, 0.98)))
                 )
-                if abs(p_m - fair_m) > config.SPREAD_MAX_SANE_EDGE:
+                disagree = p_m - fair_m
+                if abs(disagree) > config.SPREAD_MAX_SANE_EDGE:
                     continue
-                z_post_h = float(norm.ppf(np.clip(nv_h, 0.01, 0.99))) + ml_post_w * ((p_m - fair_m) / sp_std)
-                post_h = float(np.clip(norm.cdf(z_post_h), 0.01, 0.99))
+                if abs(disagree) >= min_sp_edge:
+                    z_post_h = float(norm.ppf(np.clip(nv_h, 0.01, 0.99))) + ml_post_w * (disagree / sp_std)
+                    post_h = float(np.clip(norm.cdf(z_post_h), 0.01, 0.99))
+                else:
+                    post_h = nv_h
+                    is_pure_arb = True
                 q_prob = post_h if is_home_t else (1.0 - post_h)
             else:
                 model_p_raw = float(game["pred_home_win_prob"]) if is_home_t else (1.0 - float(game["pred_home_win_prob"]))
+                fair_m_mid = sp_std * float(norm.ppf(np.clip(mid_px, 0.04, 0.96)))
+                disagree_mid = (p_m if is_home_t else -p_m) - fair_m_mid
+                if abs(disagree_mid) > config.SPREAD_MAX_SANE_EDGE:
+                    continue
+                if abs(disagree_mid) < min_sp_edge:
+                    continue
                 z_mkt = float(norm.ppf(np.clip(mid_px, 0.04, 0.96)))
                 z_mod = float(norm.ppf(np.clip(model_p_raw, 0.02, 0.98)))
                 q_prob = float(np.clip(norm.cdf(z_mkt + ml_post_w * (z_mod - z_mkt)), 0.01, 0.99))
@@ -681,7 +704,6 @@ def replay_settled_exchange_contracts(
                     sp_std,
                 )
             elif 0.38 <= mid_px <= 0.62:
-                # Without sportsbook line, only price near-50/50 main exchange lines anchored on mid_px
                 fair_team_m = -line_v + sp_std * float(norm.ppf(mid_px))
                 fair_m = fair_team_m if is_home_t else -fair_team_m
             else:
@@ -689,8 +711,14 @@ def replay_settled_exchange_contracts(
             disagree = p_m - fair_m
             if abs(disagree) > config.SPREAD_MAX_SANE_EDGE:
                 continue
-            eff_dis = trust_scale * float(np.tanh(disagree / trust_scale))
-            mu_post_h = fair_m + spread_prec_w * eff_dis
+            if abs(disagree) >= min_sp_edge:
+                eff_dis = trust_scale * float(np.tanh(disagree / trust_scale))
+                mu_post_h = fair_m + spread_prec_w * eff_dis
+            else:
+                if b_sp is None:
+                    continue
+                mu_post_h = fair_m
+                is_pure_arb = True
             mu_post_t = mu_post_h if is_home_t else -mu_post_h
             q_prob = float(np.clip(norm.cdf((mu_post_t + line_v) / sp_std), 0.01, 0.99))
 
@@ -702,15 +730,22 @@ def replay_settled_exchange_contracts(
                 if abs(p_tot - b_tot) > config.TOTAL_MAX_SANE_EDGE:
                     continue
                 book_reg_eq = b_tot - (p_ot * ot_pts)
+                tot_diff = p_tot - b_tot
             elif 0.38 <= mid_px <= 0.62:
                 p_over_mid = mid_px if s_lbl == "OVER" else (1.0 - mid_px)
                 implied_line_adj = line_v - (p_ot * ot_pts) - tot_std * float(norm.ppf(np.clip(p_over_mid, 0.05, 0.95)))
-                if abs(mu_reg - implied_line_adj) > config.TOTAL_MAX_SANE_EDGE:
+                tot_diff = mu_reg - implied_line_adj
+                if abs(tot_diff) > config.TOTAL_MAX_SANE_EDGE or abs(tot_diff) < min_tot_edge:
                     continue
                 book_reg_eq = implied_line_adj
             else:
                 continue
-            mu_reg_post = book_reg_eq + _TOTAL_COVER_PRECISION_WEIGHT * (mu_reg - book_reg_eq)
+
+            if abs(tot_diff) >= min_tot_edge:
+                mu_reg_post = book_reg_eq + _TOTAL_COVER_PRECISION_WEIGHT * (mu_reg - book_reg_eq)
+            else:
+                mu_reg_post = book_reg_eq
+                is_pure_arb = True
             p_ov = float(mixture_over_prob(line_v, mu_reg_post, tot_std, p_ot))
             q_prob = p_ov if s_lbl == "OVER" else (1.0 - p_ov)
         else:
@@ -718,13 +753,14 @@ def replay_settled_exchange_contracts(
 
         if q_prob is None or not (0.15 <= q_prob <= 0.85):
             continue
+        if is_pure_arb and (q_prob - mid_px) > 0.15:
+            continue
 
         won_yes = bool(c["settled_yes"])
         res_lbl = "WIN" if won_yes else "LOSS"
         venue = str(c["venue"])
         dedup_key = (gid, venue, side_dedup)
 
-        # Evaluate Maker Limit (requires honest two-sided book or valid pre-tip bid)
         has_two_sided = (
             bid_px is not None and ask_px is not None
             and 0.03 <= bid_px < ask_px <= 0.97
@@ -752,7 +788,7 @@ def replay_settled_exchange_contracts(
                 "flat_risk": ev_m["cost"],
             })
 
-        if has_two_sided or (ask_px is not None and 0.04 <= ask_px <= 0.96):
+        if ask_px is not None and (has_two_sided or 0.04 <= ask_px <= 0.96):
             taker_px = float(ask_px)
             fee_t = exchange_fee_for_venue(venue, taker_px, "taker")
             ev_t = evaluate_binary_contract_ev(q_prob, taker_px, fee_t)
@@ -961,7 +997,6 @@ def main(max_odds_games: int = 1500, skip_exchanges: bool = False) -> None:
     m_espn = oos_df.merge(espn_valid, on="game_id", how="inner")
     espn_replay = replay_sportsbook_and_exchange_sim(m_espn) if not m_espn.empty else None
 
-    # Combined sportsbook anchor frame for settled exchange contract evaluation
     anchor_parts: list[pd.DataFrame] = []
     if not proj_log.empty:
         avail = [c for c in odds_cols if c in proj_log.columns]
