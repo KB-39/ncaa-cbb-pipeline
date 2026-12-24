@@ -1,5 +1,5 @@
 # 🏀 NCAA D-I Basketball Quantitative Dashboard
-🟢 **LIVE** &nbsp;|&nbsp; **Wednesday, December 23, 2026** &nbsp;|&nbsp; **Updated:** 5:21 PM CST &nbsp;|&nbsp; **Slate:** 9 Games (1 Active)
+🟢 **LIVE** &nbsp;|&nbsp; **Wednesday, December 23, 2026** &nbsp;|&nbsp; **Updated:** 8:54 PM CST &nbsp;|&nbsp; **Slate:** 9 Games (0 Active)
 
 *Real 2026–27 ESPN Box Scores • Anti-Symmetric RidgeCV (`5.2-production`) • Multi-Source Injuries, Steam Guard & OT-Mixture*
 
@@ -14,36 +14,37 @@
 | 🔺 **Dedicated Totals** | **4W – 8L (0P)** | **33.3%** | **-4.37u** | **-36.4%** | +0.42 pt |
 | 🐶 **+EV Moneylines** | **0W – 4L (0P)** | **0.0%** | **-4.00u** | **-100.0%** | +1.13 % |
 
-*(Audited: 407 games • Outright Winners: 319W–88L [78.4%] • Live Error: 9.98 / 13.57 pts • OOS CV: 71.8% SU [9.27/13.46] across 11,829 games)*
+*(Audited: 410 games • Outright Winners: 321W–89L [78.3%] • Live Error: 9.98 / 13.58 pts • OOS CV: 71.8% SU [9.27/13.46] across 11,829 games)*
 
 ---
 
 ### ⚡ Today's Top Edges
-- ⭐ **Best Spread:** **Seton Hall +8.5** (-110) • +4.3 pts (+4.2% Edge) ⭐
+- ⭐ **Best Spread:** — No qualifying Spread edges remaining today.
 - 💎 **Best Total:** — No qualifying Total edges remaining today.
 - 💰 **Best Moneyline Value:** — No qualifying +EV ML edges remaining today.
 
 ### 🎯 Today's Action Board (Upcoming Active Plays)
 
-| Matchup (CT) | Spread Play (Juice) | Total Play (Juice) | Winner & Book ML |
-| :--- | :--- | :--- | :---: |
-| **St John's @ Seton Hall** ⚠️ *(7:00 PM CT)* | 🛡️ **Seton Hall +8.5** (-110) • `+4.3` ⭐ | — | St John's (-349) • 64% |
+_No unstarted qualifying plays remaining right now. Check Live & Finished or Full Math drawers below._
 
 > **Legend:** ⭐ Sweet Spot (4.3–6.5, ≤14) • 🎯 Value Spread (4.3+, cap 7.4) • 💎 Diamond Total (7.0+) • 🔥 Strong Total (6.0–6.9) • 🛡️ Dog Pts • ⚔️ Fav Pts • 🔺 Over • 🔻 Under • 💰 +EV ML • ⚠️ News Watch • `—` Pass
 
 ---
 
 <details>
-<summary><b>🔴 Live & Finished Today (6 Games • 1 Active Play)</b></summary>
+<summary><b>🔴 Live & Finished Today (9 Games • 2 Active Plays)</b></summary>
 
 | Matchup & Score | Spread Play | Total Play | Winner & Book ML |
 | :--- | :--- | :--- | :---: |
 | **Georgetown @ UConn** *(Final 63–87)* | ⚔️ **UConn -13.5** (-116) • `+5.9` ⭐<br><sub>✅ +10.5 (+0.86u · CLV +0.0p)</sub> | — | 👑 UConn (-940) • 95% |
+| **St John's @ Seton Hall** *(Live 66–47)* | 🛡️ **Seton Hall +8.5** (-110) • `+4.3` ⭐ | — | St John's (-349) • 64% |
 | **NJIT @ Wagner** *(Final 69–71)* | — | — | Wagner (-173) • 65% |
 | **Ohio @ Robert Morris** *(Final 92–74)* | — | — | 👑 Ohio (-265) • 76% |
 | **New Mexico vs Boise St** (N) *(Final 73–61)* | — | — | Boise St (+130) • 55% |
-| **Santa Clara vs Oregon St** (N) *(Live 8–2)* | — | — | Oregon St (-155) • 64% |
-| **Marquette @ Butler** *(Live 22–12)* | — | — | 👑 Marquette (-369) • 83% |
+| **Santa Clara vs Oregon St** (N) *(Final 100–85)* | — | — | Oregon St (-155) • 64% |
+| **Marquette @ Butler** *(Final 80–77)* | — | — | 👑 Marquette (-369) • 83% |
+| **SE Louisiana @ Dayton** *(Final 54–71)* | — | — | 👑 Dayton (-1960) • 88% |
+| **Idaho @ Arizona St** *(Live 58–67)* | — | — | 👑 Arizona St (-4500) • 94% |
 
 </details>
 
@@ -59,19 +60,13 @@
 </details>
 
 <details>
-<summary><b>🚨 Active Injuries & Rotation Watch (2 Listed • 4 News Alerts)</b></summary>
+<summary><b>🚨 Active Injuries & Rotation Watch (3 Listed)</b></summary>
 
 | Team / Player | Status | Model Impact & Season Stats |
 | :--- | :---: | :--- |
-| **Butler** — Jalen Jackson | DNP (2g) | **-4.15 pts** (29.5m / 17.0p / 4.3a) |
-| **Santa Clara** — Sash Gavalyugov | DNP (6g) | **-2.75 pts** (27.4m / 15.5p / 3.5a) |
-
-**⚠️ Active-Pick News Watch (48h Injury / Illness Headlines — Verify Before Betting):**
-
-- **Seton Hall:** Ian Jackson will miss St. John's basketball game against Seton Hall with bone bruise
-- **Seton Hall:** Ian Jackson ruled out with bone bruise for St. John’s men’s basketball battle vs. Seton Hall
-- **St John's:** Ian Jackson ruled out with bone bruise for St. John’s men’s basketball battle vs. Seton Hall
-- **St John's:** Ian Jackson will miss St. John's basketball game against Seton Hall with bone bruise
+| **Santa Clara** — Sash Gavalyugov | DNP (7g) | **-2.60 pts** (27.4m / 15.5p / 3.5a) |
+| **SE Louisiana** — Tyler Rolison | Recent DNP | **-1.74 pts** (31.1m / 16.2p / 3.9a) |
+| **Marquette** — Nigel James Jr. | Recent DNP | **-1.36 pts** (25.8m / 9.8p / 5.8a) |
 
 </details>
 
