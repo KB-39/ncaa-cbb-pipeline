@@ -1,7 +1,7 @@
 # 🏀 NCAA D-I Basketball Quantitative Dashboard
-🟢 **LIVE** &nbsp;|&nbsp; **Thursday, December 24, 2026** &nbsp;|&nbsp; **Updated:** 3:24 PM CST &nbsp;|&nbsp; **Slate:** 0 Games (0 Active)
+🟢 **LIVE** &nbsp;|&nbsp; **Thursday, December 24, 2026** &nbsp;|&nbsp; **Updated:** 4:56 PM CST &nbsp;|&nbsp; **Slate:** 0 Games (0 Active)
 
-*Real 2026–27 ESPN Box Scores • Anti-Symmetric RidgeCV (`5.2-production`) • Multi-Source Injuries, Steam Guard & OT-Mixture*
+*Real 2026–27 ESPN Box Scores • Anti-Symmetric RidgeCV (`5.2-production`) • Multi-Source Injuries, Steam Guard, OT-Mixture & Kalshi/Polymarket Limits*
 
 ---
 
@@ -22,12 +22,17 @@
 - ⭐ **Best Spread:** — No qualifying Spread edges remaining today.
 - 💎 **Best Total:** — No qualifying Total edges remaining today.
 - 💰 **Best Moneyline Value:** — No qualifying +EV ML edges remaining today.
+- 🪙 **Best Prediction Market:** — No qualifying Kalshi/Polymarket Maker edges right now.
 
 ### 🎯 Today's Action Board (Upcoming Active Plays)
 
 _No unstarted qualifying plays remaining right now. Check Live & Finished or Full Math drawers below._
 
-> **Legend:** ⭐ Sweet Spot (4.3–6.5, ≤14) • 🎯 Value Spread (4.3+, cap 7.4) • 💎 Diamond Total (7.0+) • 🔥 Strong Total (6.0–6.9) • 🛡️ Dog Pts • ⚔️ Fav Pts • 🔺 Over • 🔻 Under • 💰 +EV ML • ⚠️ News Watch • `—` Pass
+> **Legend:** ⭐ Sweet Spot (4.3–6.5, ≤14) • 🎯 Value Spread (4.3+, cap 6.5) • 💎 Diamond Total (7.0+) • 🔥 Strong Total (6.0–6.9) • 🛡️ Dog Pts • ⚔️ Fav Pts • 🔺 Over • 🔻 Under • 💰 +EV ML • ⚠️ News Watch • `—` Pass
+
+### 🪙 Prediction Market Maker Limit Targets (Kalshi & Polymarket US)
+
+_No qualifying ≥3.5% fee-adjusted Maker limit targets across open Kalshi/Polymarket CBB markets right now._
 
 ---
 

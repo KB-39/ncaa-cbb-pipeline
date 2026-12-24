@@ -1,5 +1,5 @@
 # Audit Part 4 — Dashboard UI, CV Metadata & Graded CSV
-Generated: Dec 24, 2026 3:24 PM CST
+Generated: Dec 24, 2026 4:56 PM CST
 
 ### File: `signals.py`
 ```python
@@ -214,55 +214,74 @@ def _format_winner_ml_cell(row: dict[str, Any], graded_info: dict[str, Any] | No
     return f"{crown}{w_name}{ml_tag} • {w_prob:.0f}%"
 
 
-def _build_top_edges_lines(upcoming_active_df: pd.DataFrame) -> list[str]:
-    """Build NBA-style Best Spread, Best Total, and Best Moneyline Value lines."""
+def _format_exchange_action(row: dict[str, Any]) -> str:
+    venue = str(row.get("venue") or "")
+    c_side = str(row.get("contract_side") or "YES").upper()
+    target = str(row.get("target_label") or "")
+    if "kalshi" in venue.lower():
+        return f"`BUY {c_side}` • **{target}**"
+    return f"`BUY` **{target}**"
+
+
+def _build_top_edges_lines(
+    upcoming_active_df: pd.DataFrame,
+    exchange_df: pd.DataFrame | None = None,
+) -> list[str]:
+    """Build NBA-style Best Spread, Total, Moneyline & Prediction Market lines."""
     best_spread_txt = "— No qualifying Spread edges remaining today."
     best_total_txt = "— No qualifying Total edges remaining today."
     best_ml_txt = "— No qualifying +EV ML edges remaining today."
+    best_ex_txt = "— No qualifying Kalshi/Polymarket Maker edges right now."
 
-    if upcoming_active_df.empty:
-        return [
-            f"- ⭐ **Best Spread:** {best_spread_txt}",
-            f"- 💎 **Best Total:** {best_total_txt}",
-            f"- 💰 **Best Moneyline Value:** {best_ml_txt}",
-        ]
+    if not upcoming_active_df.empty:
+        sp_rows = upcoming_active_df[upcoming_active_df["spread_pick_side"] != "PASS"]
+        if not sp_rows.empty:
+            r = sp_rows.sort_values(["spread_edge_pts", "spread_edge_pct"], ascending=[False, False]).iloc[0]
+            juice = _fmt_odds(r.get("spread_pick_juice")) or str(config.DEFAULT_JUICE)
+            line_str = _fmt_spread(r.get("spread_pick_line"))
+            edge = float(r.get("spread_edge_pts") or 0.0)
+            edge_pct = float(r.get("spread_edge_pct") or 0.0)
+            tier = "⭐" if bool(r.get("is_sweet_spot", False)) else "🎯"
+            best_spread_txt = f"**{r['spread_pick_team']} {line_str}** ({juice}) • +{edge:.1f} pts ({edge_pct:+.1f}% Edge) {tier}"
 
-    sp_rows = upcoming_active_df[upcoming_active_df["spread_pick_side"] != "PASS"]
-    if not sp_rows.empty:
-        r = sp_rows.sort_values(["spread_edge_pts", "spread_edge_pct"], ascending=[False, False]).iloc[0]
-        juice = _fmt_odds(r.get("spread_pick_juice")) or str(config.DEFAULT_JUICE)
-        line_str = _fmt_spread(r.get("spread_pick_line"))
-        edge = float(r.get("spread_edge_pts") or 0.0)
-        edge_pct = float(r.get("spread_edge_pct") or 0.0)
-        tier = "⭐" if bool(r.get("is_sweet_spot", False)) else "🎯"
-        best_spread_txt = f"**{r['spread_pick_team']} {line_str}** ({juice}) • +{edge:.1f} pts ({edge_pct:+.1f}% Edge) {tier}"
+        tot_rows = upcoming_active_df[upcoming_active_df["total_pick_side"] != "PASS"]
+        if not tot_rows.empty:
+            r = tot_rows.sort_values(["total_edge_pts", "total_edge_pct"], ascending=[False, False]).iloc[0]
+            juice = _fmt_odds(r.get("total_pick_juice")) or str(config.DEFAULT_JUICE)
+            t_side = str(r.get("total_pick_side"))
+            line = float(r.get("total_pick_line") or 0.0)
+            edge = float(r.get("total_edge_pts") or 0.0)
+            edge_pct = float(r.get("total_edge_pct") or 0.0)
+            signed = f"+{edge:.1f}" if t_side == "OVER" else f"-{edge:.1f}"
+            tier = "💎" if edge >= 7.0 else "🔥"
+            matchup = f"{r['away_team_name']}/{r['home_team_name']}"
+            best_total_txt = f"**{matchup} {t_side} {line:.1f}** ({juice}) • {signed} pts ({edge_pct:+.1f}% Edge) {tier}"
 
-    tot_rows = upcoming_active_df[upcoming_active_df["total_pick_side"] != "PASS"]
-    if not tot_rows.empty:
-        r = tot_rows.sort_values(["total_edge_pts", "total_edge_pct"], ascending=[False, False]).iloc[0]
-        juice = _fmt_odds(r.get("total_pick_juice")) or str(config.DEFAULT_JUICE)
-        t_side = str(r.get("total_pick_side"))
-        line = float(r.get("total_pick_line") or 0.0)
-        edge = float(r.get("total_edge_pts") or 0.0)
-        edge_pct = float(r.get("total_edge_pct") or 0.0)
-        signed = f"+{edge:.1f}" if t_side == "OVER" else f"-{edge:.1f}"
-        tier = "💎" if edge >= 7.0 else "🔥"
-        matchup = f"{r['away_team_name']}/{r['home_team_name']}"
-        best_total_txt = f"**{matchup} {t_side} {line:.1f}** ({juice}) • {signed} pts ({edge_pct:+.1f}% Edge) {tier}"
+        ml_rows = upcoming_active_df[upcoming_active_df["ml_pick_side"] != "PASS"]
+        if not ml_rows.empty:
+            r = ml_rows.sort_values("ml_edge_pct", ascending=False).iloc[0]
+            odds_str = _fmt_odds(r.get("ml_pick_odds"))
+            ml_edge = float(r.get("ml_edge_pct") or 0.0)
+            k_u = float(r.get("kelly_stake") or 0.0)
+            k_tag = f" · {k_u:.2f}u Kelly" if k_u > 0.0 else ""
+            best_ml_txt = f"**{r['ml_pick_team']} ({odds_str})** (+{ml_edge:.1f}% Edge{k_tag})"
 
-    ml_rows = upcoming_active_df[upcoming_active_df["ml_pick_side"] != "PASS"]
-    if not ml_rows.empty:
-        r = ml_rows.sort_values("ml_edge_pct", ascending=False).iloc[0]
-        odds_str = _fmt_odds(r.get("ml_pick_odds"))
-        ml_edge = float(r.get("ml_edge_pct") or 0.0)
-        k_u = float(r.get("kelly_stake") or 0.0)
-        k_tag = f" · {k_u:.2f}u Kelly" if k_u > 0.0 else ""
-        best_ml_txt = f"**{r['ml_pick_team']} ({odds_str})** (+{ml_edge:.1f}% Edge{k_tag})"
+    if exchange_df is not None and not exchange_df.empty:
+        r = exchange_df.sort_values(["maker_edge_pct", "taker_edge_pct"], ascending=[False, False]).iloc[0]
+        venue = str(r["venue"])
+        side_tag = f" `BUY {r['contract_side']}`" if "kalshi" in venue.lower() else ""
+        k_u = float(r.get("kelly_units") or 0.0)
+        k_tag = f" · {k_u:.2f}u" if k_u > 0.0 else ""
+        best_ex_txt = (
+            f"**{r['target_label']}** on {venue}{side_tag} @ `{int(r['maker_bid_cents'])}¢` "
+            f"(Fair `{float(r['model_fair_pct']):.1f}%` • **+{float(r['maker_edge_pct']):.1f}%** Maker Edge{k_tag})"
+        )
 
     return [
         f"- ⭐ **Best Spread:** {best_spread_txt}",
         f"- 💎 **Best Total:** {best_total_txt}",
         f"- 💰 **Best Moneyline Value:** {best_ml_txt}",
+        f"- 🪙 **Best Prediction Market:** {best_ex_txt}",
     ]
 
 
@@ -292,6 +311,7 @@ def render_dashboard(
     slate_date_et: str,
     pipeline_alert: str | None = None,
     news_alerts: dict[str, list[str]] | None = None,
+    exchange_df: pd.DataFrame | None = None,
 ) -> str:
     """Build NBA-style CBB dashboard synced to README.md and reports/cbb_signals.md."""
     config.ensure_directories()
@@ -345,26 +365,32 @@ def render_dashboard(
         full_math_df = pd.DataFrame()
 
     team_name_map: dict[str, str] = {}
+    game_team_ids: dict[str, tuple[str, str]] = {}
     if not pred_df.empty:
-        for r in pred_df[["home_team_id", "home_team_name", "away_team_id", "away_team_name"]].to_dict(
-            orient="records"
-        ):
-            team_name_map[str(r["home_team_id"])] = str(r["home_team_name"])
-            team_name_map[str(r["away_team_id"])] = str(r["away_team_name"])
+        for r in pred_df[
+            ["game_id", "home_team_id", "home_team_name", "away_team_id", "away_team_name"]
+        ].to_dict(orient="records"):
+            h_id = str(r["home_team_id"])
+            a_id = str(r["away_team_id"])
+            team_name_map[h_id] = str(r["home_team_name"])
+            team_name_map[a_id] = str(r["away_team_name"])
+            game_team_ids[str(r["game_id"])] = (h_id, a_id)
 
+    n_ex = int(len(exchange_df)) if exchange_df is not None and not exchange_df.empty else 0
     lines: list[str] = []
 
     # 1. Header Banner
     lines.append("# 🏀 NCAA D-I Basketball Quantitative Dashboard")
     status_tag = f"⚠️ **ALERT:** {pipeline_alert}" if pipeline_alert else "🟢 **LIVE**"
+    ex_tag = f" • {n_ex} Exchange" if n_ex > 0 else ""
     lines.append(
         f"{status_tag} &nbsp;|&nbsp; **{long_date}** &nbsp;|&nbsp; **Updated:** {updated_time} &nbsp;|&nbsp; "
-        f"**Slate:** {total_games} Games ({len(upcoming_active_df)} Active)"
+        f"**Slate:** {total_games} Games ({len(upcoming_active_df)} Active{ex_tag})"
     )
     lines.append("")
     lines.append(
         f"*Real 2026–27 ESPN Box Scores • {arch_lbl} (`{model_ver}`) • "
-        "Multi-Source Injuries, Steam Guard & OT-Mixture*"
+        "Multi-Source Injuries, Steam Guard, OT-Mixture & Kalshi/Polymarket Limits*"
     )
     lines.append("")
     lines.append("---")
@@ -405,10 +431,10 @@ def render_dashboard(
 
     # 3. Today's Top Edges
     lines.append("### ⚡ Today's Top Edges")
-    lines.extend(_build_top_edges_lines(upcoming_active_df))
+    lines.extend(_build_top_edges_lines(upcoming_active_df, exchange_df=exchange_df))
     lines.append("")
 
-    # 4. Today's Action Board
+    # 4. Today's Action Board (Sportsbooks)
     lines.append("### 🎯 Today's Action Board (Upcoming Active Plays)")
     lines.append("")
     if upcoming_active_df.empty:
@@ -430,6 +456,57 @@ def render_dashboard(
         f"💎 Diamond Total (7.0+) • 🔥 Strong Total ({config.TOTAL_EDGE_THRESHOLD:.1f}–6.9) • "
         "🛡️ Dog Pts • ⚔️ Fav Pts • 🔺 Over • 🔻 Under • 💰 +EV ML • ⚠️ News Watch • `—` Pass"
     )
+    lines.append("")
+
+    # 4.5. Kalshi & Polymarket Maker Limit Targets
+    lines.append("### 🪙 Prediction Market Maker Limit Targets (Kalshi & Polymarket US)")
+    lines.append("")
+    if exchange_df is None or exchange_df.empty:
+        lines.append("_No qualifying ≥3.5% fee-adjusted Maker limit targets across open Kalshi/Polymarket CBB markets right now._")
+    else:
+        top_ex = exchange_df.head(20)
+        lines.append(
+            "| Matchup (CT) | Venue & Contract | Order Ticket | Anchor / Model | Quote (Bid/Ask) | Maker Bid (Max) | Net Edge (Maker / Taker) |"
+        )
+        lines.append("| :--- | :--- | :--- | :---: | :---: | :---: | :--- |")
+        for r in top_ex.to_dict(orient="records"):
+            gid = str(r.get("game_id") or "")
+            tids = game_team_ids.get(gid, ("", ""))
+            warn = " ⚠️" if (news_alerts and (tids[0] in news_alerts or tids[1] in news_alerts)) else ""
+            pin = " 📌" if bool(r.get("overlaps_book", False)) else ""
+            match_cell = f"**{r['matchup']}**{warn}{pin} *({r['tipoff_ct']})*"
+
+            raw_ticker = str(r.get("ticker") or "").split("::", 1)[0]
+            mtype_lbl = str(r.get("market_type") or "").title()
+            venue_cell = f"**{r['venue']}** ({mtype_lbl})<br><sub>`{raw_ticker}`</sub>"
+
+            action_cell = _format_exchange_action(r)
+            anchor_cell = f"{r['book_ref']} • **{float(r['model_fair_pct']):.1f}%**"
+            quote_cell = f"`{int(r['bid_cents'])}¢ / {int(r['ask_cents'])}¢`"
+
+            k_u = float(r.get("kelly_units") or 0.0)
+            k_tag = f" • {k_u:.2f}u" if k_u > 0.0 else ""
+            limit_cell = f"**`{int(r['maker_bid_cents'])}¢`** *(max {int(r['max_bid_cents'])}¢)*{k_tag}"
+
+            m_edge = float(r["maker_edge_pct"])
+            t_edge = float(r["taker_edge_pct"])
+            mode = str(r.get("exec_mode") or "MAKER LIMIT")
+            badge = "🟢" if mode == "TAKER / LIMIT" else "🟡"
+            edge_cell = f"{badge} **`+{m_edge:.1f}%`** *(Taker `{t_edge:+.1f}%` • {mode})*"
+
+            lines.append(
+                f"| {match_cell} | {venue_cell} | {action_cell} | {anchor_cell} "
+                f"| {quote_cell} | {limit_cell} | {edge_cell} |"
+            )
+        if len(exchange_df) > 20:
+            lines.append("")
+            lines.append(f"*(Showing top 20 of {len(exchange_df)} qualifying contracts sorted by net Maker edge.)*")
+        lines.append("")
+        lines.append(
+            "> **Execution Guide:** 🟢 `TAKER / LIMIT` clears net edge even crossing the Ask (post fee) • "
+            "🟡 `MAKER LIMIT` requires resting a passive limit at `Maker Bid` (do **not** cross the Ask) • "
+            "Kalshi Maker fee `0.0175*p*(1-p)` & Polymarket US Maker `$0.00` factored in • 📌 Same side as Sportsbook Action Board"
+        )
     lines.append("")
     lines.append("---")
     lines.append("")
@@ -626,11 +703,12 @@ def render_dashboard(
     config.SIGNALS_REPORT_FILE.write_text(markdown_text, encoding="utf-8")
     config.README_FILE.write_text(markdown_text, encoding="utf-8")
     logger.info(
-        "Synced dashboard to %s and %s (%d upcoming active, %d live/final).",
+        "Synced dashboard to %s and %s (%d upcoming active, %d live/final, %d exchange).",
         config.README_FILE,
         config.SIGNALS_REPORT_FILE,
         len(upcoming_active_df),
         len(live_finished_df),
+        n_ex,
     )
     return markdown_text
 ```

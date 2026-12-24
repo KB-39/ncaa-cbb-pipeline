@@ -1,5 +1,5 @@
 # Audit Part 1 — Config & ESPN Ingestion (`5.2-production`)
-Generated: Dec 24, 2026 3:24 PM CST
+Generated: Dec 24, 2026 4:56 PM CST
 
 ## Audit Prompt
 ```text
@@ -193,14 +193,14 @@ MIN_VALID_TOTAL = 90.0
 MAX_VALID_TOTAL = 220.0
 TOTAL_PLAUSIBILITY_MAX_DEV = 35.0
 
-# Spread precision & concave Bayesian saturation on large outliers
+# Spread precision & concave Bayesian saturation (tightened to OOS-verified Sweet Spot)
 SPREAD_EDGE_SIGMA_MULT = 0.36
 SPREAD_EDGE_THRESHOLD = 4.3
 MIN_SPREAD_EDGE_PCT = 3.5
-SPREAD_MAX_SANE_EDGE = 7.4
+SPREAD_MAX_SANE_EDGE = 6.5
 SPREAD_PRECISION_WEIGHT = 0.48
 SPREAD_CONCAVE_SCALE = 7.5
-MAX_ACTIVE_BOOK_SPREAD = 16.5
+MAX_ACTIVE_BOOK_SPREAD = 14.0
 
 # Toxic adverse steam guards (open -> current movement against our pick)
 MAX_ADVERSE_SPREAD_STEAM_PTS = 1.5
@@ -268,6 +268,7 @@ import html as html_lib
 import json
 import logging
 import re
+import unicodedata
 import xml.etree.ElementTree as ET
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import date, datetime, timedelta, timezone
@@ -523,8 +524,9 @@ def _norm_provider_key(name: str) -> str:
 
 
 def _norm_text_key(name: str) -> str:
-    s = html_lib.unescape(str(name or "")).lower()
-    s = re.sub(r"\bst\.\b", "state", s)
+    raw = unicodedata.normalize("NFKD", html_lib.unescape(str(name or "")))
+    s = raw.encode("ascii", "ignore").decode("ascii").lower()
+    s = re.sub(r"\bst\.?(?=\s|$)", "state", s)
     s = re.sub(r"\b(jr|sr|ii|iii|iv|v)\.?$", "", s.strip())
     return re.sub(r"[^a-z0-9]", "", s)
 
@@ -1521,7 +1523,6 @@ def _build_team_name_lookup() -> dict[str, str]:
             key = _norm_text_key(raw)
             if key and key not in lookup:
                 lookup[key] = str(tid)
-            # Strip trailing mascot word for displayName variants (e.g. "Missouri State Bears")
             if field == "displayName" and " " in raw:
                 parts = raw.split()
                 if len(parts) >= 2:
@@ -1561,7 +1562,6 @@ def _fetch_cbs_injuries(
         return []
 
     entries: list[dict[str, Any]] = []
-    # Split by team section header blocks
     sections = re.split(r'class="TeamName"[^>]*>', page)
     for sec in sections[1:]:
         hdr_match = re.match(r"(.+?)</(?:span|div|a|h\d)>", sec, re.DOTALL)
@@ -2119,6 +2119,48 @@ def fetch_injuries(
     return inj_df.reset_index(drop=True) if not inj_df.empty else pd.DataFrame()
 
 
+def _expand_news_team_name(tname: str) -> str:
+    """Expand ESPN shortDisplayName abbreviations and fold accents for news search."""
+    raw = unicodedata.normalize("NFKD", str(tname or ""))
+    s = raw.encode("ascii", "ignore").decode("ascii").strip()
+    s = re.sub(r"^SE\s+", "Southeastern ", s)
+    s = re.sub(r"^SW\s+", "Southwestern ", s)
+    s = re.sub(r"^NE\s+", "Northeastern ", s)
+    s = re.sub(r"^NW\s+", "Northwestern ", s)
+    s = re.sub(r"^N\s+", "North ", s)
+    s = re.sub(r"^S\s+", "South ", s)
+    s = re.sub(r"^E\s+", "East ", s)
+    s = re.sub(r"^W\s+", "West ", s)
+    s = re.sub(r"^C\s+", "Central ", s)
+    s = re.sub(r"\bMiami OH$", "Miami Ohio", s, flags=re.IGNORECASE)
+    s = re.sub(r"\bSt\.?$", "State", s)
+    return re.sub(r"\s+", " ", s).strip()
+
+
+def _build_news_school_regex(clean_name: str) -> re.Pattern[str]:
+    """Match exact school phrase and prevent 'Oregon' matching 'Oregon State'."""
+    norm = re.sub(r"\bst\.?\b", "st", clean_name.lower()).strip()
+    if norm == "uconn":
+        return re.compile(r"\b(?:uconn|connecticut)\b", re.IGNORECASE)
+    if norm in ("miami ohio", "miami oh"):
+        return re.compile(r"\bmiami\s*\(?\s*oh(?:io)?\s*\)?\b", re.IGNORECASE)
+    if norm == "miami":
+        return re.compile(r"\bmiami\b(?!\s*\(?\s*oh(?:io)?\b)", re.IGNORECASE)
+
+    base_pat = re.escape(norm).replace(r"\ st\ ", r"\ st\.?\ ")
+    if norm.startswith("st "):
+        base_pat = r"(?:st\.?|saint)" + base_pat[2:]
+    elif norm.startswith("saint "):
+        base_pat = r"(?:saint|st\.?)" + base_pat[5:]
+
+    if not re.search(r"\b(state|st\.?|tech|a&m)\s*$", norm, re.IGNORECASE):
+        return re.compile(
+            rf"\b{base_pat}\b(?!\s+(?:state|st\.?|tech|a&m|a\s*&\s*m|southern)\b)",
+            re.IGNORECASE,
+        )
+    return re.compile(rf"\b{base_pat}\b", re.IGNORECASE)
+
+
 def fetch_active_pick_news_watch(pred_df: pd.DataFrame) -> dict[str, list[str]]:
     """
     Zero-auth Google News RSS check strictly for teams on Today's Action Board.
@@ -2144,7 +2186,7 @@ def fetch_active_pick_news_watch(pred_df: pd.DataFrame) -> dict[str, list[str]]:
     ):
         teams_to_check[str(r["home_team_id"])] = str(r["home_team_name"])
         teams_to_check[str(r["away_team_id"])] = str(r["away_team_name"])
-        if len(teams_to_check) >= 20:
+        if len(teams_to_check) >= 24:
             break
 
     lookback_h = float(getattr(config, "NEWS_WATCH_LOOKBACK_HOURS", 48))
@@ -2153,7 +2195,8 @@ def fetch_active_pick_news_watch(pred_df: pd.DataFrame) -> dict[str, list[str]]:
     session = build_espn_session()
 
     def _query_team(tid: str, tname: str) -> tuple[str, list[str]]:
-        clean_name = re.sub(r"\bSt$", "State", tname.strip())
+        clean_name = _expand_news_team_name(tname)
+        school_re = _build_news_school_regex(clean_name)
         query = f'"{clean_name}" basketball (out OR injury OR injured OR illness OR sidelined OR miss)'
         xml_txt = fetch_text(
             session,
@@ -2168,13 +2211,17 @@ def fetch_active_pick_news_watch(pred_df: pd.DataFrame) -> dict[str, list[str]]:
             root = ET.fromstring(xml_txt)
         except ET.ParseError:
             return tid, []
-        name_token = clean_name.lower().split()[0]
+
         for item in root.findall("./channel/item"):
-            title = str(item.findtext("title") or "").strip()
+            raw_title = str(item.findtext("title") or "").strip()
             pub_raw = str(item.findtext("pubDate") or "").strip()
-            if not title or not _INJURY_NEWS_RE.search(title):
+            if not raw_title:
                 continue
-            if name_token and name_token not in title.lower():
+            headline = raw_title.rsplit(" - ", 1)[0].strip()
+            headline_ascii = unicodedata.normalize("NFKD", headline).encode("ascii", "ignore").decode("ascii")
+            if not _INJURY_NEWS_RE.search(headline_ascii):
+                continue
+            if not school_re.search(headline_ascii):
                 continue
             if pub_raw:
                 try:
@@ -2185,9 +2232,8 @@ def fetch_active_pick_news_watch(pred_df: pd.DataFrame) -> dict[str, list[str]]:
                         continue
                 except Exception:
                     pass
-            short_title = title.split(" - ")[0].strip()
-            if short_title and short_title not in hits:
-                hits.append(short_title[:110])
+            if headline and headline not in hits:
+                hits.append(headline[:110])
             if len(hits) >= 2:
                 break
         return tid, hits
