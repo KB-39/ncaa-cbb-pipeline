@@ -1,5 +1,5 @@
 # NCAA D-I CBB Quant Pipeline — Master Handoff & Audit Guide
-Generated: Dec 24, 2026 12:28 AM CST · Model Version: `5.2-production`
+Generated: Dec 24, 2026 1:52 PM CST · Model Version: `5.2-production`
 
 ## 1. Project Background & System Architecture
 - **Target:** Automated prediction of NCAA Division I Men's Basketball Spreads, Dedicated Totals, and +EV Moneylines.
