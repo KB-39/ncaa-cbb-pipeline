@@ -1,5 +1,5 @@
 # 🏀 NCAA D-I Basketball Quantitative Dashboard
-🟢 **LIVE** &nbsp;|&nbsp; **Monday, December 28, 2026** &nbsp;|&nbsp; **Updated:** 12:02 PM CST &nbsp;|&nbsp; **Slate:** 11 Games (0 Active • 1 Exchange)
+🟢 **LIVE** &nbsp;|&nbsp; **Monday, December 28, 2026** &nbsp;|&nbsp; **Updated:** 5:42 PM CST &nbsp;|&nbsp; **Slate:** 11 Games (0 Active • 1 Exchange)
 
 *Real 2026–27 ESPN Box Scores • Anti-Symmetric RidgeCV (`5.2-production`) • Multi-Source Injuries, Steam Guard, OT-Mixture & Kalshi/Polymarket Limits*
 
@@ -22,7 +22,7 @@
 - ⭐ **Best Spread:** — No qualifying Spread edges remaining today.
 - 💎 **Best Total:** — No qualifying Total edges remaining today.
 - 💰 **Best Moneyline Value:** — No qualifying +EV ML edges remaining today.
-- 🪙 **Best Prediction Market:** **OVER 130.5** on Polymarket US @ `78¢` (Fair `81.8%` • **+3.8%** Maker Edge · 0.04u)
+- 🪙 **Best Prediction Market:** **Tarleton St -18.5** on Polymarket US @ `14¢` (Fair `17.7%` • **+3.7%** Maker Edge · 0.01u)
 
 ### 🎯 Today's Action Board (Upcoming Active Plays)
 
@@ -34,16 +34,18 @@ _No unstarted qualifying plays remaining right now. Check Live & Finished or Ful
 
 | Matchup (CT) | Venue & Contract | Order Ticket | Anchor / Model | Quote (Bid/Ask) | Maker Bid (Max) | Net Edge (Maker / Taker) |
 | :--- | :--- | :--- | :---: | :---: | :---: | :--- |
-| **Charleston So @ Old Dominion** *(4:00 PM CT)* | **Polymarket US** (Total)<br><sub>`tsc-cbb-chsou-old-2026-12-28-130pt5`</sub> | `BUY` **OVER 130.5** | Book 145.5 (Arb) • **81.8%** | `77¢ / 84¢` | **`78¢`** *(max 78¢)* • 0.04u | 🟡 **`+3.8%`** *(Taker `-3.7%` • MAKER LIMIT)* |
+| **West Florida @ Tarleton St** *(7:00 PM CT)* | **Polymarket US** (Spread)<br><sub>`asc-cbb-uwfl-tarl-2026-12-28-pos-18pt5`</sub> | `BUY` **Tarleton St -18.5** | Book -7.5 (Arb) • **17.7%** | `13¢ / 17¢` | **`14¢`** *(max 14¢)* • 0.01u | 🟡 **`+3.7%`** *(Taker `-0.9%` • MAKER LIMIT)* |
 
 > **Execution Guide:** 🟢 `TAKER / LIMIT` clears net edge even crossing the Ask (post fee) • 🟡 `MAKER LIMIT` requires resting a passive limit at `Maker Bid` (do **not** cross the Ask) • Kalshi Maker fee `0.0175*p*(1-p)` & Polymarket US Maker `$0.00` factored in • 📌 Same side as Sportsbook Action Board
 
 ---
 
 <details>
-<summary><b>🔴 Live & Finished Today (0 Games • 0 Active Plays)</b></summary>
+<summary><b>🔴 Live & Finished Today (1 Game • 0 Active Plays)</b></summary>
 
-_No games have tipped off yet today._
+| Matchup & Score | Spread Play | Total Play | Winner & Book ML |
+| :--- | :--- | :--- | :---: |
+| **Charleston So @ Old Dominion** *(Live 77–77)* | — | — | 👑 Old Dominion (-850) • 90% |
 
 </details>
 
@@ -74,14 +76,14 @@ _No games have tipped off yet today._
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | **Charleston So @ Old Dominion** | 64.5 - 80.0 | 144.6 | 145.5 | Under -0.9 | Old Dominion -15.5 | Old Dominion -12.5 | `+610 / -850` | 90.1% |
 | **Gardner-Webb @ Kentucky** | 59.1 - 85.4 | 144.5 | 146.5 | Under -2.0 | Kentucky -26.4 | Kentucky -29.5 | `+5300 / —` | 98.5% |
-| **Jackson St @ Ole Miss** | 54.4 - 87.9 | 142.3 | 139.5 | Over +2.8 | Ole Miss -33.6 | Ole Miss -33.5 | `+7100 / —` | 99.0% |
-| **Campbell @ Mississippi St** | 68.9 - 83.1 | 152.0 | 152.5 | Under -0.5 | Mississippi St -14.2 | Mississippi St -18.5 *(Buy-Game (>14.0pt))* | `+1400 / -2500` | 89.0% |
-| **Stetson @ C Arkansas** | 67.5 - 84.8 | 152.4 | 157.5 | Under -5.1 | C Arkansas -17.3 | C Arkansas -14.5 | `+770 / -1120` | 91.6% |
-| **Miss Valley St @ Texas Tech** | 52.3 - 81.7 | 134.0 | 133.5 | Over +0.5 | Texas Tech -29.4 | Texas Tech -37.5 *(Buy-Game (>14.0pt))* | `— / —` | 99.0% |
+| **Jackson St @ Ole Miss** | 54.4 - 87.9 | 142.3 | 140.5 | Over +1.8 | Ole Miss -33.6 | Ole Miss -33.5 | `+7100 / —` | 99.0% |
+| **Campbell @ Mississippi St** | 68.9 - 83.1 | 152.0 | 152.5 | Under -0.5 | Mississippi St -14.2 | Mississippi St -18.5 *(Buy-Game (>14.0pt))* | `+1320 / -2300` | 89.0% |
+| **Stetson @ C Arkansas** | 67.5 - 84.8 | 152.4 | 156.5 | Under -4.1 | C Arkansas -17.3 | C Arkansas -13.5 | `+780 / -1140` | 91.6% |
+| **Miss Valley St @ Texas Tech** | 52.3 - 81.7 | 134.0 | 133.5 | Over +0.5 | Texas Tech -29.4 | Texas Tech -37.5 *(Buy-Game (>14.0pt))* | `+9700 / —` | 99.0% |
 | **UL Monroe @ Oklahoma** | 59.4 - 82.8 | 142.2 | 143.5 | Under -1.3 | Oklahoma -23.3 | Oklahoma -27.5 | `+2600 / -7400` | 97.3% |
-| **Washington St @ LSU** | 64.6 - 84.5 | 149.1 | 152.5 | Under -3.4 | LSU -19.9 | LSU -19.5 | `+1900 / -3900` | 95.6% |
-| **West Florida @ Tarleton St** | 66.8 - 73.1 | 139.8 | 139.5 | Over +0.3 | Tarleton St -6.3 | Tarleton St -8.5 | `+315 / -399` | 70.3% |
-| **Incarnate Word @ Arizona** | 59.3 - 95.6 | 154.9 | 153.5 | Over +1.4 | Arizona -36.3 | Arizona -36.5 | `— / —` | 99.0% |
-| **Cornell @ Washington** | 71.9 - 87.9 | 159.8 | 161.5 | Under -1.8 | Washington -16.0 | Washington -15.5 | `+970 / -1500` | 90.1% |
+| **Washington St @ LSU** | 64.6 - 84.5 | 149.1 | 151.5 | Under -2.4 | LSU -19.9 | LSU -19.5 | `+1900 / -3900` | 95.6% |
+| **West Florida @ Tarleton St** | 66.8 - 73.1 | 139.8 | 138.5 | Over +1.3 | Tarleton St -6.3 | Tarleton St -7.5 | `+294 / -370` | 70.3% |
+| **Incarnate Word @ Arizona** | 59.3 - 95.6 | 154.9 | 153.5 | Over +1.4 | Arizona -36.3 | Arizona -36.5 | `+10000 / —` | 99.0% |
+| **Cornell @ Washington** | 71.9 - 87.9 | 159.8 | 162.5 | Under -2.8 | Washington -16.0 | Washington -16.5 | `+1020 / -1620` | 90.1% |
 
 </details>
