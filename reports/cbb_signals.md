@@ -1,5 +1,5 @@
 # 🏀 NCAA D-I Basketball Quantitative Dashboard
-🟢 **LIVE** &nbsp;|&nbsp; **Tuesday, December 29, 2026** &nbsp;|&nbsp; **Updated:** 4:20 PM CST &nbsp;|&nbsp; **Slate:** 55 Games (2 Active • 4 Exchange)
+🟢 **LIVE** &nbsp;|&nbsp; **Tuesday, December 29, 2026** &nbsp;|&nbsp; **Updated:** 5:49 PM CST &nbsp;|&nbsp; **Slate:** 55 Games (2 Active • 1 Exchange)
 
 *Real 2026–27 ESPN Box Scores • Anti-Symmetric RidgeCV (`5.2-production`) • Multi-Source Injuries, Steam Guard, OT-Mixture & Kalshi/Polymarket Limits*
 
@@ -22,7 +22,7 @@
 - ⭐ **Best Spread:** **Air Force +11.5** (-104) • +4.8 pts (+5.8% Edge) ⭐
 - 💎 **Best Total:** — No qualifying Total edges remaining today.
 - 💰 **Best Moneyline Value:** — No qualifying +EV ML edges remaining today.
-- 🪙 **Best Prediction Market:** **UNDER 117.5** on Polymarket US @ `12¢` (Fair `16.7%` • **+4.7%** Maker Edge · 0.01u)
+- 🪙 **Best Prediction Market:** **UNDER 124.5** on Polymarket US @ `11¢` (Fair `15.1%` • **+4.2%** Maker Edge · 0.01u)
 
 ### 🎯 Today's Action Board (Upcoming Active Plays)
 
@@ -37,17 +37,14 @@
 
 | Matchup (CT) | Venue & Contract | Order Ticket | Anchor / Model | Quote (Bid/Ask) | Maker Bid (Max) | Net Edge (Maker / Taker) |
 | :--- | :--- | :--- | :---: | :---: | :---: | :--- |
-| **Coppin St @ UMBC** *(5:00 PM CT)* | **Polymarket US** (Total)<br><sub>`tsc-cbb-coppst-umbc-2026-12-29-117pt5`</sub> | `BUY` **UNDER 117.5** | Book 133.5 (Arb) • **16.7%** | `11¢ / 18¢` | **`12¢`** *(max 13¢)* • 0.01u | 🟡 **`+4.7%`** *(Taker `-2.9%` • MAKER LIMIT)* |
-| **Maine @ Brown** *(5:00 PM CT)* | **Polymarket US** (Spread)<br><sub>`asc-cbb-maine-brown-2026-12-29-pos-18pt5`</sub> | `BUY` **Brown -18.5** | Book -9.5 (Arb) • **21.6%** | `16¢ / 19¢` | **`17¢`** *(max 18¢)* • 0.01u | 🟡 **`+4.6%`** *(Taker `+0.9%` • MAKER LIMIT)* |
-| **Syracuse @ Florida St** *(5:00 PM CT)* | **Polymarket US** (Spread)<br><sub>`asc-cbb-syra-flst-2026-12-29-pos-2pt5`</sub> | `BUY` **Syracuse +2.5** | Book -2.5 (Arb) • **65.1%** | `61¢ / 62¢` | **`61¢`** *(max 62¢)* • 0.03u | 🟡 **`+4.1%`** *(Taker `+0.5%` • MAKER LIMIT)* |
-| **Maine @ Brown** *(5:00 PM CT)* | **Polymarket US** (Total)<br><sub>`tsc-cbb-maine-brown-2026-12-29-121pt5`</sub> | `BUY` **UNDER 121.5** | Book 134.5 (Arb) • **21.6%** | `17¢ / 23¢` | **`18¢`** *(max 18¢)* • 0.01u | 🟡 **`+3.5%`** *(Taker `-3.4%` • MAKER LIMIT)* |
+| **Quinnipiac @ Rider** *(6:00 PM CT)* | **Polymarket US** (Total)<br><sub>`tsc-cbb-quin-rider-2026-12-29-124pt5`</sub> | `BUY` **UNDER 124.5** | Book 141.5 (Arb) • **15.1%** | `10¢ / 16¢` | **`11¢`** *(max 12¢)* • 0.01u | 🟡 **`+4.2%`** *(Taker `-2.3%` • MAKER LIMIT)* |
 
 > **Execution Guide:** 🟢 `TAKER / LIMIT` clears net edge even crossing the Ask (post fee) • 🟡 `MAKER LIMIT` requires resting a passive limit at `Maker Bid` (do **not** cross the Ask) • Kalshi Maker fee `0.0175*p*(1-p)` & Polymarket US Maker `$0.00` factored in • 📌 Same side as Sportsbook Action Board
 
 ---
 
 <details>
-<summary><b>🔴 Live & Finished Today (6 Games • 1 Active Play)</b></summary>
+<summary><b>🔴 Live & Finished Today (14 Games • 1 Active Play)</b></summary>
 
 | Matchup & Score | Spread Play | Total Play | Winner & Book ML |
 | :--- | :--- | :--- | :---: |
@@ -56,7 +53,15 @@
 | **Hou Christian @ Oklahoma St** *(Final 52–87)* | — | — | 👑 Oklahoma St (-5300) • 98% |
 | **Stonehill @ Dartmouth** *(Final 55–47)* | — | — | 👑 Dartmouth (-312) • 70% |
 | **Texas A&M-CC @ Houston** *(Final 58–95)* | — | — | 👑 Houston • 99% |
-| **Bethune @ Cincinnati** *(Live 9–24)* | — | — | 👑 Cincinnati (-5300) • 96% |
+| **Bethune @ Cincinnati** *(Live 46–85)* | — | — | 👑 Cincinnati (-5300) • 96% |
+| **Long Island @ Florida** *(Live 17–37)* | — | — | 👑 Florida • 99% |
+| **Maine @ Brown** *(Live 21–28)* | — | — | 👑 Brown (-477) • 77% |
+| **Syracuse @ Florida St** *(Live 23–26)* | — | — | Syracuse (-132) • 61% |
+| **Coppin St @ UMBC** *(Live 31–32)* | — | — | UMBC (-295) • 61% |
+| **SC State @ South Carolina** *(Live 26–44)* | — | — | 👑 South Carolina (-9400) • 95% |
+| **Delaware St @ Rutgers** *(Live 18–49)* | — | — | 👑 Rutgers (-10000) • 99% |
+| **Radford @ Maryland** *(Live 10–19)* | — | — | 👑 Maryland (-4200) • 96% |
+| **Columbia @ UAlbany** *(Live 16–13)* | — | — | 👑 Columbia (-324) • 81% |
 
 </details>
 
@@ -118,34 +123,34 @@
 | **Long Island @ Florida** | 53.2 - 92.7 | 145.9 | 146.5 | Under -0.6 | Florida -39.5 | Florida -40.5 | `+10000 / —` | 99.0% |
 | **Maine @ Brown** | 64.0 - 72.8 | 136.8 | 134.5 | Over +2.3 | Brown -8.8 | Brown -9.5 | `+370 / -477` | 77.4% |
 | **Syracuse @ Florida St** | 79.6 - 76.3 | 155.9 | 152.5 | Over +3.4 | Syracuse -3.3 | Syracuse -2.5 | `-132 / +110` | 38.8% |
-| **Coppin St @ UMBC** | 65.6 - 68.7 | 134.3 | 133.5 | Over +0.8 | UMBC -3.1 | UMBC -7.5 *(Adverse Steam (+2.0p))* | `+238 / -295` | 61.1% |
-| **SC State @ South Carolina** | 61.4 - 79.9 | 141.3 | 141.5 | Under -0.2 | South Carolina -18.5 | South Carolina -25.5 *(Buy-Game (>14.0pt))* | `+3000 / -9400` | 94.7% |
+| **Coppin St @ UMBC** | 65.6 - 68.7 | 134.3 | 133.5 | Over +0.8 | UMBC -3.1 | UMBC -7.5 | `+238 / -295` | 61.1% |
+| **SC State @ South Carolina** | 61.4 - 79.9 | 141.3 | 141.5 | Under -0.2 | South Carolina -18.5 | South Carolina -25.5 | `+3000 / -9400` | 94.7% |
 | **Delaware St @ Rutgers** | 59.9 - 87.6 | 147.5 | 149.5 | Under -2.0 | Rutgers -27.7 | Rutgers -29.5 | `+4800 / -10000` | 99.0% |
 | **Radford @ Maryland** | 60.3 - 79.8 | 140.1 | 144.5 | Under -4.4 | Maryland -19.6 | Maryland -21.5 | `+1980 / -4200` | 95.7% |
 | **Columbia @ UAlbany** | 79.8 - 69.3 | 149.1 | 150.5 | Under -1.4 | Columbia -10.5 | Columbia -7.5 | `-324 / +259` | 18.7% |
-| **North Florida @ Georgia** | 72.2 - 93.0 | 165.2 | 168.5 | Under -3.3 | Georgia -20.8 | Georgia -25.5 *(Buy-Game (>14.0pt))* | `+2500 / -6400` | 95.5% |
-| **Norfolk St @ Tennessee** | 55.3 - 84.2 | 139.6 | 139.5 | Over +0.1 | Tennessee -28.9 | Tennessee -30.5 | `+6000 / —` | 99.0% |
-| **Miss Valley St @ Baylor** | 56.4 - 88.7 | 145.1 | 144.5 | Over +0.6 | Baylor -32.3 | Baylor -36.5 | `+9900 / —` | 99.0% |
-| **Seattle U @ Illinois** | 73.8 - 94.1 | 167.8 | 168.5 | Under -0.7 | Illinois -20.3 | Illinois -28.5 *(Buy-Game (>14.0pt))* | `+3700 / -10000` | 94.3% |
-| **Marist @ Mount St Marys** | 66.8 - 62.5 | 129.2 | 127.5 | Over +1.7 | Marist -4.3 | Marist -2.5 | `-140 / +116` | 35.0% |
-| **Iona @ Merrimack** | 63.6 - 65.5 | 129.2 | 126.5 | Over +2.7 | Merrimack -1.9 | Merrimack -3.5 | `+137 / -166` | 56.4% |
+| **North Florida @ Georgia** | 72.2 - 93.0 | 165.2 | 169.5 | Under -4.3 | Georgia -20.8 | Georgia -25.5 *(Buy-Game (>14.0pt))* | `+2600 / -7300` | 95.5% |
+| **Norfolk St @ Tennessee** | 55.3 - 84.2 | 139.6 | 138.5 | Over +1.1 | Tennessee -28.9 | Tennessee -29.5 | `+6000 / —` | 99.0% |
+| **Miss Valley St @ Baylor** | 56.4 - 88.7 | 145.1 | 143.5 | Over +1.6 | Baylor -32.3 | Baylor -35.5 | `+9900 / —` | 99.0% |
+| **Seattle U @ Illinois** | 73.8 - 94.1 | 167.8 | 168.5 | Under -0.7 | Illinois -20.3 | Illinois -27.5 *(Buy-Game (>14.0pt))* | `+3700 / -10000` | 94.3% |
+| **Marist @ Mount St Marys** | 66.8 - 62.5 | 129.2 | 128.5 | Over +0.7 | Marist -4.3 | Marist -2.5 | `-140 / +116` | 35.0% |
 | **Drake @ Indiana St** | 71.2 - 65.8 | 136.9 | 141.5 | Under -4.6 | Drake -5.4 | Drake -3.5 | `-182 / +149` | 31.8% |
-| **Northern Iowa @ Belmont** | 68.1 - 73.6 | 141.8 | 144.5 | Under -2.7 | Belmont -5.5 | Belmont -6.5 | `+209 / -257` | 68.9% |
-| **Siena @ Fairfield** | 86.5 - 80.8 | 167.3 | 167.5 | Under -0.2 | Siena -5.7 | Siena -3.5 | `-156 / +129` | 31.8% |
-| **Quinnipiac @ Rider** | 76.3 - 69.4 | 145.7 | 141.5 | Over +4.2 | Quinnipiac -6.9 | Quinnipiac -6.5 | `-281 / +227` | 26.7% |
-| **FDU @ Villanova** | 63.2 - 83.0 | 146.2 | 147.5 | Under -1.3 | Villanova -19.8 | Villanova -27.5 *(Buy-Game (>14.0pt))* | `+4100 / -10000` | 95.3% |
-| **N'Western St @ SF Austin** | 66.3 - 73.0 | 139.2 | 138.5 | Over +0.7 | SF Austin -6.7 | SF Austin -8.5 | `+296 / -373` | 73.6% |
+| **Northern Iowa @ Belmont** | 68.1 - 73.6 | 141.8 | 144.5 | Under -2.7 | Belmont -5.5 | Belmont -6.5 | `+226 / -279` | 68.9% |
+| **Siena @ Fairfield** | 86.5 - 80.8 | 167.3 | 167.5 | Under -0.2 | Siena -5.7 | Siena -3.5 | `-166 / +137` | 31.8% |
+| **Quinnipiac @ Rider** | 76.3 - 69.4 | 145.7 | 141.5 | Over +4.2 | Quinnipiac -6.9 | Quinnipiac -7.5 | `-308 / +248` | 26.7% |
+| **FDU @ Villanova** | 63.2 - 83.0 | 146.2 | 146.5 | Under -0.3 | Villanova -19.8 | Villanova -27.5 *(Buy-Game (>14.0pt))* | `+4100 / -10000` | 95.3% |
+| **Iona @ Merrimack** | 63.6 - 65.5 | 129.2 | 127.5 | Over +1.7 | Merrimack -1.9 | Merrimack -3.5 | `+143 / -174` | 56.4% |
+| **N'Western St @ SF Austin** | 66.3 - 73.0 | 139.2 | 137.5 | Over +1.7 | SF Austin -6.7 | SF Austin -8.5 | `+279 / -350` | 73.6% |
 | **East Texas A&M @ Texas** | 58.6 - 94.5 | 153.1 | 155.5 | Under -2.4 | Texas -35.9 | Texas -36.5 | `+10000 / —` | 99.0% |
-| **Denver @ Colorado** | 64.3 - 79.1 | 143.4 | 145.5 | Under -2.1 | Colorado -14.8 | Colorado -13.5 | `+830 / -1220` | 90.3% |
+| **Denver @ Colorado** | 64.3 - 79.1 | 143.4 | 145.5 | Under -2.1 | Colorado -14.8 | Colorado -13.5 | `+890 / -1340` | 90.3% |
 | **New Hampshire @ Iowa State** | 51.8 - 81.1 | 132.9 | 136.5 | Under -3.6 | Iowa State -29.3 | Iowa State -36.5 *(Buy-Game (>14.0pt))* | `+9900 / —` | 99.0% |
-| **LSU N Orleans @ Kansas** | 60.8 - 98.7 | 159.5 | 155.5 | Over +4.0 | Kansas -37.9 | Kansas -37.5 | `+9200 / —` | 99.0% |
+| **LSU N Orleans @ Kansas** | 60.8 - 98.7 | 159.5 | 153.5 | **Over +6.0** | Kansas -37.9 | Kansas -37.5 | `+9200 / —` | 99.0% |
 | **Omaha @ Kansas St** | 67.8 - 82.0 | 149.8 | 147.5 | Over +2.3 | Kansas St -14.2 | Kansas St -18.5 | `+1400 / -2500` | 86.8% |
-| **UTSA @ Minnesota** | 62.9 - 84.5 | 147.4 | 147.5 | Under -0.1 | Minnesota -21.6 | Minnesota -21.5 | `+1980 / -4200` | 95.5% |
+| **UTSA @ Minnesota** | 62.9 - 84.5 | 147.4 | 147.5 | Under -0.1 | Minnesota -21.6 | Minnesota -22.5 | `+2200 / -5100` | 95.5% |
 | **NC State @ Miami** | 71.1 - 80.6 | 151.7 | 150.5 | Over +1.2 | Miami -9.5 | Miami -8.5 | `+332 / -423` | 80.2% |
 | **Oral Roberts @ TCU** | 64.2 - 87.5 | 151.8 | 152.5 | Under -0.7 | TCU -23.3 | TCU -23.5 | `+2300 / -5700` | 97.1% |
 | **Chicago St @ Northwestern** | 61.0 - 75.5 | 136.4 | 134.5 | Over +1.9 | Northwestern -14.5 | Northwestern -15.5 | `+1040 / -1640` | 89.2% |
-| **Prairie View @ Texas A&M** | 65.2 - 96.7 | 161.9 | 164.5 | Under -2.6 | Texas A&M -31.4 | Texas A&M -36.5 *(Buy-Game (>14.0pt))* | `+8100 / —` | 99.0% |
-| **Penn @ Michigan St** | 66.4 - 86.9 | 153.3 | 153.5 | Under -0.2 | Michigan St -20.5 | Michigan St -24.5 | `+2400 / -6200` | 96.1% |
+| **Prairie View @ Texas A&M** | 65.2 - 96.7 | 161.9 | 163.5 | Under -1.6 | Texas A&M -31.4 | Texas A&M -36.5 *(Buy-Game (>14.0pt))* | `+8100 / —` | 99.0% |
+| **Penn @ Michigan St** | 66.4 - 86.9 | 153.3 | 153.5 | Under -0.2 | Michigan St -20.5 | Michigan St -25.5 *(Buy-Game (>14.0pt))* | `+2400 / -6200` | 96.1% |
 | **Alcorn St @ Vanderbilt** | 61.9 - 105.3 | 167.2 | 166.5 | Over +0.7 | Vanderbilt -43.5 | Vanderbilt -48.5 *(Buy-Game (>14.0pt))* | `+10000 / —` | 99.0% |
 | **Illinois St @ Evansville** | 75.4 - 69.9 | 145.3 | 146.5 | Under -1.2 | Illinois St -5.5 | Illinois St -6.5 | `-292 / +236` | 32.4% |
 | **UIC @ Murray St** | 63.3 - 81.4 | 144.7 | 148.5 | Under -3.8 | Murray St -18.0 | Murray St -11.5 *(Divergence (>6.5pt))* | `+564 / -770` | 93.7% |
@@ -154,7 +159,7 @@
 | **Morgan St @ Auburn** | 57.0 - 94.2 | 151.2 | 155.5 | Under -4.3 | Auburn -37.1 | Auburn -40.5 | `+10000 / —` | 99.0% |
 | **Pacific @ Utah State** | 63.6 - 88.7 | 152.3 | 155.5 | Under -3.2 | Utah State -25.1 | Utah State -21.5 | `+2000 / -4500` | 98.4% |
 | **S Illinois @ Arizona St** | 67.4 - 82.5 | 149.9 | 147.5 | Over +2.4 | Arizona St -15.1 | Arizona St -18.5 | `+1300 / -2200` | 90.6% |
-| **Lamar @ Boise St** | 75.9 - 91.2 | 167.1 | 169.5 | Under -2.4 | Boise St -15.3 | Boise St -19.5 | `+1620 / -3300` | 88.6% |
+| **Lamar @ Boise St** | 75.9 - 91.2 | 167.1 | 169.5 | Under -2.4 | Boise St -15.3 | Boise St -19.5 | `+2000 / -5500` | 88.6% |
 | **Fresno St @ UC Irvine** | 68.4 - 82.9 | 151.3 | 147.5 | Over +3.8 | UC Irvine -14.5 | UC Irvine -11.5 | `+534 / -720` | 90.5% |
 | **Samford @ Alabama** | 72.1 - 97.5 | 169.6 | 169.5 | Over +0.1 | Alabama -25.4 | Alabama -25.5 | `+2600 / -6900` | 97.5% |
 | **S Dakota St @ Nevada** | 67.4 - 82.4 | 149.8 | 148.5 | Over +1.3 | Nevada -15.0 | Nevada -17.5 | `+1420 / -2500` | 90.9% |
