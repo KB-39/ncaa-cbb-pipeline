@@ -1,5 +1,5 @@
 # Audit Part 4 — Dashboard UI, CV Metadata & Graded CSV
-Generated: Dec 28, 2026 8:01 PM CST
+Generated: Dec 28, 2026 10:23 PM CST
 
 ### File: `signals.py`
 ```python
@@ -1012,12 +1012,12 @@ game_date,model_version,game_state,away_team_name,home_team_name,proj_home_margi
 2026-12-28,5.2-production,post,Charleston So,Old Dominion,15.49,144.59,-12.5,145.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,83.0,84.0,,,,,,,,,,,,,True
 2026-12-28,5.2-production,post,Gardner-Webb,Kentucky,26.35,144.53,-29.5,146.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,60.0,73.0,,,,,,,,,,,,,True
 2026-12-28,5.2-production,post,Jackson St,Ole Miss,33.57,142.27,-33.5,140.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,49.0,94.0,,,,,,,,,,,,,True
-2026-12-28,5.2-production,in,Campbell,Mississippi St,14.2,152.01,-18.5,152.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,49.0,59.0,,,,,,,,,,,,,False
-2026-12-28,5.2-production,in,Stetson,C Arkansas,17.28,152.36,-13.5,156.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,54.0,63.0,,,,,,,,,,,,,False
-2026-12-28,5.2-production,in,Miss Valley St,Texas Tech,29.43,134.03,-37.5,133.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,44.0,72.0,,,,,,,,,,,,,False
-2026-12-28,5.2-production,in,UL Monroe,Oklahoma,23.23,142.25,-27.5,143.5,Draft Kings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,27.0,35.0,,,,,,,,,,,,,False
-2026-12-28,5.2-production,in,Washington St,LSU,19.84,149.22,-19.5,151.5,Draft Kings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,29.0,44.0,,,,,,,,,,,,,False
-2026-12-28,5.2-production,in,West Florida,Tarleton St,6.34,139.74,-7.5,138.5,Draft Kings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,38.0,33.0,,,,,,,,,,,,,False
-2026-12-28,5.2-production,pre,Incarnate Word,Arizona,36.32,154.98,-36.5,152.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2026-12-28,5.2-production,pre,Cornell,Washington,15.98,159.94,-16.5,162.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
+2026-12-28,5.2-production,post,Campbell,Mississippi St,14.2,152.01,-18.5,152.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,67.0,89.0,,,,,,,,,,,,,True
+2026-12-28,5.2-production,post,Stetson,C Arkansas,17.28,152.36,-13.5,156.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,77.0,79.0,,,,,,,,,,,,,True
+2026-12-28,5.2-production,post,Miss Valley St,Texas Tech,29.43,134.03,-37.5,133.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,55.0,93.0,,,,,,,,,,,,,True
+2026-12-28,5.2-production,post,UL Monroe,Oklahoma,23.23,142.25,-27.5,143.5,Draft Kings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,60.0,69.0,,,,,,,,,,,,,True
+2026-12-28,5.2-production,post,Washington St,LSU,19.84,149.22,-19.5,151.5,Draft Kings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,63.0,86.0,,,,,,,,,,,,,True
+2026-12-28,5.2-production,post,West Florida,Tarleton St,6.34,139.74,-7.5,138.5,Draft Kings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,70.0,77.0,,,,,,,,,,,,,True
+2026-12-28,5.2-production,post,Incarnate Word,Arizona,36.32,154.98,-36.5,152.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,61.0,91.0,,,,,,,,,,,,,True
+2026-12-28,5.2-production,in,Cornell,Washington,15.98,159.94,-16.5,162.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,34.0,59.0,,,,,,,,,,,,,False
 ```

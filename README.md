@@ -1,5 +1,5 @@
 # 🏀 NCAA D-I Basketball Quantitative Dashboard
-🟢 **LIVE** &nbsp;|&nbsp; **Monday, December 28, 2026** &nbsp;|&nbsp; **Updated:** 8:01 PM CST &nbsp;|&nbsp; **Slate:** 11 Games (0 Active)
+🟢 **LIVE** &nbsp;|&nbsp; **Monday, December 28, 2026** &nbsp;|&nbsp; **Updated:** 10:23 PM CST &nbsp;|&nbsp; **Slate:** 11 Games (0 Active)
 
 *Real 2026–27 ESPN Box Scores • Anti-Symmetric RidgeCV (`5.2-production`) • Multi-Source Injuries, Steam Guard, OT-Mixture & Kalshi/Polymarket Limits*
 
@@ -14,7 +14,7 @@
 | 🔺 **Dedicated Totals** | **4W – 8L (0P)** | **33.3%** | **-4.37u** | **-36.4%** | +0.42 pt |
 | 🐶 **+EV Moneylines** | **0W – 4L (0P)** | **0.0%** | **-4.00u** | **-100.0%** | +1.13 % |
 
-*(Audited: 415 games • Outright Winners: 326W–89L [78.6%] • Live Error: 9.98 / 13.54 pts • OOS CV: 71.8% SU [9.27/13.46] across 11,837 games)*
+*(Audited: 422 games • Outright Winners: 333W–89L [78.9%] • Live Error: 9.95 / 13.42 pts • OOS CV: 71.8% SU [9.27/13.46] across 11,837 games)*
 
 ---
 
@@ -37,19 +37,21 @@ _No qualifying ≥3.5% fee-adjusted Maker limit targets across open Kalshi/Polym
 ---
 
 <details>
-<summary><b>🔴 Live & Finished Today (9 Games • 0 Active Plays)</b></summary>
+<summary><b>🔴 Live & Finished Today (11 Games • 0 Active Plays)</b></summary>
 
 | Matchup & Score | Spread Play | Total Play | Winner & Book ML |
 | :--- | :--- | :--- | :---: |
 | **Charleston So @ Old Dominion** *(Final 83–84)* | — | — | 👑 Old Dominion (-850) • 90% |
 | **Gardner-Webb @ Kentucky** *(Final 60–73)* | — | — | 👑 Kentucky • 98% |
 | **Jackson St @ Ole Miss** *(Final 49–94)* | — | — | 👑 Ole Miss • 99% |
-| **Campbell @ Mississippi St** *(Live 49–59)* | — | — | 👑 Mississippi St (-2300) • 89% |
-| **Stetson @ C Arkansas** *(Live 54–63)* | — | — | 👑 C Arkansas (-1140) • 92% |
-| **Miss Valley St @ Texas Tech** *(Live 44–72)* | — | — | 👑 Texas Tech • 99% |
-| **UL Monroe @ Oklahoma** *(Live 27–35)* | — | — | 👑 Oklahoma (-7400) • 97% |
-| **Washington St @ LSU** *(Live 29–44)* | — | — | 👑 LSU (-3900) • 96% |
-| **West Florida @ Tarleton St** *(Live 38–33)* | — | — | 👑 Tarleton St (-358) • 70% |
+| **Campbell @ Mississippi St** *(Final 67–89)* | — | — | 👑 Mississippi St (-2300) • 89% |
+| **Stetson @ C Arkansas** *(Final 77–79)* | — | — | 👑 C Arkansas (-1140) • 92% |
+| **Miss Valley St @ Texas Tech** *(Final 55–93)* | — | — | 👑 Texas Tech • 99% |
+| **UL Monroe @ Oklahoma** *(Final 60–69)* | — | — | 👑 Oklahoma (-7400) • 97% |
+| **Washington St @ LSU** *(Final 63–86)* | — | — | 👑 LSU (-3900) • 96% |
+| **West Florida @ Tarleton St** *(Final 70–77)* | — | — | 👑 Tarleton St (-358) • 70% |
+| **Incarnate Word @ Arizona** *(Final 61–91)* | — | — | 👑 Arizona • 99% |
+| **Cornell @ Washington** *(Live 34–59)* | — | — | 👑 Washington (-1620) • 90% |
 
 </details>
 
@@ -64,14 +66,15 @@ _No qualifying ≥3.5% fee-adjusted Maker limit targets across open Kalshi/Polym
 </details>
 
 <details>
-<summary><b>🚨 Active Injuries & Rotation Watch (4 Listed)</b></summary>
+<summary><b>🚨 Active Injuries & Rotation Watch (5 Listed)</b></summary>
 
 | Team / Player | Status | Model Impact & Season Stats |
 | :--- | :---: | :--- |
+| **UL Monroe** — Quaran McPherson | DNP (4g) | **-2.00 pts** (28.8m / 12.5p / 2.0a) |
 | **Cornell** — Anthony Nimani | Recent DNP | **-1.17 pts** (25.6m / 10.0p / 2.9a) |
 | **Charleston So** — Jefferson McLamb | Recent DNP | **-0.91 pts** (18.6m / 9.2p / 0.8a) |
 | **Jackson St** — Daeshun Ruffin | Recent DNP | **-0.88 pts** (25.9m / 8.9p / 2.2a) |
-| **Tarleton St** — Trey Harris III | Recent DNP | **-0.87 pts** (21.3m / 8.1p / 0.8a) |
+| **Stetson** — Sean Morgan | Recent DNP | **-0.84 pts** (20.5m / 7.7p / 0.7a) |
 
 </details>
 
