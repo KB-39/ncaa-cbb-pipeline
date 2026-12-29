@@ -168,3 +168,5 @@ snapshot_logged_at_ct,game_id,model_version,game_date,game_state,away_team_name,
 "Dec 22, 2026 12:53 AM CST",401921762,5.2-production,2026-12-22,pre,Southern Utah,Utah,-15.5,148.5,DraftKings,PASS,,0.0,UNDER,148.5,6.45,PASS,,0.0
 "Dec 23, 2026 12:20 AM CST",401920577,5.2-production,2026-12-23,pre,St John's,Seton Hall,8.5,142.5,DraftKings,HOME,8.5,4.32,PASS,,0.0,PASS,,0.0
 "Dec 23, 2026 8:50 AM CST",401920578,5.2-production,2026-12-23,pre,Georgetown,UConn,-13.5,147.5,DraftKings,HOME,-13.5,5.91,PASS,,0.0,PASS,,0.0
+"Dec 29, 2026 1:29 AM CST",401920361,5.2-production,2026-12-29,pre,Harvard,Bryant,1.5,131.5,DraftKings,HOME,1.5,4.92,PASS,,0.0,PASS,,0.0
+"Dec 29, 2026 1:29 AM CST",401922525,5.2-production,2026-12-29,pre,Valparaiso,Bradley,5.5,138.5,DraftKings,AWAY,-5.5,4.51,PASS,,0.0,PASS,,0.0
