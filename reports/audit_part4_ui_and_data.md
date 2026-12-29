@@ -1,5 +1,5 @@
 # Audit Part 4 — Dashboard UI, CV Metadata & Graded CSV
-Generated: Dec 28, 2026 5:42 PM CST
+Generated: Dec 28, 2026 6:44 PM CST
 
 ### File: `signals.py`
 ```python
@@ -727,9 +727,9 @@ def render_dashboard(
     "avg_added_pts": 16.5,
     "extra_sigma": 6.5
   },
-  "n_train_games": 11829,
-  "latest_game_date": "2026-12-23",
-  "trained_at_ct": "Dec 23, 2026 3:27 PM CST",
+  "n_train_games": 11837,
+  "latest_game_date": "2026-12-28",
+  "trained_at_ct": "Dec 28, 2026 6:44 PM CST",
   "margin_feature_cols": [
     "kenpom_margin",
     "maturity_x_kenpom",
@@ -782,48 +782,48 @@ def render_dashboard(
   ],
   "margin_ridge_weight": 1.0,
   "total_ridge_weight": 1.0,
-  "spread_resid_mean": -0.2109,
-  "spread_resid_mean_home": -0.2109,
+  "spread_resid_mean": -0.2123,
+  "spread_resid_mean_home": -0.2123,
   "spread_resid_mean_neutral": 0.0,
-  "spread_resid_mean_global": -0.2493,
-  "spread_resid_std": 11.7378,
-  "spread_rmse_raw": 11.7395,
-  "spread_sigma": 11.7378,
+  "spread_resid_mean_global": -0.2547,
+  "spread_resid_std": 11.7354,
+  "spread_rmse_raw": 11.7373,
+  "spread_sigma": 11.7354,
   "spread_sigma_model": {
-    "intercept": 11.23806,
+    "intercept": 11.23269,
     "coef": [
-      0.90687,
-      0.72313,
-      0.58523,
-      0.46847,
-      0.04429,
-      0.63641
+      0.9076,
+      0.73245,
+      0.58695,
+      0.46476,
+      0.04859,
+      0.62816
     ],
     "lo": 9.0,
     "hi": 15.5
   },
-  "total_resid_mean": 0.4647,
-  "total_reg_resid_mean": 0.0283,
-  "total_resid_std": 16.1054,
-  "total_rmse_raw": 17.0335,
-  "total_sigma": 16.1054,
+  "total_resid_mean": 0.461,
+  "total_reg_resid_mean": 0.0259,
+  "total_resid_std": 16.1061,
+  "total_rmse_raw": 17.0331,
+  "total_sigma": 16.1061,
   "total_sigma_model": {
-    "intercept": 16.56725,
+    "intercept": 16.5732,
     "coef": [
-      0.07582,
-      1.04386,
-      0.30647,
-      -0.15905,
-      -0.47633,
-      0.21308
+      0.07301,
+      1.05102,
+      0.31653,
+      -0.16633,
+      -0.48173,
+      0.21787
     ],
     "lo": 11.5,
     "hi": 19.5
   },
   "cv_metrics": {
-    "n_oos_games": 6718,
+    "n_oos_games": 6726,
     "val_start_date": "2025-11-13",
-    "val_end_date": "2026-12-23",
+    "val_end_date": "2026-12-28",
     "spread_mae": 9.27,
     "ridge_only_spread_mae": 9.27,
     "nested_spread_mae": 9.27,
@@ -831,11 +831,11 @@ def render_dashboard(
     "ridge_only_total_mae": 13.46,
     "nested_total_mae": 13.46,
     "total_reg_mae": 12.85,
-    "total_final_bias": 0.465,
-    "total_reg_bias": 0.028,
+    "total_final_bias": 0.461,
+    "total_reg_bias": 0.026,
     "winner_acc": 0.7181,
-    "log_loss": 0.5286,
-    "brier_score": 0.18
+    "log_loss": 0.5283,
+    "brier_score": 0.1799
   },
   "cv_folds": [
     {
@@ -926,15 +926,15 @@ def render_dashboard(
       "fold": 7,
       "regime": "S2027 Active",
       "start_date": "2026-11-12",
-      "end_date": "2026-12-23",
+      "end_date": "2026-12-28",
       "n_train": 10224,
-      "n_val": 1605,
+      "n_val": 1613,
       "inner_w_m": 1.0,
       "inner_w_t": 1.0,
       "ridge_spread_mae": 9.77,
       "nested_spread_mae": 9.77,
-      "ridge_total_mae": 13.44,
-      "nested_total_mae": 13.44
+      "ridge_total_mae": 13.45,
+      "nested_total_mae": 13.45
     }
   ],
   "ridge_alpha_grid": {
@@ -1009,15 +1009,15 @@ game_date,model_version,game_state,away_team_name,home_team_name,proj_home_margi
 2026-12-23,5.2-production,post,SE Louisiana,Dayton,14.21,141.89,-16.5,142.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,54.0,71.0,,,,,,,,,,,,,True
 2026-12-23,5.2-production,post,St John's,Seton Hall,-4.14,143.09,7.5,140.5,DraftKings,True,HOME,8.5,4.32,56.6,4.2,True,PASS,,0.0,0.0,0.0,PASS,,0.0,,75.0,68.0,WIN,0.9091,1.5,,,,,,,1.0,,,True
 2026-12-23,5.2-production,post,Idaho,Arizona St,18.47,146.05,-21.5,145.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,60.0,72.0,,,,,,,,,,,,,True
-2026-12-28,5.2-production,in,Charleston So,Old Dominion,15.49,144.59,-12.5,145.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,77.0,77.0,,,,,,,,,,,,,False
-2026-12-28,5.2-production,pre,Gardner-Webb,Kentucky,26.35,144.53,-29.5,146.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2026-12-28,5.2-production,pre,Jackson St,Ole Miss,33.57,142.27,-33.5,140.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2026-12-28,5.2-production,pre,Campbell,Mississippi St,14.2,152.01,-18.5,152.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2026-12-28,5.2-production,pre,Stetson,C Arkansas,17.28,152.36,-13.5,156.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2026-12-28,5.2-production,pre,Miss Valley St,Texas Tech,29.43,134.03,-37.5,133.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2026-12-28,5.2-production,pre,UL Monroe,Oklahoma,23.33,142.17,-27.5,143.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2026-12-28,5.2-production,pre,Washington St,LSU,19.85,149.13,-19.5,151.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2026-12-28,5.2-production,pre,West Florida,Tarleton St,6.3,139.84,-7.5,138.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2026-12-28,5.2-production,pre,Incarnate Word,Arizona,36.32,154.92,-36.5,153.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2026-12-28,5.2-production,pre,Cornell,Washington,16.01,159.75,-16.5,162.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
+2026-12-28,5.2-production,post,Charleston So,Old Dominion,15.49,144.59,-12.5,145.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,83.0,84.0,,,,,,,,,,,,,True
+2026-12-28,5.2-production,in,Gardner-Webb,Kentucky,26.35,144.53,-29.5,146.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,29.0,37.0,,,,,,,,,,,,,False
+2026-12-28,5.2-production,in,Jackson St,Ole Miss,33.57,142.27,-33.5,140.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,17.0,36.0,,,,,,,,,,,,,False
+2026-12-28,5.2-production,in,Campbell,Mississippi St,14.2,152.01,-18.5,152.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,11.0,12.0,,,,,,,,,,,,,False
+2026-12-28,5.2-production,in,Stetson,C Arkansas,17.28,152.36,-13.5,156.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,5.0,13.0,,,,,,,,,,,,,False
+2026-12-28,5.2-production,in,Miss Valley St,Texas Tech,29.43,134.03,-37.5,133.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,10.0,18.0,,,,,,,,,,,,,False
+2026-12-28,5.2-production,pre,UL Monroe,Oklahoma,23.23,142.25,-27.5,143.5,Draft Kings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
+2026-12-28,5.2-production,pre,Washington St,LSU,19.84,149.22,-19.5,151.5,Draft Kings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
+2026-12-28,5.2-production,pre,West Florida,Tarleton St,6.34,139.74,-7.5,138.5,Draft Kings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
+2026-12-28,5.2-production,pre,Incarnate Word,Arizona,36.32,154.98,-36.5,153.5,Draft Kings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
+2026-12-28,5.2-production,pre,Cornell,Washington,15.98,159.94,-16.5,162.5,Draft Kings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
 ```
