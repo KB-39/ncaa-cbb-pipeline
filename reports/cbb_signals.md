@@ -1,5 +1,5 @@
 # 🏀 NCAA D-I Basketball Quantitative Dashboard
-🟢 **LIVE** &nbsp;|&nbsp; **Monday, December 28, 2026** &nbsp;|&nbsp; **Updated:** 6:44 PM CST &nbsp;|&nbsp; **Slate:** 11 Games (0 Active • 1 Exchange)
+🟢 **LIVE** &nbsp;|&nbsp; **Monday, December 28, 2026** &nbsp;|&nbsp; **Updated:** 8:01 PM CST &nbsp;|&nbsp; **Slate:** 11 Games (0 Active)
 
 *Real 2026–27 ESPN Box Scores • Anti-Symmetric RidgeCV (`5.2-production`) • Multi-Source Injuries, Steam Guard, OT-Mixture & Kalshi/Polymarket Limits*
 
@@ -14,7 +14,7 @@
 | 🔺 **Dedicated Totals** | **4W – 8L (0P)** | **33.3%** | **-4.37u** | **-36.4%** | +0.42 pt |
 | 🐶 **+EV Moneylines** | **0W – 4L (0P)** | **0.0%** | **-4.00u** | **-100.0%** | +1.13 % |
 
-*(Audited: 413 games • Outright Winners: 324W–89L [78.5%] • Live Error: 9.97 / 13.57 pts • OOS CV: 71.8% SU [9.27/13.46] across 11,837 games)*
+*(Audited: 415 games • Outright Winners: 326W–89L [78.6%] • Live Error: 9.98 / 13.54 pts • OOS CV: 71.8% SU [9.27/13.46] across 11,837 games)*
 
 ---
 
@@ -22,7 +22,7 @@
 - ⭐ **Best Spread:** — No qualifying Spread edges remaining today.
 - 💎 **Best Total:** — No qualifying Total edges remaining today.
 - 💰 **Best Moneyline Value:** — No qualifying +EV ML edges remaining today.
-- 🪙 **Best Prediction Market:** **OVER 146.5** on Polymarket US @ `27¢` (Fair `31.2%` • **+4.2%** Maker Edge · 0.01u)
+- 🪙 **Best Prediction Market:** — No qualifying Kalshi/Polymarket Maker edges right now.
 
 ### 🎯 Today's Action Board (Upcoming Active Plays)
 
@@ -32,25 +32,24 @@ _No unstarted qualifying plays remaining right now. Check Live & Finished or Ful
 
 ### 🪙 Prediction Market Maker Limit Targets (Kalshi & Polymarket US)
 
-| Matchup (CT) | Venue & Contract | Order Ticket | Anchor / Model | Quote (Bid/Ask) | Maker Bid (Max) | Net Edge (Maker / Taker) |
-| :--- | :--- | :--- | :---: | :---: | :---: | :--- |
-| **West Florida @ Tarleton St** *(7:00 PM CT)* | **Polymarket US** (Total)<br><sub>`tsc-cbb-uwfl-tarl-2026-12-28-146pt5`</sub> | `BUY` **OVER 146.5** | Book 138.5 (Arb) • **31.2%** | `26¢ / 30¢` | **`27¢`** *(max 28¢)* • 0.01u | 🟡 **`+4.2%`** *(Taker `-1.1%` • MAKER LIMIT)* |
-
-> **Execution Guide:** 🟢 `TAKER / LIMIT` clears net edge even crossing the Ask (post fee) • 🟡 `MAKER LIMIT` requires resting a passive limit at `Maker Bid` (do **not** cross the Ask) • Kalshi Maker fee `0.0175*p*(1-p)` & Polymarket US Maker `$0.00` factored in • 📌 Same side as Sportsbook Action Board
+_No qualifying ≥3.5% fee-adjusted Maker limit targets across open Kalshi/Polymarket CBB markets right now._
 
 ---
 
 <details>
-<summary><b>🔴 Live & Finished Today (6 Games • 0 Active Plays)</b></summary>
+<summary><b>🔴 Live & Finished Today (9 Games • 0 Active Plays)</b></summary>
 
 | Matchup & Score | Spread Play | Total Play | Winner & Book ML |
 | :--- | :--- | :--- | :---: |
 | **Charleston So @ Old Dominion** *(Final 83–84)* | — | — | 👑 Old Dominion (-850) • 90% |
-| **Gardner-Webb @ Kentucky** *(Live 29–37)* | — | — | 👑 Kentucky • 98% |
-| **Jackson St @ Ole Miss** *(Live 17–36)* | — | — | 👑 Ole Miss • 99% |
-| **Campbell @ Mississippi St** *(Live 11–12)* | — | — | 👑 Mississippi St (-2300) • 89% |
-| **Stetson @ C Arkansas** *(Live 5–13)* | — | — | 👑 C Arkansas (-1140) • 92% |
-| **Miss Valley St @ Texas Tech** *(Live 10–18)* | — | — | 👑 Texas Tech • 99% |
+| **Gardner-Webb @ Kentucky** *(Final 60–73)* | — | — | 👑 Kentucky • 98% |
+| **Jackson St @ Ole Miss** *(Final 49–94)* | — | — | 👑 Ole Miss • 99% |
+| **Campbell @ Mississippi St** *(Live 49–59)* | — | — | 👑 Mississippi St (-2300) • 89% |
+| **Stetson @ C Arkansas** *(Live 54–63)* | — | — | 👑 C Arkansas (-1140) • 92% |
+| **Miss Valley St @ Texas Tech** *(Live 44–72)* | — | — | 👑 Texas Tech • 99% |
+| **UL Monroe @ Oklahoma** *(Live 27–35)* | — | — | 👑 Oklahoma (-7400) • 97% |
+| **Washington St @ LSU** *(Live 29–44)* | — | — | 👑 LSU (-3900) • 96% |
+| **West Florida @ Tarleton St** *(Live 38–33)* | — | — | 👑 Tarleton St (-358) • 70% |
 
 </details>
 
@@ -65,12 +64,13 @@ _No unstarted qualifying plays remaining right now. Check Live & Finished or Ful
 </details>
 
 <details>
-<summary><b>🚨 Active Injuries & Rotation Watch (3 Listed)</b></summary>
+<summary><b>🚨 Active Injuries & Rotation Watch (4 Listed)</b></summary>
 
 | Team / Player | Status | Model Impact & Season Stats |
 | :--- | :---: | :--- |
 | **Cornell** — Anthony Nimani | Recent DNP | **-1.17 pts** (25.6m / 10.0p / 2.9a) |
 | **Charleston So** — Jefferson McLamb | Recent DNP | **-0.91 pts** (18.6m / 9.2p / 0.8a) |
+| **Jackson St** — Daeshun Ruffin | Recent DNP | **-0.88 pts** (25.9m / 8.9p / 2.2a) |
 | **Tarleton St** — Trey Harris III | Recent DNP | **-0.87 pts** (21.3m / 8.1p / 0.8a) |
 
 </details>
@@ -89,7 +89,7 @@ _No unstarted qualifying plays remaining right now. Check Live & Finished or Ful
 | **UL Monroe @ Oklahoma** | 59.5 - 82.7 | 142.2 | 143.5 | Under -1.2 | Oklahoma -23.2 | Oklahoma -27.5 | `+2600 / -7400` | 97.3% |
 | **Washington St @ LSU** | 64.7 - 84.5 | 149.2 | 151.5 | Under -2.3 | LSU -19.8 | LSU -19.5 | `+1900 / -3900` | 95.6% |
 | **West Florida @ Tarleton St** | 66.7 - 73.0 | 139.7 | 138.5 | Over +1.2 | Tarleton St -6.3 | Tarleton St -7.5 | `+285 / -358` | 70.5% |
-| **Incarnate Word @ Arizona** | 59.3 - 95.7 | 155.0 | 153.5 | Over +1.5 | Arizona -36.3 | Arizona -36.5 | `+10000 / —` | 99.0% |
+| **Incarnate Word @ Arizona** | 59.3 - 95.7 | 155.0 | 152.5 | Over +2.5 | Arizona -36.3 | Arizona -36.5 | `+10000 / —` | 99.0% |
 | **Cornell @ Washington** | 72.0 - 88.0 | 159.9 | 162.5 | Under -2.6 | Washington -16.0 | Washington -16.5 | `+1020 / -1620` | 90.1% |
 
 </details>
