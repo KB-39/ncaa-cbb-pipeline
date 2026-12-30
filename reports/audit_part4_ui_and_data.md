@@ -1,5 +1,5 @@
 # Audit Part 4 — Dashboard UI, CV Metadata & Graded CSV
-Generated: Dec 30, 2026 4:20 PM CST
+Generated: Dec 30, 2026 5:51 PM CST
 
 ### File: `signals.py`
 ```python
@@ -984,40 +984,40 @@ game_date,model_version,game_state,away_team_name,home_team_name,proj_home_margi
 2026-12-30,5.2-production,post,Army,Holy Cross,-3.53,143.7,3.5,143.5,Draft Kings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,75.0,56.0,,,,,,,,,,,,,True
 2026-12-30,5.2-production,post,New Haven,Nebraska,36.2,142.78,-37.5,140.5,Draft Kings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,53.0,93.0,,,,,,,,,,,,,True
 2026-12-30,5.2-production,post,Temple,Rice,3.16,154.92,1.5,152.5,Draft Kings,True,HOME,1.5,4.66,56.9,5.2,True,PASS,,0.0,0.0,0.0,PASS,,0.0,,59.0,60.0,WIN,0.9346,2.5,,,,,,,0.0,,,True
-2026-12-30,5.2-production,in,California,North Carolina,6.34,155.16,-5.5,156.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,31.0,51.0,,,,,,,,,,,,,False
-2026-12-30,5.2-production,in,Seton Hall,DePaul,1.67,130.79,-5.5,129.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,34.0,32.0,,,,,,,,,,,,,False
-2026-12-30,5.2-production,in,Lafayette,Navy,-0.68,137.25,1.5,133.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,42.0,44.0,,,,,,,,,,,,,False
-2026-12-30,5.2-production,in,Oregon,Ohio State,8.09,160.17,-9.5,160.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,48.0,58.0,,,,,,,,,,,,,False
-2026-12-30,5.2-production,in,American,Lehigh,-4.99,145.27,1.5,142.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,30.0,33.0,,,,,,,,,,,,,False
-2026-12-30,5.2-production,pre,Akron,UMass,-3.7,146.83,3.5,156.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2026-12-30,5.2-production,pre,ETSU,Mercer,1.27,155.21,-1.5,155.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2026-12-30,5.2-production,pre,Furman,VMI,-5.43,151.13,6.5,154.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2026-12-30,5.2-production,pre,Tennessee Tech,Wofford,-13.44,173.26,10.5,172.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2026-12-30,5.2-production,pre,N Illinois,Youngstown St,-4.01,144.8,2.5,146.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2026-12-30,5.2-production,pre,St John's,Providence,-2.76,152.59,2.5,155.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2026-12-30,5.2-production,pre,USC,Purdue,1.15,146.49,-2.5,144.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
+2026-12-30,5.2-production,post,California,North Carolina,6.34,155.16,-5.5,156.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,62.0,79.0,,,,,,,,,,,,,True
+2026-12-30,5.2-production,post,Seton Hall,DePaul,1.67,130.79,-5.5,129.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,64.0,73.0,,,,,,,,,,,,,True
+2026-12-30,5.2-production,post,Lafayette,Navy,-0.68,137.25,1.5,133.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,67.0,69.0,,,,,,,,,,,,,True
+2026-12-30,5.2-production,post,Oregon,Ohio State,8.09,160.17,-9.5,160.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,76.0,94.0,,,,,,,,,,,,,True
+2026-12-30,5.2-production,post,American,Lehigh,-4.99,145.27,1.5,142.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,78.0,68.0,,,,,,,,,,,,,True
+2026-12-30,5.2-production,in,Akron,UMass,-3.7,146.83,3.5,156.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,30.0,35.0,,,,,,,,,,,,,False
+2026-12-30,5.2-production,in,ETSU,Mercer,1.27,155.21,-1.5,155.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,34.0,46.0,,,,,,,,,,,,,False
+2026-12-30,5.2-production,in,Furman,VMI,-5.43,151.13,6.5,154.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,38.0,30.0,,,,,,,,,,,,,False
+2026-12-30,5.2-production,in,Tennessee Tech,Wofford,-13.44,173.26,10.5,172.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,35.0,40.0,,,,,,,,,,,,,False
+2026-12-30,5.2-production,in,N Illinois,Youngstown St,-4.01,144.8,2.5,146.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,35.0,29.0,,,,,,,,,,,,,False
+2026-12-30,5.2-production,in,St John's,Providence,-2.76,152.59,2.5,155.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,30.0,35.0,,,,,,,,,,,,,False
+2026-12-30,5.2-production,in,USC,Purdue,1.15,146.49,-2.5,144.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,29.0,37.0,,,,,,,,,,,,,False
 2026-12-30,5.2-production,pre,The Citadel,UNC Greensboro,8.24,140.46,-7.5,142.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
 2026-12-30,5.2-production,pre,Green Bay,Oakland,2.75,150.74,-3.5,150.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2026-12-30,5.2-production,pre,Milwaukee,Detroit Mercy,-2.26,153.42,2.5,153.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
+2026-12-30,5.2-production,pre,Milwaukee,Detroit Mercy,-2.26,153.42,3.5,153.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
 2026-12-30,5.2-production,pre,IU Indy,N Kentucky,-1.37,155.46,-2.5,160.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
 2026-12-30,5.2-production,pre,Wright St,Cleveland St,-14.25,148.25,11.5,150.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2026-12-30,5.2-production,pre,Robert Morris,Purdue FW,2.73,133.23,-1.5,138.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2026-12-30,5.2-production,pre,Colgate,Bucknell,-5.25,139.77,3.5,139.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2026-12-30,5.2-production,pre,Davidson,Duquesne,-6.98,134.0,4.5,136.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2026-12-30,5.2-production,pre,La Salle,Dayton,11.6,143.05,-9.5,145.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2026-12-30,5.2-production,pre,Rhode Island,Saint Joseph's,6.62,143.0,-5.5,141.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2026-12-30,5.2-production,pre,Richmond,George Mason,12.86,144.33,-8.5,144.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
+2026-12-30,5.2-production,pre,Robert Morris,Purdue FW,2.73,133.23,-1.5,140.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
+2026-12-30,5.2-production,pre,Colgate,Bucknell,-5.25,139.77,3.5,140.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
+2026-12-30,5.2-production,pre,Davidson,Duquesne,-6.98,134.0,4.5,135.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
+2026-12-30,5.2-production,pre,La Salle,Dayton,11.6,143.05,-9.5,144.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
+2026-12-30,5.2-production,pre,Rhode Island,Saint Joseph's,6.62,143.0,-6.5,143.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
+2026-12-30,5.2-production,pre,Richmond,George Mason,12.86,144.33,-8.5,145.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
 2026-12-30,5.2-production,pre,Saint Louis,Fordham,-2.46,152.93,4.5,152.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2026-12-30,5.2-production,pre,Duke,Georgia Tech,-20.58,156.43,20.5,152.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
+2026-12-30,5.2-production,pre,Duke,Georgia Tech,-20.58,156.43,20.5,150.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
 2026-12-30,5.2-production,pre,Tulane,UAB,5.37,152.53,-4.5,150.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
 2026-12-30,5.2-production,pre,Louisville,Virginia Tech,4.33,147.73,1.5,146.5,DraftKings,True,HOME,1.5,5.87,58.0,5.6,True,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
 2026-12-30,5.2-production,pre,Xavier,Georgetown,-1.72,161.11,1.5,158.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
 2026-12-30,5.2-production,pre,Colorado St,Wisconsin,11.43,148.79,-11.5,149.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2026-12-30,5.2-production,pre,Stetson,Little Rock,8.34,156.4,-8.5,157.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
+2026-12-30,5.2-production,pre,Stetson,Little Rock,8.34,156.4,-7.5,157.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
 2026-12-30,5.2-production,pre,G Washington,Loyola Chicago,-5.42,141.48,4.5,141.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
 2026-12-30,5.2-production,pre,VCU,St Bonaventure,-6.64,143.34,6.5,145.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
 2026-12-30,5.2-production,pre,South Florida,Tulsa,4.02,154.44,-4.5,159.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
 2026-12-30,5.2-production,pre,Lindenwood,SIUE,8.16,136.48,-5.5,138.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2026-12-30,5.2-production,pre,Morehead St,UT Martin,9.75,142.88,-10.5,142.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
+2026-12-30,5.2-production,pre,Morehead St,UT Martin,9.75,142.88,-9.5,141.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
 2026-12-30,5.2-production,pre,East Carolina,Memphis,22.37,156.12,-17.5,156.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
 ```
