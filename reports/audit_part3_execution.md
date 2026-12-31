@@ -1,5 +1,5 @@
 # Audit Part 3 — Inference, Guards, Forward Log & Orchestrator
-Generated: Dec 30, 2026 8:58 PM CST
+Generated: Dec 31, 2026 12:57 AM CST
 
 ### File: `predict.py`
 ```python
@@ -175,7 +175,7 @@ def _prev_aligned_odds_value(prev: dict[str, Any], col: str, swapped: bool) -> A
 
 
 def apply_sticky_pregame_lines(slate_df: pd.DataFrame) -> pd.DataFrame:
-    """Preserve pre-game book lines so post-tip-off runs never overwrite lines to N/A."""
+    """Preserve pre-game book & open lines so post-tip-off runs never overwrite lines to N/A."""
     if slate_df.empty:
         return slate_df
 
@@ -353,7 +353,7 @@ def audit_active_picks(pred_df: pd.DataFrame) -> None:
                         violations.append(f"{gid}: ML on buy game |book_spread|={abs(b_sp)}")
                     if gap > config.SPREAD_MAX_SANE_EDGE:
                         violations.append(f"{gid}: ML on divergence outlier |gap|={gap:.2f}")
-                    min_gap = float(getattr(config, "ML_MIN_SPREAD_GAP", 3.0))
+                    min_gap = float(getattr(config, "ML_MIN_SPREAD_GAP", 4.3))
                     if gap < min_gap - 0.01:
                         violations.append(f"{gid}: ML spread gap={gap:.2f} < {min_gap}")
 
@@ -377,7 +377,6 @@ def generate_slate_predictions(
     feat_df = build_slate_features(hist_df, sticky_slate)
     model_margin, model_total, meta = load_models()
 
-    # Self-healing safety guard: if persisted models don't match active code features, retrain on the fly
     margin_n = getattr(model_margin.scaler, "n_features_in_", len(MARGIN_FEATURE_COLS))
     total_n = getattr(model_total.scaler, "n_features_in_", len(TOTAL_FEATURE_COLS))
     if (
@@ -433,7 +432,6 @@ def generate_slate_predictions(
         calib_bias_vec = np.zeros(len(feat_df), dtype=float)
         tot_bias = 0.0
 
-    # Calibrated margin & regulation total, plus exact closeness-dependent OT expectation
     adj_margin = raw_margin + calib_bias_vec - h_inj_vec + a_inj_vec
     mu_reg_vec = raw_reg_total + tot_bias - (float(config.INJURY_TOTAL_MULT) * (h_inj_vec + a_inj_vec))
     p_ot_vec = compute_ot_prob(adj_margin)
@@ -498,7 +496,7 @@ def generate_slate_predictions(
         "edge_below_thresh": 0,
     }
     ml_picked_count = 0
-    ml_min_gap = float(getattr(config, "ML_MIN_SPREAD_GAP", 3.0))
+    ml_min_gap = float(getattr(config, "ML_MIN_SPREAD_GAP", 4.3))
     ml_max_dog = int(getattr(config, "ML_MAX_DOG_ODDS", 300))
     ml_post_w = float(getattr(config, "ML_POSTERIOR_WEIGHT", 0.22))
 
@@ -549,8 +547,12 @@ def generate_slate_predictions(
                 "away_pts": row.get("home_pts") if swapped_prev else row.get("away_pts"),
                 "home_games_played": h_gp,
                 "away_games_played": a_gp,
+                "eff_spread_std": _clean_opt_float(prev_logged.get("eff_spread_std")),
+                "eff_total_std": _clean_opt_float(prev_logged.get("eff_total_std")),
                 "book_spread": _clean_opt_float(prev_logged.get("book_spread")),
                 "book_total": _clean_opt_float(prev_logged.get("book_total")),
+                "open_spread": _clean_opt_float(prev_logged.get("open_spread")),
+                "open_total": _clean_opt_float(prev_logged.get("open_total")),
                 "home_spread_juice": _clean_opt_int(prev_logged.get("home_spread_juice")),
                 "away_spread_juice": _clean_opt_int(prev_logged.get("away_spread_juice")),
                 "over_juice": _clean_opt_int(prev_logged.get("over_juice")),
@@ -562,7 +564,7 @@ def generate_slate_predictions(
                 "home_inj_impact": float(h_inj_vec[idx]),
                 "away_inj_impact": float(a_inj_vec[idx]),
                 "injury_notes": inj_summary or str(prev_logged.get("injury_notes") or ""),
-                "filter_note": "",
+                "filter_note": _clean_opt_str(prev_logged.get("filter_note")),
                 "min_spread_edge": config.SPREAD_EDGE_THRESHOLD,
                 "min_total_edge": config.TOTAL_EDGE_THRESHOLD,
                 "spread_is_locked": False,
@@ -623,7 +625,6 @@ def generate_slate_predictions(
         if is_ood_early:
             filter_reasons.append(f"OOD (<{config.MIN_TRAINING_GAMES_PLAYED}g)")
 
-        # Check previously locked picks (immutable signal ledger — zero survivorship erasure)
         prev_s_side = _clean_opt_str(prev_logged.get("spread_pick_side")) if prev_logged else ""
         prev_t_side = _clean_opt_str(prev_logged.get("total_pick_side")) if prev_logged else ""
         prev_m_side = _clean_opt_str(prev_logged.get("ml_pick_side")) if prev_logged else ""
@@ -632,7 +633,6 @@ def generate_slate_predictions(
         total_is_locked = prev_t_side in ("OVER", "UNDER") and not is_ood_early
         ml_is_locked = prev_m_side in ("HOME", "AWAY") and not is_ood_early
 
-        # Resolve locked ML side early so newly triggered spreads respect de-correlation
         locked_ml_side = ""
         if ml_is_locked and prev_logged is not None:
             locked_ml_side = ("AWAY" if prev_m_side == "HOME" else "HOME") if swapped_prev else prev_m_side
@@ -726,6 +726,8 @@ def generate_slate_predictions(
                             config.SWEET_SPOT_EDGE_MIN <= spread_edge_pts <= config.SWEET_SPOT_EDGE_MAX
                             and abs(book_spread) <= config.SWEET_SPOT_MAX_BOOK_SPREAD
                         )
+            elif best_edge >= config.SPREAD_EDGE_THRESHOLD:
+                filter_reasons.append(f"High Vol (req {min_spread_edge:.1f}p)")
 
         # --- 2. Dedicated Totals Play via Two-Component OT Mixture + Steam Guard ---
         total_pick_side = "PASS"
@@ -803,6 +805,8 @@ def generate_slate_predictions(
                         total_edge_pts = abs_tot_diff
                         total_cover_prob = round(tot_cov_p * 100.0, 1)
                         total_edge_pct = cand_tot_edge_pct
+            elif abs_tot_diff >= config.TOTAL_EDGE_THRESHOLD:
+                filter_reasons.append(f"Tot High Vol (req {min_total_edge:.1f}p)")
 
         # --- 3. Probit Bayesian + Power De-Vigged +EV Moneyline ---
         imp_h = american_to_implied_prob(h_ml)
@@ -917,8 +921,12 @@ def generate_slate_predictions(
             "away_pts": row.get("away_pts"),
             "home_games_played": h_gp,
             "away_games_played": a_gp,
+            "eff_spread_std": round(eff_spread_std, 4),
+            "eff_total_std": round(eff_total_std, 4),
             "book_spread": book_spread,
             "book_total": book_total,
+            "open_spread": open_spread,
+            "open_total": open_total,
             "home_spread_juice": h_s_juice,
             "away_spread_juice": a_s_juice,
             "over_juice": o_juice,
@@ -1035,8 +1043,12 @@ LOG_COLUMNS = [
     "proj_total_pts",
     "home_win_prob",
     "away_win_prob",
+    "eff_spread_std",
+    "eff_total_std",
     "book_spread",
     "book_total",
+    "open_spread",
+    "open_total",
     "home_spread_juice",
     "away_spread_juice",
     "over_juice",
@@ -1045,6 +1057,7 @@ LOG_COLUMNS = [
     "away_ml",
     "odds_provider",
     "lines_captured",
+    "filter_note",
     "spread_pick_side",
     "spread_pick_team",
     "spread_pick_team_id",
@@ -1099,6 +1112,8 @@ SNAPSHOT_COLS = [
     "home_team_name",
     "book_spread",
     "book_total",
+    "open_spread",
+    "open_total",
     "odds_provider",
     "spread_pick_side",
     "spread_pick_line",
@@ -1143,6 +1158,7 @@ def load_projections_log() -> pd.DataFrame:
                 "away_team_id": str,
                 "spread_pick_team_id": str,
                 "ml_pick_team_id": str,
+                "filter_note": str,
             },
         )
         for col in LOG_COLUMNS:
@@ -1189,6 +1205,9 @@ def _append_pick_snapshots(pred_df: pd.DataFrame) -> None:
     if config.PICK_HISTORY_SNAPSHOTS_FILE.exists():
         try:
             old_snaps = pd.read_csv(config.PICK_HISTORY_SNAPSHOTS_FILE, dtype={"game_id": str})
+            for col in SNAPSHOT_COLS:
+                if col not in old_snaps.columns:
+                    old_snaps[col] = np.nan
         except Exception:
             old_snaps = pd.DataFrame(columns=SNAPSHOT_COLS)
     else:

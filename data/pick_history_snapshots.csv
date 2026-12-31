@@ -1,175 +1,180 @@
-snapshot_logged_at_ct,game_id,model_version,game_date,game_state,away_team_name,home_team_name,book_spread,book_total,odds_provider,spread_pick_side,spread_pick_line,spread_edge_pts,total_pick_side,total_pick_line,total_edge_pts,ml_pick_side,ml_pick_odds,ml_edge_pct
-"Dec 6, 2026 11:30 AM CST",401922050,3.3-hardened,2026-12-06,pre,Longwood,James Madison,-9.5,158.5,DraftKings,HOME,-9.5,6.08,PASS,,0.0,PASS,,0.0
-"Dec 6, 2026 11:30 AM CST",401906855,3.3-hardened,2026-12-06,pre,NC State,Tennessee,-4.5,146.5,DraftKings,AWAY,4.5,5.86,PASS,,0.0,PASS,,0.0
-"Dec 6, 2026 11:30 AM CST",401920311,3.3-hardened,2026-12-06,pre,Murray St,Georgia Tech,9.5,169.5,DraftKings,AWAY,-9.5,5.79,PASS,,0.0,PASS,,0.0
-"Dec 6, 2026 11:30 AM CST",401917561,3.3-hardened,2026-12-06,pre,Pacific,Stanford,-11.5,134.5,DraftKings,AWAY,11.5,4.26,PASS,,0.0,PASS,,0.0
-"Dec 6, 2026 11:30 AM CST",401924846,3.3-hardened,2026-12-06,pre,Rider,Niagara,-5.5,140.5,DraftKings,PASS,,0.0,OVER,140.5,6.17,PASS,,0.0
-"Dec 6, 2026 11:30 AM CST",401921194,3.3-hardened,2026-12-06,pre,Marist,Iona,-4.5,124.5,DraftKings,PASS,,0.0,OVER,124.5,6.0,PASS,,0.0
-"Dec 6, 2026 11:30 AM CST",401925823,3.3-hardened,2026-12-06,pre,North Alabama,Charlotte,-15.5,146.5,DraftKings,PASS,,0.0,OVER,146.5,5.55,PASS,,0.0
-"Dec 6, 2026 11:30 AM CST",401920812,3.3-hardened,2026-12-06,pre,AR-Pine Bluff,Texas A&M,-49.5,169.5,DraftKings,PASS,,0.0,UNDER,169.5,5.48,PASS,,0.0
-"Dec 6, 2026 11:54 AM CST",401920282,3.3-hardened,2026-12-06,pre,Mount St Marys,Canisius,5.5,141.5,Draft Kings,HOME,5.5,4.76,PASS,,0.0,PASS,,0.0
-"Dec 6, 2026 11:54 AM CST",401921194,3.3-hardened,2026-12-06,pre,Marist,Iona,-4.5,123.5,Draft Kings,PASS,,0.0,OVER,123.5,7.0,PASS,,0.0
-"Dec 6, 2026 2:58 PM CST",401920311,3.4-verified,2026-12-06,pre,Murray St,Georgia Tech,10.5,169.5,DraftKings,AWAY,-10.5,5.99,PASS,,0.0,PASS,,0.0
-"Dec 6, 2026 3:24 PM CST",401906855,3.4-verified,2026-12-06,pre,NC State,Tennessee,-5.5,146.5,Draft Kings,AWAY,5.5,7.35,PASS,,0.0,PASS,,0.0
-"Dec 7, 2026 10:53 AM CST",401919832,3.4-verified,2026-12-07,pre,Mercyhurst,Coppin St,2.5,128.5,DraftKings,HOME,2.5,4.7,PASS,,0.0,PASS,,0.0
-"Dec 7, 2026 10:53 AM CST",401925052,3.4-verified,2026-12-07,pre,Texas A&M-CC,LSU N Orleans,3.5,146.5,DraftKings,AWAY,-3.5,4.05,PASS,,0.0,PASS,,0.0
-"Dec 7, 2026 10:53 AM CST",401911205,3.4-verified,2026-12-07,pre,FDU,Fordham,-17.5,139.5,DraftKings,AWAY,17.5,3.91,PASS,,0.0,PASS,,0.0
-"Dec 7, 2026 5:42 PM CST",401921188,3.4-verified,2026-12-07,pre,Penn,Lafayette,5.5,152.5,DraftKings,HOME,5.5,4.09,PASS,,0.0,PASS,,0.0
-"Dec 7, 2026 5:42 PM CST",401920821,3.4-verified,2026-12-07,pre,Hou Christian,SE Louisiana,1.5,137.5,DraftKings,PASS,,0.0,OVER,137.5,6.45,PASS,,0.0
-"Dec 8, 2026 1:51 AM CST",401906764,3.4-verified,2026-12-08,pre,Alabama,Houston,-11.5,156.5,DraftKings,HOME,-11.5,8.38,PASS,,0.0,PASS,,0.0
-"Dec 8, 2026 1:51 AM CST",401924707,3.4-verified,2026-12-08,pre,Hofstra,Columbia,-5.5,135.5,DraftKings,HOME,-5.5,6.26,PASS,,0.0,PASS,,0.0
-"Dec 8, 2026 1:51 AM CST",401909509,3.4-verified,2026-12-08,pre,Maine,DePaul,-29.5,132.5,DraftKings,PASS,,0.0,OVER,132.5,8.64,PASS,,0.0
-"Dec 8, 2026 1:51 AM CST",401909802,3.4-verified,2026-12-08,pre,IU Indy,Kansas St,-15.5,163.5,DraftKings,AWAY,15.5,7.02,PASS,,0.0,PASS,,0.0
-"Dec 8, 2026 1:51 AM CST",401927371,3.4-verified,2026-12-08,pre,Evansville,Ball State,-3.5,138.5,DraftKings,AWAY,3.5,5.3,PASS,,0.0,PASS,,0.0
-"Dec 8, 2026 1:51 AM CST",401919024,3.4-verified,2026-12-08,pre,Belmont,UAB,-5.5,147.5,DraftKings,HOME,-5.5,5.18,PASS,,0.0,PASS,,0.0
-"Dec 8, 2026 1:51 AM CST",401921884,3.4-verified,2026-12-08,pre,Nebraska,Penn State,7.5,152.5,DraftKings,HOME,7.5,4.97,PASS,,0.0,PASS,,0.0
-"Dec 8, 2026 1:51 AM CST",401922234,3.4-verified,2026-12-08,pre,Queens,Colorado St,-11.5,165.5,DraftKings,AWAY,11.5,4.27,PASS,,0.0,PASS,,0.0
-"Dec 8, 2026 1:51 AM CST",401921883,3.4-verified,2026-12-08,pre,Illinois,Minnesota,10.5,159.5,DraftKings,PASS,,0.0,OVER,159.5,6.33,PASS,,0.0
-"Dec 8, 2026 1:51 AM CST",401927359,3.4-verified,2026-12-08,pre,Green Bay,Bradley,-1.5,133.5,DraftKings,AWAY,1.5,3.87,PASS,,0.0,PASS,,0.0
-"Dec 8, 2026 1:51 AM CST",401909721,3.4-verified,2026-12-08,pre,Colgate,Syracuse,-14.5,140.5,DraftKings,AWAY,14.5,5.08,PASS,,0.0,PASS,,0.0
-"Dec 8, 2026 3:48 AM CST",401924707,3.4-verified,2026-12-08,pre,Hofstra,Columbia,-4.5,135.5,DraftKings,HOME,-4.5,7.26,PASS,,0.0,PASS,,0.0
-"Dec 8, 2026 5:11 PM CST",401924707,3.4-verified,2026-12-08,pre,Hofstra,Columbia,-5.5,133.5,DraftKings,HOME,-5.5,6.26,PASS,,0.0,PASS,,0.0
-"Dec 8, 2026 5:11 PM CST",401909509,3.4-verified,2026-12-08,pre,Maine,DePaul,-28.5,133.5,DraftKings,PASS,,0.0,OVER,133.5,7.64,PASS,,0.0
-"Dec 8, 2026 5:11 PM CST",401923318,3.4-verified,2026-12-08,pre,UAlbany,Cornell,-9.5,160.5,DraftKings,HOME,-9.5,4.47,PASS,,0.0,PASS,,0.0
-"Dec 8, 2026 5:11 PM CST",401919024,3.4-verified,2026-12-08,pre,Belmont,UAB,-6.5,147.5,DraftKings,HOME,-6.5,4.18,PASS,,0.0,PASS,,0.0
-"Dec 8, 2026 5:11 PM CST",401909721,3.4-verified,2026-12-08,pre,Colgate,Syracuse,-13.5,141.5,DraftKings,AWAY,13.5,4.08,PASS,,0.0,PASS,,0.0
-"Dec 8, 2026 5:11 PM CST",401920198,3.4-verified,2026-12-08,pre,Boston U,Saint Joseph's,-9.5,144.5,DraftKings,PASS,,0.0,OVER,144.5,6.11,PASS,,0.0
-"Dec 8, 2026 5:11 PM CST",401926108,3.4-verified,2026-12-08,pre,Presbyterian,ETSU,-6.5,132.5,DraftKings,PASS,,0.0,OVER,132.5,5.89,PASS,,0.0
-"Dec 8, 2026 6:36 PM CST",401921884,3.4-verified,2026-12-08,pre,Nebraska,Penn State,8.5,154.5,DraftKings,HOME,8.5,5.97,PASS,,0.0,PASS,,0.0
-"Dec 9, 2026 1:02 AM CST",401923326,3.4-verified,2026-12-09,pre,UMass Lowell,Sacred Heart,2.5,148.5,DraftKings,AWAY,-2.5,8.48,PASS,,0.0,PASS,,0.0
-"Dec 9, 2026 1:02 AM CST",401911047,3.4-verified,2026-12-09,pre,Kent State,C Michigan,4.5,151.5,DraftKings,HOME,4.5,5.54,PASS,,0.0,PASS,,0.0
-"Dec 9, 2026 1:02 AM CST",401909712,3.4-verified,2026-12-09,pre,West Virginia,Pitt,2.5,135.5,DraftKings,PASS,,0.0,OVER,135.5,8.26,PASS,,0.0
-"Dec 9, 2026 1:02 AM CST",401921161,3.4-verified,2026-12-09,pre,James Madison,NC A&T,5.5,144.5,DraftKings,HOME,5.5,5.42,PASS,,0.0,PASS,,0.0
-"Dec 9, 2026 1:02 AM CST",401921743,3.4-verified,2026-12-09,pre,Utah State,BYU,-5.5,164.5,DraftKings,AWAY,5.5,6.52,PASS,,0.0,PASS,,0.0
-"Dec 9, 2026 1:02 AM CST",401921034,3.4-verified,2026-12-09,pre,GA Southern,Wofford,-5.5,164.5,DraftKings,AWAY,5.5,4.62,PASS,,0.0,PASS,,0.0
-"Dec 9, 2026 1:02 AM CST",401925090,3.4-verified,2026-12-09,pre,UT Arlington,SF Austin,-8.5,148.5,DraftKings,PASS,,0.0,OVER,148.5,6.26,PASS,,0.0
-"Dec 9, 2026 1:02 AM CST",401921013,3.4-verified,2026-12-09,pre,E Illinois,Kansas City,-10.5,142.5,DraftKings,AWAY,10.5,3.73,PASS,,0.0,PASS,,0.0
-"Dec 9, 2026 1:02 AM CST",401926120,3.4-verified,2026-12-09,pre,Prairie View,Pepperdine,-16.5,145.5,DraftKings,AWAY,16.5,4.36,PASS,,0.0,PASS,,0.0
-"Dec 9, 2026 12:59 PM CST",401921743,3.4-verified,2026-12-09,pre,Utah State,BYU,-4.5,164.5,DraftKings,AWAY,4.5,5.52,PASS,,0.0,PASS,,0.0
-"Dec 9, 2026 12:59 PM CST",401909755,3.4-verified,2026-12-09,pre,Queens,Baylor,-25.5,166.5,DraftKings,PASS,,0.0,UNDER,166.5,8.11,PASS,,0.0
-"Dec 9, 2026 12:59 PM CST",401921688,3.4-verified,2026-12-09,pre,Duquesne,Robert Morris,9.5,130.5,DraftKings,AWAY,-9.5,4.69,PASS,,0.0,PASS,,0.0
-"Dec 9, 2026 12:59 PM CST",401926736,3.4-verified,2026-12-09,pre,UT Martin,North Alabama,5.5,144.5,DraftKings,PASS,,0.0,OVER,144.5,5.81,PASS,,0.0
-"Dec 9, 2026 12:59 PM CST",401920312,3.4-verified,2026-12-09,pre,The Citadel,Georgia Tech,-15.5,154.5,DraftKings,AWAY,15.5,4.26,PASS,,0.0,PASS,,0.0
-"Dec 9, 2026 12:59 PM CST",401920872,3.4-verified,2026-12-09,pre,NJIT,New Haven,-1.5,131.5,DraftKings,PASS,,0.0,PASS,,0.0,HOME,-115.0,4.65
-"Dec 9, 2026 5:36 PM CST",401921743,3.4-verified,2026-12-09,pre,Utah State,BYU,-5.5,163.5,Draft Kings,AWAY,5.5,6.52,PASS,,0.0,PASS,,0.0
-"Dec 9, 2026 5:36 PM CST",401911047,3.4-verified,2026-12-09,pre,Kent State,C Michigan,3.5,149.5,Draft Kings,HOME,3.5,4.55,PASS,,0.0,PASS,,0.0
-"Dec 9, 2026 5:36 PM CST",401921161,3.4-verified,2026-12-09,pre,James Madison,NC A&T,4.5,147.5,Draft Kings,HOME,4.5,4.43,PASS,,0.0,PASS,,0.0
-"Dec 9, 2026 5:36 PM CST",401920872,3.4-verified,2026-12-09,pre,NJIT,New Haven,-1.5,131.5,Draft Kings,PASS,,0.0,PASS,,0.0,HOME,-110.0,5.31
-"Dec 10, 2026 4:43 AM CST",401917565,3.4-verified,2026-12-10,pre,Lamar,Portland,1.5,162.5,DraftKings,AWAY,-1.5,5.43,PASS,,0.0,PASS,,0.0
-"Dec 10, 2026 4:43 AM CST",401920926,3.4-verified,2026-12-10,pre,Mount St Marys,Coppin St,1.5,134.5,DraftKings,HOME,1.5,5.29,PASS,,0.0,PASS,,0.0
-"Dec 10, 2026 4:43 AM CST",401921100,3.4-verified,2026-12-10,pre,Nicholls,Rice,-11.5,147.5,DraftKings,HOME,-11.5,4.89,PASS,,0.0,PASS,,0.0
-"Dec 10, 2026 4:43 AM CST",401909778,3.4-verified,2026-12-10,pre,Iowa State,Iowa,1.5,133.5,DraftKings,HOME,1.5,4.04,PASS,,0.0,PASS,,0.0
-"Dec 10, 2026 4:43 AM CST",401924269,3.4-verified,2026-12-10,pre,Long Beach St,Illinois St,-14.5,141.5,DraftKings,AWAY,14.5,5.05,PASS,,0.0,PASS,,0.0
-"Dec 10, 2026 4:51 PM CST",401924269,3.4-verified,2026-12-10,pre,Long Beach St,Illinois St,-13.5,139.5,Draft Kings,AWAY,13.5,4.05,PASS,,0.0,PASS,,0.0
-"Dec 10, 2026 4:51 PM CST",401921100,3.4-verified,2026-12-10,pre,Nicholls,Rice,-12.5,147.5,Draft Kings,HOME,-12.5,3.89,PASS,,0.0,PASS,,0.0
-"Dec 11, 2026 1:02 AM CST",401912236,3.4-verified,2026-12-11,pre,Army,Columbia,-9.5,137.5,DraftKings,HOME,-9.5,6.14,PASS,,0.0,PASS,,0.0
-"Dec 11, 2026 1:02 AM CST",401909803,3.4-verified,2026-12-11,pre,Wichita St,Kansas St,7.5,155.5,DraftKings,AWAY,-7.5,7.2,PASS,,0.0,PASS,,0.0
-"Dec 11, 2026 1:02 AM CST",401925928,3.4-verified,2026-12-11,pre,SC State,N Kentucky,-9.5,147.5,DraftKings,AWAY,9.5,6.85,PASS,,0.0,PASS,,0.0
-"Dec 11, 2026 1:02 AM CST",401924923,3.4-verified,2026-12-11,pre,Wyoming,Colorado St,-1.5,149.5,DraftKings,PASS,,0.0,PASS,,0.0,AWAY,-105.0,11.64
-"Dec 11, 2026 1:02 AM CST",401927355,3.4-verified,2026-12-11,pre,NC Central,Drake,-17.5,138.5,DraftKings,AWAY,17.5,5.33,PASS,,0.0,PASS,,0.0
-"Dec 11, 2026 5:45 AM CST",401909803,3.4-verified,2026-12-11,pre,Wichita St,Kansas St,6.5,155.5,Draft Kings,AWAY,-6.5,8.2,PASS,,0.0,PASS,,0.0
-"Dec 11, 2026 5:45 AM CST",401924923,3.4-verified,2026-12-11,pre,Wyoming,Colorado St,1.5,149.5,Draft Kings,AWAY,-1.5,6.02,PASS,,0.0,PASS,,0.0
-"Dec 11, 2026 5:45 AM CST",401925928,3.4-verified,2026-12-11,pre,SC State,N Kentucky,-8.5,147.5,Draft Kings,AWAY,8.5,5.85,PASS,,0.0,PASS,,0.0
-"Dec 11, 2026 3:31 PM CST",401912236,3.4-verified,2026-12-11,pre,Army,Columbia,-10.5,137.5,DraftKings,HOME,-10.5,5.15,PASS,,0.0,PASS,,0.0
-"Dec 11, 2026 4:08 PM CST",401909803,4.0-production,2026-12-11,pre,Wichita St,Kansas St,6.5,154.5,DraftKings,AWAY,-7.5,8.1,PASS,,0.0,PASS,,0.0
-"Dec 11, 2026 4:08 PM CST",401912236,4.0-production,2026-12-11,pre,Army,Columbia,-10.5,137.5,DraftKings,HOME,-9.5,5.36,PASS,,0.0,PASS,,0.0
-"Dec 11, 2026 4:08 PM CST",401925928,4.0-production,2026-12-11,pre,SC State,N Kentucky,-8.5,144.5,DraftKings,AWAY,9.5,5.0,PASS,,0.0,PASS,,0.0
-"Dec 12, 2026 12:59 AM CST",401906765,4.0-production,2026-12-12,pre,St John's,Alabama,3.5,174.5,DraftKings,AWAY,-3.5,8.15,PASS,,0.0,PASS,,0.0
-"Dec 12, 2026 12:59 AM CST",401909510,4.0-production,2026-12-12,pre,DePaul,Saint Louis,-2.5,147.5,DraftKings,AWAY,2.5,6.48,OVER,147.5,6.28,PASS,,0.0
-"Dec 12, 2026 12:59 AM CST",401929401,4.0-production,2026-12-12,pre,Louisiana,Oral Roberts,-5.5,134.5,DraftKings,HOME,-5.5,6.06,PASS,,0.0,PASS,,0.0
-"Dec 12, 2026 12:59 AM CST",401923319,4.0-production,2026-12-12,pre,Siena,UAlbany,10.5,166.5,DraftKings,AWAY,-10.5,6.02,PASS,,0.0,PASS,,0.0
-"Dec 12, 2026 12:59 AM CST",401923309,4.0-production,2026-12-12,pre,Boston U,Maine,4.5,138.5,DraftKings,AWAY,-4.5,5.77,PASS,,0.0,PASS,,0.0
-"Dec 12, 2026 12:59 AM CST",401921162,4.0-production,2026-12-12,pre,NC A&T,Furman,-11.5,147.5,DraftKings,AWAY,11.5,7.27,PASS,,0.0,PASS,,0.0
-"Dec 12, 2026 12:59 AM CST",401911191,4.0-production,2026-12-12,pre,South Florida,Dayton,-2.5,153.5,DraftKings,AWAY,2.5,7.09,PASS,,0.0,PASS,,0.0
-"Dec 12, 2026 12:59 AM CST",401928627,4.0-production,2026-12-12,pre,Missouri St,Tarleton St,-7.5,135.5,DraftKings,AWAY,7.5,5.56,PASS,,0.0,PASS,,0.0
-"Dec 12, 2026 12:59 AM CST",401925860,4.0-production,2026-12-12,pre,St Bonaventure,Temple,2.5,143.5,DraftKings,AWAY,-2.5,5.51,PASS,,0.0,PASS,,0.0
-"Dec 12, 2026 12:59 AM CST",401924747,4.0-production,2026-12-12,pre,Yale,Santa Barbara,-7.5,134.5,DraftKings,HOME,-7.5,5.46,PASS,,0.0,PASS,,0.0
-"Dec 12, 2026 12:59 AM CST",401919011,4.0-production,2026-12-12,pre,Rhode Island,Tulane,3.5,147.5,DraftKings,AWAY,-3.5,5.18,PASS,,0.0,PASS,,0.0
-"Dec 12, 2026 12:59 AM CST",401920897,4.0-production,2026-12-12,pre,Villanova,Wisconsin,4.5,144.5,DraftKings,HOME,4.5,5.09,PASS,,0.0,PASS,,0.0
-"Dec 12, 2026 12:59 AM CST",401919853,4.0-production,2026-12-12,pre,Stonehill,UMass Lowell,-10.5,137.5,DraftKings,HOME,-10.5,4.93,PASS,,0.0,PASS,,0.0
-"Dec 12, 2026 12:59 AM CST",401921014,4.0-production,2026-12-12,pre,Kansas City,SE Missouri,-1.5,149.5,DraftKings,AWAY,1.5,4.92,PASS,,0.0,PASS,,0.0
-"Dec 12, 2026 12:59 AM CST",401920465,4.0-production,2026-12-12,pre,Butler,Providence,-7.5,152.5,DraftKings,AWAY,7.5,4.61,PASS,,0.0,PASS,,0.0
-"Dec 12, 2026 12:59 AM CST",401921889,4.0-production,2026-12-12,pre,Northwestern,Michigan,-17.5,150.5,DraftKings,AWAY,17.5,6.01,PASS,,0.0,PASS,,0.0
-"Dec 12, 2026 12:59 AM CST",401919813,4.0-production,2026-12-12,pre,Princeton,Long Island,5.5,142.5,DraftKings,AWAY,-5.5,4.44,PASS,,0.0,PASS,,0.0
-"Dec 12, 2026 12:59 AM CST",401906811,4.0-production,2026-12-12,pre,Oklahoma St,Oklahoma,6.5,149.5,DraftKings,AWAY,-6.5,4.43,PASS,,0.0,PASS,,0.0
-"Dec 12, 2026 12:59 AM CST",401909792,4.0-production,2026-12-12,pre,Kansas,UConn,-3.5,148.5,DraftKings,AWAY,3.5,4.34,PASS,,0.0,PASS,,0.0
-"Dec 12, 2026 12:59 AM CST",401922051,4.0-production,2026-12-12,pre,Longwood,Delaware St,6.5,147.5,DraftKings,HOME,6.5,4.18,PASS,,0.0,PASS,,0.0
-"Dec 12, 2026 12:59 AM CST",401918079,4.0-production,2026-12-12,pre,Clemson,TCU,-9.5,145.5,DraftKings,HOME,-9.5,4.11,PASS,,0.0,PASS,,0.0
-"Dec 12, 2026 12:59 AM CST",401920957,4.0-production,2026-12-12,pre,S Illinois,Little Rock,3.5,153.5,DraftKings,AWAY,-3.5,3.96,PASS,,0.0,PASS,,0.0
-"Dec 12, 2026 12:59 AM CST",401909559,4.0-production,2026-12-12,pre,G Washington,Boston College,-3.5,136.5,DraftKings,AWAY,3.5,3.79,PASS,,0.0,PASS,,0.0
-"Dec 12, 2026 12:59 AM CST",401909722,4.0-production,2026-12-12,pre,Mercyhurst,Syracuse,-23.5,134.5,DraftKings,PASS,,0.0,OVER,134.5,6.19,PASS,,0.0
-"Dec 12, 2026 12:59 AM CST",401924861,4.0-production,2026-12-12,pre,Hofstra,Quinnipiac,2.5,133.5,DraftKings,HOME,2.5,3.72,PASS,,0.0,PASS,,0.0
-"Dec 12, 2026 12:59 AM CST",401916293,4.0-production,2026-12-12,pre,UCF,Indiana,-12.5,157.5,DraftKings,HOME,-12.5,3.64,PASS,,0.0,PASS,,0.0
-"Dec 12, 2026 12:59 AM CST",401919740,4.0-production,2026-12-12,pre,Chicago St,Valparaiso,-15.5,138.5,DraftKings,AWAY,15.5,3.54,OVER,138.5,5.56,PASS,,0.0
-"Dec 12, 2026 12:59 AM CST",401925091,4.0-production,2026-12-12,pre,SF Austin,Louisiana Tech,-1.5,140.5,DraftKings,PASS,,0.0,OVER,140.5,5.28,PASS,,0.0
-"Dec 12, 2026 5:57 AM CST",401911050,4.0-production,2026-12-12,pre,Toledo,W Michigan,-2.5,149.5,DraftKings,HOME,-2.5,4.09,PASS,,0.0,PASS,,0.0
-"Dec 12, 2026 10:47 AM CST",401923309,4.1-production,2026-12-12,pre,Boston U,Maine,5.5,135.5,DraftKings,AWAY,-4.5,5.77,OVER,135.5,6.49,PASS,,0.0
-"Dec 12, 2026 10:47 AM CST",401929415,4.1-production,2026-12-12,pre,Texas Southern,Georgia St,-13.5,146.5,DraftKings,PASS,,0.0,OVER,146.5,8.36,PASS,,0.0
-"Dec 12, 2026 10:47 AM CST",401925860,4.1-production,2026-12-12,pre,St Bonaventure,Temple,2.5,142.5,DraftKings,AWAY,-2.5,5.51,OVER,142.5,5.48,PASS,,0.0
-"Dec 12, 2026 10:47 AM CST",401920897,4.1-production,2026-12-12,pre,Wisconsin,Villanova,-3.5,144.5,DraftKings,AWAY,4.5,5.09,PASS,,0.0,PASS,,0.0
-"Dec 12, 2026 10:47 AM CST",401921014,4.1-production,2026-12-12,pre,Kansas City,SE Missouri,-1.5,148.5,DraftKings,AWAY,1.5,4.92,OVER,148.5,5.63,PASS,,0.0
-"Dec 12, 2026 10:47 AM CST",401921091,4.1-production,2026-12-12,pre,UMBC,Wagner,-1.5,128.5,DraftKings,PASS,,0.0,OVER,128.5,6.08,PASS,,0.0
-"Dec 12, 2026 10:47 AM CST",401922266,4.1-production,2026-12-12,pre,Idaho,S Dakota St,-4.5,144.5,DraftKings,PASS,,0.0,OVER,144.5,5.35,PASS,,0.0
-"Dec 12, 2026 10:56 AM CST",401921888,4.1-production,2026-12-12,pre,Penn State,Illinois,-28.5,178.5,Draft Kings,PASS,,0.0,UNDER,178.5,5.42,PASS,,0.0
-"Dec 12, 2026 3:49 PM CST",401917568,4.1-production,2026-12-12,pre,Saint Mary's,New Mexico,-6.5,153.5,DraftKings,AWAY,6.5,4.48,PASS,,0.0,PASS,,0.0
-"Dec 12, 2026 8:53 PM CST",401925714,4.1-production,2026-12-12,pre,Winthrop,Utah State,-32.5,174.5,DraftKings,PASS,,0.0,UNDER,174.5,5.36,PASS,,0.0
-"Dec 12, 2026 11:34 PM CST",401917972,4.1-production,2026-12-13,pre,Abilene Chrstn,Utah,-12.5,140.5,Draft Kings,AWAY,12.5,6.58,PASS,,0.0,PASS,,0.0
-"Dec 12, 2026 11:34 PM CST",401920873,4.1-production,2026-12-13,pre,Drexel,NJIT,3.5,133.5,Draft Kings,PASS,,0.0,OVER,133.5,7.68,PASS,,0.0
-"Dec 12, 2026 11:34 PM CST",401921421,4.1-production,2026-12-13,pre,Texas St,North Texas,3.5,133.5,Draft Kings,AWAY,-3.5,4.81,PASS,,0.0,PASS,,0.0
-"Dec 12, 2026 11:34 PM CST",401925053,4.1-production,2026-12-13,pre,LSU N Orleans,Grambling,-4.5,146.5,Draft Kings,PASS,,0.0,OVER,146.5,5.17,PASS,,0.0
-"Dec 12, 2026 11:34 PM CST",401922214,4.1-production,2026-12-13,pre,Alcorn St,FGCU,-20.5,152.5,Draft Kings,PASS,,0.0,OVER,152.5,5.14,PASS,,0.0
-"Dec 12, 2026 11:34 PM CST",401921270,4.1-production,2026-12-13,pre,C Connecticut,Loyola MD,1.5,132.5,Draft Kings,PASS,,0.0,PASS,,0.0,AWAY,-120.0,4.66
-"Dec 13, 2026 1:49 PM CST",401917572,4.1-production,2026-12-13,pre,E Washington,Portland,-3.5,157.5,DraftKings,PASS,,0.0,UNDER,157.5,5.86,PASS,,0.0
-"Dec 14, 2026 4:10 AM CST",401922235,4.1-production,2026-12-14,pre,Queens,Sacred Heart,5.5,167.5,DraftKings,PASS,,0.0,UNDER,167.5,5.32,PASS,,0.0
-"Dec 15, 2026 5:17 AM CST",401911192,4.1-production,2026-12-15,pre,UT Rio Grande,Dayton,-12.5,140.5,Draft Kings,AWAY,12.5,6.94,PASS,,0.0,PASS,,0.0
-"Dec 15, 2026 5:17 AM CST",401920375,4.1-production,2026-12-15,pre,UC San Diego,St Thomas,-5.5,156.5,Draft Kings,HOME,-5.5,5.01,PASS,,0.0,PASS,,0.0
-"Dec 15, 2026 5:17 AM CST",401918080,4.1-production,2026-12-15,pre,Clemson,South Carolina,-3.5,134.5,Draft Kings,PASS,,0.0,PASS,,0.0,HOME,-162.0,6.09
-"Dec 15, 2026 5:17 AM CST",401912713,4.1-production,2026-12-15,pre,North Carolina,NC State,-1.5,151.5,Draft Kings,PASS,,0.0,PASS,,0.0,HOME,-116.0,5.34
-"Dec 15, 2026 10:12 AM CST",401928798,4.1-production,2026-12-15,pre,Sam Houston,Omaha,5.5,148.5,DraftKings,PASS,,0.0,OVER,148.5,5.44,PASS,,0.0
-"Dec 16, 2026 12:56 AM CST",401924708,4.1-production,2026-12-16,pre,Norfolk St,Columbia,-11.5,143.5,DraftKings,HOME,-11.5,6.3,PASS,,0.0,PASS,,0.0
-"Dec 16, 2026 12:56 AM CST",401922256,4.1-production,2026-12-16,pre,Alabama St,West Florida,-4.5,140.5,DraftKings,HOME,-4.5,5.72,PASS,,0.0,PASS,,0.0
-"Dec 16, 2026 12:56 AM CST",401922243,4.1-production,2026-12-16,pre,Stetson,Wright St,-17.5,147.5,DraftKings,HOME,-17.5,6.98,PASS,,0.0,PASS,,0.0
-"Dec 16, 2026 12:56 AM CST",401928816,4.1-production,2026-12-16,pre,Oakland,Toledo,-5.5,153.5,DraftKings,HOME,-5.5,5.18,PASS,,0.0,PASS,,0.0
-"Dec 16, 2026 12:56 AM CST",401921069,4.1-production,2026-12-16,pre,San Francisco,Texas St,-8.5,137.5,DraftKings,HOME,-8.5,4.77,PASS,,0.0,PASS,,0.0
-"Dec 16, 2026 12:56 AM CST",401920713,4.1-production,2026-12-16,pre,Lipscomb,Western KY,-14.5,161.5,DraftKings,HOME,-14.5,5.15,PASS,,0.0,PASS,,0.0
-"Dec 16, 2026 3:57 AM CST",401921145,4.1-production,2026-12-16,pre,Longwood,Elon,-1.5,156.5,Draft Kings,HOME,-1.5,5.67,PASS,,0.0,PASS,,0.0
-"Dec 16, 2026 10:19 AM CST",401911950,4.1-production,2026-12-16,pre,Louisiana Tech,Troy,2.5,131.5,Draft Kings,PASS,,0.0,OVER,131.5,6.42,PASS,,0.0
-"Dec 16, 2026 10:19 AM CST",401911945,4.1-production,2026-12-16,pre,Coastal,GA Southern,-1.5,154.5,Draft Kings,PASS,,0.0,PASS,,0.0,HOME,-137.0,4.99
-"Dec 16, 2026 4:07 PM CST",401922243,4.1-production,2026-12-16,pre,Stetson,Wright St,-17.5,151.5,DraftKings,HOME,-17.5,6.98,UNDER,151.5,5.5,PASS,,0.0
-"Dec 16, 2026 4:07 PM CST",401928816,4.1-production,2026-12-16,pre,Oakland,Toledo,-5.5,156.5,DraftKings,HOME,-5.5,5.18,UNDER,156.5,5.17,PASS,,0.0
-"Dec 16, 2026 4:07 PM CST",401920242,4.1-production,2026-12-16,pre,Dartmouth,Temple,-10.5,148.5,DraftKings,PASS,,0.0,OVER,148.5,5.34,PASS,,0.0
-"Dec 16, 2026 4:07 PM CST",401916310,4.1-production,2026-12-16,pre,Texas Southern,Minnesota,-29.5,144.5,DraftKings,PASS,,0.0,OVER,144.5,5.27,PASS,,0.0
-"Dec 17, 2026 12:11 AM CST",401924957,4.1-production,2026-12-17,pre,Nicholls,Hou Christian,-8.5,143.5,DraftKings,HOME,-8.5,6.46,PASS,,0.0,PASS,,0.0
-"Dec 17, 2026 12:11 AM CST",401921163,4.1-production,2026-12-17,pre,NC A&T,Howard,-6.5,145.5,DraftKings,AWAY,6.5,6.84,PASS,,0.0,PASS,,0.0
-"Dec 17, 2026 3:55 AM CST",401924782,4.4-production,2026-12-17,pre,Manhattan,Wagner,-1.5,137.5,DraftKings,AWAY,1.5,5.19,PASS,,0.0,PASS,,0.0
-"Dec 17, 2026 4:11 AM CST",401911528,4.5-production,2026-12-17,pre,Idaho St,UC Davis,-4.5,146.5,DraftKings,HOME,-4.5,6.18,PASS,,0.0,PASS,,0.0
-"Dec 17, 2026 4:11 AM CST",401922513,4.5-production,2026-12-17,pre,Illinois St,Murray St,-9.5,152.5,DraftKings,HOME,-9.5,5.27,PASS,,0.0,PASS,,0.0
-"Dec 17, 2026 4:11 AM CST",401919026,4.5-production,2026-12-17,pre,MTSU,UAB,-5.5,149.5,DraftKings,HOME,-5.5,4.98,PASS,,0.0,PASS,,0.0
-"Dec 18, 2026 9:54 AM CST",401911284,4.5-production,2026-12-18,pre,Binghamton,Niagara,-2.5,140.5,DraftKings,AWAY,2.5,5.28,PASS,,0.0,PASS,,0.0
-"Dec 19, 2026 9:02 AM CST",401921761,4.5-production,2026-12-19,pre,Sam Houston,Utah,-4.5,149.5,DraftKings,AWAY,4.5,6.09,PASS,,0.0,PASS,,0.0
-"Dec 19, 2026 9:02 AM CST",401920407,4.5-production,2026-12-19,pre,Virginia Tech,UCF,1.5,152.5,DraftKings,AWAY,-1.5,5.59,PASS,,0.0,PASS,,0.0
-"Dec 19, 2026 9:02 AM CST",401924958,4.5-production,2026-12-19,pre,LSU N Orleans,Hou Christian,-6.5,151.5,DraftKings,HOME,-6.5,5.51,PASS,,0.0,PASS,,0.0
-"Dec 19, 2026 9:02 AM CST",401921189,4.5-production,2026-12-19,pre,Monmouth,Penn,-8.5,151.5,DraftKings,HOME,-8.5,5.3,PASS,,0.0,PASS,,0.0
-"Dec 19, 2026 9:02 AM CST",401925861,4.5-production,2026-12-19,pre,Wright St,Temple,-1.5,151.5,DraftKings,AWAY,1.5,6.76,PASS,,0.0,PASS,,0.0
-"Dec 19, 2026 9:02 AM CST",401920353,4.5-production,2026-12-19,pre,Sacramento St,Fresno St,-6.5,154.5,DraftKings,HOME,-6.5,4.9,PASS,,0.0,PASS,,0.0
-"Dec 19, 2026 9:02 AM CST",401921015,4.5-production,2026-12-19,pre,Lindenwood,Kansas City,-5.5,148.5,DraftKings,HOME,-5.5,4.77,PASS,,0.0,PASS,,0.0
-"Dec 19, 2026 9:02 AM CST",401920571,4.5-production,2026-12-19,pre,Seton Hall,Georgetown,-2.5,143.5,DraftKings,AWAY,2.5,4.72,PASS,,0.0,PASS,,0.0
-"Dec 19, 2026 9:02 AM CST",401909540,4.5-production,2026-12-19,pre,Syracuse,Providence,-4.5,142.5,DraftKings,AWAY,4.5,4.51,PASS,,0.0,PASS,,0.0
-"Dec 19, 2026 9:56 AM CST",401911268,5.0-production,2026-12-19,pre,Mercyhurst,St Bonaventure,-14.5,133.5,DraftKings,HOME,-14.5,5.15,PASS,,0.0,PASS,,0.0
-"Dec 19, 2026 12:11 PM CST",401912714,5.0-production,2026-12-19,pre,North Carolina,Kentucky,-1.5,151.5,DraftKings,AWAY,1.5,4.67,PASS,,0.0,PASS,,0.0
-"Dec 20, 2026 9:27 AM CST",401917582,5.0-production,2026-12-20,pre,San Diego,Arizona St,-13.5,140.5,DraftKings,AWAY,13.5,4.86,PASS,,0.0,PASS,,0.0
-"Dec 21, 2026 1:55 PM CST",401922517,5.1-production,2026-12-21,pre,Belmont,Illinois St,-7.5,140.5,Draft Kings,HOME,-7.5,5.59,PASS,,0.0,PASS,,0.0
-"Dec 21, 2026 1:55 PM CST",401928628,5.1-production,2026-12-21,pre,UIC,Missouri St,9.5,134.5,Draft Kings,HOME,9.5,5.45,PASS,,0.0,PASS,,0.0
-"Dec 21, 2026 1:55 PM CST",401922518,5.1-production,2026-12-21,pre,Bradley,Northern Iowa,-4.5,138.5,Draft Kings,HOME,-4.5,4.41,PASS,,0.0,PASS,,0.0
-"Dec 21, 2026 1:55 PM CST",401919038,5.1-production,2026-12-21,pre,Jax State,Wichita St,-15.5,144.5,Draft Kings,HOME,-15.5,4.47,PASS,,0.0,PASS,,0.0
-"Dec 21, 2026 4:53 PM CST",401929194,5.2-production,2026-12-21,pre,New Mexico,Oregon St,1.5,165.5,DraftKings,HOME,1.5,4.55,PASS,,0.0,PASS,,0.0
-"Dec 22, 2026 12:53 AM CST",401911317,5.2-production,2026-12-22,pre,Stony Brook,Brown,4.5,137.5,DraftKings,AWAY,-4.5,5.49,PASS,,0.0,PASS,,0.0
-"Dec 22, 2026 12:53 AM CST",401911478,5.2-production,2026-12-22,pre,UC San Diego,San José St,-7.5,151.5,DraftKings,HOME,-7.5,6.52,PASS,,0.0,PASS,,0.0
-"Dec 22, 2026 12:53 AM CST",401921762,5.2-production,2026-12-22,pre,Southern Utah,Utah,-15.5,148.5,DraftKings,PASS,,0.0,UNDER,148.5,6.45,PASS,,0.0
-"Dec 23, 2026 12:20 AM CST",401920577,5.2-production,2026-12-23,pre,St John's,Seton Hall,8.5,142.5,DraftKings,HOME,8.5,4.32,PASS,,0.0,PASS,,0.0
-"Dec 23, 2026 8:50 AM CST",401920578,5.2-production,2026-12-23,pre,Georgetown,UConn,-13.5,147.5,DraftKings,HOME,-13.5,5.91,PASS,,0.0,PASS,,0.0
-"Dec 29, 2026 1:29 AM CST",401920361,5.2-production,2026-12-29,pre,Harvard,Bryant,1.5,131.5,DraftKings,HOME,1.5,4.92,PASS,,0.0,PASS,,0.0
-"Dec 29, 2026 1:29 AM CST",401922525,5.2-production,2026-12-29,pre,Valparaiso,Bradley,5.5,138.5,DraftKings,AWAY,-5.5,4.51,PASS,,0.0,PASS,,0.0
-"Dec 29, 2026 3:07 PM CST",401911344,5.2-production,2026-12-29,pre,Air Force,Utah,-11.5,162.5,Draft Kings,AWAY,11.5,4.84,PASS,,0.0,PASS,,0.0
-"Dec 30, 2026 12:55 AM CST",401918099,5.2-production,2026-12-30,pre,Louisville,Virginia Tech,1.5,147.5,Draft Kings,HOME,1.5,5.87,PASS,,0.0,PASS,,0.0
-"Dec 30, 2026 12:55 AM CST",401927750,5.2-production,2026-12-30,pre,Temple,Rice,1.5,152.5,Draft Kings,HOME,1.5,4.66,PASS,,0.0,PASS,,0.0
+snapshot_logged_at_ct,game_id,model_version,game_date,game_state,away_team_name,home_team_name,book_spread,book_total,open_spread,open_total,odds_provider,spread_pick_side,spread_pick_line,spread_edge_pts,total_pick_side,total_pick_line,total_edge_pts,ml_pick_side,ml_pick_odds,ml_edge_pct
+"Dec 6, 2026 11:30 AM CST",401922050,3.3-hardened,2026-12-06,pre,Longwood,James Madison,-9.5,158.5,,,DraftKings,HOME,-9.5,6.08,PASS,,0.0,PASS,,0.0
+"Dec 6, 2026 11:30 AM CST",401906855,3.3-hardened,2026-12-06,pre,NC State,Tennessee,-4.5,146.5,,,DraftKings,AWAY,4.5,5.86,PASS,,0.0,PASS,,0.0
+"Dec 6, 2026 11:30 AM CST",401920311,3.3-hardened,2026-12-06,pre,Murray St,Georgia Tech,9.5,169.5,,,DraftKings,AWAY,-9.5,5.79,PASS,,0.0,PASS,,0.0
+"Dec 6, 2026 11:30 AM CST",401917561,3.3-hardened,2026-12-06,pre,Pacific,Stanford,-11.5,134.5,,,DraftKings,AWAY,11.5,4.26,PASS,,0.0,PASS,,0.0
+"Dec 6, 2026 11:30 AM CST",401924846,3.3-hardened,2026-12-06,pre,Rider,Niagara,-5.5,140.5,,,DraftKings,PASS,,0.0,OVER,140.5,6.17,PASS,,0.0
+"Dec 6, 2026 11:30 AM CST",401921194,3.3-hardened,2026-12-06,pre,Marist,Iona,-4.5,124.5,,,DraftKings,PASS,,0.0,OVER,124.5,6.0,PASS,,0.0
+"Dec 6, 2026 11:30 AM CST",401925823,3.3-hardened,2026-12-06,pre,North Alabama,Charlotte,-15.5,146.5,,,DraftKings,PASS,,0.0,OVER,146.5,5.55,PASS,,0.0
+"Dec 6, 2026 11:30 AM CST",401920812,3.3-hardened,2026-12-06,pre,AR-Pine Bluff,Texas A&M,-49.5,169.5,,,DraftKings,PASS,,0.0,UNDER,169.5,5.48,PASS,,0.0
+"Dec 6, 2026 11:54 AM CST",401920282,3.3-hardened,2026-12-06,pre,Mount St Marys,Canisius,5.5,141.5,,,Draft Kings,HOME,5.5,4.76,PASS,,0.0,PASS,,0.0
+"Dec 6, 2026 11:54 AM CST",401921194,3.3-hardened,2026-12-06,pre,Marist,Iona,-4.5,123.5,,,Draft Kings,PASS,,0.0,OVER,123.5,7.0,PASS,,0.0
+"Dec 6, 2026 2:58 PM CST",401920311,3.4-verified,2026-12-06,pre,Murray St,Georgia Tech,10.5,169.5,,,DraftKings,AWAY,-10.5,5.99,PASS,,0.0,PASS,,0.0
+"Dec 6, 2026 3:24 PM CST",401906855,3.4-verified,2026-12-06,pre,NC State,Tennessee,-5.5,146.5,,,Draft Kings,AWAY,5.5,7.35,PASS,,0.0,PASS,,0.0
+"Dec 7, 2026 10:53 AM CST",401919832,3.4-verified,2026-12-07,pre,Mercyhurst,Coppin St,2.5,128.5,,,DraftKings,HOME,2.5,4.7,PASS,,0.0,PASS,,0.0
+"Dec 7, 2026 10:53 AM CST",401925052,3.4-verified,2026-12-07,pre,Texas A&M-CC,LSU N Orleans,3.5,146.5,,,DraftKings,AWAY,-3.5,4.05,PASS,,0.0,PASS,,0.0
+"Dec 7, 2026 10:53 AM CST",401911205,3.4-verified,2026-12-07,pre,FDU,Fordham,-17.5,139.5,,,DraftKings,AWAY,17.5,3.91,PASS,,0.0,PASS,,0.0
+"Dec 7, 2026 5:42 PM CST",401921188,3.4-verified,2026-12-07,pre,Penn,Lafayette,5.5,152.5,,,DraftKings,HOME,5.5,4.09,PASS,,0.0,PASS,,0.0
+"Dec 7, 2026 5:42 PM CST",401920821,3.4-verified,2026-12-07,pre,Hou Christian,SE Louisiana,1.5,137.5,,,DraftKings,PASS,,0.0,OVER,137.5,6.45,PASS,,0.0
+"Dec 8, 2026 1:51 AM CST",401906764,3.4-verified,2026-12-08,pre,Alabama,Houston,-11.5,156.5,,,DraftKings,HOME,-11.5,8.38,PASS,,0.0,PASS,,0.0
+"Dec 8, 2026 1:51 AM CST",401924707,3.4-verified,2026-12-08,pre,Hofstra,Columbia,-5.5,135.5,,,DraftKings,HOME,-5.5,6.26,PASS,,0.0,PASS,,0.0
+"Dec 8, 2026 1:51 AM CST",401909509,3.4-verified,2026-12-08,pre,Maine,DePaul,-29.5,132.5,,,DraftKings,PASS,,0.0,OVER,132.5,8.64,PASS,,0.0
+"Dec 8, 2026 1:51 AM CST",401909802,3.4-verified,2026-12-08,pre,IU Indy,Kansas St,-15.5,163.5,,,DraftKings,AWAY,15.5,7.02,PASS,,0.0,PASS,,0.0
+"Dec 8, 2026 1:51 AM CST",401927371,3.4-verified,2026-12-08,pre,Evansville,Ball State,-3.5,138.5,,,DraftKings,AWAY,3.5,5.3,PASS,,0.0,PASS,,0.0
+"Dec 8, 2026 1:51 AM CST",401919024,3.4-verified,2026-12-08,pre,Belmont,UAB,-5.5,147.5,,,DraftKings,HOME,-5.5,5.18,PASS,,0.0,PASS,,0.0
+"Dec 8, 2026 1:51 AM CST",401921884,3.4-verified,2026-12-08,pre,Nebraska,Penn State,7.5,152.5,,,DraftKings,HOME,7.5,4.97,PASS,,0.0,PASS,,0.0
+"Dec 8, 2026 1:51 AM CST",401922234,3.4-verified,2026-12-08,pre,Queens,Colorado St,-11.5,165.5,,,DraftKings,AWAY,11.5,4.27,PASS,,0.0,PASS,,0.0
+"Dec 8, 2026 1:51 AM CST",401921883,3.4-verified,2026-12-08,pre,Illinois,Minnesota,10.5,159.5,,,DraftKings,PASS,,0.0,OVER,159.5,6.33,PASS,,0.0
+"Dec 8, 2026 1:51 AM CST",401927359,3.4-verified,2026-12-08,pre,Green Bay,Bradley,-1.5,133.5,,,DraftKings,AWAY,1.5,3.87,PASS,,0.0,PASS,,0.0
+"Dec 8, 2026 1:51 AM CST",401909721,3.4-verified,2026-12-08,pre,Colgate,Syracuse,-14.5,140.5,,,DraftKings,AWAY,14.5,5.08,PASS,,0.0,PASS,,0.0
+"Dec 8, 2026 3:48 AM CST",401924707,3.4-verified,2026-12-08,pre,Hofstra,Columbia,-4.5,135.5,,,DraftKings,HOME,-4.5,7.26,PASS,,0.0,PASS,,0.0
+"Dec 8, 2026 5:11 PM CST",401924707,3.4-verified,2026-12-08,pre,Hofstra,Columbia,-5.5,133.5,,,DraftKings,HOME,-5.5,6.26,PASS,,0.0,PASS,,0.0
+"Dec 8, 2026 5:11 PM CST",401909509,3.4-verified,2026-12-08,pre,Maine,DePaul,-28.5,133.5,,,DraftKings,PASS,,0.0,OVER,133.5,7.64,PASS,,0.0
+"Dec 8, 2026 5:11 PM CST",401923318,3.4-verified,2026-12-08,pre,UAlbany,Cornell,-9.5,160.5,,,DraftKings,HOME,-9.5,4.47,PASS,,0.0,PASS,,0.0
+"Dec 8, 2026 5:11 PM CST",401919024,3.4-verified,2026-12-08,pre,Belmont,UAB,-6.5,147.5,,,DraftKings,HOME,-6.5,4.18,PASS,,0.0,PASS,,0.0
+"Dec 8, 2026 5:11 PM CST",401909721,3.4-verified,2026-12-08,pre,Colgate,Syracuse,-13.5,141.5,,,DraftKings,AWAY,13.5,4.08,PASS,,0.0,PASS,,0.0
+"Dec 8, 2026 5:11 PM CST",401920198,3.4-verified,2026-12-08,pre,Boston U,Saint Joseph's,-9.5,144.5,,,DraftKings,PASS,,0.0,OVER,144.5,6.11,PASS,,0.0
+"Dec 8, 2026 5:11 PM CST",401926108,3.4-verified,2026-12-08,pre,Presbyterian,ETSU,-6.5,132.5,,,DraftKings,PASS,,0.0,OVER,132.5,5.89,PASS,,0.0
+"Dec 8, 2026 6:36 PM CST",401921884,3.4-verified,2026-12-08,pre,Nebraska,Penn State,8.5,154.5,,,DraftKings,HOME,8.5,5.97,PASS,,0.0,PASS,,0.0
+"Dec 9, 2026 1:02 AM CST",401923326,3.4-verified,2026-12-09,pre,UMass Lowell,Sacred Heart,2.5,148.5,,,DraftKings,AWAY,-2.5,8.48,PASS,,0.0,PASS,,0.0
+"Dec 9, 2026 1:02 AM CST",401911047,3.4-verified,2026-12-09,pre,Kent State,C Michigan,4.5,151.5,,,DraftKings,HOME,4.5,5.54,PASS,,0.0,PASS,,0.0
+"Dec 9, 2026 1:02 AM CST",401909712,3.4-verified,2026-12-09,pre,West Virginia,Pitt,2.5,135.5,,,DraftKings,PASS,,0.0,OVER,135.5,8.26,PASS,,0.0
+"Dec 9, 2026 1:02 AM CST",401921161,3.4-verified,2026-12-09,pre,James Madison,NC A&T,5.5,144.5,,,DraftKings,HOME,5.5,5.42,PASS,,0.0,PASS,,0.0
+"Dec 9, 2026 1:02 AM CST",401921743,3.4-verified,2026-12-09,pre,Utah State,BYU,-5.5,164.5,,,DraftKings,AWAY,5.5,6.52,PASS,,0.0,PASS,,0.0
+"Dec 9, 2026 1:02 AM CST",401921034,3.4-verified,2026-12-09,pre,GA Southern,Wofford,-5.5,164.5,,,DraftKings,AWAY,5.5,4.62,PASS,,0.0,PASS,,0.0
+"Dec 9, 2026 1:02 AM CST",401925090,3.4-verified,2026-12-09,pre,UT Arlington,SF Austin,-8.5,148.5,,,DraftKings,PASS,,0.0,OVER,148.5,6.26,PASS,,0.0
+"Dec 9, 2026 1:02 AM CST",401921013,3.4-verified,2026-12-09,pre,E Illinois,Kansas City,-10.5,142.5,,,DraftKings,AWAY,10.5,3.73,PASS,,0.0,PASS,,0.0
+"Dec 9, 2026 1:02 AM CST",401926120,3.4-verified,2026-12-09,pre,Prairie View,Pepperdine,-16.5,145.5,,,DraftKings,AWAY,16.5,4.36,PASS,,0.0,PASS,,0.0
+"Dec 9, 2026 12:59 PM CST",401921743,3.4-verified,2026-12-09,pre,Utah State,BYU,-4.5,164.5,,,DraftKings,AWAY,4.5,5.52,PASS,,0.0,PASS,,0.0
+"Dec 9, 2026 12:59 PM CST",401909755,3.4-verified,2026-12-09,pre,Queens,Baylor,-25.5,166.5,,,DraftKings,PASS,,0.0,UNDER,166.5,8.11,PASS,,0.0
+"Dec 9, 2026 12:59 PM CST",401921688,3.4-verified,2026-12-09,pre,Duquesne,Robert Morris,9.5,130.5,,,DraftKings,AWAY,-9.5,4.69,PASS,,0.0,PASS,,0.0
+"Dec 9, 2026 12:59 PM CST",401926736,3.4-verified,2026-12-09,pre,UT Martin,North Alabama,5.5,144.5,,,DraftKings,PASS,,0.0,OVER,144.5,5.81,PASS,,0.0
+"Dec 9, 2026 12:59 PM CST",401920312,3.4-verified,2026-12-09,pre,The Citadel,Georgia Tech,-15.5,154.5,,,DraftKings,AWAY,15.5,4.26,PASS,,0.0,PASS,,0.0
+"Dec 9, 2026 12:59 PM CST",401920872,3.4-verified,2026-12-09,pre,NJIT,New Haven,-1.5,131.5,,,DraftKings,PASS,,0.0,PASS,,0.0,HOME,-115.0,4.65
+"Dec 9, 2026 5:36 PM CST",401921743,3.4-verified,2026-12-09,pre,Utah State,BYU,-5.5,163.5,,,Draft Kings,AWAY,5.5,6.52,PASS,,0.0,PASS,,0.0
+"Dec 9, 2026 5:36 PM CST",401911047,3.4-verified,2026-12-09,pre,Kent State,C Michigan,3.5,149.5,,,Draft Kings,HOME,3.5,4.55,PASS,,0.0,PASS,,0.0
+"Dec 9, 2026 5:36 PM CST",401921161,3.4-verified,2026-12-09,pre,James Madison,NC A&T,4.5,147.5,,,Draft Kings,HOME,4.5,4.43,PASS,,0.0,PASS,,0.0
+"Dec 9, 2026 5:36 PM CST",401920872,3.4-verified,2026-12-09,pre,NJIT,New Haven,-1.5,131.5,,,Draft Kings,PASS,,0.0,PASS,,0.0,HOME,-110.0,5.31
+"Dec 10, 2026 4:43 AM CST",401917565,3.4-verified,2026-12-10,pre,Lamar,Portland,1.5,162.5,,,DraftKings,AWAY,-1.5,5.43,PASS,,0.0,PASS,,0.0
+"Dec 10, 2026 4:43 AM CST",401920926,3.4-verified,2026-12-10,pre,Mount St Marys,Coppin St,1.5,134.5,,,DraftKings,HOME,1.5,5.29,PASS,,0.0,PASS,,0.0
+"Dec 10, 2026 4:43 AM CST",401921100,3.4-verified,2026-12-10,pre,Nicholls,Rice,-11.5,147.5,,,DraftKings,HOME,-11.5,4.89,PASS,,0.0,PASS,,0.0
+"Dec 10, 2026 4:43 AM CST",401909778,3.4-verified,2026-12-10,pre,Iowa State,Iowa,1.5,133.5,,,DraftKings,HOME,1.5,4.04,PASS,,0.0,PASS,,0.0
+"Dec 10, 2026 4:43 AM CST",401924269,3.4-verified,2026-12-10,pre,Long Beach St,Illinois St,-14.5,141.5,,,DraftKings,AWAY,14.5,5.05,PASS,,0.0,PASS,,0.0
+"Dec 10, 2026 4:51 PM CST",401924269,3.4-verified,2026-12-10,pre,Long Beach St,Illinois St,-13.5,139.5,,,Draft Kings,AWAY,13.5,4.05,PASS,,0.0,PASS,,0.0
+"Dec 10, 2026 4:51 PM CST",401921100,3.4-verified,2026-12-10,pre,Nicholls,Rice,-12.5,147.5,,,Draft Kings,HOME,-12.5,3.89,PASS,,0.0,PASS,,0.0
+"Dec 11, 2026 1:02 AM CST",401912236,3.4-verified,2026-12-11,pre,Army,Columbia,-9.5,137.5,,,DraftKings,HOME,-9.5,6.14,PASS,,0.0,PASS,,0.0
+"Dec 11, 2026 1:02 AM CST",401909803,3.4-verified,2026-12-11,pre,Wichita St,Kansas St,7.5,155.5,,,DraftKings,AWAY,-7.5,7.2,PASS,,0.0,PASS,,0.0
+"Dec 11, 2026 1:02 AM CST",401925928,3.4-verified,2026-12-11,pre,SC State,N Kentucky,-9.5,147.5,,,DraftKings,AWAY,9.5,6.85,PASS,,0.0,PASS,,0.0
+"Dec 11, 2026 1:02 AM CST",401924923,3.4-verified,2026-12-11,pre,Wyoming,Colorado St,-1.5,149.5,,,DraftKings,PASS,,0.0,PASS,,0.0,AWAY,-105.0,11.64
+"Dec 11, 2026 1:02 AM CST",401927355,3.4-verified,2026-12-11,pre,NC Central,Drake,-17.5,138.5,,,DraftKings,AWAY,17.5,5.33,PASS,,0.0,PASS,,0.0
+"Dec 11, 2026 5:45 AM CST",401909803,3.4-verified,2026-12-11,pre,Wichita St,Kansas St,6.5,155.5,,,Draft Kings,AWAY,-6.5,8.2,PASS,,0.0,PASS,,0.0
+"Dec 11, 2026 5:45 AM CST",401924923,3.4-verified,2026-12-11,pre,Wyoming,Colorado St,1.5,149.5,,,Draft Kings,AWAY,-1.5,6.02,PASS,,0.0,PASS,,0.0
+"Dec 11, 2026 5:45 AM CST",401925928,3.4-verified,2026-12-11,pre,SC State,N Kentucky,-8.5,147.5,,,Draft Kings,AWAY,8.5,5.85,PASS,,0.0,PASS,,0.0
+"Dec 11, 2026 3:31 PM CST",401912236,3.4-verified,2026-12-11,pre,Army,Columbia,-10.5,137.5,,,DraftKings,HOME,-10.5,5.15,PASS,,0.0,PASS,,0.0
+"Dec 11, 2026 4:08 PM CST",401909803,4.0-production,2026-12-11,pre,Wichita St,Kansas St,6.5,154.5,,,DraftKings,AWAY,-7.5,8.1,PASS,,0.0,PASS,,0.0
+"Dec 11, 2026 4:08 PM CST",401912236,4.0-production,2026-12-11,pre,Army,Columbia,-10.5,137.5,,,DraftKings,HOME,-9.5,5.36,PASS,,0.0,PASS,,0.0
+"Dec 11, 2026 4:08 PM CST",401925928,4.0-production,2026-12-11,pre,SC State,N Kentucky,-8.5,144.5,,,DraftKings,AWAY,9.5,5.0,PASS,,0.0,PASS,,0.0
+"Dec 12, 2026 12:59 AM CST",401906765,4.0-production,2026-12-12,pre,St John's,Alabama,3.5,174.5,,,DraftKings,AWAY,-3.5,8.15,PASS,,0.0,PASS,,0.0
+"Dec 12, 2026 12:59 AM CST",401909510,4.0-production,2026-12-12,pre,DePaul,Saint Louis,-2.5,147.5,,,DraftKings,AWAY,2.5,6.48,OVER,147.5,6.28,PASS,,0.0
+"Dec 12, 2026 12:59 AM CST",401929401,4.0-production,2026-12-12,pre,Louisiana,Oral Roberts,-5.5,134.5,,,DraftKings,HOME,-5.5,6.06,PASS,,0.0,PASS,,0.0
+"Dec 12, 2026 12:59 AM CST",401923319,4.0-production,2026-12-12,pre,Siena,UAlbany,10.5,166.5,,,DraftKings,AWAY,-10.5,6.02,PASS,,0.0,PASS,,0.0
+"Dec 12, 2026 12:59 AM CST",401923309,4.0-production,2026-12-12,pre,Boston U,Maine,4.5,138.5,,,DraftKings,AWAY,-4.5,5.77,PASS,,0.0,PASS,,0.0
+"Dec 12, 2026 12:59 AM CST",401921162,4.0-production,2026-12-12,pre,NC A&T,Furman,-11.5,147.5,,,DraftKings,AWAY,11.5,7.27,PASS,,0.0,PASS,,0.0
+"Dec 12, 2026 12:59 AM CST",401911191,4.0-production,2026-12-12,pre,South Florida,Dayton,-2.5,153.5,,,DraftKings,AWAY,2.5,7.09,PASS,,0.0,PASS,,0.0
+"Dec 12, 2026 12:59 AM CST",401928627,4.0-production,2026-12-12,pre,Missouri St,Tarleton St,-7.5,135.5,,,DraftKings,AWAY,7.5,5.56,PASS,,0.0,PASS,,0.0
+"Dec 12, 2026 12:59 AM CST",401925860,4.0-production,2026-12-12,pre,St Bonaventure,Temple,2.5,143.5,,,DraftKings,AWAY,-2.5,5.51,PASS,,0.0,PASS,,0.0
+"Dec 12, 2026 12:59 AM CST",401924747,4.0-production,2026-12-12,pre,Yale,Santa Barbara,-7.5,134.5,,,DraftKings,HOME,-7.5,5.46,PASS,,0.0,PASS,,0.0
+"Dec 12, 2026 12:59 AM CST",401919011,4.0-production,2026-12-12,pre,Rhode Island,Tulane,3.5,147.5,,,DraftKings,AWAY,-3.5,5.18,PASS,,0.0,PASS,,0.0
+"Dec 12, 2026 12:59 AM CST",401920897,4.0-production,2026-12-12,pre,Villanova,Wisconsin,4.5,144.5,,,DraftKings,HOME,4.5,5.09,PASS,,0.0,PASS,,0.0
+"Dec 12, 2026 12:59 AM CST",401919853,4.0-production,2026-12-12,pre,Stonehill,UMass Lowell,-10.5,137.5,,,DraftKings,HOME,-10.5,4.93,PASS,,0.0,PASS,,0.0
+"Dec 12, 2026 12:59 AM CST",401921014,4.0-production,2026-12-12,pre,Kansas City,SE Missouri,-1.5,149.5,,,DraftKings,AWAY,1.5,4.92,PASS,,0.0,PASS,,0.0
+"Dec 12, 2026 12:59 AM CST",401920465,4.0-production,2026-12-12,pre,Butler,Providence,-7.5,152.5,,,DraftKings,AWAY,7.5,4.61,PASS,,0.0,PASS,,0.0
+"Dec 12, 2026 12:59 AM CST",401921889,4.0-production,2026-12-12,pre,Northwestern,Michigan,-17.5,150.5,,,DraftKings,AWAY,17.5,6.01,PASS,,0.0,PASS,,0.0
+"Dec 12, 2026 12:59 AM CST",401919813,4.0-production,2026-12-12,pre,Princeton,Long Island,5.5,142.5,,,DraftKings,AWAY,-5.5,4.44,PASS,,0.0,PASS,,0.0
+"Dec 12, 2026 12:59 AM CST",401906811,4.0-production,2026-12-12,pre,Oklahoma St,Oklahoma,6.5,149.5,,,DraftKings,AWAY,-6.5,4.43,PASS,,0.0,PASS,,0.0
+"Dec 12, 2026 12:59 AM CST",401909792,4.0-production,2026-12-12,pre,Kansas,UConn,-3.5,148.5,,,DraftKings,AWAY,3.5,4.34,PASS,,0.0,PASS,,0.0
+"Dec 12, 2026 12:59 AM CST",401922051,4.0-production,2026-12-12,pre,Longwood,Delaware St,6.5,147.5,,,DraftKings,HOME,6.5,4.18,PASS,,0.0,PASS,,0.0
+"Dec 12, 2026 12:59 AM CST",401918079,4.0-production,2026-12-12,pre,Clemson,TCU,-9.5,145.5,,,DraftKings,HOME,-9.5,4.11,PASS,,0.0,PASS,,0.0
+"Dec 12, 2026 12:59 AM CST",401920957,4.0-production,2026-12-12,pre,S Illinois,Little Rock,3.5,153.5,,,DraftKings,AWAY,-3.5,3.96,PASS,,0.0,PASS,,0.0
+"Dec 12, 2026 12:59 AM CST",401909559,4.0-production,2026-12-12,pre,G Washington,Boston College,-3.5,136.5,,,DraftKings,AWAY,3.5,3.79,PASS,,0.0,PASS,,0.0
+"Dec 12, 2026 12:59 AM CST",401909722,4.0-production,2026-12-12,pre,Mercyhurst,Syracuse,-23.5,134.5,,,DraftKings,PASS,,0.0,OVER,134.5,6.19,PASS,,0.0
+"Dec 12, 2026 12:59 AM CST",401924861,4.0-production,2026-12-12,pre,Hofstra,Quinnipiac,2.5,133.5,,,DraftKings,HOME,2.5,3.72,PASS,,0.0,PASS,,0.0
+"Dec 12, 2026 12:59 AM CST",401916293,4.0-production,2026-12-12,pre,UCF,Indiana,-12.5,157.5,,,DraftKings,HOME,-12.5,3.64,PASS,,0.0,PASS,,0.0
+"Dec 12, 2026 12:59 AM CST",401919740,4.0-production,2026-12-12,pre,Chicago St,Valparaiso,-15.5,138.5,,,DraftKings,AWAY,15.5,3.54,OVER,138.5,5.56,PASS,,0.0
+"Dec 12, 2026 12:59 AM CST",401925091,4.0-production,2026-12-12,pre,SF Austin,Louisiana Tech,-1.5,140.5,,,DraftKings,PASS,,0.0,OVER,140.5,5.28,PASS,,0.0
+"Dec 12, 2026 5:57 AM CST",401911050,4.0-production,2026-12-12,pre,Toledo,W Michigan,-2.5,149.5,,,DraftKings,HOME,-2.5,4.09,PASS,,0.0,PASS,,0.0
+"Dec 12, 2026 10:47 AM CST",401923309,4.1-production,2026-12-12,pre,Boston U,Maine,5.5,135.5,,,DraftKings,AWAY,-4.5,5.77,OVER,135.5,6.49,PASS,,0.0
+"Dec 12, 2026 10:47 AM CST",401929415,4.1-production,2026-12-12,pre,Texas Southern,Georgia St,-13.5,146.5,,,DraftKings,PASS,,0.0,OVER,146.5,8.36,PASS,,0.0
+"Dec 12, 2026 10:47 AM CST",401925860,4.1-production,2026-12-12,pre,St Bonaventure,Temple,2.5,142.5,,,DraftKings,AWAY,-2.5,5.51,OVER,142.5,5.48,PASS,,0.0
+"Dec 12, 2026 10:47 AM CST",401920897,4.1-production,2026-12-12,pre,Wisconsin,Villanova,-3.5,144.5,,,DraftKings,AWAY,4.5,5.09,PASS,,0.0,PASS,,0.0
+"Dec 12, 2026 10:47 AM CST",401921014,4.1-production,2026-12-12,pre,Kansas City,SE Missouri,-1.5,148.5,,,DraftKings,AWAY,1.5,4.92,OVER,148.5,5.63,PASS,,0.0
+"Dec 12, 2026 10:47 AM CST",401921091,4.1-production,2026-12-12,pre,UMBC,Wagner,-1.5,128.5,,,DraftKings,PASS,,0.0,OVER,128.5,6.08,PASS,,0.0
+"Dec 12, 2026 10:47 AM CST",401922266,4.1-production,2026-12-12,pre,Idaho,S Dakota St,-4.5,144.5,,,DraftKings,PASS,,0.0,OVER,144.5,5.35,PASS,,0.0
+"Dec 12, 2026 10:56 AM CST",401921888,4.1-production,2026-12-12,pre,Penn State,Illinois,-28.5,178.5,,,Draft Kings,PASS,,0.0,UNDER,178.5,5.42,PASS,,0.0
+"Dec 12, 2026 3:49 PM CST",401917568,4.1-production,2026-12-12,pre,Saint Mary's,New Mexico,-6.5,153.5,,,DraftKings,AWAY,6.5,4.48,PASS,,0.0,PASS,,0.0
+"Dec 12, 2026 8:53 PM CST",401925714,4.1-production,2026-12-12,pre,Winthrop,Utah State,-32.5,174.5,,,DraftKings,PASS,,0.0,UNDER,174.5,5.36,PASS,,0.0
+"Dec 12, 2026 11:34 PM CST",401917972,4.1-production,2026-12-13,pre,Abilene Chrstn,Utah,-12.5,140.5,,,Draft Kings,AWAY,12.5,6.58,PASS,,0.0,PASS,,0.0
+"Dec 12, 2026 11:34 PM CST",401920873,4.1-production,2026-12-13,pre,Drexel,NJIT,3.5,133.5,,,Draft Kings,PASS,,0.0,OVER,133.5,7.68,PASS,,0.0
+"Dec 12, 2026 11:34 PM CST",401921421,4.1-production,2026-12-13,pre,Texas St,North Texas,3.5,133.5,,,Draft Kings,AWAY,-3.5,4.81,PASS,,0.0,PASS,,0.0
+"Dec 12, 2026 11:34 PM CST",401925053,4.1-production,2026-12-13,pre,LSU N Orleans,Grambling,-4.5,146.5,,,Draft Kings,PASS,,0.0,OVER,146.5,5.17,PASS,,0.0
+"Dec 12, 2026 11:34 PM CST",401922214,4.1-production,2026-12-13,pre,Alcorn St,FGCU,-20.5,152.5,,,Draft Kings,PASS,,0.0,OVER,152.5,5.14,PASS,,0.0
+"Dec 12, 2026 11:34 PM CST",401921270,4.1-production,2026-12-13,pre,C Connecticut,Loyola MD,1.5,132.5,,,Draft Kings,PASS,,0.0,PASS,,0.0,AWAY,-120.0,4.66
+"Dec 13, 2026 1:49 PM CST",401917572,4.1-production,2026-12-13,pre,E Washington,Portland,-3.5,157.5,,,DraftKings,PASS,,0.0,UNDER,157.5,5.86,PASS,,0.0
+"Dec 14, 2026 4:10 AM CST",401922235,4.1-production,2026-12-14,pre,Queens,Sacred Heart,5.5,167.5,,,DraftKings,PASS,,0.0,UNDER,167.5,5.32,PASS,,0.0
+"Dec 15, 2026 5:17 AM CST",401911192,4.1-production,2026-12-15,pre,UT Rio Grande,Dayton,-12.5,140.5,,,Draft Kings,AWAY,12.5,6.94,PASS,,0.0,PASS,,0.0
+"Dec 15, 2026 5:17 AM CST",401920375,4.1-production,2026-12-15,pre,UC San Diego,St Thomas,-5.5,156.5,,,Draft Kings,HOME,-5.5,5.01,PASS,,0.0,PASS,,0.0
+"Dec 15, 2026 5:17 AM CST",401918080,4.1-production,2026-12-15,pre,Clemson,South Carolina,-3.5,134.5,,,Draft Kings,PASS,,0.0,PASS,,0.0,HOME,-162.0,6.09
+"Dec 15, 2026 5:17 AM CST",401912713,4.1-production,2026-12-15,pre,North Carolina,NC State,-1.5,151.5,,,Draft Kings,PASS,,0.0,PASS,,0.0,HOME,-116.0,5.34
+"Dec 15, 2026 10:12 AM CST",401928798,4.1-production,2026-12-15,pre,Sam Houston,Omaha,5.5,148.5,,,DraftKings,PASS,,0.0,OVER,148.5,5.44,PASS,,0.0
+"Dec 16, 2026 12:56 AM CST",401924708,4.1-production,2026-12-16,pre,Norfolk St,Columbia,-11.5,143.5,,,DraftKings,HOME,-11.5,6.3,PASS,,0.0,PASS,,0.0
+"Dec 16, 2026 12:56 AM CST",401922256,4.1-production,2026-12-16,pre,Alabama St,West Florida,-4.5,140.5,,,DraftKings,HOME,-4.5,5.72,PASS,,0.0,PASS,,0.0
+"Dec 16, 2026 12:56 AM CST",401922243,4.1-production,2026-12-16,pre,Stetson,Wright St,-17.5,147.5,,,DraftKings,HOME,-17.5,6.98,PASS,,0.0,PASS,,0.0
+"Dec 16, 2026 12:56 AM CST",401928816,4.1-production,2026-12-16,pre,Oakland,Toledo,-5.5,153.5,,,DraftKings,HOME,-5.5,5.18,PASS,,0.0,PASS,,0.0
+"Dec 16, 2026 12:56 AM CST",401921069,4.1-production,2026-12-16,pre,San Francisco,Texas St,-8.5,137.5,,,DraftKings,HOME,-8.5,4.77,PASS,,0.0,PASS,,0.0
+"Dec 16, 2026 12:56 AM CST",401920713,4.1-production,2026-12-16,pre,Lipscomb,Western KY,-14.5,161.5,,,DraftKings,HOME,-14.5,5.15,PASS,,0.0,PASS,,0.0
+"Dec 16, 2026 3:57 AM CST",401921145,4.1-production,2026-12-16,pre,Longwood,Elon,-1.5,156.5,,,Draft Kings,HOME,-1.5,5.67,PASS,,0.0,PASS,,0.0
+"Dec 16, 2026 10:19 AM CST",401911950,4.1-production,2026-12-16,pre,Louisiana Tech,Troy,2.5,131.5,,,Draft Kings,PASS,,0.0,OVER,131.5,6.42,PASS,,0.0
+"Dec 16, 2026 10:19 AM CST",401911945,4.1-production,2026-12-16,pre,Coastal,GA Southern,-1.5,154.5,,,Draft Kings,PASS,,0.0,PASS,,0.0,HOME,-137.0,4.99
+"Dec 16, 2026 4:07 PM CST",401922243,4.1-production,2026-12-16,pre,Stetson,Wright St,-17.5,151.5,,,DraftKings,HOME,-17.5,6.98,UNDER,151.5,5.5,PASS,,0.0
+"Dec 16, 2026 4:07 PM CST",401928816,4.1-production,2026-12-16,pre,Oakland,Toledo,-5.5,156.5,,,DraftKings,HOME,-5.5,5.18,UNDER,156.5,5.17,PASS,,0.0
+"Dec 16, 2026 4:07 PM CST",401920242,4.1-production,2026-12-16,pre,Dartmouth,Temple,-10.5,148.5,,,DraftKings,PASS,,0.0,OVER,148.5,5.34,PASS,,0.0
+"Dec 16, 2026 4:07 PM CST",401916310,4.1-production,2026-12-16,pre,Texas Southern,Minnesota,-29.5,144.5,,,DraftKings,PASS,,0.0,OVER,144.5,5.27,PASS,,0.0
+"Dec 17, 2026 12:11 AM CST",401924957,4.1-production,2026-12-17,pre,Nicholls,Hou Christian,-8.5,143.5,,,DraftKings,HOME,-8.5,6.46,PASS,,0.0,PASS,,0.0
+"Dec 17, 2026 12:11 AM CST",401921163,4.1-production,2026-12-17,pre,NC A&T,Howard,-6.5,145.5,,,DraftKings,AWAY,6.5,6.84,PASS,,0.0,PASS,,0.0
+"Dec 17, 2026 3:55 AM CST",401924782,4.4-production,2026-12-17,pre,Manhattan,Wagner,-1.5,137.5,,,DraftKings,AWAY,1.5,5.19,PASS,,0.0,PASS,,0.0
+"Dec 17, 2026 4:11 AM CST",401911528,4.5-production,2026-12-17,pre,Idaho St,UC Davis,-4.5,146.5,,,DraftKings,HOME,-4.5,6.18,PASS,,0.0,PASS,,0.0
+"Dec 17, 2026 4:11 AM CST",401922513,4.5-production,2026-12-17,pre,Illinois St,Murray St,-9.5,152.5,,,DraftKings,HOME,-9.5,5.27,PASS,,0.0,PASS,,0.0
+"Dec 17, 2026 4:11 AM CST",401919026,4.5-production,2026-12-17,pre,MTSU,UAB,-5.5,149.5,,,DraftKings,HOME,-5.5,4.98,PASS,,0.0,PASS,,0.0
+"Dec 18, 2026 9:54 AM CST",401911284,4.5-production,2026-12-18,pre,Binghamton,Niagara,-2.5,140.5,,,DraftKings,AWAY,2.5,5.28,PASS,,0.0,PASS,,0.0
+"Dec 19, 2026 9:02 AM CST",401921761,4.5-production,2026-12-19,pre,Sam Houston,Utah,-4.5,149.5,,,DraftKings,AWAY,4.5,6.09,PASS,,0.0,PASS,,0.0
+"Dec 19, 2026 9:02 AM CST",401920407,4.5-production,2026-12-19,pre,Virginia Tech,UCF,1.5,152.5,,,DraftKings,AWAY,-1.5,5.59,PASS,,0.0,PASS,,0.0
+"Dec 19, 2026 9:02 AM CST",401924958,4.5-production,2026-12-19,pre,LSU N Orleans,Hou Christian,-6.5,151.5,,,DraftKings,HOME,-6.5,5.51,PASS,,0.0,PASS,,0.0
+"Dec 19, 2026 9:02 AM CST",401921189,4.5-production,2026-12-19,pre,Monmouth,Penn,-8.5,151.5,,,DraftKings,HOME,-8.5,5.3,PASS,,0.0,PASS,,0.0
+"Dec 19, 2026 9:02 AM CST",401925861,4.5-production,2026-12-19,pre,Wright St,Temple,-1.5,151.5,,,DraftKings,AWAY,1.5,6.76,PASS,,0.0,PASS,,0.0
+"Dec 19, 2026 9:02 AM CST",401920353,4.5-production,2026-12-19,pre,Sacramento St,Fresno St,-6.5,154.5,,,DraftKings,HOME,-6.5,4.9,PASS,,0.0,PASS,,0.0
+"Dec 19, 2026 9:02 AM CST",401921015,4.5-production,2026-12-19,pre,Lindenwood,Kansas City,-5.5,148.5,,,DraftKings,HOME,-5.5,4.77,PASS,,0.0,PASS,,0.0
+"Dec 19, 2026 9:02 AM CST",401920571,4.5-production,2026-12-19,pre,Seton Hall,Georgetown,-2.5,143.5,,,DraftKings,AWAY,2.5,4.72,PASS,,0.0,PASS,,0.0
+"Dec 19, 2026 9:02 AM CST",401909540,4.5-production,2026-12-19,pre,Syracuse,Providence,-4.5,142.5,,,DraftKings,AWAY,4.5,4.51,PASS,,0.0,PASS,,0.0
+"Dec 19, 2026 9:56 AM CST",401911268,5.0-production,2026-12-19,pre,Mercyhurst,St Bonaventure,-14.5,133.5,,,DraftKings,HOME,-14.5,5.15,PASS,,0.0,PASS,,0.0
+"Dec 19, 2026 12:11 PM CST",401912714,5.0-production,2026-12-19,pre,North Carolina,Kentucky,-1.5,151.5,,,DraftKings,AWAY,1.5,4.67,PASS,,0.0,PASS,,0.0
+"Dec 20, 2026 9:27 AM CST",401917582,5.0-production,2026-12-20,pre,San Diego,Arizona St,-13.5,140.5,,,DraftKings,AWAY,13.5,4.86,PASS,,0.0,PASS,,0.0
+"Dec 21, 2026 1:55 PM CST",401922517,5.1-production,2026-12-21,pre,Belmont,Illinois St,-7.5,140.5,,,Draft Kings,HOME,-7.5,5.59,PASS,,0.0,PASS,,0.0
+"Dec 21, 2026 1:55 PM CST",401928628,5.1-production,2026-12-21,pre,UIC,Missouri St,9.5,134.5,,,Draft Kings,HOME,9.5,5.45,PASS,,0.0,PASS,,0.0
+"Dec 21, 2026 1:55 PM CST",401922518,5.1-production,2026-12-21,pre,Bradley,Northern Iowa,-4.5,138.5,,,Draft Kings,HOME,-4.5,4.41,PASS,,0.0,PASS,,0.0
+"Dec 21, 2026 1:55 PM CST",401919038,5.1-production,2026-12-21,pre,Jax State,Wichita St,-15.5,144.5,,,Draft Kings,HOME,-15.5,4.47,PASS,,0.0,PASS,,0.0
+"Dec 21, 2026 4:53 PM CST",401929194,5.2-production,2026-12-21,pre,New Mexico,Oregon St,1.5,165.5,,,DraftKings,HOME,1.5,4.55,PASS,,0.0,PASS,,0.0
+"Dec 22, 2026 12:53 AM CST",401911317,5.2-production,2026-12-22,pre,Stony Brook,Brown,4.5,137.5,,,DraftKings,AWAY,-4.5,5.49,PASS,,0.0,PASS,,0.0
+"Dec 22, 2026 12:53 AM CST",401911478,5.2-production,2026-12-22,pre,UC San Diego,San José St,-7.5,151.5,,,DraftKings,HOME,-7.5,6.52,PASS,,0.0,PASS,,0.0
+"Dec 22, 2026 12:53 AM CST",401921762,5.2-production,2026-12-22,pre,Southern Utah,Utah,-15.5,148.5,,,DraftKings,PASS,,0.0,UNDER,148.5,6.45,PASS,,0.0
+"Dec 23, 2026 12:20 AM CST",401920577,5.2-production,2026-12-23,pre,St John's,Seton Hall,8.5,142.5,,,DraftKings,HOME,8.5,4.32,PASS,,0.0,PASS,,0.0
+"Dec 23, 2026 8:50 AM CST",401920578,5.2-production,2026-12-23,pre,Georgetown,UConn,-13.5,147.5,,,DraftKings,HOME,-13.5,5.91,PASS,,0.0,PASS,,0.0
+"Dec 29, 2026 1:29 AM CST",401920361,5.2-production,2026-12-29,pre,Harvard,Bryant,1.5,131.5,,,DraftKings,HOME,1.5,4.92,PASS,,0.0,PASS,,0.0
+"Dec 29, 2026 1:29 AM CST",401922525,5.2-production,2026-12-29,pre,Valparaiso,Bradley,5.5,138.5,,,DraftKings,AWAY,-5.5,4.51,PASS,,0.0,PASS,,0.0
+"Dec 29, 2026 3:07 PM CST",401911344,5.2-production,2026-12-29,pre,Air Force,Utah,-11.5,162.5,,,Draft Kings,AWAY,11.5,4.84,PASS,,0.0,PASS,,0.0
+"Dec 30, 2026 12:55 AM CST",401918099,5.2-production,2026-12-30,pre,Louisville,Virginia Tech,1.5,147.5,,,Draft Kings,HOME,1.5,5.87,PASS,,0.0,PASS,,0.0
+"Dec 30, 2026 12:55 AM CST",401927750,5.2-production,2026-12-30,pre,Temple,Rice,1.5,152.5,,,Draft Kings,HOME,1.5,4.66,PASS,,0.0,PASS,,0.0
+"Dec 31, 2026 12:57 AM CST",401917387,5.2-production,2026-12-31,pre,UC San Diego,Fullerton,-6.5,163.5,-5.5,165.5,Draft Kings,HOME,-6.5,5.5,PASS,,0.0,PASS,,0.0
+"Dec 31, 2026 12:57 AM CST",401917960,5.2-production,2026-12-31,pre,Austin Peay,Queens,-6.5,163.5,-6.5,163.5,Draft Kings,PASS,,0.0,UNDER,163.5,7.71,PASS,,0.0
+"Dec 31, 2026 12:57 AM CST",401917389,5.2-production,2026-12-31,pre,Santa Barbara,CA Baptist,8.5,140.5,7.5,142.5,Draft Kings,AWAY,-8.5,4.94,PASS,,0.0,PASS,,0.0
+"Dec 31, 2026 12:57 AM CST",401927753,5.2-production,2026-12-31,pre,North Texas,Wichita St,-9.5,146.5,-9.5,146.5,Draft Kings,HOME,-9.5,4.62,PASS,,0.0,PASS,,0.0
+"Dec 31, 2026 12:57 AM CST",401911962,5.2-production,2026-12-31,pre,South Alabama,Marshall,-8.5,145.5,-8.5,145.5,Draft Kings,HOME,-8.5,4.43,PASS,,0.0,PASS,,0.0
