@@ -870,8 +870,8 @@ def fetch_polymarket_cbb_markets(
     target_team_pairs: set[tuple[str, str]] | None = None,
 ) -> list[dict[str, Any]]:
     """
-    Fetch open or closed CBB contracts from Polymarket US (expanding matched events
-    via /v1/events/slug/{slug} to retrieve spreads/totals) with Gamma fallback.
+    Fetch open or closed CBB contracts from Polymarket US (expanding matched eligible
+    events via /v1/events/slug/{slug} to retrieve spreads/totals) with Gamma fallback.
     """
     matcher = build_di_team_matcher(di_teams)
     if not matcher:
@@ -889,6 +889,7 @@ def fetch_polymarket_cbb_markets(
             )
             us_events = (us_payload or {}).get("events") or []
 
+            matched_events: list[dict[str, Any]] = []
             slugs_to_expand: list[str] = []
             direct_events: list[dict[str, Any]] = []
             for ev in us_events:
@@ -900,6 +901,7 @@ def fetch_polymarket_cbb_markets(
                     pair = (min(t1, t2), max(t1, t2))
                     if pair not in target_team_pairs:
                         continue
+                matched_events.append(ev)
                 if slug:
                     slugs_to_expand.append(slug)
                 else:
@@ -917,8 +919,8 @@ def fetch_polymarket_cbb_markets(
                     return resp
 
                 expanded_by_slug: dict[str, dict[str, Any]] = {}
-                with ThreadPoolExecutor(max_workers=min(6, config.MAX_WORKERS)) as pool:
-                    fut_map = {pool.submit(_pull_us_event, s): s for s in slugs_to_expand[:80]}
+                with ThreadPoolExecutor(max_workers=min(8, config.MAX_WORKERS)) as pool:
+                    fut_map = {pool.submit(_pull_us_event, s): s for s in slugs_to_expand[:120]}
                     for fut in as_completed(fut_map):
                         s = fut_map[fut]
                         try:
@@ -928,8 +930,10 @@ def fetch_polymarket_cbb_markets(
                         except Exception:
                             pass
 
-                for ev in us_events:
+                for ev in matched_events:
                     s = str(ev.get("slug") or "").strip()
+                    if not s:
+                        continue
                     use_ev = expanded_by_slug.get(s, ev)
                     contracts.extend(_parse_polymarket_event(use_ev, matcher, venue="Polymarket US"))
 
@@ -937,7 +941,7 @@ def fetch_polymarket_cbb_markets(
                 contracts.extend(_parse_polymarket_event(ev, matcher, venue="Polymarket US"))
 
             if contracts and fetch_us_bbo:
-                _enrich_polymarket_us_bbo(session, contracts, max_bbo=250)
+                _enrich_polymarket_us_bbo(session, contracts, max_bbo=500)
 
         # 2. Polymarket Gamma API (for closed historical replay or active fallback)
         if not contracts:
@@ -1280,7 +1284,7 @@ def _parse_polymarket_event(
 def _enrich_polymarket_us_bbo(
     session: requests.Session,
     contracts: list[dict[str, Any]],
-    max_bbo: int = 250,
+    max_bbo: int = 500,
 ) -> None:
     """Populate live bestBid/bestAsk for Polymarket US markets via /v1/markets/{slug}/bbo."""
     by_slug: dict[str, list[dict[str, Any]]] = {}
@@ -1334,7 +1338,15 @@ def _recover_game_sigmas(
     meta_sp_sigma: float,
     meta_tot_sigma: float,
 ) -> tuple[float, float]:
-    """Recover per-game heteroscedastic sigmas cleanly from pred_df fields."""
+    """Use exact exported heteroscedastic sigmas from pred_df, falling back cleanly."""
+    raw_sp_s = safe_float(row.get("eff_spread_std"))
+    raw_tot_s = safe_float(row.get("eff_total_std"))
+    if (
+        raw_sp_s is not None and 9.0 <= raw_sp_s <= 15.5
+        and raw_tot_s is not None and 11.5 <= raw_tot_s <= 19.5
+    ):
+        return float(raw_sp_s), float(raw_tot_s)
+
     p_m = float(row.get("proj_home_margin") or 0.0)
     h_wp = float(row.get("home_win_prob") or 50.0) / 100.0
     min_sp = float(row.get("min_spread_edge") or config.SPREAD_EDGE_THRESHOLD)
@@ -1360,11 +1372,13 @@ def fetch_and_score_live_exchanges(
     di_teams: dict[str, dict[str, str]] | None = None,
     min_maker_edge_pct: float = 3.5,
     max_bid_ask_spread: float = 0.12,
+    min_arb_maker_edge_pct: float = 4.5,
+    max_arb_bid_ask_spread: float = 0.08,
 ) -> pd.DataFrame:
     """
-    Fetch open Kalshi & Polymarket US contracts for today's unstarted D-I slate,
-    apply the Dead-Zone Disagreement Gate (<4.3p spread / <6.0p total clamped to
-    pure sportsbook fair value), guard against stale feeds, and emit ranked targets.
+    Fetch open Kalshi & Polymarket US contracts for today's eligible unstarted D-I games,
+    enforce Dead-Zone Disagreement Gate + direct open-to-current adverse-steam guard +
+    hardened pure-arb stale-feed buffers, and emit ranked Maker Limit & Taker targets.
     """
     if pred_df is None or pred_df.empty:
         return pd.DataFrame()
@@ -1391,6 +1405,9 @@ def fetch_and_score_live_exchanges(
     pair_lookup: dict[tuple[str, str], list[dict[str, Any]]] = {}
     target_pairs: set[tuple[str, str]] = set()
     for r in pre_df.to_dict(orient="records"):
+        b_sp_chk = safe_float(r.get("book_spread"))
+        if b_sp_chk is not None and abs(b_sp_chk) > config.MAX_ACTIVE_BOOK_SPREAD:
+            continue
         h_id = str(r["home_team_id"])
         a_id = str(r["away_team_id"])
         gd = str(r["game_date"])[:10]
@@ -1398,6 +1415,10 @@ def fetch_and_score_live_exchanges(
         target_pairs.add(p_key)
         slate_lookup[(gd, *p_key)] = r
         pair_lookup.setdefault(p_key, []).append(r)
+
+    if not target_pairs:
+        logger.info("No eligible non-buy-game pre-tip matchups left for exchange scan.")
+        return pd.DataFrame()
 
     kalshi_open = fetch_kalshi_cbb_markets(status="open", max_pages_per_series=4, di_teams=di_teams)
     poly_open = fetch_polymarket_cbb_markets(
@@ -1415,6 +1436,8 @@ def fetch_and_score_live_exchanges(
     spread_prec_w = float(getattr(config, "SPREAD_PRECISION_WEIGHT", 0.48))
     ml_post_w = float(getattr(config, "ML_POSTERIOR_WEIGHT", 0.22))
     ot_pts = float(getattr(config, "OT_AVG_ADDED_PTS", 16.5))
+    max_adv_sp = float(getattr(config, "MAX_ADVERSE_SPREAD_STEAM_PTS", 1.5))
+    max_adv_tot = float(getattr(config, "MAX_ADVERSE_TOTAL_STEAM_PTS", 2.0))
 
     scored_rows: list[dict[str, Any]] = []
     for c in all_open:
@@ -1455,6 +1478,8 @@ def fetch_and_score_live_exchanges(
 
         b_sp = safe_float(game.get("book_spread"))
         b_tot = safe_float(game.get("book_total"))
+        o_sp = safe_float(game.get("open_spread"))
+        o_tot = safe_float(game.get("open_total"))
         h_sj = game.get("home_spread_juice")
         a_sj = game.get("away_spread_juice")
         h_ml = game.get("home_ml")
@@ -1471,8 +1496,14 @@ def fetch_and_score_live_exchanges(
         is_pure_arb = False
 
         if mkt_type == "moneyline":
+            is_home_t = str(c["target_team_id"]) == h_id
             if "Adverse Steam" in filter_note:
                 continue
+            if o_sp is not None and b_sp is not None:
+                adv_sp = (b_sp - o_sp) if is_home_t else (o_sp - b_sp)
+                if adv_sp >= max_adv_sp:
+                    continue
+
             imp_h = american_to_implied_prob(h_ml)
             imp_a = american_to_implied_prob(a_ml)
             if imp_h is None or imp_a is None:
@@ -1490,14 +1521,13 @@ def fetch_and_score_live_exchanges(
             disagree = p_margin - fair_m
             if abs(disagree) > config.SPREAD_MAX_SANE_EDGE:
                 continue
-            # Dead-Zone Gate: clamp sub-threshold (<4.3) noise to pure sharp no-vig ML
             if abs(disagree) >= min_sp_edge:
                 z_post_h = float(norm.ppf(np.clip(nv_h, 0.01, 0.99))) + ml_post_w * (disagree / sp_std)
                 post_h = float(np.clip(norm.cdf(z_post_h), 0.01, 0.99))
             else:
                 post_h = nv_h
                 is_pure_arb = True
-            is_home_t = str(c["target_team_id"]) == h_id
+
             model_prob = post_h if is_home_t else (1.0 - post_h)
             t_name = h_name if is_home_t else a_name
             target_label = f"{t_name} ML"
@@ -1506,8 +1536,14 @@ def fetch_and_score_live_exchanges(
             book_ref_str = f"NV {nv_pct:.1f}% ({'Arb' if is_pure_arb else f'+{abs(disagree):.1f}p'})"
 
         elif mkt_type == "spread":
+            is_home_t = str(c["target_team_id"]) == h_id
             if "Adverse Steam" in filter_note:
                 continue
+            if o_sp is not None and b_sp is not None:
+                adv_sp = (b_sp - o_sp) if is_home_t else (o_sp - b_sp)
+                if adv_sp >= max_adv_sp:
+                    continue
+
             if b_sp is not None:
                 fair_m = _fair_market_margin_from_spread(
                     b_sp,
@@ -1525,7 +1561,6 @@ def fetch_and_score_live_exchanges(
             disagree = p_margin - fair_m
             if abs(disagree) > config.SPREAD_MAX_SANE_EDGE:
                 continue
-            # Dead-Zone Gate: only shift market mean if edge clears >= min_sp_edge
             if abs(disagree) >= min_sp_edge:
                 eff_disagree = trust_scale * float(np.tanh(disagree / trust_scale))
                 mu_post_home = fair_m + spread_prec_w * eff_disagree
@@ -1534,7 +1569,6 @@ def fetch_and_score_live_exchanges(
                 is_pure_arb = True
 
             line_v = float(c["line"])
-            is_home_t = str(c["target_team_id"]) == h_id
             mu_post_team = mu_post_home if is_home_t else -mu_post_home
             model_prob = float(np.clip(norm.cdf((mu_post_team + line_v) / sp_std), 0.01, 0.99))
             t_name = h_name if is_home_t else a_name
@@ -1544,8 +1578,14 @@ def fetch_and_score_live_exchanges(
             book_ref_str = f"{bk_disp} ({'Arb' if is_pure_arb else f'+{abs(disagree):.1f}p'})"
 
         elif mkt_type == "total":
+            s_lbl = str(c["side_label"]).upper()
             if "Tot Steam" in filter_note:
                 continue
+            if o_tot is not None and b_tot is not None:
+                adv_tot = (o_tot - b_tot) if s_lbl == "OVER" else (b_tot - o_tot)
+                if adv_tot >= max_adv_tot:
+                    continue
+
             if b_tot is None or abs(p_total - b_tot) > config.TOTAL_MAX_SANE_EDGE:
                 continue
             tot_diff = p_total - b_tot
@@ -1557,7 +1597,6 @@ def fetch_and_score_live_exchanges(
                 is_pure_arb = True
             line_v = float(c["line"])
             p_over = float(mixture_over_prob(line_v, mu_reg_post, tot_std, p_ot))
-            s_lbl = str(c["side_label"]).upper()
             model_prob = p_over if s_lbl == "OVER" else (1.0 - p_over)
             target_label = f"{s_lbl} {line_v:.1f}"
             side_dedup_key = f"TOT_{s_lbl}"
@@ -1565,19 +1604,25 @@ def fetch_and_score_live_exchanges(
         else:
             continue
 
-        if model_prob is None or not (0.15 <= model_prob <= 0.85):
+        # Stricter real-money buffers for pure book-vs-exchange arbitrage vs model-backed plays
+        lo_p, hi_p = (0.20, 0.80) if is_pure_arb else (0.15, 0.85)
+        if model_prob is None or not (lo_p <= model_prob <= hi_p):
             continue
 
-        # Stale-Feed Guard: if exchange mid differs >15% from pure sportsbook anchor, market likely knows breaking news
+        if is_pure_arb and spread_width > max_arb_bid_ask_spread:
+            continue
+
         mid_px = 0.5 * (bid + ask)
-        if is_pure_arb and (model_prob - mid_px) > 0.15:
+        if is_pure_arb and (model_prob - mid_px) > 0.12:
             continue
 
         venue = str(c["venue"])
         maker_bid = round(min(bid + 0.01, ask - 0.01), 2) if spread_width >= 0.02 else round(bid, 2)
         maker_fee = exchange_fee_for_venue(venue, maker_bid, "maker")
         ev_maker = evaluate_binary_contract_ev(model_prob, maker_bid, maker_fee)
-        if ev_maker["edge_pct"] < min_maker_edge_pct:
+
+        req_edge = min_arb_maker_edge_pct if is_pure_arb else min_maker_edge_pct
+        if ev_maker["edge_pct"] < req_edge:
             continue
 
         taker_fee = exchange_fee_for_venue(venue, ask, "taker")
@@ -1634,5 +1679,5 @@ def fetch_and_score_live_exchanges(
         .sort_values(["maker_edge_pct", "tipoff_utc"], ascending=[False, True])
         .reset_index(drop=True)
     )
-    logger.info("Found %d +EV Kalshi/Polymarket contracts (>= %.1f%% maker edge).", len(df), min_maker_edge_pct)
+    logger.info("Found %d +EV Kalshi/Polymarket contracts (model >=%.1f%% / arb >=%.1f%%).", len(df), min_maker_edge_pct, min_arb_maker_edge_pct)
     return df
