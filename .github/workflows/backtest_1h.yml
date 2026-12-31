@@ -1,0 +1,61 @@
+name: NCAA CBB 1st Half (1H) Research Backtest
+
+on:
+  workflow_dispatch:
+    inputs:
+      skip_kalshi:
+        description: "Skip settled Kalshi KXNCAAMB1H* API fetch (true/false)"
+        required: false
+        default: "false"
+
+concurrency:
+  group: cbb-backtest-1h-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  run-1h-backtest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run 1H Research Backtest
+        run: |
+          EXTRA_ARGS=""
+          if [ "${{ github.event.inputs.skip_kalshi }}" = "true" ]; then
+            EXTRA_ARGS="--skip-kalshi"
+          fi
+          python backtest_1h.py $EXTRA_ARGS
+
+      - name: Commit 1H report and cached linescores
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add reports/backtest_1h_report.md data/historical_1h_scores.parquet 2>/dev/null || true
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(cbb): 1H research backtest [skip ci]"
+            git push || {
+              git pull --rebase -X theirs origin "${GITHUB_REF_NAME}"
+              git push
+            }
+          else
+            echo "No 1H backtest changes to commit."
+          fi
