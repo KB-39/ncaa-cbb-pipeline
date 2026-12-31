@@ -1,5 +1,5 @@
 # 🏀 NCAA D-I Basketball Quantitative Dashboard
-🟢 **LIVE** &nbsp;|&nbsp; **Thursday, December 31, 2026** &nbsp;|&nbsp; **Updated:** 2:50 PM CST &nbsp;|&nbsp; **Slate:** 41 Games (4 Active • 5 Exchange)
+🟢 **LIVE** &nbsp;|&nbsp; **Thursday, December 31, 2026** &nbsp;|&nbsp; **Updated:** 4:04 PM CST &nbsp;|&nbsp; **Slate:** 41 Games (2 Active • 6 Exchange)
 
 *Real 2026–27 ESPN Box Scores • Anti-Symmetric RidgeCV (`5.2-production`) • Multi-Source Injuries, Steam Guard, OT-Mixture & Kalshi/Polymarket Limits*
 
@@ -11,25 +11,23 @@
 | :--- | :---: | :---: | :---: | :---: | :---: |
 | ⭐ **Sweet Spot Spreads (4.3–6.5)** | **16W – 15L (0P)** | **51.6%** | **-0.25u** | **-0.8%** | +0.16 pt |
 | 🛡️ **All Spreads ATS** | **20W – 20L (0P)** | **50.0%** | **-1.60u** | **-4.0%** | +0.17 pt |
-| 🔺 **Dedicated Totals** | **4W – 8L (0P)** | **33.3%** | **-4.37u** | **-36.4%** | +0.42 pt |
+| 🔺 **Dedicated Totals** | **5W – 8L (0P)** | **38.5%** | **-3.48u** | **-26.7%** | +0.38 pt |
 | 🐶 **+EV Moneylines** | **0W – 4L (0P)** | **0.0%** | **-4.00u** | **-100.0%** | +1.13 % |
 
-*(Audited: 524 games • Outright Winners: 413W–111L [78.8%] • Live Error: 9.82 / 13.45 pts • OOS CV: 72.0% SU [9.27/13.45] across 11,948 games)*
+*(Audited: 533 games • Outright Winners: 418W–115L [78.4%] • Live Error: 9.80 / 13.43 pts • OOS CV: 72.0% SU [9.27/13.45] across 11,948 games)*
 
 ---
 
 ### ⚡ Today's Top Edges
-- ⭐ **Best Spread:** **Fullerton -6.5** (-103) • +5.5 pts (+6.2% Edge) ⭐
+- ⭐ **Best Spread:** **Santa Barbara -8.5** (-109) • +4.9 pts (+4.6% Edge) ⭐
 - 💎 **Best Total:** — No qualifying Total edges remaining today.
 - 💰 **Best Moneyline Value:** — No qualifying +EV ML edges remaining today.
-- 🪙 **Best Prediction Market:** **UNDER 148.5** on Polymarket US @ `34¢` (Fair `40.8%` • **+6.8%** Maker Edge · 0.03u)
+- 🪙 **Best Prediction Market:** **Wichita St -13.5** on Polymarket US @ `33¢` (Fair `42.8%` • **+9.8%** Maker Edge · 0.04u)
 
 ### 🎯 Today's Action Board (Upcoming Active Plays)
 
 | Matchup (CT) | Spread Play (Juice) | Total Play (Juice) | Winner & Book ML |
 | :--- | :--- | :--- | :---: |
-| **South Alabama @ Marshall** *(3:00 PM CT)* | ⚔️ **Marshall -8.5** (-112) • `+4.4` ⭐ | — | 👑 Marshall (-427) • 87% |
-| **UC San Diego @ Fullerton** *(4:00 PM CT)* | ⚔️ **Fullerton -6.5** (-103) • `+5.5` ⭐ | — | 👑 Fullerton (-281) • 82% |
 | **North Texas @ Wichita St** *(7:00 PM CT)* | ⚔️ **Wichita St -9.5** (-109) • `+4.6` ⭐ | — | 👑 Wichita St (-490) • 90% |
 | **Santa Barbara @ CA Baptist** *(8:00 PM CT)* | ⚔️ **Santa Barbara -8.5** (-109) • `+4.9` ⭐ | — | 👑 Santa Barbara (-464) • 86% |
 
@@ -39,37 +37,53 @@
 
 | Matchup (CT) | Venue & Contract | Order Ticket | Anchor / Model | Quote (Bid/Ask) | Maker Bid (Max) | Net Edge (Maker / Taker) |
 | :--- | :--- | :--- | :---: | :---: | :---: | :--- |
-| **N Arizona @ Weber St** *(3:00 PM CT)* | **Polymarket US** (Total)<br><sub>`tsc-cbb-narz-webst-2026-12-31-148pt5`</sub> | `BUY` **UNDER 148.5** | Book 152.5 (Arb) • **40.8%** | `33¢ / 37¢` | **`34¢`** *(max 37¢)* • 0.03u | 🟡 **`+6.8%`** *(Taker `+1.2%` • MAKER LIMIT)* |
-| **Portland St @ Montana St** *(3:00 PM CT)* | **Polymarket US** (Spread)<br><sub>`asc-cbb-portst-monst-2026-12-31-pos-2pt5`</sub> | `BUY` **Portland St +2.5** | Book +7.5 (Arb) • **33.6%** | `27¢ / 33¢` | **`28¢`** *(max 30¢)* • 0.02u | 🟡 **`+5.6%`** *(Taker `-1.8%` • MAKER LIMIT)* |
-| **Cal Poly @ UC Riverside** *(4:00 PM CT)* | **Polymarket US** (Spread)<br><sub>`asc-cbb-calpol-ucrvs-2026-12-31-pos-11pt5`</sub> | `BUY` **UC Riverside -11.5** | Book -1.5 (Arb) • **20.4%** | `14¢ / 19¢` | **`15¢`** *(max 17¢)* • 0.02u | 🟡 **`+5.4%`** *(Taker `-0.3%` • MAKER LIMIT)* |
-| **Portland St @ Montana St** *(3:00 PM CT)* | **Polymarket US** (Total)<br><sub>`tsc-cbb-portst-monst-2026-12-31-165pt5`</sub> | `BUY` **OVER 165.5** | Book 152.5 (Arb) • **21.7%** | `16¢ / 24¢` | **`17¢`** *(max 18¢)* • 0.01u | 🟡 **`+4.7%`** *(Taker `-4.3%` • MAKER LIMIT)* |
-| **South Alabama @ Marshall** 📌 *(3:00 PM CT)* | **Polymarket US** (Spread)<br><sub>`asc-cbb-sala-marsh-2026-12-31-pos-16pt5`</sub> | `BUY` **Marshall -16.5** | Book -9.5 (Arb) • **25.7%** | `20¢ / 26¢` | **`21¢`** *(max 22¢)* • 0.01u | 🟡 **`+4.7%`** *(Taker `-2.4%` • MAKER LIMIT)* |
+| **North Texas @ Wichita St** 📌 *(7:00 PM CT)* | **Polymarket US** (Spread)<br><sub>`asc-cbb-ntx-wichst-2026-12-31-pos-13pt5`</sub> | `BUY` **Wichita St -13.5** | Book -9.5 (+4.9p) • **42.8%** | `32¢ / 35¢` | **`33¢`** *(max 39¢)* • 0.04u | 🟢 **`+9.8%`** *(Taker `+5.3%` • TAKER / LIMIT)* |
+| **UC Irvine @ Long Beach St** *(5:00 PM CT)* | **Polymarket US** (Total)<br><sub>`tsc-cbb-ucirv-lbst-2026-12-31-140pt5`</sub> | `BUY` **OVER 140.5** | Book 144.5 (Arb) • **59.6%** | `53¢ / 58¢` | **`54¢`** *(max 56¢)* • 0.03u | 🟡 **`+5.6%`** *(Taker `-1.1%` • MAKER LIMIT)* |
+| **UC Irvine @ Long Beach St** *(5:00 PM CT)* | **Polymarket US** (Spread)<br><sub>`asc-cbb-ucirv-lbst-2026-12-31-neg-1pt5`</sub> | `BUY` **Long Beach St +1.5** | Book +9.5 (Arb) • **23.5%** | `17¢ / 25¢` | **`18¢`** *(max 20¢)* • 0.02u | 🟡 **`+5.5%`** *(Taker `-3.5%` • MAKER LIMIT)* |
+| **Tennessee St @ S Indiana** *(7:30 PM CT)* | **Polymarket US** (Spread)<br><sub>`asc-cbb-tenst-usi-2026-12-31-neg-17pt5`</sub> | `BUY` **Tennessee St -17.5** | Book -9.5 (Arb) • **25.3%** | `19¢ / 23¢` | **`20¢`** *(max 22¢)* • 0.02u | 🟡 **`+5.3%`** *(Taker `+0.4%` • MAKER LIMIT)* |
+| **Santa Barbara @ CA Baptist** 📌 *(8:00 PM CT)* | **Polymarket US** (Spread)<br><sub>`asc-cbb-uscb-cabap-2026-12-31-neg-19pt5`</sub> | `BUY` **Santa Barbara -19.5** | Book -9.5 (Arb) • **20.1%** | `14¢ / 18¢` | **`15¢`** *(max 17¢)* • 0.01u | 🟡 **`+5.1%`** *(Taker `+0.5%` • MAKER LIMIT)* |
+| **UC Irvine @ Long Beach St** *(5:00 PM CT)* | **Polymarket US** (Spread)<br><sub>`asc-cbb-ucirv-lbst-2026-12-31-neg-15pt5`</sub> | `BUY` **UC Irvine -15.5** | Book -9.5 (Arb) • **30.8%** | `25¢ / 32¢` | **`26¢`** *(max 27¢)* • 0.02u | 🟡 **`+4.8%`** *(Taker `-3.5%` • MAKER LIMIT)* |
 
 > **Execution Guide:** 🟢 `TAKER / LIMIT` clears net edge even crossing the Ask (post fee) • 🟡 `MAKER LIMIT` requires resting a passive limit at `Maker Bid` (do **not** cross the Ask) • Kalshi Maker fee `0.0175*p*(1-p)` & Polymarket US Maker `$0.00` factored in • 📌 Same side as Sportsbook Action Board
 
 ---
 
 <details>
-<summary><b>🔴 Live & Finished Today (16 Games • 1 Active Play)</b></summary>
+<summary><b>🔴 Live & Finished Today (31 Games • 3 Active Plays)</b></summary>
 
 | Matchup & Score | Spread Play | Total Play | Winner & Book ML |
 | :--- | :--- | :--- | :---: |
-| **Austin Peay @ Queens** *(Live 65–85)* | — | 🔻 **UNDER 163.5** (-112) • `-7.7` 💎 | 👑 Queens (-296) • 76% |
+| **Austin Peay @ Queens** *(Final 70–86)* | — | 🔻 **UNDER 163.5** (-112) • `-7.7` 💎<br><sub>✅ +7.5 (+0.89u · CLV +0.0p)</sub> | 👑 Queens (-296) • 76% |
+| **South Alabama @ Marshall** *(Live 27–35)* | ⚔️ **Marshall -8.5** (-112) • `+4.4` ⭐ | — | 👑 Marshall (-427) • 87% |
+| **UC San Diego @ Fullerton** *(Live 0–3)* | ⚔️ **Fullerton -6.5** (-103) • `+5.5` ⭐ | — | 👑 Fullerton (-281) • 82% |
 | **Monmouth @ Stony Brook** *(Final 54–56)* | — | — | 👑 Stony Brook (-341) • 85% |
 | **Troy @ App State** *(Final 85–75)* | — | — | 👑 App State (-491) • 83% |
 | **Southern Miss @ Georgia St** *(Final 64–82)* | — | — | 👑 Georgia St (-304) • 69% |
-| **Drexel @ William & Mary** *(Live 62–76)* | — | — | 👑 William & Mary (-482) • 84% |
-| **NC A&T @ Elon** *(Live 65–59)* | — | — | 👑 Elon (-293) • 66% |
-| **Campbell @ UNC Wilmington** *(Live 67–71)* | — | — | 👑 UNC Wilmington (-378) • 78% |
-| **Arkansas St @ James Madison** *(Live 74–76)* | — | — | James Madison (-160) • 60% |
-| **UL Monroe @ Old Dominion** *(Live 59–64)* | — | — | 👑 Old Dominion (-1120) • 93% |
-| **FGCU @ C Arkansas** *(Live 64–57)* | — | — | 👑 C Arkansas (-284) • 73% |
-| **North Alabama @ Bellarmine** *(Live 63–58)* | — | — | 👑 Bellarmine (-202) • 69% |
-| **Louisiana Tech @ Coastal** *(Live 43–23)* | — | — | Louisiana Tech (-116) • 51% |
-| **Louisiana @ GA Southern** *(Live 28–31)* | — | — | GA Southern (-124) • 53% |
-| **West Georgia @ Lipscomb** *(Live 32–36)* | — | — | Lipscomb (-248) • 58% |
-| **Jacksonville @ UT Arlington** *(Live 33–27)* | — | — | UT Arlington (-171) • 60% |
-| **Missouri St @ Sam Houston** *(Live 16–21)* | — | — | 👑 Sam Houston (-1340) • 93% |
+| **Drexel @ William & Mary** *(Final 76–90)* | — | — | 👑 William & Mary (-482) • 84% |
+| **NC A&T @ Elon** *(Final 74–65)* | — | — | 👑 Elon (-293) • 66% |
+| **Campbell @ UNC Wilmington** *(Final 78–85)* | — | — | 👑 UNC Wilmington (-378) • 78% |
+| **Arkansas St @ James Madison** *(Final 93–96)* | — | — | James Madison (-160) • 60% |
+| **UL Monroe @ Old Dominion** *(Final 61–68)* | — | — | 👑 Old Dominion (-1120) • 93% |
+| **FGCU @ C Arkansas** *(Final 67–64)* | — | — | 👑 C Arkansas (-284) • 73% |
+| **North Alabama @ Bellarmine** *(Final 73–63)* | — | — | 👑 Bellarmine (-202) • 69% |
+| **Louisiana Tech @ Coastal** *(Live 85–65)* | — | — | Louisiana Tech (-116) • 51% |
+| **Louisiana @ GA Southern** *(Live 61–62)* | — | — | GA Southern (-124) • 53% |
+| **West Georgia @ Lipscomb** *(Live 69–79)* | — | — | Lipscomb (-248) • 58% |
+| **Jacksonville @ UT Arlington** *(Final 76–65)* | — | — | UT Arlington (-171) • 60% |
+| **Missouri St @ Sam Houston** *(Live 57–53)* | — | — | 👑 Sam Houston (-1340) • 93% |
+| **Northeastern @ Charleston** *(Live 31–53)* | — | — | 👑 Charleston (-310) • 71% |
+| **FIU @ New Mexico St** *(Live 37–39)* | — | — | New Mexico St (-139) • 58% |
+| **Portland St @ Montana St** *(Live 34–49)* | — | — | 👑 Montana St (-323) • 69% |
+| **N Arizona @ Weber St** *(Live 37–33)* | — | — | 👑 N Arizona (-198) • 73% |
+| **Bakersfield @ Utah Valley** *(Live 29–33)* | — | — | Utah Valley (-256) • 60% |
+| **CSU Northridge @ Sacramento St** *(Live 38–27)* | — | — | CSU Northridge (-130) • 58% |
+| **North Florida @ Abilene Chrstn** *(Live 40–30)* | — | — | 👑 Abilene Chrstn (-289) • 67% |
+| **SE Missouri @ E Illinois** *(Live 32–8)* | — | — | SE Missouri (-182) • 52% |
+| **MTSU @ Jax State** *(Live 0–0)* | — | — | Jax State (-123) • 53% |
+| **Southern Utah @ E Washington** *(Live 0–2)* | — | — | 👑 E Washington (-237) • 76% |
+| **Cal Poly @ UC Riverside** *(Live 0–2)* | — | — | UC Riverside (-120) • 53% |
+| **Marquette @ Creighton** *(Live 0–2)* | — | — | Marquette (+108) • 50% |
+| **E Kentucky @ West Florida** *(Live 0–2)* | — | — | E Kentucky (-107) • 53% |
 
 </details>
 
@@ -84,12 +98,14 @@
 </details>
 
 <details>
-<summary><b>🚨 Active Injuries & Rotation Watch (2 Listed)</b></summary>
+<summary><b>🚨 Active Injuries & Rotation Watch (4 Listed)</b></summary>
 
 | Team / Player | Status | Model Impact & Season Stats |
 | :--- | :---: | :--- |
+| **Drexel** — LaDricus Pittman | DNP (2g) | **-3.08 pts** (29.2m / 10.1p / 3.8a) |
 | **Cornell** — Anthony Nimani | DNP (2g) | **-2.72 pts** (25.6m / 10.0p / 2.9a) |
-| **UL Monroe** — Quaran McPherson | DNP (4g) | **-2.00 pts** (28.8m / 12.5p / 2.0a) |
+| **UL Monroe** — Quaran McPherson | DNP (5g) | **-1.88 pts** (28.8m / 12.5p / 2.0a) |
+| **UL Monroe** — Ziyade Ndancky | Recent DNP | **-0.72 pts** (18.8m / 7.6p / 0.1a) |
 
 </details>
 
@@ -125,19 +141,19 @@
 | **Bakersfield @ Utah Valley** | 75.2 - 78.1 | 153.3 | 151.5 | Over +1.8 | Utah Valley -2.9 | Utah Valley -6.5 | `+208 / -256` | 60.0% |
 | **CSU Northridge @ Sacramento St** | 84.7 - 82.2 | 166.9 | 168.5 | Under -1.6 | CSU Northridge -2.4 | CSU Northridge -1.5 | `-130 / +108` | 41.9% |
 | **North Florida @ Abilene Chrstn** | 78.4 - 83.6 | 162.0 | 162.5 | Under -0.5 | Abilene Chrstn -5.3 | Abilene Chrstn -7.5 | `+233 / -289` | 66.9% |
-| **E Kentucky @ West Florida** | 73.0 - 71.9 | 144.9 | 148.5 | Under -3.6 | E Kentucky -1.0 | West Florida -1.5 | `-107 / -112` | 46.6% |
 | **SE Missouri @ E Illinois** | 70.8 - 70.3 | 141.2 | 139.5 | Over +1.7 | SE Missouri -0.5 | SE Missouri -4.5 | `-182 / +150` | 48.3% |
 | **MTSU @ Jax State** | 69.4 - 70.2 | 139.6 | 138.5 | Over +1.1 | Jax State -0.8 | Jax State -1.5 | `+102 / -123` | 53.0% |
 | **Southern Utah @ E Washington** | 70.4 - 78.5 | 148.9 | 150.5 | Under -1.6 | E Washington -8.0 | E Washington -5.5 | `+194 / -237` | 76.3% |
 | **Cal Poly @ UC Riverside** | 78.4 - 79.3 | 157.7 | 161.5 | Under -3.8 | UC Riverside -0.8 | UC Riverside -1.5 | `+100 / -120` | 52.8% |
 | **Marquette @ Creighton** | 74.5 - 74.4 | 148.9 | 147.5 | Over +1.4 | Marquette -0.2 | Creighton -1.5 | `+108 / -130` | 49.5% |
-| **Western KY @ Kennesaw St** | 80.8 - 77.7 | 158.5 | 157.5 | Over +1.0 | Western KY -3.1 | Western KY -2.5 | `-137 / +113` | 39.7% |
+| **E Kentucky @ West Florida** | 73.0 - 71.9 | 144.9 | 148.5 | Under -3.6 | E Kentucky -1.0 | West Florida -1.5 | `-107 / -112` | 46.6% |
+| **Western KY @ Kennesaw St** | 80.8 - 77.7 | 158.5 | 157.5 | Over +1.0 | Western KY -3.1 | Western KY -1.5 | `-124 / +103` | 39.7% |
 | **N Colorado @ Montana** | 67.7 - 73.0 | 140.7 | 144.5 | Under -3.8 | Montana -5.4 | Montana -5.5 | `+186 / -227` | 67.4% |
-| **UC Irvine @ Long Beach St** | 79.8 - 68.4 | 148.2 | 144.5 | Over +3.7 | UC Irvine -11.4 | UC Irvine -10.5 | `-552 / +422` | 16.1% |
+| **UC Irvine @ Long Beach St** | 79.8 - 68.4 | 148.2 | 144.5 | Over +3.7 | UC Irvine -11.4 | UC Irvine -9.5 | `-552 / +422` | 16.1% |
 | **Charlotte @ FAU** | 76.4 - 76.2 | 152.6 | 151.5 | Over +1.1 | Charlotte -0.2 | Charlotte -2.5 | `-149 / +124` | 49.2% |
-| **UConn @ Butler** | 79.3 - 70.7 | 150.0 | 143.5 | **Over +6.5** | UConn -8.6 | UConn -8.5 *(Tot Steam (+5.0p))* | `-420 / +330` | 24.4% |
-| **Cornell @ Gonzaga** | 63.9 - 99.8 | 163.7 | 167.5 | Under -3.8 | Gonzaga -35.9 | Gonzaga -32.5 | `+6300 / —` | 99.0% |
-| **Tennessee St @ S Indiana** | 78.3 - 68.9 | 147.2 | 149.5 | Under -2.3 | Tennessee St -9.4 | Tennessee St -8.5 | `-387 / +306` | 21.4% |
+| **UConn @ Butler** | 79.3 - 70.7 | 150.0 | 145.5 | Over +4.5 | UConn -8.6 | UConn -9.5 | `-426 / +334` | 24.4% |
+| **Cornell @ Gonzaga** | 63.9 - 99.8 | 163.7 | 165.5 | Under -1.8 | Gonzaga -35.9 | Gonzaga -32.5 | `+6300 / —` | 99.0% |
+| **Tennessee St @ S Indiana** | 78.3 - 68.9 | 147.2 | 149.5 | Under -2.3 | Tennessee St -9.4 | Tennessee St -9.5 | `-429 / +337` | 21.4% |
 | **Utah Tech @ Idaho** | 73.6 - 81.5 | 155.1 | 154.5 | Over +0.6 | Idaho -7.8 | Idaho -6.5 | `+209 / -257` | 75.4% |
 
 </details>
