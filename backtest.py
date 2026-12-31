@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 import logging
+import re
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from typing import Any
 
@@ -24,6 +25,10 @@ from data_fetcher import (
     safe_float,
 )
 from exchange_client import (
+    _kalshi_get,
+    _parse_kalshi_event_date,
+    _pick_price,
+    build_di_team_matcher,
     compute_binary_kelly_units,
     enrich_kalshi_pretip_prices,
     enrich_polymarket_pretip_prices,
@@ -31,6 +36,8 @@ from exchange_client import (
     exchange_fee_for_venue,
     fetch_kalshi_cbb_markets,
     fetch_polymarket_cbb_markets,
+    match_team_id_in_text,
+    match_two_teams_in_title,
 )
 from features import (
     MARGIN_FEATURE_COLS,
@@ -70,6 +77,30 @@ ESPN_CORE_ODDS_TMPL = (
     "leagues/mens-college-basketball/events/{gid}/competitions/{gid}/odds"
 )
 
+_NON_FULLGAME_TT_RE = re.compile(
+    r"\b(1st half|2nd half|first half|second half|1h|2h|half|quarter|1q|2q|3q|4q)\b",
+    re.IGNORECASE,
+)
+
+
+def team_mixture_over_prob(
+    line: np.ndarray | float,
+    mu_team_reg: np.ndarray | float,
+    sigma_team_reg: np.ndarray | float,
+    p_ot: np.ndarray | float,
+) -> np.ndarray:
+    """Two-component Regulation + half-OT mixture P(Team Score > line)."""
+    team_ot_pts = 0.5 * float(getattr(config, "OT_AVG_ADDED_PTS", 16.5))
+    team_ot_extra_sig = 4.25
+    l_arr = np.asarray(line, dtype=float)
+    mu = np.asarray(mu_team_reg, dtype=float)
+    sig_r = np.maximum(1.0, np.asarray(sigma_team_reg, dtype=float))
+    sig_ot = np.sqrt(sig_r ** 2 + team_ot_extra_sig ** 2)
+    pot = np.asarray(p_ot, dtype=float)
+    p_over_reg = 1.0 - norm.cdf((l_arr - mu) / sig_r)
+    p_over_ot = 1.0 - norm.cdf((l_arr - (mu + team_ot_pts)) / sig_ot)
+    return np.clip((1.0 - pot) * p_over_reg + pot * p_over_ot, 0.01, 0.99)
+
 
 # ==============================================================================
 # 1. STRICTLY OUT-OF-SAMPLE WALK-FORWARD PREDICTIONS (INCLUDING OOS SIGMA)
@@ -77,7 +108,7 @@ ESPN_CORE_ODDS_TMPL = (
 def generate_strict_oos_frame(hist_df: pd.DataFrame) -> pd.DataFrame:
     """
     Generate row-by-row strictly out-of-sample predictions across all CV folds,
-    including out-of-fold 6-feature heteroscedastic sigma estimates.
+    including out-of-fold 6-feature heteroscedastic sigmas & Cov(T_reg, Margin).
     """
     matchups = build_historical_matchup_frame(hist_df)
     if matchups.empty:
@@ -147,26 +178,40 @@ def generate_strict_oos_frame(hist_df: pd.DataFrame) -> pd.DataFrame:
         x_sig_val = compute_sigma_features(f_val)
         if prior_x_sig:
             X_sig_hist = np.vstack(prior_x_sig)
-            sp_sig_meta = _fit_sigma_model(X_sig_hist, np.concatenate(prior_m_resid), lo=9.0, hi=15.5)
-            tot_sig_meta = _fit_sigma_model(X_sig_hist, np.concatenate(prior_t_resid), lo=11.5, hi=19.5)
+            p_m_arr = np.concatenate(prior_m_resid)
+            p_t_arr = np.concatenate(prior_t_resid)
+            sp_sig_meta = _fit_sigma_model(X_sig_hist, p_m_arr, lo=9.0, hi=15.5)
+            tot_sig_meta = _fit_sigma_model(X_sig_hist, p_t_arr, lo=11.5, hi=19.5)
             eff_sp_std = predict_sigma_from_meta(x_sig_val, sp_sig_meta, config.DEFAULT_SPREAD_SIGMA, 9.0, 15.5)
             eff_tot_std = predict_sigma_from_meta(x_sig_val, tot_sig_meta, config.DEFAULT_TOTAL_SIGMA, 11.5, 19.5)
+            cov_tm = float(np.cov(p_t_arr, p_m_arr, ddof=1)[0, 1]) if len(p_m_arr) >= 50 else 0.0
         else:
             eff_sp_std = np.full(len(f_val), float(config.DEFAULT_SPREAD_SIGMA), dtype=float)
             eff_tot_std = np.full(len(f_val), float(config.DEFAULT_TOTAL_SIGMA), dtype=float)
+            cov_tm = 0.0
 
         prior_x_sig.append(x_sig_val)
         prior_m_resid.append(y_val_m - pm)
         prior_t_resid.append(y_val_t_reg - pt_reg)
+
+        var_h_tt = np.clip(0.25 * (eff_tot_std ** 2 + eff_sp_std ** 2 + 2.0 * cov_tm), 49.0, 225.0)
+        var_a_tt = np.clip(0.25 * (eff_tot_std ** 2 + eff_sp_std ** 2 - 2.0 * cov_tm), 49.0, 225.0)
 
         f_val["fold"] = f_idx
         f_val["regime"] = regime_lbl
         f_val["proj_home_margin"] = pm
         f_val["proj_reg_total"] = pt_reg
         f_val["proj_total_pts"] = pt_final
+        f_val["proj_home_reg"] = 0.5 * (pt_reg + pm)
+        f_val["proj_away_reg"] = 0.5 * (pt_reg - pm)
+        f_val["proj_home_pts"] = f_val["proj_home_reg"] + 0.5 * p_ot * ot_pts
+        f_val["proj_away_pts"] = f_val["proj_away_reg"] + 0.5 * p_ot * ot_pts
         f_val["p_ot"] = p_ot
         f_val["eff_spread_std"] = eff_sp_std
         f_val["eff_total_std"] = eff_tot_std
+        f_val["eff_home_tt_std"] = np.sqrt(var_h_tt)
+        f_val["eff_away_tt_std"] = np.sqrt(var_a_tt)
+        f_val["cov_tm_prior"] = cov_tm
         f_val["pred_home_win_prob"] = np.clip(norm.cdf(pm / eff_sp_std), 0.01, 0.99)
         oos_parts.append(f_val)
 
@@ -515,7 +560,6 @@ def replay_sportsbook_and_exchange_sim(merged_df: pd.DataFrame) -> dict[str, Any
                             u = american_to_profit_per_unit(ml_o) if won else -1.0
                             ml_plays.append({"result": res, "units": u, "risk": 1.0})
 
-                        # Exchange ML tested independently on Sweet Spot (4.3-6.5) with dead-zone eliminated
                         for lbl, venue, mode, slip in (
                             ("Poly US Maker (0% fee, ML Sweet Spot)", "polymarket us", "maker", 0.0),
                             ("Kalshi Maker (0.0175x, ML Sweet Spot)", "kalshi", "maker", 0.0),
@@ -684,9 +728,7 @@ def replay_settled_exchange_contracts(
                 model_p_raw = float(game["pred_home_win_prob"]) if is_home_t else (1.0 - float(game["pred_home_win_prob"]))
                 fair_m_mid = sp_std * float(norm.ppf(np.clip(mid_px, 0.04, 0.96)))
                 disagree_mid = (p_m if is_home_t else -p_m) - fair_m_mid
-                if abs(disagree_mid) > config.SPREAD_MAX_SANE_EDGE:
-                    continue
-                if abs(disagree_mid) < min_sp_edge:
+                if abs(disagree_mid) > config.SPREAD_MAX_SANE_EDGE or abs(disagree_mid) < min_sp_edge:
                     continue
                 z_mkt = float(norm.ppf(np.clip(mid_px, 0.04, 0.96)))
                 z_mod = float(norm.ppf(np.clip(model_p_raw, 0.02, 0.98)))
@@ -753,7 +795,7 @@ def replay_settled_exchange_contracts(
 
         if q_prob is None or not (0.15 <= q_prob <= 0.85):
             continue
-        if is_pure_arb and (q_prob - mid_px) > 0.15:
+        if is_pure_arb and (q_prob - mid_px) > 0.12:
             continue
 
         won_yes = bool(c["settled_yes"])
@@ -775,7 +817,8 @@ def replay_settled_exchange_contracts(
 
         fee_m = exchange_fee_for_venue(venue, maker_px, "maker")
         ev_m = evaluate_binary_contract_ev(q_prob, maker_px, fee_m)
-        if ev_m["edge_pct"] >= 3.5:
+        req_edge = 4.5 if is_pure_arb else 3.5
+        if ev_m["edge_pct"] >= req_edge:
             k_u = compute_binary_kelly_units(q_prob, ev_m["cost"])
             pnl = (1.0 - ev_m["cost"]) if won_yes else -ev_m["cost"]
             maker_cands.append({
@@ -827,7 +870,443 @@ def replay_settled_exchange_contracts(
 
 
 # ==============================================================================
-# 6. REPORT GENERATOR (reports/backtest_report.md)
+# 6. SECTION 7: MEN'S FULL-GAME TEAM TOTALS RESEARCH & KXNCAAMBTEAMTOTAL REPLAY
+# ==============================================================================
+def _fetch_kalshi_team_totals_settled(
+    di_teams: dict[str, dict[str, str]] | None,
+    max_pages: int = 5,
+) -> list[dict[str, Any]]:
+    """Fetch settled Kalshi KXNCAAMBTEAMTOTAL contracts directly for research backtesting."""
+    matcher = build_di_team_matcher(di_teams)
+    if not matcher:
+        return []
+
+    series_ticker = "KXNCAAMBTEAMTOTAL"
+    session = build_espn_session()
+    contracts: list[dict[str, Any]] = []
+    seen: set[tuple[str, str]] = set()
+
+    def _parse_tt(m: dict[str, Any], archived: bool) -> None:
+        ticker = str(m.get("ticker") or "").strip()
+        event_ticker = str(m.get("event_ticker") or "").strip()
+        title = str(m.get("title") or "").strip()
+        yes_sub = str(m.get("yes_sub_title") or m.get("subtitle") or "").strip()
+        if not ticker or not title or _NON_FULLGAME_TT_RE.search(f"{title} {yes_sub}"):
+            return
+        t1, t2 = match_two_teams_in_title(title, matcher)
+        if not t1 or not t2:
+            return
+        target_tid = match_team_id_in_text(yes_sub, matcher)
+        if target_tid not in (t1, t2):
+            return
+        strike = safe_float(m.get("floor_strike"))
+        if strike is None:
+            num_m = re.search(r"(\d+(?:\.\d+)?)", yes_sub)
+            strike = safe_float(num_m.group(1)) if num_m else None
+        if strike is None or not (30.0 <= float(strike) <= 135.0):
+            return
+
+        ev_date = _parse_kalshi_event_date(
+            event_ticker,
+            fallback_iso=str(m.get("expected_expiration_time") or m.get("close_time") or ""),
+        )
+        y_bid = _pick_price(m, "yes_bid_dollars", "yes_bid")
+        y_ask = _pick_price(m, "yes_ask_dollars", "yes_ask")
+        n_bid = _pick_price(m, "no_bid_dollars", "no_bid")
+        n_ask = _pick_price(m, "no_ask_dollars", "no_ask")
+        if y_ask is None and n_bid is not None:
+            y_ask = round(1.0 - n_bid, 4)
+        if y_bid is None and n_ask is not None:
+            y_bid = round(1.0 - n_ask, 4)
+        if n_bid is None and y_ask is not None:
+            n_bid = round(1.0 - y_ask, 4)
+        if n_ask is None and y_bid is not None:
+            n_ask = round(1.0 - y_bid, 4)
+        last_px = _pick_price(m, "last_price_dollars", "previous_price_dollars", "last_price")
+        y_mid = round(0.5 * (y_bid + y_ask), 4) if (y_bid is not None and y_ask is not None and y_ask > 0) else last_px
+        n_mid = round(0.5 * (n_bid + n_ask), 4) if (n_bid is not None and n_ask is not None and n_ask > 0) else (round(1.0 - last_px, 4) if last_px is not None else None)
+        res_raw = str(m.get("result") or "").lower().strip()
+        settled_yes = True if res_raw == "yes" else (False if res_raw == "no" else None)
+
+        yes_side = "UNDER" if "under" in yes_sub.lower() else "OVER"
+        no_side = "OVER" if yes_side == "UNDER" else "UNDER"
+
+        for c_side, s_lbl, b_p, a_p, m_p, s_val in (
+            ("YES", yes_side, y_bid, y_ask, y_mid, settled_yes),
+            ("NO", no_side, n_bid, n_ask, n_mid, (not settled_yes) if settled_yes is not None else None),
+        ):
+            if (ticker, c_side) in seen:
+                continue
+            seen.add((ticker, c_side))
+            contracts.append({
+                "venue": "Kalshi",
+                "series_ticker": series_ticker,
+                "market_type": "team_total",
+                "ticker": ticker,
+                "contract_side": c_side,
+                "event_ticker": event_ticker,
+                "event_date": ev_date,
+                "title": title,
+                "team1_id": t1,
+                "team2_id": t2,
+                "target_team_id": target_tid,
+                "side_label": s_lbl,
+                "line": float(strike),
+                "yes_bid": b_p,
+                "yes_ask": a_p,
+                "yes_mid": m_p,
+                "last_price": m_p,
+                "settled_yes": s_val,
+                "is_historical_archive": archived,
+            })
+
+    try:
+        cursor = ""
+        for _ in range(max_pages):
+            params: dict[str, Any] = {
+                "series_ticker": series_ticker,
+                "status": "settled",
+                "mve_filter": "exclude",
+                "limit": 1000,
+            }
+            if cursor:
+                params["cursor"] = cursor
+            payload = _kalshi_get(session, "/markets", params=params)
+            if not payload:
+                break
+            mkts = payload.get("markets") or []
+            for m in mkts:
+                _parse_tt(m, archived=False)
+            cursor = str(payload.get("cursor") or "")
+            if not cursor or len(mkts) < 1000:
+                break
+
+        h_cursor = ""
+        for _ in range(max_pages):
+            h_params: dict[str, Any] = {"series_ticker": series_ticker, "limit": 200}
+            if h_cursor:
+                h_params["cursor"] = h_cursor
+            h_payload = _kalshi_get(session, "/historical/markets", params=h_params)
+            if not h_payload:
+                break
+            h_mkts = h_payload.get("markets") or []
+            for m in h_mkts:
+                _parse_tt(m, archived=True)
+            h_cursor = str(h_payload.get("cursor") or "")
+            if not h_cursor or len(h_mkts) < 200:
+                break
+    finally:
+        session.close()
+
+    logger.info("Fetched %d settled Kalshi KXNCAAMBTEAMTOTAL contract sides.", len(contracts))
+    return contracts
+
+
+def replay_team_totals_research(
+    oos_df: pd.DataFrame,
+    m_espn: pd.DataFrame,
+    hist_df: pd.DataFrame,
+    book_odds_df: pd.DataFrame | None = None,
+    skip_exchanges: bool = False,
+) -> dict[str, Any]:
+    """
+    Full-game Team Totals OOS calibration, 4,498-game derived sportsbook replay
+    (spread/total aligned vs standalone, -110/-115 vig, Maker/Taker), plus real
+    settled Kalshi KXNCAAMBTEAMTOTAL pre-tip contract replay.
+    """
+    # 1. Calibration Audit across all 6,725+ OOS games
+    m_res = oos_df["target_home_margin"].to_numpy(float) - oos_df["proj_home_margin"].to_numpy(float)
+    t_reg_res = oos_df["target_reg_total_pts"].to_numpy(float) - oos_df["proj_reg_total"].to_numpy(float)
+    emp_cov_tm = float(np.cov(t_reg_res, m_res, ddof=1)[0, 1])
+    emp_corr_tm = float(np.corrcoef(t_reg_res, m_res)[0, 1])
+
+    y_h = oos_df["target_home_pts"].to_numpy(float)
+    y_a = oos_df["target_away_pts"].to_numpy(float)
+    team_min_arr = np.maximum(200.0, oos_df["team_min"].to_numpy(float)) if "team_min" in oos_df.columns else np.full(len(oos_df), 200.0)
+    # Compute exact regulation team points from target_reg_total_pts & margin share when available
+    y_h_reg = np.where(oos_df["target_total_pts"].to_numpy(float) > 0, oos_df["target_reg_total_pts"].to_numpy(float) * (y_h / oos_df["target_total_pts"].to_numpy(float)), y_h)
+    y_a_reg = np.where(oos_df["target_total_pts"].to_numpy(float) > 0, oos_df["target_reg_total_pts"].to_numpy(float) * (y_a / oos_df["target_total_pts"].to_numpy(float)), y_a)
+    _ = team_min_arr
+
+    p_h_reg = oos_df["proj_home_reg"].to_numpy(float)
+    p_a_reg = oos_df["proj_away_reg"].to_numpy(float)
+    h_sig = oos_df["eff_home_tt_std"].to_numpy(float)
+    a_sig = oos_df["eff_away_tt_std"].to_numpy(float)
+    h_res_reg = y_h_reg - p_h_reg
+    a_res_reg = y_a_reg - p_a_reg
+
+    p_h_ov = team_mixture_over_prob(oos_df["proj_home_pts"], p_h_reg, h_sig, oos_df["p_ot"])
+    p_a_ov = team_mixture_over_prob(oos_df["proj_away_pts"], p_a_reg, a_sig, oos_df["p_ot"])
+
+    tt_cal = {
+        "cov_tm": round(emp_cov_tm, 2),
+        "corr_tm": round(emp_corr_tm, 3),
+        "home_mae": round(float(mean_absolute_error(y_h, oos_df["proj_home_pts"])), 2),
+        "away_mae": round(float(mean_absolute_error(y_a, oos_df["proj_away_pts"])), 2),
+        "home_pred_sig": round(float(np.mean(h_sig)), 2),
+        "home_emp_sig": round(float(np.std(h_res_reg, ddof=1)), 2),
+        "home_z_std": round(float(np.std(h_res_reg / h_sig, ddof=1)), 3),
+        "away_pred_sig": round(float(np.mean(a_sig)), 2),
+        "away_emp_sig": round(float(np.std(a_res_reg, ddof=1)), 2),
+        "away_z_std": round(float(np.std(a_res_reg / a_sig, ddof=1)), 3),
+        "home_pred_ov_pct": round(float(np.mean(p_h_ov)) * 100.0, 1),
+        "home_act_ov_pct": round(float(np.mean(y_h > oos_df["proj_home_pts"].to_numpy(float))) * 100.0, 1),
+        "away_pred_ov_pct": round(float(np.mean(p_a_ov)) * 100.0, 1),
+        "away_act_ov_pct": round(float(np.mean(y_a > oos_df["proj_away_pts"].to_numpy(float))) * 100.0, 1),
+    }
+
+    # 2. Derived Sportsbook Team Total Replay on m_espn
+    trust_scale = max(1.0, float(getattr(config, "SPREAD_CONCAVE_SCALE", 7.5)))
+    spread_prec_w = float(getattr(config, "SPREAD_PRECISION_WEIGHT", 0.48))
+    ot_pts = float(getattr(config, "OT_AVG_ADDED_PTS", 16.5))
+
+    buckets: dict[str, list[dict[str, Any]]] = {
+        "2.5–3.5": [], "3.5–4.5": [], "4.5–5.5": [], "5.5–6.5": [], ">6.5 (Shadow)": [],
+    }
+    aligned_35: list[dict[str, Any]] = []
+    standalone_35: list[dict[str, Any]] = []
+    buy_game_shadow: list[dict[str, Any]] = []
+    vig_115_35: list[dict[str, Any]] = []
+    ex_tt_sim: dict[str, list[dict[str, Any]]] = {
+        "Poly US Maker (0%, 3.5–6.5)": [],
+        "Kalshi Maker (0.0175x, 3.5–6.5)": [],
+        "Kalshi Taker (0.07x, 3.5–6.5)": [],
+        "Poly US Maker (0%, Double-Aligned 3.5+)": [],
+        "Kalshi Maker (0.0175x, Double-Aligned 3.5+)": [],
+    }
+
+    p_110 = american_to_profit_per_unit(-110)
+    p_115 = american_to_profit_per_unit(-115)
+
+    for r in m_espn.to_dict(orient="records"):
+        b_sp = safe_float(r.get("book_spread"))
+        b_tot = safe_float(r.get("book_total"))
+        if b_sp is None or b_tot is None:
+            continue
+
+        sp_std = float(r["eff_spread_std"])
+        p_m = float(r["proj_home_margin"])
+        p_t = float(r["proj_total_pts"])
+        mu_reg = float(r["proj_reg_total"])
+        p_ot = float(r["p_ot"])
+        h_sj = r.get("home_spread_juice")
+        a_sj = r.get("away_spread_juice")
+
+        fair_m = _fair_market_margin_from_spread(
+            b_sp,
+            int(h_sj) if h_sj is not None and not pd.isna(h_sj) else None,
+            int(a_sj) if a_sj is not None and not pd.isna(a_sj) else None,
+            sp_std,
+        )
+        book_reg_tot = b_tot - p_ot * ot_pts
+        dis_m = p_m - fair_m
+        dis_t = p_t - b_tot
+
+        mu_post_m = fair_m + spread_prec_w * (trust_scale * float(np.tanh(dis_m / trust_scale)))
+        mu_post_t_reg = book_reg_tot + _TOTAL_COVER_PRECISION_WEIGHT * (mu_reg - book_reg_tot)
+
+        for is_home in (True, False):
+            book_tt = 0.5 * (b_tot - b_sp) if is_home else 0.5 * (b_tot + b_sp)
+            proj_tt = float(r["proj_home_pts"] if is_home else r["proj_away_pts"])
+            act_tt = float(r["target_home_pts"] if is_home else r["target_away_pts"])
+            tt_sig = float(r["eff_home_tt_std"] if is_home else r["eff_away_tt_std"])
+            mu_tt_post_reg = 0.5 * (mu_post_t_reg + (mu_post_m if is_home else -mu_post_m))
+
+            tt_diff = proj_tt - book_tt
+            abs_d = round(abs(tt_diff), 2)
+            if abs_d < 2.5:
+                continue
+
+            is_over = tt_diff > 0
+            p_ov = float(team_mixture_over_prob(book_tt, mu_tt_post_reg, tt_sig, p_ot))
+            cov_p = p_ov if is_over else (1.0 - p_ov)
+            diff_pts = (act_tt - book_tt) if is_over else (book_tt - act_tt)
+            res = "WIN" if diff_pts > 0 else ("LOSS" if diff_pts < 0 else "PUSH")
+            u_110 = p_110 if res == "WIN" else (-1.0 if res == "LOSS" else 0.0)
+            u_115 = p_115 if res == "WIN" else (-1.0 if res == "LOSS" else 0.0)
+            rec = {"result": res, "units": u_110, "risk": 1.0}
+
+            if abs(b_sp) > config.MAX_ACTIVE_BOOK_SPREAD:
+                if 3.5 <= abs_d <= 6.5:
+                    buy_game_shadow.append(rec)
+                continue
+
+            if abs_d < 3.5:
+                buckets["2.5–3.5"].append(rec)
+                continue
+            if abs_d < 4.5:
+                buckets["3.5–4.5"].append(rec)
+            elif abs_d < 5.5:
+                buckets["4.5–5.5"].append(rec)
+            elif abs_d <= 6.5:
+                buckets["5.5–6.5"].append(rec)
+            else:
+                buckets[">6.5 (Shadow)"].append(rec)
+                continue
+
+            # Inside competitive 3.5-6.5 team-total window
+            team_m_dis = dis_m if is_home else -dis_m
+            sgn = 1.0 if is_over else -1.0
+            is_aligned = (team_m_dis * sgn > 0.0) and (dis_t * sgn > 0.0)
+            if is_aligned:
+                aligned_35.append(rec)
+            else:
+                standalone_35.append(rec)
+            vig_115_35.append({"result": res, "units": u_115, "risk": 1.0})
+
+            if res != "PUSH":
+                bin_win = 1.0 if res == "WIN" else 0.0
+                for lbl, px, venue, mode, need_al in (
+                    ("Poly US Maker (0%, 3.5–6.5)", 0.50, "polymarket us", "maker", False),
+                    ("Kalshi Maker (0.0175x, 3.5–6.5)", 0.50, "kalshi", "maker", False),
+                    ("Kalshi Taker (0.07x, 3.5–6.5)", 0.51, "kalshi", "taker", False),
+                    ("Poly US Maker (0%, Double-Aligned 3.5+)", 0.50, "polymarket us", "maker", True),
+                    ("Kalshi Maker (0.0175x, Double-Aligned 3.5+)", 0.50, "kalshi", "maker", True),
+                ):
+                    if need_al and not is_aligned:
+                        continue
+                    fee = exchange_fee_for_venue(venue, px, mode)
+                    ev = evaluate_binary_contract_ev(cov_p, px, fee)
+                    if ev["edge_pct"] >= 3.5:
+                        pnl = (1.0 - ev["cost"]) if bin_win > 0 else -ev["cost"]
+                        ex_tt_sim[lbl].append({"result": res, "units": pnl, "risk": ev["cost"]})
+
+    # 3. Real Settled Kalshi KXNCAAMBTEAMTOTAL Archive Replay
+    kalshi_tt_res: dict[str, Any] | None = None
+    if not skip_exchanges:
+        di_teams = None
+        if config.DI_TEAMS_FILE.exists():
+            with open(config.DI_TEAMS_FILE, "r", encoding="utf-8") as fh:
+                di_teams = json.load(fh)
+        tt_contracts = _fetch_kalshi_team_totals_settled(di_teams, max_pages=5)
+        tipoff_lookup: dict[tuple[str, str, str], str] = {}
+        for r in hist_df[["game_date", "home_team_id", "away_team_id", "tipoff_utc"]].to_dict(orient="records"):
+            tipoff_lookup[(str(r["game_date"])[:10], str(r["home_team_id"]), str(r["away_team_id"]))] = str(r["tipoff_utc"])
+        if tt_contracts:
+            tt_contracts = enrich_kalshi_pretip_prices(tt_contracts, tipoff_lookup, max_requests=400)
+
+        book_by_gid: dict[str, dict[str, Any]] = {}
+        if book_odds_df is not None and not book_odds_df.empty:
+            for r in book_odds_df.drop_duplicates("game_id").to_dict(orient="records"):
+                book_by_gid[str(r["game_id"])] = r
+        oos_lookup = {
+            (str(r["game_date"])[:10], min(str(r["home_team_id"]), str(r["away_team_id"])), max(str(r["home_team_id"]), str(r["away_team_id"]))): r
+            for r in oos_df.to_dict(orient="records")
+        }
+
+        matched = 0
+        m_cands: list[dict[str, Any]] = []
+        t_cands: list[dict[str, Any]] = []
+        for c in tt_contracts:
+            if c.get("settled_yes") is None or not bool(c.get("pretip_verified", False)):
+                continue
+            mid_px = safe_float(c.get("yes_mid"))
+            bid_px = safe_float(c.get("yes_bid"))
+            ask_px = safe_float(c.get("yes_ask"))
+            if mid_px is None or not (0.04 <= mid_px <= 0.96):
+                continue
+            t1, t2 = str(c["team1_id"]), str(c["team2_id"])
+            game = oos_lookup.get((str(c["event_date"])[:10], min(t1, t2), max(t1, t2)))
+            if game is None:
+                continue
+            matched += 1
+            gid = str(game["game_id"])
+            h_id = str(game["home_team_id"])
+            is_home = str(c["target_team_id"]) == h_id
+            line_v = float(c["line"])
+            s_lbl = str(c["side_label"]).upper()
+
+            p_m = float(game["proj_home_margin"])
+            p_t = float(game["proj_total_pts"])
+            mu_reg = float(game["proj_reg_total"])
+            p_ot = float(game["p_ot"])
+            sp_std = float(game["eff_spread_std"])
+            tt_sig = float(game["eff_home_tt_std"] if is_home else game["eff_away_tt_std"])
+            proj_tt = float(game["proj_home_pts"] if is_home else game["proj_away_pts"])
+
+            b_row = book_by_gid.get(gid, {})
+            b_sp = safe_float(b_row.get("book_spread"))
+            b_tot = safe_float(b_row.get("book_total"))
+            if b_sp is not None and abs(b_sp) > config.MAX_ACTIVE_BOOK_SPREAD:
+                continue
+
+            is_pure_arb = False
+            if b_sp is not None and b_tot is not None:
+                book_tt = 0.5 * (b_tot - b_sp) if is_home else 0.5 * (b_tot + b_sp)
+                if abs(proj_tt - book_tt) > 6.5:
+                    continue
+                fair_m = -b_sp
+                book_reg_tot = b_tot - p_ot * ot_pts
+                mu_post_m = fair_m + (spread_prec_w * trust_scale * float(np.tanh((p_m - fair_m) / trust_scale)) if abs(p_m - fair_m) >= 4.3 else 0.0)
+                mu_post_t_reg = book_reg_tot + (_TOTAL_COVER_PRECISION_WEIGHT * (mu_reg - book_reg_tot) if abs(p_t - b_tot) >= 6.0 else 0.0)
+                if abs(p_m - fair_m) < 4.3 and abs(p_t - b_tot) < 6.0:
+                    is_pure_arb = True
+                mu_tt_post_reg = 0.5 * (mu_post_t_reg + (mu_post_m if is_home else -mu_post_m))
+            elif 0.35 <= mid_px <= 0.65:
+                p_ov_mid = mid_px if s_lbl == "OVER" else (1.0 - mid_px)
+                imp_tt_reg = line_v - 0.5 * p_ot * ot_pts - tt_sig * float(norm.ppf(np.clip(p_ov_mid, 0.05, 0.95)))
+                tt_edge = (proj_tt - (imp_tt_reg + 0.5 * p_ot * ot_pts))
+                if not (3.5 <= abs(tt_edge) <= 6.5):
+                    continue
+                mu_tt_post_reg = imp_tt_reg + 0.44 * (float(game["proj_home_reg"] if is_home else game["proj_away_reg"]) - imp_tt_reg)
+            else:
+                continue
+
+            p_ov = float(team_mixture_over_prob(line_v, mu_tt_post_reg, tt_sig, p_ot))
+            q_prob = p_ov if s_lbl == "OVER" else (1.0 - p_ov)
+            if not (0.15 <= q_prob <= 0.85):
+                continue
+            if is_pure_arb and (q_prob - mid_px) > 0.12:
+                continue
+
+            won_yes = bool(c["settled_yes"])
+            res_lbl = "WIN" if won_yes else "LOSS"
+            dkey = (gid, c["target_team_id"], s_lbl)
+            has_two = bid_px is not None and ask_px is not None and 0.03 <= bid_px < ask_px <= 0.97 and (ask_px - bid_px) <= 0.12
+            if has_two:
+                maker_px = round(min(bid_px + 0.01, ask_px - 0.01), 2) if (ask_px - bid_px) >= 0.02 else round(bid_px, 2)
+            elif bid_px is not None and 0.04 <= bid_px <= 0.96:
+                maker_px = round(bid_px, 2)
+            else:
+                maker_px = round(mid_px, 2)
+            fee_m = exchange_fee_for_venue("kalshi", maker_px, "maker")
+            ev_m = evaluate_binary_contract_ev(q_prob, maker_px, fee_m)
+            if ev_m["edge_pct"] >= (4.5 if is_pure_arb else 3.5):
+                m_cands.append({"key": dkey, "edge": ev_m["edge_pct"], "result": res_lbl, "units": (1.0 - ev_m["cost"]) if won_yes else -ev_m["cost"], "risk": ev_m["cost"]})
+            if ask_px is not None and (has_two or 0.04 <= ask_px <= 0.96):
+                fee_t = exchange_fee_for_venue("kalshi", ask_px, "taker")
+                ev_t = evaluate_binary_contract_ev(q_prob, ask_px, fee_t)
+                if ev_t["edge_pct"] >= 3.0:
+                    t_cands.append({"key": dkey, "edge": ev_t["edge_pct"], "result": res_lbl, "units": (1.0 - ev_t["cost"]) if won_yes else -ev_t["cost"], "risk": ev_t["cost"]})
+
+        def _dedup(items: list[dict[str, Any]]) -> list[dict[str, Any]]:
+            best: dict[tuple[str, str, str], dict[str, Any]] = {}
+            for it in items:
+                if it["key"] not in best or it["edge"] > best[it["key"]]["edge"]:
+                    best[it["key"]] = it
+            return list(best.values())
+
+        kalshi_tt_res = {
+            "fetched": len(tt_contracts),
+            "matched_pretip": matched,
+            "maker": _summarize_bets(_dedup(m_cands)),
+            "taker": _summarize_bets(_dedup(t_cands)),
+        }
+
+    return {
+        "cal": tt_cal,
+        "buckets": {k: _summarize_bets(v) for k, v in buckets.items()},
+        "aligned_35": _summarize_bets(aligned_35),
+        "standalone_35": _summarize_bets(standalone_35),
+        "buy_game_shadow": _summarize_bets(buy_game_shadow),
+        "vig_115_35": _summarize_bets(vig_115_35),
+        "ex_tt_sim": {k: _summarize_bets(v) for k, v in ex_tt_sim.items()},
+        "kalshi_tt": kalshi_tt_res,
+    }
+
+
+# ==============================================================================
+# 7. REPORT GENERATOR (reports/backtest_report.md)
 # ==============================================================================
 def render_backtest_report(
     cal: dict[str, Any],
@@ -835,6 +1314,7 @@ def render_backtest_report(
     espn_replay: dict[str, Any] | None,
     n_espn_matched: int,
     ex_replay: dict[str, Any] | None,
+    tt_replay: dict[str, Any] | None = None,
 ) -> str:
     now_ct = get_central_now_str()
     lines = [
@@ -959,6 +1439,56 @@ def render_backtest_report(
             f"| Taker Market (After Venue Fees ≥3.0%) | {ex_replay['taker']['n']} | {ex_replay['taker']['record']} | {ex_replay['taker']['win_pct']} | {ex_replay['taker']['units']} | **{ex_replay['taker']['roi']}** |",
         ])
 
+    if tt_replay:
+        c = tt_replay["cal"]
+        lines.extend([
+            "",
+            "---",
+            "",
+            f"## 7. Men's Full-Game Team Totals Research (`KXNCAAMBTEAMTOTAL` + {n_espn_matched:,} Derived Book Games)",
+            f"- **Residual Covariance:** `Cov(Total_reg, Margin) = {c['cov_tm']:+.2f}` (`corr = {c['corr_tm']:+.3f}`)",
+            f"- **Home TT:** MAE `{c['home_mae']:.2f}` | Pred $\\hat{{\\sigma}}$ `{c['home_pred_sig']:.2f}` vs Emp `{c['home_emp_sig']:.2f}` (**Z = `{c['home_z_std']:.3f}`**) | Pred Over `{c['home_pred_ov_pct']:.1f}%` vs Actual `{c['home_act_ov_pct']:.1f}%`",
+            f"- **Away TT:** MAE `{c['away_mae']:.2f}` | Pred $\\hat{{\\sigma}}$ `{c['away_pred_sig']:.2f}` vs Emp `{c['away_emp_sig']:.2f}` (**Z = `{c['away_z_std']:.3f}`**) | Pred Over `{c['away_pred_ov_pct']:.1f}%` vs Actual `{c['away_act_ov_pct']:.1f}%`",
+            "",
+            "### Derived Sportsbook Team Totals (`0.5 * (book_total ∓ book_spread)`, `-110` unless noted)",
+            "",
+            "| Segment / Edge Bucket | Bets | Record | Win % | Net Units | ROI % |",
+            "| :--- | :---: | :---: | :---: | :---: | :---: |",
+        ])
+        for k, b in tt_replay["buckets"].items():
+            lines.append(f"| TT Edge {k} pts | {b['n']} | {b['record']} | {b['win_pct']} | {b['units']} | **{b['roi']}** |")
+        for lbl, key in (
+            ("Double-Aligned (3.5–6.5, ≤14)", "aligned_35"),
+            ("Standalone (3.5–6.5, ≤14)", "standalone_35"),
+            ("Realistic -115 Vig (3.5–6.5, ≤14)", "vig_115_35"),
+            ("Buy-Game Shadow (3.5–6.5, >14)", "buy_game_shadow"),
+        ):
+            b = tt_replay[key]
+            lines.append(f"| {lbl} | {b['n']} | {b['record']} | {b['win_pct']} | {b['units']} | **{b['roi']}** |")
+
+        lines.extend([
+            "",
+            "### Team Totals Exchange Simulation (Maker vs Taker)",
+            "",
+            "| Venue / Execution | Bets | Record | Win % | Net Units | ROI % |",
+            "| :--- | :---: | :---: | :---: | :---: | :---: |",
+        ])
+        for k, b in tt_replay["ex_tt_sim"].items():
+            lines.append(f"| {k} | {b['n']} | {b['record']} | {b['win_pct']} | {b['units']} | **{b['roi']}** |")
+
+        if tt_replay.get("kalshi_tt"):
+            kt = tt_replay["kalshi_tt"]
+            lines.extend([
+                "",
+                "### Settled Kalshi `KXNCAAMBTEAMTOTAL` Pre-Tip Replay",
+                f"- **Fetched Contract Sides:** `{kt['fetched']}` | **Matched Verified Pre-Tip:** `{kt['matched_pretip']}`",
+                "",
+                "| Execution Mode | Bets | Record | Win % | Net Units | ROI % |",
+                "| :--- | :---: | :---: | :---: | :---: | :---: |",
+                f"| Kalshi Maker (0.0175x fee) | {kt['maker']['n']} | {kt['maker']['record']} | {kt['maker']['win_pct']} | {kt['maker']['units']} | **{kt['maker']['roi']}** |",
+                f"| Kalshi Taker (0.07x fee) | {kt['taker']['n']} | {kt['taker']['record']} | {kt['taker']['win_pct']} | {kt['taker']['units']} | **{kt['taker']['roi']}** |",
+            ])
+
     report_txt = "\n".join(lines).strip() + "\n"
     BACKTEST_REPORT_FILE.write_text(report_txt, encoding="utf-8")
     logger.info("Saved backtest report to %s.", BACKTEST_REPORT_FILE)
@@ -1017,12 +1547,26 @@ def main(max_odds_games: int = 1500, skip_exchanges: bool = False) -> None:
         except Exception as exc:
             logger.warning("Exchange replay failed safely: %s", exc)
 
+    tt_replay = None
+    if not m_espn.empty:
+        try:
+            tt_replay = replay_team_totals_research(
+                oos_df=oos_df,
+                m_espn=m_espn,
+                hist_df=hist_df,
+                book_odds_df=combined_anchors,
+                skip_exchanges=skip_exchanges,
+            )
+        except Exception as exc:
+            logger.warning("Team Totals research failed safely: %s", exc)
+
     render_backtest_report(
         cal=cal,
         proj_replay=proj_replay,
         espn_replay=espn_replay,
         n_espn_matched=int(len(m_espn)),
         ex_replay=ex_replay,
+        tt_replay=tt_replay,
     )
 
 
