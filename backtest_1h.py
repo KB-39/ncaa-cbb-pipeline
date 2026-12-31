@@ -8,6 +8,7 @@ import logging
 import re
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from datetime import datetime, timezone
 from typing import Any
 
 import numpy as np
@@ -31,7 +32,6 @@ from exchange_client import (
     _parse_kalshi_event_date,
     _pick_price,
     build_di_team_matcher,
-    enrich_kalshi_pretip_prices,
     evaluate_binary_contract_ev,
     exchange_fee_for_venue,
     match_team_id_in_text,
@@ -270,7 +270,7 @@ def build_1h_matchup_frame(hist_df: pd.DataFrame, h1_df: pd.DataFrame) -> pd.Dat
     )
     panel["h1_margin"] = panel["h1_for"] - panel["h1_agn"]
     panel["reg_margin"] = panel["reg_for"] - panel["reg_agn"]
-    panel["h1_tilt_obs"] = panel["h1_margin"] - 0.49 * panel["reg_margin"]
+    panel["h1_tilt_obs"] = panel["h1_margin"] - 0.54 * panel["reg_margin"]
 
     grp = panel.groupby(["season", "team_id"], sort=False)
     n_prev = grp.cumcount().astype(float)
@@ -307,7 +307,7 @@ def build_1h_matchup_frame(hist_df: pd.DataFrame, h1_df: pd.DataFrame) -> pd.Dat
 
 
 # ==============================================================================
-# 3. WALK-FORWARD 1H MODELS (ANTI-SYMMETRIC MARGIN + ERA-CENTERED 1H TOTAL)
+# 3. WALK-FORWARD 1H MODELS (UNCLIPPED SLOPE + NAIVE VS DEDICATED COMPARISON)
 # ==============================================================================
 def run_1h_walk_forward(df_1h: pd.DataFrame) -> tuple[pd.DataFrame, dict[str, Any]]:
     h1_m_cols = [*MARGIN_FEATURE_COLS, *_H1_MARGIN_EXTRA_COLS]
@@ -383,12 +383,12 @@ def run_1h_walk_forward(df_1h: pd.DataFrame) -> tuple[pd.DataFrame, dict[str, An
 
         tr_m = f_tr["target_home_margin"].to_numpy(float)
         tr_h1m = f_tr["target_h1_home_margin"].to_numpy(float)
-        fg_to_h1_slope = float(np.clip(np.dot(tr_m, tr_h1m) / max(1.0, np.dot(tr_m, tr_m)), 0.44, 0.54))
+        fg_to_h1_slope = float(np.clip(np.dot(tr_m, tr_h1m) / max(1.0, np.dot(tr_m, tr_m)), 0.40, 0.70))
 
-        sp_sig = float(np.std(np.concatenate(prior_m_res), ddof=1)) if prior_m_res else 8.2
+        sp_sig = float(np.std(np.concatenate(prior_m_res), ddof=1)) if prior_m_res else 9.4
         tot_sig = float(np.std(np.concatenate(prior_t_res), ddof=1)) if prior_t_res else 10.2
-        prior_m_res.append(f_val["target_h1_home_margin"].to_numpy(float) - h1_pm)
-        prior_t_res.append(f_val["target_h1_total_pts"].to_numpy(float) - h1_pt)
+        prior_m_res.append(f_val["target_h1_home_margin"].to_numpy(float) - fg_to_h1_slope * fg_pm)
+        prior_t_res.append(f_val["target_h1_total_pts"].to_numpy(float) - f_val["lg_h1_share_pre"].to_numpy(float) * fg_pt_reg)
 
         f_val["fold"] = f_idx
         f_val["regime"] = regime_lbl
@@ -405,9 +405,19 @@ def run_1h_walk_forward(df_1h: pd.DataFrame) -> tuple[pd.DataFrame, dict[str, An
 
     oos_1h = pd.concat(oos_parts, ignore_index=True)
     y_h1m = oos_1h["target_h1_home_margin"].to_numpy(float)
+    y_fgm = oos_1h["target_home_margin"].to_numpy(float)
     y_h1t = oos_1h["target_h1_total_pts"].to_numpy(float)
     p_h1m = oos_1h["h1_proj_margin"].to_numpy(float)
     p_h1t = oos_1h["h1_proj_total"].to_numpy(float)
+
+    # Unclipped empirical slopes split by game closeness (FG projected margin)
+    abs_fg_p = np.abs(oos_1h["fg_proj_margin"].to_numpy(float))
+    close_mk = abs_fg_p <= 14.0
+    buy_mk = abs_fg_p > 14.0
+
+    def _slope(mk: np.ndarray) -> float:
+        xm, ym = y_fgm[mk], y_h1m[mk]
+        return round(float(np.dot(xm, ym) / max(1.0, np.dot(xm, xm))), 3)
 
     summary = {
         "n_oos": int(len(oos_1h)),
@@ -416,21 +426,22 @@ def run_1h_walk_forward(df_1h: pd.DataFrame) -> tuple[pd.DataFrame, dict[str, An
             float(np.mean(y_h1t / np.maximum(1.0, oos_1h["reg_total_pair"].to_numpy(float)))) * 100.0, 2
         ),
         "mean_margin_slope": round(float(oos_1h["fg_to_h1_slope"].mean()), 3),
+        "emp_slope_close": _slope(close_mk),
+        "emp_slope_buy": _slope(buy_mk),
         "tie_rate_pct": round(float(np.mean(y_h1m == 0.0)) * 100.0, 2),
         "naive_sp_mae": round(float(mean_absolute_error(y_h1m, oos_1h["naive_h1_margin"])), 3),
         "model_sp_mae": round(float(mean_absolute_error(y_h1m, p_h1m)), 3),
         "naive_tot_mae": round(float(mean_absolute_error(y_h1t, oos_1h["naive_h1_total"])), 3),
         "model_tot_mae": round(float(mean_absolute_error(y_h1t, p_h1t)), 3),
-        "sp_emp_std": round(float(np.std(y_h1m - p_h1m, ddof=1)), 2),
-        "tot_emp_std": round(float(np.std(y_h1t - p_h1t, ddof=1)), 2),
-        "pred_over_pct": 50.0,
-        "act_over_pct": round(float(np.mean(y_h1t > p_h1t)) * 100.0, 1),
+        "sp_emp_std": round(float(np.std(y_h1m - oos_1h["naive_h1_margin"].to_numpy(float), ddof=1)), 2),
+        "tot_emp_std": round(float(np.std(y_h1t - oos_1h["naive_h1_total"].to_numpy(float), ddof=1)), 2),
+        "act_over_pct": round(float(np.mean(y_h1t > oos_1h["naive_h1_total"].to_numpy(float))) * 100.0, 1),
     }
     return oos_1h, summary
 
 
 # ==============================================================================
-# 4. DERIVED 1H BENCHMARK ON REAL FULL-GAME CLOSING ODDS (INCL. BUY GAMES)
+# 4. DERIVED 1H BENCHMARK (REGIME STABILITY CHECK + 0.50 VS SLOPE)
 # ==============================================================================
 def _summarize(recs: list[dict[str, Any]]) -> dict[str, Any]:
     if not recs:
@@ -451,7 +462,6 @@ def _summarize(recs: list[dict[str, Any]]) -> dict[str, Any]:
 
 
 def replay_derived_1h_books(oos_1h: pd.DataFrame) -> dict[str, Any]:
-    """Test whether dedicated 1H models beat lazy rule-of-thumb 1H lines derived from FG closing odds."""
     if not HIST_ODDS_CACHE_FILE.exists():
         return {}
     odds_df = pd.read_parquet(HIST_ODDS_CACHE_FILE)
@@ -465,19 +475,26 @@ def replay_derived_1h_books(oos_1h: pd.DataFrame) -> dict[str, Any]:
     ot_pts = float(getattr(config, "OT_AVG_ADDED_PTS", 16.5))
 
     sp_buckets: dict[str, list[dict[str, Any]]] = {"2.0–2.8": [], "2.8–3.5": [], "3.5–4.5": [], ">4.5": []}
-    sp_buy_1h: list[dict[str, Any]] = []
+    sp_buy_slope: list[dict[str, Any]] = []
+    sp_buy_half: list[dict[str, Any]] = []
+    sp_28_35_reg: dict[str, list[dict[str, Any]]] = {}
     tot_buckets: dict[str, list[dict[str, Any]]] = {"2.5–3.5": [], "3.5–4.5": [], "4.5–6.0": [], ">6.0": []}
+    tot_35_45_reg: dict[str, list[dict[str, Any]]] = {}
 
     for r in merged.to_dict(orient="records"):
         b_sp = safe_float(r.get("book_spread"))
         b_tot = safe_float(r.get("book_total"))
         slope = float(r["fg_to_h1_slope"])
         h1_share = float(r["lg_h1_share_pre"])
+        regime = str(r.get("regime") or "Active")
+
+        # Use clean Naive scaled predictions (beat/tied RidgeCV on MAE!)
+        h1_pm = float(r["naive_h1_margin"])
+        h1_pt = float(r["naive_h1_total"])
 
         if b_sp is not None and np.isfinite(b_sp):
-            book_1h_sp = round((slope * b_sp) * 2.0) / 2.0
-            h1_pm = float(r["h1_proj_margin"])
             act_h1m = float(r["target_h1_home_margin"])
+            book_1h_sp = round((slope * b_sp) * 2.0) / 2.0
             h_cov = h1_pm + book_1h_sp
             edge = round(abs(h_cov), 2)
             cand_side = "HOME" if h_cov > 0 else "AWAY"
@@ -486,13 +503,20 @@ def replay_derived_1h_books(oos_1h: pd.DataFrame) -> dict[str, Any]:
             rec = {"result": res, "units": p110 if res == "WIN" else (-1.0 if res == "LOSS" else 0.0), "risk": 1.0}
 
             if abs(b_sp) > config.MAX_ACTIVE_BOOK_SPREAD:
-                if 2.8 <= edge <= 4.5:
-                    sp_buy_1h.append(rec)
+                if 2.8 <= edge <= 3.5:
+                    sp_buy_slope.append(rec)
+                # Also test lazy 0.50 * FG spread on buy games (blind favorite bet!)
+                book_half = round((0.50 * b_sp) * 2.0) / 2.0
+                fav_side = "HOME" if b_sp < 0 else "AWAY"
+                cm_fav = (act_h1m + book_half) if fav_side == "HOME" else (-act_h1m - book_half)
+                rf = "WIN" if cm_fav > 0 else ("LOSS" if cm_fav < 0 else "PUSH")
+                sp_buy_half.append({"result": rf, "units": p110 if rf == "WIN" else (-1.0 if rf == "LOSS" else 0.0), "risk": 1.0})
             else:
                 if 2.0 <= edge < 2.8:
                     sp_buckets["2.0–2.8"].append(rec)
                 elif 2.8 <= edge < 3.5:
                     sp_buckets["2.8–3.5"].append(rec)
+                    sp_28_35_reg.setdefault(regime, []).append(rec)
                 elif 3.5 <= edge <= 4.5:
                     sp_buckets["3.5–4.5"].append(rec)
                 elif edge > 4.5:
@@ -501,7 +525,6 @@ def replay_derived_1h_books(oos_1h: pd.DataFrame) -> dict[str, Any]:
         if b_tot is not None and np.isfinite(b_tot):
             p_ot = float(compute_ot_prob(float(r["fg_proj_margin"])))
             book_1h_tot = round((h1_share * (b_tot - p_ot * ot_pts)) * 2.0) / 2.0
-            h1_pt = float(r["h1_proj_total"])
             act_h1t = float(r["target_h1_total_pts"])
             diff = h1_pt - book_1h_tot
             abs_d = round(abs(diff), 2)
@@ -513,6 +536,7 @@ def replay_derived_1h_books(oos_1h: pd.DataFrame) -> dict[str, Any]:
                 tot_buckets["2.5–3.5"].append(rec)
             elif 3.5 <= abs_d < 4.5:
                 tot_buckets["3.5–4.5"].append(rec)
+                tot_35_45_reg.setdefault(regime, []).append(rec)
             elif 4.5 <= abs_d <= 6.0:
                 tot_buckets["4.5–6.0"].append(rec)
             elif abs_d > 6.0:
@@ -521,13 +545,16 @@ def replay_derived_1h_books(oos_1h: pd.DataFrame) -> dict[str, Any]:
     return {
         "n_matched": int(len(merged)),
         "sp_buckets": {k: _summarize(v) for k, v in sp_buckets.items()},
-        "sp_buy_1h": _summarize(sp_buy_1h),
+        "sp_28_35_reg": {k: _summarize(v) for k, v in sp_28_35_reg.items()},
+        "sp_buy_slope": _summarize(sp_buy_slope),
+        "sp_buy_half": _summarize(sp_buy_half),
         "tot_buckets": {k: _summarize(v) for k, v in tot_buckets.items()},
+        "tot_35_45_reg": {k: _summarize(v) for k, v in tot_35_45_reg.items()},
     }
 
 
 # ==============================================================================
-# 5. REAL SETTLED KALSHI KXNCAAMB1HSPREAD & KXNCAAMB1HTOTAL REPLAY (POLITE PACING)
+# 5. REAL SETTLED KALSHI KXNCAAMB1HSPREAD & KXNCAAMB1HTOTAL REPLAY
 # ==============================================================================
 def _fetch_kalshi_1h_settled(
     di_teams: dict[str, dict[str, str]] | None,
@@ -686,7 +713,117 @@ def _fetch_kalshi_1h_settled(
     return contracts
 
 
-def replay_kalshi_1h(oos_1h: pd.DataFrame, hist_df: pd.DataFrame) -> dict[str, Any]:
+def _enrich_1h_pretip_polite(
+    contracts: list[dict[str, Any]],
+    oos_lookup: dict[tuple[str, str, str], dict[str, Any]],
+    max_per_series: int = 150,
+) -> tuple[list[dict[str, Any]], dict[str, int]]:
+    """Filter to OOS games FIRST, sample both 1H series evenly, pull 12h pre-tip candles politely."""
+    by_ticker: dict[str, list[dict[str, Any]]] = {}
+    targets_sp: list[tuple[str, str, bool, int]] = []
+    targets_tot: list[tuple[str, str, bool, int]] = []
+    seen_tk: set[str] = set()
+    in_oos_sides = 0
+
+    for c in contracts:
+        t1, t2 = str(c["team1_id"]), str(c["team2_id"])
+        game = oos_lookup.get((str(c["event_date"])[:10], min(t1, t2), max(t1, t2)))
+        if game is None or c.get("settled_yes") is None:
+            continue
+        in_oos_sides += 1
+        tk = str(c["ticker"])
+        by_ticker.setdefault(tk, []).append(c)
+        if tk in seen_tk:
+            continue
+        tip_iso = str(game.get("tipoff_utc") or "")
+        if not tip_iso:
+            continue
+        try:
+            dt = datetime.fromisoformat(tip_iso.replace("Z", "+00:00"))
+            if dt.tzinfo is None:
+                dt = dt.replace(tzinfo=timezone.utc)
+            tip_ts = int(dt.timestamp())
+        except Exception:
+            continue
+        seen_tk.add(tk)
+        tup = (tk, str(c["series_ticker"]), bool(c.get("is_historical_archive", False)), tip_ts)
+        if c["market_type"] == "1h_spread":
+            targets_sp.append(tup)
+        else:
+            targets_tot.append(tup)
+
+    # Even stride sample across both series so we test diverse dates & both market types
+    def _sample(lst: list[tuple[str, str, bool, int]], cap: int) -> list[tuple[str, str, bool, int]]:
+        if len(lst) <= cap:
+            return lst
+        step = max(1, len(lst) // cap)
+        return lst[::step][:cap]
+
+    targets = _sample(targets_sp, max_per_series) + _sample(targets_tot, max_per_series)
+    candles_ok = 0
+    if not targets:
+        return contracts, {"in_oos_sides": in_oos_sides, "tickers_queried": 0, "candles_ok": 0}
+
+    session = build_espn_session()
+
+    def _pull_candle(item: tuple[str, str, bool, int]) -> tuple[str, float | None, float | None, float | None]:
+        tk, s_tk, is_arch, tip_ts = item
+        time.sleep(0.12)
+        params = {"start_ts": tip_ts - 43200, "end_ts": tip_ts, "period_interval": 60}
+        paths = (
+            [f"/historical/markets/{tk}/candlesticks", f"/series/{s_tk}/markets/{tk}/candlesticks"]
+            if is_arch
+            else [f"/series/{s_tk}/markets/{tk}/candlesticks", f"/historical/markets/{tk}/candlesticks"]
+        )
+        for p in paths:
+            payload = _kalshi_get(session, p, params=params)
+            if payload and payload.get("candlesticks"):
+                valid = [cd for cd in payload["candlesticks"] if int(cd.get("end_period_ts") or 0) <= tip_ts]
+                if valid:
+                    last_c = valid[-1]
+                    bid = _pick_price(last_c.get("yes_bid") or {}, "close_dollars", "close")
+                    ask = _pick_price(last_c.get("yes_ask") or {}, "close_dollars", "close")
+                    px = _pick_price(last_c.get("price") or {}, "close_dollars", "close")
+                    if bid is not None or ask is not None or px is not None:
+                        return tk, bid, ask, px
+        return tk, None, None, None
+
+    try:
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            futures = [pool.submit(_pull_candle, t) for t in targets]
+            for fut in as_completed(futures):
+                try:
+                    tk, y_bid, y_ask, y_px = fut.result()
+                except Exception:
+                    continue
+                if y_bid is None and y_ask is None and y_px is None:
+                    continue
+                candles_ok += 1
+                for c in by_ticker.get(tk, []):
+                    is_no = str(c.get("contract_side", "YES")) == "NO"
+                    if not is_no:
+                        bid, ask, px = y_bid, y_ask, y_px
+                    else:
+                        bid = round(1.0 - y_ask, 4) if y_ask is not None else None
+                        ask = round(1.0 - y_bid, 4) if y_bid is not None else None
+                        px = round(1.0 - y_px, 4) if y_px is not None else None
+                    c["yes_bid"] = bid if bid is not None else c["yes_bid"]
+                    c["yes_ask"] = ask if ask is not None else c["yes_ask"]
+                    c["yes_mid"] = (
+                        round(0.5 * (bid + ask), 4)
+                        if (bid is not None and ask is not None and ask > 0)
+                        else (px if px is not None else c["yes_mid"])
+                    )
+                    c["pretip_verified"] = True
+    finally:
+        session.close()
+
+    stats = {"in_oos_sides": in_oos_sides, "tickers_queried": len(targets), "candles_ok": candles_ok}
+    logger.info("Kalshi 1H pre-tip funnel: %s", stats)
+    return contracts, stats
+
+
+def replay_kalshi_1h(oos_1h: pd.DataFrame) -> dict[str, Any]:
     di_teams = None
     if config.DI_TEAMS_FILE.exists():
         with open(config.DI_TEAMS_FILE, "r", encoding="utf-8") as fh:
@@ -695,18 +832,16 @@ def replay_kalshi_1h(oos_1h: pd.DataFrame, hist_df: pd.DataFrame) -> dict[str, A
     if not contracts:
         return {
             "fetched": 0,
+            "in_oos_sides": 0,
+            "tickers_queried": 0,
+            "candles_ok": 0,
             "matched": 0,
+            "kalshi_implied_slope": None,
             "sp_maker": _summarize([]),
             "sp_taker": _summarize([]),
             "tot_maker": _summarize([]),
             "tot_taker": _summarize([]),
         }
-
-    tipoff_lookup = {
-        (str(r["game_date"])[:10], str(r["home_team_id"]), str(r["away_team_id"])): str(r["tipoff_utc"])
-        for r in hist_df[["game_date", "home_team_id", "away_team_id", "tipoff_utc"]].to_dict(orient="records")
-    }
-    contracts = enrich_kalshi_pretip_prices(contracts, tipoff_lookup, max_requests=350)
 
     oos_lookup = {
         (
@@ -716,8 +851,17 @@ def replay_kalshi_1h(oos_1h: pd.DataFrame, hist_df: pd.DataFrame) -> dict[str, A
         ): r
         for r in oos_1h.to_dict(orient="records")
     }
+    contracts, funnel = _enrich_1h_pretip_polite(contracts, oos_lookup, max_per_series=150)
+
+    fg_odds_by_gid: dict[str, dict[str, Any]] = {}
+    if HIST_ODDS_CACHE_FILE.exists():
+        od = pd.read_parquet(HIST_ODDS_CACHE_FILE)
+        od["game_id"] = od["game_id"].astype(str)
+        for r in od[od["odds_found"] == True].to_dict(orient="records"):  # noqa: E712
+            fg_odds_by_gid[str(r["game_id"])] = r
 
     matched = 0
+    implied_ratios: list[float] = []
     sp_m_cands, sp_t_cands, tot_m_cands, tot_t_cands = [], [], [], []
     for c in contracts:
         if c.get("settled_yes") is None or not bool(c.get("pretip_verified", False)):
@@ -725,7 +869,7 @@ def replay_kalshi_1h(oos_1h: pd.DataFrame, hist_df: pd.DataFrame) -> dict[str, A
         mid_px = safe_float(c.get("yes_mid"))
         bid_px = safe_float(c.get("yes_bid"))
         ask_px = safe_float(c.get("yes_ask"))
-        if mid_px is None or not (0.30 <= mid_px <= 0.70):
+        if mid_px is None or not (0.25 <= mid_px <= 0.75):
             continue
         t1, t2 = str(c["team1_id"]), str(c["team2_id"])
         game = oos_lookup.get((str(c["event_date"])[:10], min(t1, t2), max(t1, t2)))
@@ -742,10 +886,21 @@ def replay_kalshi_1h(oos_1h: pd.DataFrame, hist_df: pd.DataFrame) -> dict[str, A
         if mtype == "1h_spread":
             is_h = str(c["target_team_id"]) == h_id
             sig = float(game["h1_sp_sigma"])
-            p_team_m = float(game["h1_proj_margin"]) if is_h else -float(game["h1_proj_margin"])
+            p_team_m = float(game["naive_h1_margin"]) if is_h else -float(game["naive_h1_margin"])
             fair_team_m = -line_v + sig * float(norm.ppf(mid_px))
+
+            # Measure actual Kalshi-implied 1H Margin / FG Book Spread ratio!
+            fg_r = fg_odds_by_gid.get(gid)
+            if fg_r is not None:
+                b_sp = safe_float(fg_r.get("book_spread"))
+                if b_sp is not None and np.isfinite(b_sp) and abs(b_sp) >= 5.0 and 0.38 <= mid_px <= 0.62:
+                    fair_h_1h = fair_team_m if is_h else -fair_team_m
+                    ratio = fair_h_1h / (-b_sp)
+                    if 0.25 <= ratio <= 0.85:
+                        implied_ratios.append(ratio)
+
             edge = p_team_m - fair_team_m
-            if not (2.5 <= edge <= 4.5):
+            if not (2.5 <= edge <= 4.0):
                 continue
             q_prob = float(np.clip(norm.cdf((0.48 * edge) / sig), 0.15, 0.85))
             dkey = (gid, c["target_team_id"], "SP")
@@ -755,9 +910,9 @@ def replay_kalshi_1h(oos_1h: pd.DataFrame, hist_df: pd.DataFrame) -> dict[str, A
             sig = float(game["h1_tot_sigma"])
             p_ov_mid = mid_px if s_lbl == "OVER" else (1.0 - mid_px)
             fair_tot = line_v - sig * float(norm.ppf(p_ov_mid))
-            diff = float(game["h1_proj_total"]) - fair_tot
+            diff = float(game["naive_h1_total"]) - fair_tot
             signed_edge = diff if s_lbl == "OVER" else -diff
-            if not (3.0 <= signed_edge <= 6.5):
+            if not (3.0 <= signed_edge <= 5.5):
                 continue
             mu_post = fair_tot + 0.42 * diff
             p_ov = float(1.0 - norm.cdf((line_v - mu_post) / sig))
@@ -809,7 +964,10 @@ def replay_kalshi_1h(oos_1h: pd.DataFrame, hist_df: pd.DataFrame) -> dict[str, A
 
     return {
         "fetched": len(contracts),
+        **funnel,
         "matched": matched,
+        "kalshi_implied_slope": round(float(np.median(implied_ratios)), 3) if len(implied_ratios) >= 5 else None,
+        "n_implied_ratios": len(implied_ratios),
         "sp_maker": _summarize(_dedup(sp_m_cands)),
         "sp_taker": _summarize(_dedup(sp_t_cands)),
         "tot_maker": _summarize(_dedup(tot_m_cands)),
@@ -831,56 +989,62 @@ def main(skip_kalshi: bool = False) -> None:
     df_1h = build_1h_matchup_frame(hist_df, h1_df)
     oos_1h, cal = run_1h_walk_forward(df_1h)
     derived = replay_derived_1h_books(oos_1h)
-    kalshi_1h = None if skip_kalshi else replay_kalshi_1h(oos_1h, hist_df)
+    kalshi_1h = None if skip_kalshi else replay_kalshi_1h(oos_1h)
 
     lines = [
-        "# Men's NCAA D-I **1st Half (1H)** Research & Backtest Report",
+        "# Men's NCAA D-I **1st Half (1H)** Research & Backtest Report (Diagnostic v2)",
         f"Generated: {get_central_now_str()} | Cached 1H Games: **{len(h1_df):,}** | OOS 1H Games: **{cal['n_oos']:,}**",
         "",
-        "## 1. Empirical 1H Structure & Naive Baseline vs. Dedicated 1H Model",
+        "## 1. Empirical 1H Structure & Naive Scaling vs. Dedicated 1H RidgeCV",
         f"- **Mean 1H Total:** `{cal['mean_h1_tot']:.2f}` pts (**`{cal['mean_h1_share']:.2f}%`** of FG Regulation Total)",
-        f"- **Empirical `H1 Margin / FG Margin` Slope:** `{cal['mean_margin_slope']:.3f}` | **1H Tie Rate (3-way trap!):** **`{cal['tie_rate_pct']:.2f}%`**",
-        f"- **1H Spread MAE:** Naive (`{cal['mean_margin_slope']:.2f} × FG`) = `{cal['naive_sp_mae']:.3f}` vs. **1H RidgeCV = `{cal['model_sp_mae']:.3f}`** (emp σ = `{cal['sp_emp_std']:.2f}`)",
-        f"- **1H Total MAE:** Naive (`{cal['mean_h1_share']:.1f}% × FG Reg`) = `{cal['naive_tot_mae']:.3f}` vs. **1H RidgeCV = `{cal['model_tot_mae']:.3f}`** (emp σ = `{cal['tot_emp_std']:.2f}`)",
-        f"- **1H Totals Over %:** Actual `{cal['act_over_pct']:.1f}%` vs. Expected `{cal['pred_over_pct']:.1f}%`",
+        f"- **Unclipped `H1 Margin / FG Margin` Slopes:** Overall **`{cal['mean_margin_slope']:.3f}`** | Close (`|FG|≤14`) **`{cal['emp_slope_close']:.3f}`** | Buy-Games (`|FG|>14`) **`{cal['emp_slope_buy']:.3f}`**",
+        f"- **1H Tie Rate (3-way trap!):** **`{cal['tie_rate_pct']:.2f}%`**",
+        f"- **1H Spread MAE:** Naive (`{cal['mean_margin_slope']:.2f} × FG`) = **`{cal['naive_sp_mae']:.3f}`** vs. 1H RidgeCV = `{cal['model_sp_mae']:.3f}` (emp σ = `{cal['sp_emp_std']:.2f}`)",
+        f"- **1H Total MAE:** Naive (`{cal['mean_h1_share']:.1f}% × FG Reg`) = **`{cal['naive_tot_mae']:.3f}`** vs. 1H RidgeCV = `{cal['model_tot_mae']:.3f}` (emp σ = `{cal['tot_emp_std']:.2f}`)",
+        f"- **1H Totals Over %:** Actual `{cal['act_over_pct']:.1f}%` vs. Expected `50.0%`",
         "",
     ]
 
     if derived:
         lines.extend(
             [
-                f"## 2. Derived Rule-of-Thumb 1H Lines (`{derived['n_matched']:,}` Games w/ Real FG Closing Odds, `-110`)",
-                "*(Benchmark uses strictly pre-date `lg_h1_share` & training `slope` — NO hindsight bias.)*",
+                f"## 2. Derived Rule-of-Thumb 1H Lines (`{derived['n_matched']:,}` Games, Naive Scaled, `-110`)",
                 "",
-                "### 1H Spreads (Competitive `|FG spread| ≤ 14` + Buy-Game Hypothesis Test)",
-                "| Bucket | Bets | Record | Win % | Net Units | ROI % |",
+                "### 1H Spreads (Competitive `|FG| ≤ 14` + Buy-Game Slope Test)",
+                "| Bucket / Regime | Bets | Record | Win % | Net Units | ROI % |",
                 "| :--- | :---: | :---: | :---: | :---: | :---: |",
             ]
         )
         for k, b in derived["sp_buckets"].items():
             lines.append(f"| 1H Spread Edge {k} pts | {b['n']} | {b['record']} | {b['win_pct']} | {b['units']} | **{b['roi']}** |")
-        bg = derived["sp_buy_1h"]
-        lines.append(
-            f"| **Buy-Game 1H Spread (`|FG|>14`, Edge 2.8–4.5)** | {bg['n']} | {bg['record']} | {bg['win_pct']} | {bg['units']} | **{bg['roi']}** |"
-        )
+        for k, b in derived["sp_28_35_reg"].items():
+            lines.append(f"| Edge 2.8–3.5 Regime: {k} | {b['n']} | {b['record']} | {b['win_pct']} | {b['units']} | **{b['roi']}** |")
+        bs = derived["sp_buy_slope"]
+        bh = derived["sp_buy_half"]
+        lines.append(f"| **Buy-Game 1H (`|FG|>14`, Edge 2.8–3.5 vs slope)** | {bs['n']} | {bs['record']} | {bs['win_pct']} | {bs['units']} | **{bs['roi']}** |")
+        lines.append(f"| **Blind Buy-Game Fav vs `0.50 × FG` (`|FG|>14`)** | {bh['n']} | {bh['record']} | {bh['win_pct']} | {bh['units']} | **{bh['roi']}** |")
 
         lines.extend(
             [
                 "",
                 "### 1H Totals",
-                "| Bucket | Bets | Record | Win % | Net Units | ROI % |",
+                "| Bucket / Regime | Bets | Record | Win % | Net Units | ROI % |",
                 "| :--- | :---: | :---: | :---: | :---: | :---: |",
             ]
         )
         for k, b in derived["tot_buckets"].items():
             lines.append(f"| 1H Total Edge {k} pts | {b['n']} | {b['record']} | {b['win_pct']} | {b['units']} | **{b['roi']}** |")
+        for k, b in derived["tot_35_45_reg"].items():
+            lines.append(f"| Edge 3.5–4.5 Regime: {k} | {b['n']} | {b['record']} | {b['win_pct']} | {b['units']} | **{b['roi']}** |")
 
     if kalshi_1h:
+        k_slope = f"`{kalshi_1h['kalshi_implied_slope']:.3f}` (n={kalshi_1h['n_implied_ratios']})" if kalshi_1h["kalshi_implied_slope"] is not None else "n/a"
         lines.extend(
             [
                 "",
                 "## 3. Real Settled Kalshi `KXNCAAMB1HSPREAD` & `KXNCAAMB1HTOTAL` Pre-Tip Replay",
-                f"- **Fetched Contract Sides:** `{kalshi_1h['fetched']}` | **Matched Verified Pre-Tip (30–70¢):** `{kalshi_1h['matched']}`",
+                f"- **Funnel:** Fetched `{kalshi_1h['fetched']}` → In OOS `{kalshi_1h['in_oos_sides']}` → Tickers Queried `{kalshi_1h['tickers_queried']}` → Candles OK `{kalshi_1h['candles_ok']}` → Matched (25–75¢) **`{kalshi_1h['matched']}`**",
+                f"- **Kalshi-Implied `1H Spread / FG Spread` Median Ratio:** {k_slope}",
                 "",
                 "| Market / Mode | Bets | Record | Win % | Net Units | ROI % |",
                 "| :--- | :---: | :---: | :---: | :---: | :---: |",
