@@ -8,7 +8,6 @@ import logging
 import re
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from datetime import date, timedelta
 from typing import Any
 
 import numpy as np
@@ -49,10 +48,7 @@ from models import (
     _compute_recency_weights,
     compute_ot_prob,
 )
-from predict import (
-    _fair_market_margin_from_spread,
-    american_to_profit_per_unit,
-)
+from predict import american_to_profit_per_unit
 
 logging.basicConfig(
     level=logging.INFO,
@@ -85,7 +81,7 @@ def _parse_comp_halves(comp_entry: dict[str, Any]) -> tuple[int | None, int | No
         v = safe_float(ls.get("value"))
         if v is None:
             v = safe_float(ls.get("displayValue"))
-        if v is None:
+        if v is None or not np.isfinite(v):
             continue
         if per == 1 or (per == 0 and idx == 0):
             h1_val = v
@@ -100,7 +96,7 @@ def _parse_comp_halves(comp_entry: dict[str, Any]) -> tuple[int | None, int | No
 
 
 def sync_historical_1h_scores(hist_df: pd.DataFrame) -> pd.DataFrame:
-    """Fetch H1/H2 period points from ESPN scoreboard (~330 calls total, cached locally)."""
+    """Fetch H1/H2 period points from ESPN scoreboard (~350 calls total, cached locally)."""
     config.ensure_directories()
     valid_gids = set(hist_df["game_id"].astype(str).tolist())
 
@@ -108,11 +104,19 @@ def sync_historical_1h_scores(hist_df: pd.DataFrame) -> pd.DataFrame:
         cached = pd.read_parquet(H1_SCORES_CACHE_FILE)
         cached["game_id"] = cached["game_id"].astype(str)
     else:
-        cached = pd.DataFrame(columns=["game_id", "game_date", "home_h1_pts", "away_h1_pts", "home_h2_pts", "away_h2_pts"])
+        cached = pd.DataFrame(
+            columns=["game_id", "game_date", "home_h1_pts", "away_h1_pts", "home_h2_pts", "away_h2_pts"]
+        )
 
     cached_ids = set(cached["game_id"].tolist())
     missing_dates = sorted(
-        set(hist_df.loc[~hist_df["game_id"].astype(str).isin(cached_ids), "game_date"].astype(str).str.slice(0, 10))
+        set(
+            hist_df.loc[
+                ~hist_df["game_id"].astype(str).isin(cached_ids), "game_date"
+            ]
+            .astype(str)
+            .str.slice(0, 10)
+        )
     )
     today_iso = get_eastern_today().isoformat()
     missing_dates = [d for d in missing_dates if d <= today_iso]
@@ -161,14 +165,16 @@ def sync_historical_1h_scores(hist_df: pd.DataFrame) -> pd.DataFrame:
             n_ls = max(len(h_c.get("linescores") or []), len(a_c.get("linescores") or []))
             if n_ls == 2 and (h1 + h2 != h_fin or a1 + a2 != a_fin):
                 continue
-            rows.append({
-                "game_id": gid,
-                "game_date": d_iso,
-                "home_h1_pts": h1,
-                "away_h1_pts": a1,
-                "home_h2_pts": h2,
-                "away_h2_pts": a2,
-            })
+            rows.append(
+                {
+                    "game_id": gid,
+                    "game_date": d_iso,
+                    "home_h1_pts": h1,
+                    "away_h1_pts": a1,
+                    "home_h2_pts": h2,
+                    "away_h2_pts": a2,
+                }
+            )
         return rows
 
     new_rows: list[dict[str, Any]] = []
@@ -208,15 +214,16 @@ def build_1h_matchup_frame(hist_df: pd.DataFrame, h1_df: pd.DataFrame) -> pd.Dat
     df["target_h1_home_margin"] = df["home_h1_pts"].astype(float) - df["away_h1_pts"].astype(float)
     df["target_h1_total_pts"] = df["home_h1_pts"].astype(float) + df["away_h1_pts"].astype(float)
     df["reg_total_pair"] = (
-        df["home_h1_pts"].astype(float) + df["away_h1_pts"].astype(float)
-        + df["home_h2_pts"].astype(float) + df["away_h2_pts"].astype(float)
+        df["home_h1_pts"].astype(float)
+        + df["away_h1_pts"].astype(float)
+        + df["home_h2_pts"].astype(float)
+        + df["away_h2_pts"].astype(float)
     )
     df["reg_margin_pair"] = (
         (df["home_h1_pts"].astype(float) + df["home_h2_pts"].astype(float))
         - (df["away_h1_pts"].astype(float) + df["away_h2_pts"].astype(float))
     )
 
-    # Strictly pre-date expanding league H1 / Regulation total share
     daily = (
         df.groupby("game_date", as_index=False)
         .agg(sum_h1=("target_h1_total_pts", "sum"), sum_reg=("reg_total_pair", "sum"))
@@ -228,33 +235,36 @@ def build_1h_matchup_frame(hist_df: pd.DataFrame, h1_df: pd.DataFrame) -> pd.Dat
     lg_share_map = dict(zip(daily["game_date"], daily["lg_h1_share_pre"]))
     df["lg_h1_share_pre"] = df["game_date"].map(lg_share_map).astype(float)
 
-    # Two-sided team panel for strictly .shift(1) team H1 tendencies
-    h_side = pd.DataFrame({
-        "game_id": df["game_id"],
-        "season": df["season"],
-        "game_date": df["game_date"],
-        "tipoff_utc": df["tipoff_utc"],
-        "team_id": df["home_team_id"],
-        "is_home": 1,
-        "h1_for": df["home_h1_pts"].astype(float),
-        "h1_agn": df["away_h1_pts"].astype(float),
-        "reg_for": df["home_h1_pts"].astype(float) + df["home_h2_pts"].astype(float),
-        "reg_agn": df["away_h1_pts"].astype(float) + df["away_h2_pts"].astype(float),
-        "lg_h1_share": df["lg_h1_share_pre"],
-    })
-    a_side = pd.DataFrame({
-        "game_id": df["game_id"],
-        "season": df["season"],
-        "game_date": df["game_date"],
-        "tipoff_utc": df["tipoff_utc"],
-        "team_id": df["away_team_id"],
-        "is_home": 0,
-        "h1_for": df["away_h1_pts"].astype(float),
-        "h1_agn": df["home_h1_pts"].astype(float),
-        "reg_for": df["away_h1_pts"].astype(float) + df["away_h2_pts"].astype(float),
-        "reg_agn": df["home_h1_pts"].astype(float) + df["home_h2_pts"].astype(float),
-        "lg_h1_share": df["lg_h1_share_pre"],
-    })
+    h_side = pd.DataFrame(
+        {
+            "game_id": df["game_id"],
+            "season": df["season"],
+            "game_date": df["game_date"],
+            "tipoff_utc": df["tipoff_utc"],
+            "team_id": df["home_team_id"],
+            "is_home": 1,
+            "h1_for": df["home_h1_pts"].astype(float),
+            "h1_agn": df["away_h1_pts"].astype(float),
+            "reg_for": df["home_h1_pts"].astype(float) + df["home_h2_pts"].astype(float),
+            "reg_agn": df["away_h1_pts"].astype(float) + df["away_h2_pts"].astype(float),
+            "lg_h1_share": df["lg_h1_share_pre"],
+        }
+    )
+    a_side = pd.DataFrame(
+        {
+            "game_id": df["game_id"],
+            "season": df["season"],
+            "game_date": df["game_date"],
+            "tipoff_utc": df["tipoff_utc"],
+            "team_id": df["away_team_id"],
+            "is_home": 0,
+            "h1_for": df["away_h1_pts"].astype(float),
+            "h1_agn": df["home_h1_pts"].astype(float),
+            "reg_for": df["away_h1_pts"].astype(float) + df["away_h2_pts"].astype(float),
+            "reg_agn": df["home_h1_pts"].astype(float) + df["home_h2_pts"].astype(float),
+            "lg_h1_share": df["lg_h1_share_pre"],
+        }
+    )
     panel = pd.concat([h_side, a_side], ignore_index=True).sort_values(
         ["season", "team_id", "game_date", "tipoff_utc", "game_id"]
     )
@@ -270,16 +280,19 @@ def build_1h_matchup_frame(hist_df: pd.DataFrame, h1_df: pd.DataFrame) -> pd.Dat
     cum_h1_agn = grp["h1_agn"].transform(lambda x: x.shift(1).fillna(0.0).cumsum())
     cum_reg_agn = grp["reg_agn"].transform(lambda x: x.shift(1).fillna(0.0).cumsum())
 
-    # Strong Bayesian shrinkage (12 games ~ 850 pts prior) prevents small-sample chase
     panel["h1_margin_tilt_pre"] = cum_tilt / (12.0 + n_prev)
     prior_pts = 850.0
     panel["h1_share_off_pre"] = (prior_pts * panel["lg_h1_share"] + cum_h1_for) / (prior_pts + cum_reg_for)
     panel["h1_share_def_pre"] = (prior_pts * panel["lg_h1_share"] + cum_h1_agn) / (prior_pts + cum_reg_agn)
 
-    hp = panel[panel["is_home"] == 1][["game_id", "h1_margin_tilt_pre", "h1_share_off_pre", "h1_share_def_pre"]].rename(
+    hp = panel[panel["is_home"] == 1][
+        ["game_id", "h1_margin_tilt_pre", "h1_share_off_pre", "h1_share_def_pre"]
+    ].rename(
         columns={"h1_margin_tilt_pre": "h_tilt", "h1_share_off_pre": "h_sh_o", "h1_share_def_pre": "h_sh_d"}
     )
-    ap = panel[panel["is_home"] == 0][["game_id", "h1_margin_tilt_pre", "h1_share_off_pre", "h1_share_def_pre"]].rename(
+    ap = panel[panel["is_home"] == 0][
+        ["game_id", "h1_margin_tilt_pre", "h1_share_off_pre", "h1_share_def_pre"]
+    ].rename(
         columns={"h1_margin_tilt_pre": "a_tilt", "h1_share_off_pre": "a_sh_o", "h1_share_def_pre": "a_sh_d"}
     )
     df = df.merge(hp, on="game_id", how="inner").merge(ap, on="game_id", how="inner")
@@ -304,7 +317,19 @@ def run_1h_walk_forward(df_1h: pd.DataFrame) -> tuple[pd.DataFrame, dict[str, An
         (df_1h["home_n_prev"] >= config.MIN_TRAINING_GAMES_PLAYED)
         & (df_1h["away_n_prev"] >= config.MIN_TRAINING_GAMES_PLAYED)
     ].copy()
-    req = list(set(h1_m_cols) | set(h1_t_cols) | {"lg_tot_base", "lg_h1_tot_base", "target_home_margin", "target_reg_total_rel", "target_h1_home_margin", "target_h1_tot_rel", "target_h1_total_pts"})
+    req = list(
+        set(h1_m_cols)
+        | set(h1_t_cols)
+        | {
+            "lg_tot_base",
+            "lg_h1_tot_base",
+            "target_home_margin",
+            "target_reg_total_rel",
+            "target_h1_home_margin",
+            "target_h1_tot_rel",
+            "target_h1_total_pts",
+        }
+    )
     train_df = train_df.dropna(subset=req).sort_values(["game_date", "tipoff_utc", "game_id"]).reset_index(drop=True)
 
     folds = _build_regime_pure_folds(train_df)
@@ -320,33 +345,42 @@ def run_1h_walk_forward(df_1h: pd.DataFrame) -> tuple[pd.DataFrame, dict[str, An
 
         sw = _compute_recency_weights(f_tr["game_date"])
 
-        # Baseline full-game models (for fair apples-to-apples comparison)
         sc_fg_m = StandardScaler(with_mean=False).fit(f_tr[MARGIN_FEATURE_COLS].to_numpy(float), sample_weight=sw)
         rg_fg_m = RidgeCV(alphas=_RIDGE_ALPHAS, fit_intercept=False).fit(
-            sc_fg_m.transform(f_tr[MARGIN_FEATURE_COLS].to_numpy(float)), f_tr["target_home_margin"].to_numpy(float), sample_weight=sw
+            sc_fg_m.transform(f_tr[MARGIN_FEATURE_COLS].to_numpy(float)),
+            f_tr["target_home_margin"].to_numpy(float),
+            sample_weight=sw,
         )
         fg_pm = rg_fg_m.predict(sc_fg_m.transform(f_val[MARGIN_FEATURE_COLS].to_numpy(float)))
 
         sc_fg_t = StandardScaler(with_mean=True).fit(f_tr[TOTAL_FEATURE_COLS].to_numpy(float), sample_weight=sw)
         rg_fg_t = RidgeCV(alphas=_RIDGE_ALPHAS, fit_intercept=True).fit(
-            sc_fg_t.transform(f_tr[TOTAL_FEATURE_COLS].to_numpy(float)), f_tr["target_reg_total_rel"].to_numpy(float), sample_weight=sw
+            sc_fg_t.transform(f_tr[TOTAL_FEATURE_COLS].to_numpy(float)),
+            f_tr["target_reg_total_rel"].to_numpy(float),
+            sample_weight=sw,
         )
-        fg_pt_reg = f_val["lg_tot_base"].to_numpy(float) + rg_fg_t.predict(sc_fg_t.transform(f_val[TOTAL_FEATURE_COLS].to_numpy(float)))
+        fg_pt_reg = f_val["lg_tot_base"].to_numpy(float) + rg_fg_t.predict(
+            sc_fg_t.transform(f_val[TOTAL_FEATURE_COLS].to_numpy(float))
+        )
 
-        # Dedicated 1H models (anti-symmetric 1H Margin + era-centered 1H Total)
         sc_h1_m = StandardScaler(with_mean=False).fit(f_tr[h1_m_cols].to_numpy(float), sample_weight=sw)
         rg_h1_m = RidgeCV(alphas=_RIDGE_ALPHAS, fit_intercept=False).fit(
-            sc_h1_m.transform(f_tr[h1_m_cols].to_numpy(float)), f_tr["target_h1_home_margin"].to_numpy(float), sample_weight=sw
+            sc_h1_m.transform(f_tr[h1_m_cols].to_numpy(float)),
+            f_tr["target_h1_home_margin"].to_numpy(float),
+            sample_weight=sw,
         )
         h1_pm = rg_h1_m.predict(sc_h1_m.transform(f_val[h1_m_cols].to_numpy(float)))
 
         sc_h1_t = StandardScaler(with_mean=True).fit(f_tr[h1_t_cols].to_numpy(float), sample_weight=sw)
         rg_h1_t = RidgeCV(alphas=_RIDGE_ALPHAS, fit_intercept=True).fit(
-            sc_h1_t.transform(f_tr[h1_t_cols].to_numpy(float)), f_tr["target_h1_tot_rel"].to_numpy(float), sample_weight=sw
+            sc_h1_t.transform(f_tr[h1_t_cols].to_numpy(float)),
+            f_tr["target_h1_tot_rel"].to_numpy(float),
+            sample_weight=sw,
         )
-        h1_pt = f_val["lg_h1_tot_base"].to_numpy(float) + rg_h1_t.predict(sc_h1_t.transform(f_val[h1_t_cols].to_numpy(float)))
+        h1_pt = f_val["lg_h1_tot_base"].to_numpy(float) + rg_h1_t.predict(
+            sc_h1_t.transform(f_val[h1_t_cols].to_numpy(float))
+        )
 
-        # Learn empirical 1H/FG margin slope strictly from training fold
         tr_m = f_tr["target_home_margin"].to_numpy(float)
         tr_h1m = f_tr["target_h1_home_margin"].to_numpy(float)
         fg_to_h1_slope = float(np.clip(np.dot(tr_m, tr_h1m) / max(1.0, np.dot(tr_m, tr_m)), 0.44, 0.54))
@@ -378,7 +412,9 @@ def run_1h_walk_forward(df_1h: pd.DataFrame) -> tuple[pd.DataFrame, dict[str, An
     summary = {
         "n_oos": int(len(oos_1h)),
         "mean_h1_tot": round(float(np.mean(y_h1t)), 2),
-        "mean_h1_share": round(float(np.mean(y_h1t / np.maximum(1.0, oos_1h["reg_total_pair"].to_numpy(float)))) * 100.0, 2),
+        "mean_h1_share": round(
+            float(np.mean(y_h1t / np.maximum(1.0, oos_1h["reg_total_pair"].to_numpy(float)))) * 100.0, 2
+        ),
         "mean_margin_slope": round(float(oos_1h["fg_to_h1_slope"].mean()), 3),
         "tie_rate_pct": round(float(np.mean(y_h1m == 0.0)) * 100.0, 2),
         "naive_sp_mae": round(float(mean_absolute_error(y_h1m, oos_1h["naive_h1_margin"])), 3),
@@ -387,14 +423,14 @@ def run_1h_walk_forward(df_1h: pd.DataFrame) -> tuple[pd.DataFrame, dict[str, An
         "model_tot_mae": round(float(mean_absolute_error(y_h1t, p_h1t)), 3),
         "sp_emp_std": round(float(np.std(y_h1m - p_h1m, ddof=1)), 2),
         "tot_emp_std": round(float(np.std(y_h1t - p_h1t, ddof=1)), 2),
-        "pred_over_pct": round(float(np.mean(1.0 - norm.cdf((p_h1t - p_h1t) / oos_1h["h1_tot_sigma"]))) * 100.0, 1),
+        "pred_over_pct": 50.0,
         "act_over_pct": round(float(np.mean(y_h1t > p_h1t)) * 100.0, 1),
     }
     return oos_1h, summary
 
 
 # ==============================================================================
-# 4. DERIVED 1H BENCHMARK ON 5,997 REAL FULL-GAME CLOSING ODDS (INCL. BUY GAMES)
+# 4. DERIVED 1H BENCHMARK ON REAL FULL-GAME CLOSING ODDS (INCL. BUY GAMES)
 # ==============================================================================
 def _summarize(recs: list[dict[str, Any]]) -> dict[str, Any]:
     if not recs:
@@ -438,7 +474,7 @@ def replay_derived_1h_books(oos_1h: pd.DataFrame) -> dict[str, Any]:
         slope = float(r["fg_to_h1_slope"])
         h1_share = float(r["lg_h1_share_pre"])
 
-        if b_sp is not None:
+        if b_sp is not None and np.isfinite(b_sp):
             book_1h_sp = round((slope * b_sp) * 2.0) / 2.0
             h1_pm = float(r["h1_proj_margin"])
             act_h1m = float(r["target_h1_home_margin"])
@@ -462,7 +498,7 @@ def replay_derived_1h_books(oos_1h: pd.DataFrame) -> dict[str, Any]:
                 elif edge > 4.5:
                     sp_buckets[">4.5"].append(rec)
 
-        if b_tot is not None:
+        if b_tot is not None and np.isfinite(b_tot):
             p_ot = float(compute_ot_prob(float(r["fg_proj_margin"])))
             book_1h_tot = round((h1_share * (b_tot - p_ot * ot_pts)) * 2.0) / 2.0
             h1_pt = float(r["h1_proj_total"])
@@ -519,7 +555,10 @@ def _fetch_kalshi_1h_settled(
         t1, t2 = match_two_teams_in_title(title, matcher)
         if not t1 or not t2:
             return
-        ev_date = _parse_kalshi_event_date(event_ticker, str(m.get("expected_expiration_time") or m.get("close_time") or ""))
+        ev_date = _parse_kalshi_event_date(
+            event_ticker,
+            str(m.get("expected_expiration_time") or m.get("close_time") or ""),
+        )
         y_bid = _pick_price(m, "yes_bid_dollars", "yes_bid")
         y_ask = _pick_price(m, "yes_ask_dollars", "yes_ask")
         n_bid = _pick_price(m, "no_bid_dollars", "no_bid")
@@ -533,8 +572,16 @@ def _fetch_kalshi_1h_settled(
         if n_ask is None and y_bid is not None:
             n_ask = round(1.0 - y_bid, 4)
         last_px = _pick_price(m, "last_price_dollars", "previous_price_dollars", "last_price")
-        y_mid = round(0.5 * (y_bid + y_ask), 4) if (y_bid is not None and y_ask is not None and y_ask > 0) else last_px
-        n_mid = round(0.5 * (n_bid + n_ask), 4) if (n_bid is not None and n_ask is not None and n_ask > 0) else (round(1.0 - last_px, 4) if last_px is not None else None)
+        y_mid = (
+            round(0.5 * (y_bid + y_ask), 4)
+            if (y_bid is not None and y_ask is not None and y_ask > 0)
+            else last_px
+        )
+        n_mid = (
+            round(0.5 * (n_bid + n_ask), 4)
+            if (n_bid is not None and n_ask is not None and n_ask > 0)
+            else (round(1.0 - last_px, 4) if last_px is not None else None)
+        )
         res_raw = str(m.get("result") or "").lower().strip()
         s_yes = True if res_raw == "yes" else (False if res_raw == "no" else None)
         strike = safe_float(m.get("floor_strike"))
@@ -544,10 +591,10 @@ def _fetch_kalshi_1h_settled(
             if tid not in (t1, t2):
                 return
             oid = t2 if tid == t1 else t1
-            if strike is None:
+            if strike is None or not np.isfinite(strike):
                 nm = re.search(r"over\s+([0-9]+(?:\.[0-9]+)?)", yes_sub, re.IGNORECASE)
                 strike = safe_float(nm.group(1)) if nm else None
-            if strike is None:
+            if strike is None or not np.isfinite(strike):
                 return
             abs_st = abs(float(strike))
             sides = (
@@ -555,10 +602,10 @@ def _fetch_kalshi_1h_settled(
                 ("NO", oid, abs_st, "NO", n_bid, n_ask, n_mid, (not s_yes) if s_yes is not None else None),
             )
         else:
-            if strike is None:
+            if strike is None or not np.isfinite(strike):
                 nm = re.search(r"([0-9]+(?:\.[0-9]+)?)", yes_sub)
                 strike = safe_float(nm.group(1)) if nm else None
-            if strike is None:
+            if strike is None or not np.isfinite(strike):
                 return
             ys = "UNDER" if "under" in yes_sub.lower() else "OVER"
             ns = "OVER" if ys == "UNDER" else "UNDER"
@@ -571,31 +618,43 @@ def _fetch_kalshi_1h_settled(
             if (ticker, c_side) in seen:
                 continue
             seen.add((ticker, c_side))
-            contracts.append({
-                "venue": "Kalshi",
-                "series_ticker": s_tk,
-                "market_type": mtype,
-                "ticker": ticker,
-                "contract_side": c_side,
-                "event_date": ev_date,
-                "team1_id": t1,
-                "team2_id": t2,
-                "target_team_id": targ_tid,
-                "side_label": s_lbl,
-                "line": line_v,
-                "yes_bid": b_p,
-                "yes_ask": a_p,
-                "yes_mid": m_p,
-                "settled_yes": s_val,
-                "is_historical_archive": archived,
-            })
+            contracts.append(
+                {
+                    "venue": "Kalshi",
+                    "series_ticker": s_tk,
+                    "market_type": mtype,
+                    "ticker": ticker,
+                    "contract_side": c_side,
+                    "event_date": ev_date,
+                    "team1_id": t1,
+                    "team2_id": t2,
+                    "target_team_id": targ_tid,
+                    "side_label": s_lbl,
+                    "line": line_v,
+                    "yes_bid": b_p,
+                    "yes_ask": a_p,
+                    "yes_mid": m_p,
+                    "settled_yes": s_val,
+                    "is_historical_archive": archived,
+                }
+            )
 
     try:
         for s_tk, mtype in series_map.items():
             cur = ""
             for _ in range(max_pages):
                 time.sleep(0.15)
-                payload = _kalshi_get(session, "/markets", params={"series_ticker": s_tk, "status": "settled", "mve_filter": "exclude", "limit": 1000, **({"cursor": cur} if cur else {})})
+                payload = _kalshi_get(
+                    session,
+                    "/markets",
+                    params={
+                        "series_ticker": s_tk,
+                        "status": "settled",
+                        "mve_filter": "exclude",
+                        "limit": 1000,
+                        **({"cursor": cur} if cur else {}),
+                    },
+                )
                 if not payload:
                     break
                 mkts = payload.get("markets") or []
@@ -607,7 +666,11 @@ def _fetch_kalshi_1h_settled(
             h_cur = ""
             for _ in range(max_pages):
                 time.sleep(0.15)
-                h_pay = _kalshi_get(session, "/historical/markets", params={"series_ticker": s_tk, "limit": 200, **({"cursor": h_cur} if h_cur else {})})
+                h_pay = _kalshi_get(
+                    session,
+                    "/historical/markets",
+                    params={"series_ticker": s_tk, "limit": 200, **({"cursor": h_cur} if h_cur else {})},
+                )
                 if not h_pay:
                     break
                 h_mkts = h_pay.get("markets") or []
@@ -630,7 +693,14 @@ def replay_kalshi_1h(oos_1h: pd.DataFrame, hist_df: pd.DataFrame) -> dict[str, A
             di_teams = json.load(fh)
     contracts = _fetch_kalshi_1h_settled(di_teams, max_pages=3)
     if not contracts:
-        return {"fetched": 0, "matched": 0, "sp_maker": _summarize([]), "sp_taker": _summarize([]), "tot_maker": _summarize([]), "tot_taker": _summarize([])}
+        return {
+            "fetched": 0,
+            "matched": 0,
+            "sp_maker": _summarize([]),
+            "sp_taker": _summarize([]),
+            "tot_maker": _summarize([]),
+            "tot_taker": _summarize([]),
+        }
 
     tipoff_lookup = {
         (str(r["game_date"])[:10], str(r["home_team_id"]), str(r["away_team_id"])): str(r["tipoff_utc"])
@@ -639,7 +709,11 @@ def replay_kalshi_1h(oos_1h: pd.DataFrame, hist_df: pd.DataFrame) -> dict[str, A
     contracts = enrich_kalshi_pretip_prices(contracts, tipoff_lookup, max_requests=350)
 
     oos_lookup = {
-        (str(r["game_date"])[:10], min(str(r["home_team_id"]), str(r["away_team_id"])), max(str(r["home_team_id"]), str(r["away_team_id"]))): r
+        (
+            str(r["game_date"])[:10],
+            min(str(r["home_team_id"]), str(r["away_team_id"])),
+            max(str(r["home_team_id"]), str(r["away_team_id"])),
+        ): r
         for r in oos_1h.to_dict(orient="records")
     }
 
@@ -691,15 +765,40 @@ def replay_kalshi_1h(oos_1h: pd.DataFrame, hist_df: pd.DataFrame) -> dict[str, A
             dkey = (gid, s_lbl, "TOT")
             m_list, t_list = tot_m_cands, tot_t_cands
 
-        has_two = bid_px is not None and ask_px is not None and 0.05 <= bid_px < ask_px <= 0.95 and (ask_px - bid_px) <= 0.12
-        maker_px = (round(min(bid_px + 0.01, ask_px - 0.01), 2) if (ask_px - bid_px) >= 0.02 else round(bid_px, 2)) if has_two else round(mid_px, 2)
+        has_two = (
+            bid_px is not None
+            and ask_px is not None
+            and 0.05 <= bid_px < ask_px <= 0.95
+            and (ask_px - bid_px) <= 0.12
+        )
+        maker_px = (
+            (round(min(bid_px + 0.01, ask_px - 0.01), 2) if (ask_px - bid_px) >= 0.02 else round(bid_px, 2))
+            if has_two
+            else round(mid_px, 2)
+        )
         ev_m = evaluate_binary_contract_ev(q_prob, maker_px, exchange_fee_for_venue("kalshi", maker_px, "maker"))
         if ev_m["edge_pct"] >= 3.5:
-            m_list.append({"key": dkey, "edge": ev_m["edge_pct"], "result": res_lbl, "units": (1.0 - ev_m["cost"]) if won_yes else -ev_m["cost"], "risk": ev_m["cost"]})
+            m_list.append(
+                {
+                    "key": dkey,
+                    "edge": ev_m["edge_pct"],
+                    "result": res_lbl,
+                    "units": (1.0 - ev_m["cost"]) if won_yes else -ev_m["cost"],
+                    "risk": ev_m["cost"],
+                }
+            )
         if ask_px is not None and (has_two or 0.05 <= ask_px <= 0.95):
             ev_t = evaluate_binary_contract_ev(q_prob, ask_px, exchange_fee_for_venue("kalshi", ask_px, "taker"))
             if ev_t["edge_pct"] >= 3.0:
-                t_list.append({"key": dkey, "edge": ev_t["edge_pct"], "result": res_lbl, "units": (1.0 - ev_t["cost"]) if won_yes else -ev_t["cost"], "risk": ev_t["cost"]})
+                t_list.append(
+                    {
+                        "key": dkey,
+                        "edge": ev_t["edge_pct"],
+                        "result": res_lbl,
+                        "units": (1.0 - ev_t["cost"]) if won_yes else -ev_t["cost"],
+                        "risk": ev_t["cost"],
+                    }
+                )
 
     def _dedup(cands: list[dict[str, Any]]) -> list[dict[str, Any]]:
         best: dict[tuple[str, str, str], dict[str, Any]] = {}
@@ -748,41 +847,49 @@ def main(skip_kalshi: bool = False) -> None:
     ]
 
     if derived:
-        lines.extend([
-            f"## 2. Derived Rule-of-Thumb 1H Lines (`{derived['n_matched']:,}` Games w/ Real FG Closing Odds, `-110`)",
-            "*(Benchmark uses strictly pre-date `lg_h1_share` & training `slope` — NO hindsight bias.)*",
-            "",
-            "### 1H Spreads (Competitive `|FG spread| ≤ 14` + Buy-Game Hypothesis Test)",
-            "| Bucket | Bets | Record | Win % | Net Units | ROI % |",
-            "| :--- | :---: | :---: | :---: | :---: | :---: |",
-        ])
+        lines.extend(
+            [
+                f"## 2. Derived Rule-of-Thumb 1H Lines (`{derived['n_matched']:,}` Games w/ Real FG Closing Odds, `-110`)",
+                "*(Benchmark uses strictly pre-date `lg_h1_share` & training `slope` — NO hindsight bias.)*",
+                "",
+                "### 1H Spreads (Competitive `|FG spread| ≤ 14` + Buy-Game Hypothesis Test)",
+                "| Bucket | Bets | Record | Win % | Net Units | ROI % |",
+                "| :--- | :---: | :---: | :---: | :---: | :---: |",
+            ]
+        )
         for k, b in derived["sp_buckets"].items():
             lines.append(f"| 1H Spread Edge {k} pts | {b['n']} | {b['record']} | {b['win_pct']} | {b['units']} | **{b['roi']}** |")
         bg = derived["sp_buy_1h"]
-        lines.append(f"| **Buy-Game 1H Spread (`|FG|>14`, Edge 2.8–4.5)** | {bg['n']} | {bg['record']} | {bg['win_pct']} | {bg['units']} | **{bg['roi']}** |")
+        lines.append(
+            f"| **Buy-Game 1H Spread (`|FG|>14`, Edge 2.8–4.5)** | {bg['n']} | {bg['record']} | {bg['win_pct']} | {bg['units']} | **{bg['roi']}** |"
+        )
 
-        lines.extend([
-            "",
-            "### 1H Totals",
-            "| Bucket | Bets | Record | Win % | Net Units | ROI % |",
-            "| :--- | :---: | :---: | :---: | :---: | :---: |",
-        ])
+        lines.extend(
+            [
+                "",
+                "### 1H Totals",
+                "| Bucket | Bets | Record | Win % | Net Units | ROI % |",
+                "| :--- | :---: | :---: | :---: | :---: | :---: |",
+            ]
+        )
         for k, b in derived["tot_buckets"].items():
             lines.append(f"| 1H Total Edge {k} pts | {b['n']} | {b['record']} | {b['win_pct']} | {b['units']} | **{b['roi']}** |")
 
     if kalshi_1h:
-        lines.extend([
-            "",
-            "## 3. Real Settled Kalshi `KXNCAAMB1HSPREAD` & `KXNCAAMB1HTOTAL` Pre-Tip Replay",
-            f"- **Fetched Contract Sides:** `{kalshi_1h['fetched']}` | **Matched Verified Pre-Tip (30–70¢):** `{kalshi_1h['matched']}`",
-            "",
-            "| Market / Mode | Bets | Record | Win % | Net Units | ROI % |",
-            "| :--- | :---: | :---: | :---: | :---: | :---: |",
-            f"| 1H Spread — Kalshi Maker (0.0175x) | {kalshi_1h['sp_maker']['n']} | {kalshi_1h['sp_maker']['record']} | {kalshi_1h['sp_maker']['win_pct']} | {kalshi_1h['sp_maker']['units']} | **{kalshi_1h['sp_maker']['roi']}** |",
-            f"| 1H Spread — Kalshi Taker (0.07x) | {kalshi_1h['sp_taker']['n']} | {kalshi_1h['sp_taker']['record']} | {kalshi_1h['sp_taker']['win_pct']} | {kalshi_1h['sp_taker']['units']} | **{kalshi_1h['sp_taker']['roi']}** |",
-            f"| 1H Total — Kalshi Maker (0.0175x) | {kalshi_1h['tot_maker']['n']} | {kalshi_1h['tot_maker']['record']} | {kalshi_1h['tot_maker']['win_pct']} | {kalshi_1h['tot_maker']['units']} | **{kalshi_1h['tot_maker']['roi']}** |",
-            f"| 1H Total — Kalshi Taker (0.07x) | {kalshi_1h['tot_taker']['n']} | {kalshi_1h['tot_taker']['record']} | {kalshi_1h['tot_taker']['win_pct']} | {kalshi_1h['tot_taker']['units']} | **{kalshi_1h['tot_maker']['roi'] if False else kalshi_1h['tot_taker']['roi']}** |",
-        ])
+        lines.extend(
+            [
+                "",
+                "## 3. Real Settled Kalshi `KXNCAAMB1HSPREAD` & `KXNCAAMB1HTOTAL` Pre-Tip Replay",
+                f"- **Fetched Contract Sides:** `{kalshi_1h['fetched']}` | **Matched Verified Pre-Tip (30–70¢):** `{kalshi_1h['matched']}`",
+                "",
+                "| Market / Mode | Bets | Record | Win % | Net Units | ROI % |",
+                "| :--- | :---: | :---: | :---: | :---: | :---: |",
+                f"| 1H Spread — Kalshi Maker (0.0175x) | {kalshi_1h['sp_maker']['n']} | {kalshi_1h['sp_maker']['record']} | {kalshi_1h['sp_maker']['win_pct']} | {kalshi_1h['sp_maker']['units']} | **{kalshi_1h['sp_maker']['roi']}** |",
+                f"| 1H Spread — Kalshi Taker (0.07x) | {kalshi_1h['sp_taker']['n']} | {kalshi_1h['sp_taker']['record']} | {kalshi_1h['sp_taker']['win_pct']} | {kalshi_1h['sp_taker']['units']} | **{kalshi_1h['sp_taker']['roi']}** |",
+                f"| 1H Total — Kalshi Maker (0.0175x) | {kalshi_1h['tot_maker']['n']} | {kalshi_1h['tot_maker']['record']} | {kalshi_1h['tot_maker']['win_pct']} | {kalshi_1h['tot_maker']['units']} | **{kalshi_1h['tot_maker']['roi']}** |",
+                f"| 1H Total — Kalshi Taker (0.07x) | {kalshi_1h['tot_taker']['n']} | {kalshi_1h['tot_taker']['record']} | {kalshi_1h['tot_taker']['win_pct']} | {kalshi_1h['tot_taker']['units']} | **{kalshi_1h['tot_taker']['roi']}** |",
+            ]
+        )
 
     report_txt = "\n".join(lines).strip() + "\n"
     H1_REPORT_FILE.write_text(report_txt, encoding="utf-8")
