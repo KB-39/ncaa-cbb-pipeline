@@ -35,8 +35,12 @@ LOG_COLUMNS = [
     "proj_total_pts",
     "home_win_prob",
     "away_win_prob",
+    "eff_spread_std",
+    "eff_total_std",
     "book_spread",
     "book_total",
+    "open_spread",
+    "open_total",
     "home_spread_juice",
     "away_spread_juice",
     "over_juice",
@@ -45,6 +49,7 @@ LOG_COLUMNS = [
     "away_ml",
     "odds_provider",
     "lines_captured",
+    "filter_note",
     "spread_pick_side",
     "spread_pick_team",
     "spread_pick_team_id",
@@ -99,6 +104,8 @@ SNAPSHOT_COLS = [
     "home_team_name",
     "book_spread",
     "book_total",
+    "open_spread",
+    "open_total",
     "odds_provider",
     "spread_pick_side",
     "spread_pick_line",
@@ -143,6 +150,7 @@ def load_projections_log() -> pd.DataFrame:
                 "away_team_id": str,
                 "spread_pick_team_id": str,
                 "ml_pick_team_id": str,
+                "filter_note": str,
             },
         )
         for col in LOG_COLUMNS:
@@ -189,6 +197,9 @@ def _append_pick_snapshots(pred_df: pd.DataFrame) -> None:
     if config.PICK_HISTORY_SNAPSHOTS_FILE.exists():
         try:
             old_snaps = pd.read_csv(config.PICK_HISTORY_SNAPSHOTS_FILE, dtype={"game_id": str})
+            for col in SNAPSHOT_COLS:
+                if col not in old_snaps.columns:
+                    old_snaps[col] = np.nan
         except Exception:
             old_snaps = pd.DataFrame(columns=SNAPSHOT_COLS)
     else:
