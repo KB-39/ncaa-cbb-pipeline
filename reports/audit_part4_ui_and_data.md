@@ -1,5 +1,5 @@
 # Audit Part 4 — Dashboard UI, CV Metadata & Graded CSV
-Generated: Dec 31, 2026 5:48 PM CST
+Generated: Dec 31, 2026 9:05 PM CST
 
 ### File: `signals.py`
 ```python
@@ -1004,20 +1004,20 @@ game_date,model_version,game_state,away_team_name,home_team_name,proj_home_margi
 2026-12-31,5.2-production,post,CSU Northridge,Sacramento St,-2.43,166.89,1.5,168.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,81.0,66.0,,,,,,,,,,,,,True
 2026-12-31,5.2-production,post,North Florida,Abilene Chrstn,5.27,162.01,-7.5,162.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,76.0,69.0,,,,,,,,,,,,,True
 2026-12-31,5.2-production,post,SE Missouri,E Illinois,-0.47,141.17,4.5,139.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,88.0,64.0,,,,,,,,,,,,,True
-2026-12-31,5.2-production,in,MTSU,Jax State,0.82,139.55,-1.5,138.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,61.0,61.0,,,,,,,,,,,,,False
-2026-12-31,5.2-production,in,Southern Utah,E Washington,8.04,148.92,-5.5,150.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,65.0,81.0,,,,,,,,,,,,,False
-2026-12-31,5.2-production,in,Cal Poly,UC Riverside,0.85,157.69,-1.5,161.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,33.0,40.0,,,,,,,,,,,,,False
-2026-12-31,5.2-production,in,UC San Diego,Fullerton,11.79,170.57,-6.5,165.5,DraftKings,True,HOME,-6.5,5.5,56.9,6.2,True,PASS,,0.0,0.0,0.0,PASS,,0.0,,76.0,73.0,,,,,,,,,,,,,False
-2026-12-31,5.2-production,in,Marquette,Creighton,-0.16,148.92,-1.5,147.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,65.0,78.0,,,,,,,,,,,,,False
-2026-12-31,5.2-production,in,E Kentucky,West Florida,-1.02,144.9,-1.5,148.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,45.0,46.0,,,,,,,,,,,,,False
-2026-12-31,5.2-production,in,Western KY,Kennesaw St,-3.14,158.52,1.5,157.5,Draft Kings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,21.0,24.0,,,,,,,,,,,,,False
-2026-12-31,5.2-production,in,N Colorado,Montana,5.38,140.7,-5.5,144.5,Draft Kings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,33.0,37.0,,,,,,,,,,,,,False
-2026-12-31,5.2-production,in,UC Irvine,Long Beach St,-11.36,148.18,9.5,144.5,Draft Kings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,32.0,20.0,,,,,,,,,,,,,False
-2026-12-31,5.2-production,in,Charlotte,FAU,-0.23,152.59,2.5,151.5,Draft Kings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,35.0,29.0,,,,,,,,,,,,,False
-2026-12-31,5.2-production,pre,UConn,Butler,-8.58,149.99,10.5,143.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2026-12-31,5.2-production,pre,Cornell,Gonzaga,35.88,163.71,-32.5,165.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2026-12-31,5.2-production,pre,North Texas,Wichita St,14.29,145.21,-9.5,147.5,DraftKings,True,HOME,-9.5,4.62,57.1,4.9,True,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2026-12-31,5.2-production,pre,Tennessee St,S Indiana,-9.38,147.24,9.5,150.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2026-12-31,5.2-production,pre,Utah Tech,Idaho,7.84,155.1,-6.5,154.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2026-12-31,5.2-production,pre,Santa Barbara,CA Baptist,-13.4,140.9,9.5,139.5,DraftKings,True,AWAY,-8.5,4.94,56.7,4.6,True,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
+2026-12-31,5.2-production,post,MTSU,Jax State,0.82,139.55,-1.5,138.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,61.0,62.0,,,,,,,,,,,,,True
+2026-12-31,5.2-production,post,Southern Utah,E Washington,8.04,148.92,-5.5,150.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,84.0,93.0,,,,,,,,,,,,,True
+2026-12-31,5.2-production,post,Cal Poly,UC Riverside,0.85,157.69,-1.5,161.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,73.0,70.0,,,,,,,,,,,,,True
+2026-12-31,5.2-production,post,UC San Diego,Fullerton,11.79,170.57,-6.5,165.5,DraftKings,True,HOME,-6.5,5.5,56.9,6.2,True,PASS,,0.0,0.0,0.0,PASS,,0.0,,101.0,92.0,LOSS,-1.0,-15.5,,,,,,,0.0,,,True
+2026-12-31,5.2-production,post,Marquette,Creighton,-0.16,148.92,-1.5,147.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,81.0,91.0,,,,,,,,,,,,,True
+2026-12-31,5.2-production,post,E Kentucky,West Florida,-1.02,144.9,-1.5,148.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,70.0,69.0,,,,,,,,,,,,,True
+2026-12-31,5.2-production,post,Western KY,Kennesaw St,-3.14,158.52,1.5,157.5,Draft Kings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,65.0,61.0,,,,,,,,,,,,,True
+2026-12-31,5.2-production,post,N Colorado,Montana,5.38,140.7,-5.5,144.5,Draft Kings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,71.0,80.0,,,,,,,,,,,,,True
+2026-12-31,5.2-production,post,UC Irvine,Long Beach St,-11.36,148.18,9.5,144.5,Draft Kings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,59.0,51.0,,,,,,,,,,,,,True
+2026-12-31,5.2-production,post,Charlotte,FAU,-0.23,152.59,2.5,151.5,Draft Kings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,77.0,82.0,,,,,,,,,,,,,True
+2026-12-31,5.2-production,post,UConn,Butler,-8.58,149.99,10.5,143.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,72.0,60.0,,,,,,,,,,,,,True
+2026-12-31,5.2-production,post,Cornell,Gonzaga,35.88,163.71,-32.5,165.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,66.0,112.0,,,,,,,,,,,,,True
+2026-12-31,5.2-production,in,North Texas,Wichita St,14.29,145.21,-9.5,147.5,DraftKings,True,HOME,-9.5,4.62,57.1,4.9,True,PASS,,0.0,0.0,0.0,PASS,,0.0,,67.0,71.0,,,,,,,,,,,,,False
+2026-12-31,5.2-production,in,Tennessee St,S Indiana,-9.38,147.24,9.5,150.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,48.0,36.0,,,,,,,,,,,,,False
+2026-12-31,5.2-production,in,Utah Tech,Idaho,7.84,155.1,-6.5,154.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,38.0,55.0,,,,,,,,,,,,,False
+2026-12-31,5.2-production,in,Santa Barbara,CA Baptist,-13.4,140.9,9.5,139.5,DraftKings,True,AWAY,-8.5,4.94,56.7,4.6,True,PASS,,0.0,0.0,0.0,PASS,,0.0,,27.0,32.0,,,,,,,,,,,,,False
 ```

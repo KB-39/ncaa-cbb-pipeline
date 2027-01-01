@@ -1,3 +1,1 @@
-game_date,logged_at_ct,game_id,tipoff_utc,tipoff_ct,matchup,venue,market_type,ticker,contract_side,target_label,side_dedup_key,book_ref,model_fair_pct,bid_cents,ask_cents,maker_bid_cents,max_bid_cents,maker_edge_pct,maker_roi_pct,taker_edge_pct,exec_mode,kelly_units,overlaps_book,volume
-2026-12-31,"Dec 31, 2026 5:48 PM CST",401927753,2027-01-01T01:00Z,7:00 PM CT,North Texas @ Wichita St,Polymarket US,spread,asc-cbb-ntx-wichst-2026-12-31-pos-13pt5::NO,NO,Wichita St -13.5,SP_2724,Book -9.5 (+4.9p),42.8,32,36,33,39,9.78,29.62,4.24,TAKER / LIMIT,0.04,True,0.0
-2026-12-31,"Dec 31, 2026 5:48 PM CST",401917389,2027-01-01T02:00Z,8:00 PM CT,Santa Barbara @ CA Baptist,Polymarket US,spread,asc-cbb-uscb-cabap-2026-12-31-neg-17pt5::YES,YES,Santa Barbara -17.5,SP_2540,Book -9.5 (Arb),26.5,20,24,21,23,5.48,26.08,0.47,MAKER LIMIT,0.02,True,0.0
+

@@ -1,5 +1,5 @@
 # 🏀 NCAA D-I Basketball Quantitative Dashboard
-🟢 **LIVE** &nbsp;|&nbsp; **Thursday, December 31, 2026** &nbsp;|&nbsp; **Updated:** 5:48 PM CST &nbsp;|&nbsp; **Slate:** 41 Games (2 Active • 2 Exchange)
+🟢 **LIVE** &nbsp;|&nbsp; **Thursday, December 31, 2026** &nbsp;|&nbsp; **Updated:** 9:05 PM CST &nbsp;|&nbsp; **Slate:** 41 Games (0 Active)
 
 *Real 2026–27 ESPN Box Scores • Anti-Symmetric RidgeCV (`5.2-production`) • Multi-Source Injuries, Steam Guard, OT-Mixture & Kalshi/Polymarket Limits*
 
@@ -9,49 +9,43 @@
 
 | Model Segment | Record | Win % | Net Profit | ROI | Avg CLV |
 | :--- | :---: | :---: | :---: | :---: | :---: |
-| ⭐ **Sweet Spot Spreads (4.3–6.5)** | **16W – 16L (0P)** | **50.0%** | **-1.25u** | **-3.9%** | +0.19 pt |
-| 🛡️ **All Spreads ATS** | **20W – 21L (0P)** | **48.8%** | **-2.60u** | **-6.4%** | +0.20 pt |
+| ⭐ **Sweet Spot Spreads (4.3–6.5)** | **16W – 17L (0P)** | **48.5%** | **-2.25u** | **-6.8%** | +0.18 pt |
+| 🛡️ **All Spreads ATS** | **20W – 22L (0P)** | **47.6%** | **-3.60u** | **-8.6%** | +0.19 pt |
 | 🔺 **Dedicated Totals** | **5W – 8L (0P)** | **38.5%** | **-3.48u** | **-26.7%** | +0.38 pt |
 | 🐶 **+EV Moneylines** | **0W – 4L (0P)** | **0.0%** | **-4.00u** | **-100.0%** | +1.13 % |
 
-*(Audited: 546 games • Outright Winners: 427W–119L [78.2%] • Live Error: 9.86 / 13.35 pts • OOS CV: 72.0% SU [9.27/13.45] across 11,948 games)*
+*(Audited: 558 games • Outright Winners: 435W–123L [78.0%] • Live Error: 9.76 / 13.48 pts • OOS CV: 72.0% SU [9.27/13.45] across 11,948 games)*
 
 ---
 
 ### ⚡ Today's Top Edges
-- ⭐ **Best Spread:** **Santa Barbara -8.5** (-109) • +4.9 pts (+4.6% Edge) ⭐
+- ⭐ **Best Spread:** — No qualifying Spread edges remaining today.
 - 💎 **Best Total:** — No qualifying Total edges remaining today.
 - 💰 **Best Moneyline Value:** — No qualifying +EV ML edges remaining today.
-- 🪙 **Best Prediction Market:** **Wichita St -13.5** on Polymarket US @ `33¢` (Fair `42.8%` • **+9.8%** Maker Edge · 0.04u)
+- 🪙 **Best Prediction Market:** — No qualifying Kalshi/Polymarket Maker edges right now.
 
 ### 🎯 Today's Action Board (Upcoming Active Plays)
 
-| Matchup (CT) | Spread Play (Juice) | Total Play (Juice) | Winner & Book ML |
-| :--- | :--- | :--- | :---: |
-| **North Texas @ Wichita St** *(7:00 PM CT)* | ⚔️ **Wichita St -9.5** (-109) • `+4.6` ⭐ | — | 👑 Wichita St (-490) • 90% |
-| **Santa Barbara @ CA Baptist** *(8:00 PM CT)* | ⚔️ **Santa Barbara -8.5** (-109) • `+4.9` ⭐ | — | 👑 Santa Barbara (-464) • 86% |
+_No unstarted qualifying plays remaining right now. Check Live & Finished or Full Math drawers below._
 
 > **Legend:** ⭐ Sweet Spot (4.3–6.5, ≤14) • 🎯 Value Spread (4.3+, cap 6.5) • 💎 Diamond Total (7.0+) • 🔥 Strong Total (6.0–6.9) • 🛡️ Dog Pts • ⚔️ Fav Pts • 🔺 Over • 🔻 Under • 💰 +EV ML • ⚠️ News Watch • `—` Pass
 
 ### 🪙 Prediction Market Maker Limit Targets (Kalshi & Polymarket US)
 
-| Matchup (CT) | Venue & Contract | Order Ticket | Anchor / Model | Quote (Bid/Ask) | Maker Bid (Max) | Net Edge (Maker / Taker) |
-| :--- | :--- | :--- | :---: | :---: | :---: | :--- |
-| **North Texas @ Wichita St** 📌 *(7:00 PM CT)* | **Polymarket US** (Spread)<br><sub>`asc-cbb-ntx-wichst-2026-12-31-pos-13pt5`</sub> | `BUY` **Wichita St -13.5** | Book -9.5 (+4.9p) • **42.8%** | `32¢ / 36¢` | **`33¢`** *(max 39¢)* • 0.04u | 🟢 **`+9.8%`** *(Taker `+4.2%` • TAKER / LIMIT)* |
-| **Santa Barbara @ CA Baptist** 📌 *(8:00 PM CT)* | **Polymarket US** (Spread)<br><sub>`asc-cbb-uscb-cabap-2026-12-31-neg-17pt5`</sub> | `BUY` **Santa Barbara -17.5** | Book -9.5 (Arb) • **26.5%** | `20¢ / 24¢` | **`21¢`** *(max 23¢)* • 0.02u | 🟡 **`+5.5%`** *(Taker `+0.5%` • MAKER LIMIT)* |
-
-> **Execution Guide:** 🟢 `TAKER / LIMIT` clears net edge even crossing the Ask (post fee) • 🟡 `MAKER LIMIT` requires resting a passive limit at `Maker Bid` (do **not** cross the Ask) • Kalshi Maker fee `0.0175*p*(1-p)` & Polymarket US Maker `$0.00` factored in • 📌 Same side as Sportsbook Action Board
+_No qualifying ≥3.5% fee-adjusted Maker limit targets across open Kalshi/Polymarket CBB markets right now._
 
 ---
 
 <details>
-<summary><b>🔴 Live & Finished Today (35 Games • 3 Active Plays)</b></summary>
+<summary><b>🔴 Live & Finished Today (41 Games • 5 Active Plays)</b></summary>
 
 | Matchup & Score | Spread Play | Total Play | Winner & Book ML |
 | :--- | :--- | :--- | :---: |
 | **Austin Peay @ Queens** *(Final 70–86)* | — | 🔻 **UNDER 163.5** (-112) • `-7.7` 💎<br><sub>✅ +7.5 (+0.89u · CLV +0.0p)</sub> | 👑 Queens (-296) • 76% |
 | **South Alabama @ Marshall** *(Final 73–70)* | ⚔️ **Marshall -8.5** (-112) • `+4.4` ⭐<br><sub>❌ -11.5 (-1.00u · CLV +1.0p)</sub> | — | 👑 Marshall (-427) • 87% |
-| **UC San Diego @ Fullerton** *(Live 76–73)* | ⚔️ **Fullerton -6.5** (-103) • `+5.5` ⭐ | — | 👑 Fullerton (-281) • 82% |
+| **UC San Diego @ Fullerton** *(Final 101–92)* | ⚔️ **Fullerton -6.5** (-103) • `+5.5` ⭐<br><sub>❌ -15.5 (-1.00u · CLV +0.0p)</sub> | — | 👑 Fullerton (-281) • 82% |
+| **North Texas @ Wichita St** *(Live 67–71)* | ⚔️ **Wichita St -9.5** (-109) • `+4.6` ⭐ | — | 👑 Wichita St (-490) • 90% |
+| **Santa Barbara @ CA Baptist** *(Live 27–32)* | ⚔️ **Santa Barbara -8.5** (-109) • `+4.9` ⭐ | — | 👑 Santa Barbara (-464) • 86% |
 | **Monmouth @ Stony Brook** *(Final 54–56)* | — | — | 👑 Stony Brook (-341) • 85% |
 | **Troy @ App State** *(Final 85–75)* | — | — | 👑 App State (-491) • 83% |
 | **Southern Miss @ Georgia St** *(Final 64–82)* | — | — | 👑 Georgia St (-304) • 69% |
@@ -75,15 +69,19 @@
 | **CSU Northridge @ Sacramento St** *(Final 81–66)* | — | — | CSU Northridge (-130) • 58% |
 | **North Florida @ Abilene Chrstn** *(Final 76–69)* | — | — | 👑 Abilene Chrstn (-289) • 67% |
 | **SE Missouri @ E Illinois** *(Final 88–64)* | — | — | SE Missouri (-182) • 52% |
-| **MTSU @ Jax State** *(Live 61–61)* | — | — | Jax State (-123) • 53% |
-| **Southern Utah @ E Washington** *(Live 65–81)* | — | — | 👑 E Washington (-237) • 76% |
-| **Cal Poly @ UC Riverside** *(Live 33–40)* | — | — | UC Riverside (-120) • 53% |
-| **Marquette @ Creighton** *(Live 65–78)* | — | — | Marquette (+108) • 50% |
-| **E Kentucky @ West Florida** *(Live 45–46)* | — | — | E Kentucky (-107) • 53% |
-| **Western KY @ Kennesaw St** *(Live 21–24)* | — | — | Western KY (-124) • 60% |
-| **N Colorado @ Montana** *(Live 33–37)* | — | — | 👑 Montana (-227) • 67% |
-| **UC Irvine @ Long Beach St** *(Live 32–20)* | — | — | 👑 UC Irvine (-552) • 84% |
-| **Charlotte @ FAU** *(Live 35–29)* | — | — | Charlotte (-149) • 51% |
+| **MTSU @ Jax State** *(Final 61–62)* | — | — | Jax State (-123) • 53% |
+| **Southern Utah @ E Washington** *(Final 84–93)* | — | — | 👑 E Washington (-237) • 76% |
+| **Cal Poly @ UC Riverside** *(Final 73–70)* | — | — | UC Riverside (-120) • 53% |
+| **Marquette @ Creighton** *(Final 81–91)* | — | — | Marquette (+108) • 50% |
+| **E Kentucky @ West Florida** *(Final 70–69)* | — | — | E Kentucky (-107) • 53% |
+| **Western KY @ Kennesaw St** *(Final 65–61)* | — | — | Western KY (-124) • 60% |
+| **N Colorado @ Montana** *(Final 71–80)* | — | — | 👑 Montana (-227) • 67% |
+| **UC Irvine @ Long Beach St** *(Final 59–51)* | — | — | 👑 UC Irvine (-552) • 84% |
+| **Charlotte @ FAU** *(Final 77–82)* | — | — | Charlotte (-149) • 51% |
+| **UConn @ Butler** *(Final 72–60)* | — | — | 👑 UConn (-477) • 76% |
+| **Cornell @ Gonzaga** *(Final 66–112)* | — | — | 👑 Gonzaga • 99% |
+| **Tennessee St @ S Indiana** *(Live 48–36)* | — | — | 👑 Tennessee St (-429) • 79% |
+| **Utah Tech @ Idaho** *(Live 38–55)* | — | — | 👑 Idaho (-257) • 75% |
 
 </details>
 
@@ -98,16 +96,26 @@
 </details>
 
 <details>
-<summary><b>🚨 Active Injuries & Rotation Watch (7 Listed)</b></summary>
+<summary><b>🚨 Active Injuries & Rotation Watch (17 Listed)</b></summary>
 
 | Team / Player | Status | Model Impact & Season Stats |
 | :--- | :---: | :--- |
+| **UConn** — Silas Demary Jr. | DNP (2g) | **-4.32 pts** (32.1m / 15.2p / 6.4a) |
+| **Marquette** — Nigel James Jr. | DNP (2g) | **-3.22 pts** (25.8m / 9.8p / 5.8a) |
 | **Drexel** — LaDricus Pittman | DNP (2g) | **-3.08 pts** (29.2m / 10.1p / 3.8a) |
-| **Cornell** — Anthony Nimani | DNP (2g) | **-2.72 pts** (25.6m / 10.0p / 2.9a) |
+| **E Washington** — Alton Hamilton IV | DNP (2g) | **-3.04 pts** (28.9m / 11.9p / 2.1a) |
+| **UC San Diego** — Treysen Eaglestaff | DNP (3g) | **-2.76 pts** (25.5m / 13.0p / 1.9a) |
+| **UC Riverside** — Tyus Parrish-Tillman | DNP (2g) | **-2.61 pts** (29.1m / 13.1p / 1.7a) |
+| **UC San Diego** — Rahmir Barno | DNP (5g) | **-2.58 pts** (28.0m / 13.5p / 4.0a) |
+| **Cornell** — Anthony Nimani | DNP (3g) | **-2.54 pts** (25.6m / 10.0p / 2.9a) |
 | **UL Monroe** — Quaran McPherson | DNP (5g) | **-1.88 pts** (28.8m / 12.5p / 2.0a) |
 | **Bakersfield** — Kjay Bradley | Recent DNP | **-1.69 pts** (30.2m / 15.9p / 4.1a) |
+| **UC Riverside** — Devon Malcolm | DNP (4g) | **-1.55 pts** (18.9m / 8.0p / 0.4a) |
+| **Jax State** — Leon Horner | Recent DNP | **-1.50 pts** (28.4m / 15.0p / 1.9a) |
 | **Sacramento St** — Larry Hughes II | Recent DNP | **-1.30 pts** (28.6m / 13.1p / 1.0a) |
+| **UC Riverside** — Aidan Rice | Recent DNP | **-1.21 pts** (27.5m / 8.8p / 4.1a) |
 | **Sacramento St** — Mikey Williams | Recent DNP | **-1.17 pts** (32.3m / 14.3p / 3.3a) |
+| **Kennesaw St** — Amir Taylor | Recent DNP | **-1.16 pts** (23.1m / 11.5p / 1.5a) |
 | **UL Monroe** — Ziyade Ndancky | Recent DNP | **-0.72 pts** (18.8m / 7.6p / 0.1a) |
 
 </details>
