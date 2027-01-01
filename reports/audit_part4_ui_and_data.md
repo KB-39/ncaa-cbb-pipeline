@@ -1,5 +1,5 @@
 # Audit Part 4 — Dashboard UI, CV Metadata & Graded CSV
-Generated: Jan 1, 2027 4:25 PM CST
+Generated: Jan 1, 2027 5:55 PM CST
 
 ### File: `signals.py`
 ```python
@@ -1015,9 +1015,9 @@ game_date,model_version,game_state,away_team_name,home_team_name,proj_home_margi
 2027-01-01,5.2-production,post,Niagara,Sacred Heart,7.3,156.68,-6.5,154.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,72.0,89.0,,,,,,,,,,,,,True
 2027-01-01,5.2-production,post,Saint Peter's,Quinnipiac,5.4,130.52,-3.5,130.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,60.0,61.0,,,,,,,,,,,,,True
 2027-01-01,5.2-production,post,Iona,Siena,12.36,160.78,-7.5,165.5,DraftKings,True,HOME,-7.5,4.86,56.8,4.2,True,PASS,,0.0,0.0,0.0,PASS,,0.0,,71.0,84.0,WIN,0.9009,5.5,,,,,,,0.0,,,True
-2027-01-01,5.2-production,in,Drake,Murray St,20.59,151.65,-16.5,155.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,55.0,54.0,,,,,,,,,,,,,False
-2027-01-01,5.2-production,in,Presbyterian,Radford,-0.86,139.88,-1.5,139.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,43.0,56.0,,,,,,,,,,,,,False
-2027-01-01,5.2-production,in,UIC,Belmont,0.03,132.21,1.5,134.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,16.0,12.0,,,,,,,,,,,,,False
-2027-01-01,5.2-production,in,Charleston So,Longwood,7.18,159.81,-4.5,162.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,18.0,19.0,,,,,,,,,,,,,False
-2027-01-01,5.2-production,pre,Fairfield,Rider,-8.93,142.97,9.5,138.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
+2027-01-01,5.2-production,post,Drake,Murray St,20.59,151.65,-16.5,155.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,67.0,88.0,,,,,,,,,,,,,True
+2027-01-01,5.2-production,post,Presbyterian,Radford,-0.86,139.88,-1.5,139.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,69.0,77.0,,,,,,,,,,,,,True
+2027-01-01,5.2-production,in,UIC,Belmont,0.03,132.21,1.5,134.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,62.0,76.0,,,,,,,,,,,,,False
+2027-01-01,5.2-production,in,Charleston So,Longwood,7.18,159.81,-4.5,162.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,67.0,68.0,,,,,,,,,,,,,False
+2027-01-01,5.2-production,pre,Fairfield,Rider,-8.93,142.97,9.5,138.5,Draft Kings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
 ```
