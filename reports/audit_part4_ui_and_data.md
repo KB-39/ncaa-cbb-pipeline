@@ -1,5 +1,5 @@
 # Audit Part 4 — Dashboard UI, CV Metadata & Graded CSV
-Generated: Jan 1, 2027 11:07 AM CST
+Generated: Jan 1, 2027 3:13 PM CST
 
 ### File: `signals.py`
 ```python
@@ -727,9 +727,9 @@ def render_dashboard(
     "avg_added_pts": 16.5,
     "extra_sigma": 6.5
   },
-  "n_train_games": 11948,
-  "latest_game_date": "2026-12-31",
-  "trained_at_ct": "Dec 31, 2026 2:49 PM CST",
+  "n_train_games": 11990,
+  "latest_game_date": "2027-01-01",
+  "trained_at_ct": "Jan 1, 2027 3:13 PM CST",
   "margin_feature_cols": [
     "kenpom_margin",
     "maturity_x_kenpom",
@@ -782,48 +782,48 @@ def render_dashboard(
   ],
   "margin_ridge_weight": 1.0,
   "total_ridge_weight": 1.0,
-  "spread_resid_mean": -0.1683,
-  "spread_resid_mean_home": -0.1683,
+  "spread_resid_mean": -0.1843,
+  "spread_resid_mean_home": -0.1843,
   "spread_resid_mean_neutral": 0.0,
-  "spread_resid_mean_global": -0.2163,
-  "spread_resid_std": 11.7416,
-  "spread_rmse_raw": 11.7427,
-  "spread_sigma": 11.7416,
+  "spread_resid_mean_global": -0.2298,
+  "spread_resid_std": 11.7376,
+  "spread_rmse_raw": 11.739,
+  "spread_sigma": 11.7376,
   "spread_sigma_model": {
-    "intercept": 11.21595,
+    "intercept": 11.25678,
     "coef": [
-      0.92322,
-      0.71508,
-      0.54538,
-      0.5186,
-      0.03478,
-      0.58851
+      0.92346,
+      0.72136,
+      0.51778,
+      0.51811,
+      0.00611,
+      0.60879
     ],
     "lo": 9.0,
     "hi": 15.5
   },
-  "total_resid_mean": 0.4524,
-  "total_reg_resid_mean": 0.0223,
-  "total_resid_std": 16.0972,
-  "total_rmse_raw": 17.0263,
-  "total_sigma": 16.0972,
+  "total_resid_mean": 0.4448,
+  "total_reg_resid_mean": 0.0152,
+  "total_resid_std": 16.0976,
+  "total_rmse_raw": 17.0192,
+  "total_sigma": 16.0976,
   "total_sigma_model": {
-    "intercept": 16.689,
+    "intercept": 16.66261,
     "coef": [
-      0.06914,
-      1.12405,
-      0.33039,
-      -0.30459,
-      -0.55596,
-      0.25898
+      0.05609,
+      1.1548,
+      0.34202,
+      -0.29182,
+      -0.5188,
+      0.24538
     ],
     "lo": 11.5,
     "hi": 19.5
   },
   "cv_metrics": {
-    "n_oos_games": 6837,
+    "n_oos_games": 6879,
     "val_start_date": "2025-11-13",
-    "val_end_date": "2026-12-31",
+    "val_end_date": "2027-01-01",
     "spread_mae": 9.27,
     "ridge_only_spread_mae": 9.27,
     "nested_spread_mae": 9.27,
@@ -831,11 +831,11 @@ def render_dashboard(
     "ridge_only_total_mae": 13.45,
     "nested_total_mae": 13.45,
     "total_reg_mae": 12.84,
-    "total_final_bias": 0.452,
-    "total_reg_bias": 0.022,
-    "winner_acc": 0.7195,
-    "log_loss": 0.5258,
-    "brier_score": 0.179
+    "total_final_bias": 0.445,
+    "total_reg_bias": 0.015,
+    "winner_acc": 0.7193,
+    "log_loss": 0.5265,
+    "brier_score": 0.1792
   },
   "cv_folds": [
     {
@@ -926,15 +926,15 @@ def render_dashboard(
       "fold": 7,
       "regime": "S2027 Active",
       "start_date": "2026-11-12",
-      "end_date": "2026-12-31",
+      "end_date": "2027-01-01",
       "n_train": 10224,
-      "n_val": 1724,
+      "n_val": 1766,
       "inner_w_m": 1.0,
       "inner_w_t": 1.0,
-      "ridge_spread_mae": 9.74,
-      "nested_spread_mae": 9.74,
-      "ridge_total_mae": 13.41,
-      "nested_total_mae": 13.41
+      "ridge_spread_mae": 9.72,
+      "nested_spread_mae": 9.72,
+      "ridge_total_mae": 13.4,
+      "nested_total_mae": 13.4
     }
   ],
   "ridge_alpha_grid": {
@@ -1008,16 +1008,16 @@ game_date,model_version,game_state,away_team_name,home_team_name,proj_home_margi
 2026-12-31,5.2-production,post,Tennessee St,S Indiana,-9.38,147.24,9.5,150.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,80.0,67.0,,,,,,,,,,,,,True
 2026-12-31,5.2-production,post,Utah Tech,Idaho,7.84,155.1,-6.5,154.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,76.0,94.0,,,,,,,,,,,,,True
 2026-12-31,5.2-production,post,Santa Barbara,CA Baptist,-13.4,140.9,9.5,139.5,DraftKings,True,AWAY,-8.5,4.94,56.7,4.6,True,PASS,,0.0,0.0,0.0,PASS,,0.0,,64.0,57.0,LOSS,-1.0,-1.5,,,,,,,1.0,,,True
-2027-01-01,5.2-production,pre,Canisius,Marist,10.89,130.31,-13.5,130.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2027-01-01,5.2-production,pre,Gardner-Webb,Winthrop,6.15,156.06,-5.5,154.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2027-01-01,5.2-production,pre,UNC Asheville,SC Upstate,0.68,142.14,1.5,143.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2027-01-01,5.2-production,pre,Merrimack,Manhattan,-2.33,135.85,4.5,133.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2027-01-01,5.2-production,pre,Niagara,Sacred Heart,7.3,156.68,-6.5,154.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2027-01-01,5.2-production,pre,Saint Peter's,Quinnipiac,5.4,130.52,-3.5,130.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2027-01-01,5.2-production,pre,Iona,Siena,12.36,160.78,-7.5,165.5,DraftKings,True,HOME,-7.5,4.86,56.8,4.2,True,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2027-01-01,5.2-production,pre,Drake,Murray St,20.59,151.65,-16.5,155.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2027-01-01,5.2-production,pre,Presbyterian,Radford,-0.86,139.88,-1.5,139.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2027-01-01,5.2-production,pre,UIC,Belmont,0.3,132.35,1.5,135.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2027-01-01,5.2-production,pre,Charleston So,Longwood,7.08,159.89,-4.5,162.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
-2027-01-01,5.2-production,pre,Fairfield,Rider,-8.84,142.84,8.5,139.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
+2027-01-01,5.2-production,post,Canisius,Marist,10.89,130.31,-13.5,130.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,54.0,82.0,,,,,,,,,,,,,True
+2027-01-01,5.2-production,in,Gardner-Webb,Winthrop,6.15,156.06,-5.5,154.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,72.0,90.0,,,,,,,,,,,,,False
+2027-01-01,5.2-production,post,UNC Asheville,SC Upstate,0.68,142.14,1.5,143.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,68.0,76.0,,,,,,,,,,,,,True
+2027-01-01,5.2-production,post,Merrimack,Manhattan,-2.33,135.85,4.5,133.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,72.0,68.0,,,,,,,,,,,,,True
+2027-01-01,5.2-production,in,Niagara,Sacred Heart,7.3,156.68,-6.5,154.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,72.0,89.0,,,,,,,,,,,,,False
+2027-01-01,5.2-production,post,Saint Peter's,Quinnipiac,5.4,130.52,-3.5,130.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,60.0,61.0,,,,,,,,,,,,,True
+2027-01-01,5.2-production,in,Iona,Siena,12.36,160.78,-7.5,165.5,DraftKings,True,HOME,-7.5,4.86,56.8,4.2,True,PASS,,0.0,0.0,0.0,PASS,,0.0,,38.0,57.0,,,,,,,,,,,,,False
+2027-01-01,5.2-production,in,Drake,Murray St,20.59,151.65,-16.5,155.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,5.0,10.0,,,,,,,,,,,,,False
+2027-01-01,5.2-production,in,Presbyterian,Radford,-0.86,139.88,-1.5,139.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,12.0,6.0,,,,,,,,,,,,,False
+2027-01-01,5.2-production,pre,UIC,Belmont,0.03,132.21,1.5,134.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
+2027-01-01,5.2-production,pre,Charleston So,Longwood,7.18,159.81,-4.5,162.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
+2027-01-01,5.2-production,pre,Fairfield,Rider,-8.93,142.97,9.5,138.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
 ```
