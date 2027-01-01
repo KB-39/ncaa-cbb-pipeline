@@ -1,5 +1,5 @@
 # 🏀 NCAA D-I Basketball Quantitative Dashboard
-🟢 **LIVE** &nbsp;|&nbsp; **Friday, January 1, 2027** &nbsp;|&nbsp; **Updated:** 3:13 PM CST &nbsp;|&nbsp; **Slate:** 12 Games (0 Active • 1 Exchange)
+🟢 **LIVE** &nbsp;|&nbsp; **Friday, January 1, 2027** &nbsp;|&nbsp; **Updated:** 4:25 PM CST &nbsp;|&nbsp; **Slate:** 12 Games (0 Active)
 
 *Real 2026–27 ESPN Box Scores • Anti-Symmetric RidgeCV (`5.2-production`) • Multi-Source Injuries, Steam Guard, OT-Mixture & Kalshi/Polymarket Limits*
 
@@ -9,12 +9,12 @@
 
 | Model Segment | Record | Win % | Net Profit | ROI | Avg CLV |
 | :--- | :---: | :---: | :---: | :---: | :---: |
-| ⭐ **Sweet Spot Spreads (4.3–6.5)** | **16W – 19L (0P)** | **45.7%** | **-4.25u** | **-12.1%** | +0.20 pt |
-| 🛡️ **All Spreads ATS** | **20W – 24L (0P)** | **45.5%** | **-5.60u** | **-12.7%** | +0.20 pt |
+| ⭐ **Sweet Spot Spreads (4.3–6.5)** | **17W – 19L (0P)** | **47.2%** | **-3.35u** | **-9.3%** | +0.19 pt |
+| 🛡️ **All Spreads ATS** | **21W – 24L (0P)** | **46.7%** | **-4.70u** | **-10.5%** | +0.20 pt |
 | 🔺 **Dedicated Totals** | **5W – 8L (0P)** | **38.5%** | **-3.48u** | **-26.7%** | +0.38 pt |
 | 🐶 **+EV Moneylines** | **0W – 4L (0P)** | **0.0%** | **-4.00u** | **-100.0%** | +1.13 % |
 
-*(Audited: 566 games • Outright Winners: 443W–123L [78.3%] • Live Error: 9.74 / 13.41 pts • OOS CV: 71.9% SU [9.27/13.45] across 11,990 games)*
+*(Audited: 569 games • Outright Winners: 446W–123L [78.4%] • Live Error: 9.72 / 13.36 pts • OOS CV: 71.9% SU [9.27/13.45] across 11,990 games)*
 
 ---
 
@@ -22,7 +22,7 @@
 - ⭐ **Best Spread:** — No qualifying Spread edges remaining today.
 - 💎 **Best Total:** — No qualifying Total edges remaining today.
 - 💰 **Best Moneyline Value:** — No qualifying +EV ML edges remaining today.
-- 🪙 **Best Prediction Market:** **UIC +2.5** on Polymarket US @ `60¢` (Fair `64.7%` • **+4.7%** Maker Edge · 0.03u)
+- 🪙 **Best Prediction Market:** — No qualifying Kalshi/Polymarket Maker edges right now.
 
 ### 🎯 Today's Action Board (Upcoming Active Plays)
 
@@ -32,28 +32,26 @@ _No unstarted qualifying plays remaining right now. Check Live & Finished or Ful
 
 ### 🪙 Prediction Market Maker Limit Targets (Kalshi & Polymarket US)
 
-| Matchup (CT) | Venue & Contract | Order Ticket | Anchor / Model | Quote (Bid/Ask) | Maker Bid (Max) | Net Edge (Maker / Taker) |
-| :--- | :--- | :--- | :---: | :---: | :---: | :--- |
-| **UIC @ Belmont** *(4:00 PM CT)* | **Polymarket US** (Spread)<br><sub>`asc-cbb-illchi-belm-2027-01-01-pos-2pt5`</sub> | `BUY` **UIC +2.5** | Book -1.5 (Arb) • **64.7%** | `60¢ / 61¢` | **`60¢`** *(max 61¢)* • 0.03u | 🟡 **`+4.7%`** *(Taker `+1.1%` • MAKER LIMIT)* |
-
-> **Execution Guide:** 🟢 `TAKER / LIMIT` clears net edge even crossing the Ask (post fee) • 🟡 `MAKER LIMIT` requires resting a passive limit at `Maker Bid` (do **not** cross the Ask) • Kalshi Maker fee `0.0175*p*(1-p)` & Polymarket US Maker `$0.00` factored in • 📌 Same side as Sportsbook Action Board
+_No qualifying ≥3.5% fee-adjusted Maker limit targets across open Kalshi/Polymarket CBB markets right now._
 
 ---
 
 <details>
-<summary><b>🔴 Live & Finished Today (9 Games • 1 Active Play)</b></summary>
+<summary><b>🔴 Live & Finished Today (11 Games • 1 Active Play)</b></summary>
 
 | Matchup & Score | Spread Play | Total Play | Winner & Book ML |
 | :--- | :--- | :--- | :---: |
-| **Iona @ Siena** *(Live 38–57)* | ⚔️ **Siena -7.5** (-111) • `+4.9` ⭐ | — | 👑 Siena (-353) • 85% |
+| **Iona @ Siena** *(Final 71–84)* | ⚔️ **Siena -7.5** (-111) • `+4.9` ⭐<br><sub>✅ +5.5 (+0.90u · CLV +0.0p)</sub> | — | 👑 Siena (-353) • 85% |
 | **Canisius @ Marist** *(Final 54–82)* | — | — | 👑 Marist (-930) • 83% |
-| **Gardner-Webb @ Winthrop** *(Live 72–90)* | — | — | 👑 Winthrop (-247) • 70% |
+| **Gardner-Webb @ Winthrop** *(Final 72–90)* | — | — | 👑 Winthrop (-247) • 70% |
 | **UNC Asheville @ SC Upstate** *(Final 68–76)* | — | — | SC Upstate (-110) • 52% |
 | **Merrimack @ Manhattan** *(Final 72–68)* | — | — | Merrimack (-179) • 58% |
-| **Niagara @ Sacred Heart** *(Live 72–89)* | — | — | 👑 Sacred Heart (-251) • 73% |
+| **Niagara @ Sacred Heart** *(Final 72–89)* | — | — | 👑 Sacred Heart (-251) • 73% |
 | **Saint Peter's @ Quinnipiac** *(Final 60–61)* | — | — | 👑 Quinnipiac (-178) • 68% |
-| **Drake @ Murray St** *(Live 5–10)* | — | — | 👑 Murray St (-1900) • 96% |
-| **Presbyterian @ Radford** *(Live 12–6)* | — | — | Presbyterian (+105) • 53% |
+| **Drake @ Murray St** *(Live 55–54)* | — | — | 👑 Murray St (-1900) • 96% |
+| **Presbyterian @ Radford** *(Live 43–56)* | — | — | Presbyterian (+105) • 53% |
+| **UIC @ Belmont** *(Live 16–12)* | — | — | Belmont (+101) • 50% |
+| **Charleston So @ Longwood** *(Live 18–19)* | — | — | 👑 Longwood (-191) • 72% |
 
 </details>
 
@@ -71,12 +69,11 @@ _No unstarted qualifying plays remaining right now. Check Live & Finished or Ful
 </details>
 
 <details>
-<summary><b>🚨 Active Injuries & Rotation Watch (5 Listed)</b></summary>
+<summary><b>🚨 Active Injuries & Rotation Watch (4 Listed)</b></summary>
 
 | Team / Player | Status | Model Impact & Season Stats |
 | :--- | :---: | :--- |
 | **Radford** — Frederik Erichsen | DNP (4g) | **-2.75 pts** (28.3m / 13.6p / 1.6a) |
-| **Iona** — Ore Odutayo | DNP (3g) | **-2.06 pts** (25.4m / 7.8p / 0.9a) |
 | **Manhattan** — Ognjen Stankovic | Recent DNP | **-1.14 pts** (25.9m / 10.8p / 2.2a) |
 | **Saint Peter's** — Phoenix Glassnor | DNP (5g) | **-0.92 pts** (19.3m / 9.3p / 0.0a) |
 | **Charleston So** — Jefferson McLamb | Recent DNP | **-0.91 pts** (18.6m / 9.2p / 0.8a) |
