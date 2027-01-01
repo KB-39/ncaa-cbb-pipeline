@@ -178,3 +178,4 @@ snapshot_logged_at_ct,game_id,model_version,game_date,game_state,away_team_name,
 "Dec 31, 2026 12:57 AM CST",401917389,5.2-production,2026-12-31,pre,Santa Barbara,CA Baptist,8.5,140.5,7.5,142.5,Draft Kings,AWAY,-8.5,4.94,PASS,,0.0,PASS,,0.0
 "Dec 31, 2026 12:57 AM CST",401927753,5.2-production,2026-12-31,pre,North Texas,Wichita St,-9.5,146.5,-9.5,146.5,Draft Kings,HOME,-9.5,4.62,PASS,,0.0,PASS,,0.0
 "Dec 31, 2026 12:57 AM CST",401911962,5.2-production,2026-12-31,pre,South Alabama,Marshall,-8.5,145.5,-8.5,145.5,Draft Kings,HOME,-8.5,4.43,PASS,,0.0,PASS,,0.0
+"Jan 1, 2027 11:07 AM CST",401921197,5.2-production,2027-01-01,pre,Iona,Siena,-7.5,165.5,-8.5,162.5,DraftKings,HOME,-7.5,4.86,PASS,,0.0,PASS,,0.0
