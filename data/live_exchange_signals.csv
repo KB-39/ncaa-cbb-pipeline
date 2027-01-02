@@ -1,1 +1,5 @@
-
+game_date,logged_at_ct,game_id,tipoff_utc,tipoff_ct,matchup,venue,market_type,ticker,contract_side,target_label,side_dedup_key,book_ref,model_fair_pct,bid_cents,ask_cents,maker_bid_cents,max_bid_cents,maker_edge_pct,maker_roi_pct,taker_edge_pct,exec_mode,kelly_units,overlaps_book,volume
+2027-01-02,"Jan 2, 2027 12:52 AM CST",401920585,2027-01-02T17:00Z,11:00 AM CT,Seton Hall @ Xavier,Polymarket US,spread,asc-cbb-seton-xav-2027-01-02-pos-1pt5::YES,YES,Seton Hall +1.5,SP_2550,Book +7.5 (+5.0p),36.5,27,30,28,33,8.48,30.3,4.17,TAKER / LIMIT,0.03,True,0.0
+2027-01-02,"Jan 2, 2027 12:52 AM CST",401922769,2027-01-02T17:00Z,11:00 AM CT,Arizona @ Iowa State,Polymarket US,spread,asc-cbb-arz-iowast-2027-01-02-neg-2pt5::NO,NO,Iowa State +2.5,SP_66,Book -3.5 (Arb),69.9,63,66,64,66,5.86,9.16,1.39,MAKER LIMIT,0.04,False,0.0
+2027-01-02,"Jan 2, 2027 12:52 AM CST",401922774,2027-01-02T17:00Z,11:00 AM CT,Texas Tech @ Cincinnati,Polymarket US,spread,asc-cbb-txtech-cin-2027-01-02-neg-2pt5::NO,NO,Cincinnati +2.5,SP_2132,Book -1.5 (Arb),62.6,56,58,57,59,5.6,9.83,1.92,MAKER LIMIT,0.03,False,0.0
+2027-01-02,"Jan 2, 2027 12:52 AM CST",401911964,2027-01-02T18:00Z,12:00 PM CT,South Alabama @ App State,Polymarket US,total,tsc-cbb-sala-applst-2027-01-02-122pt5::NO,NO,UNDER 122.5,TOT_UNDER,Book 133.5 (Arb),24.7,19,25,20,21,4.65,23.27,-2.41,MAKER LIMIT,0.01,False,0.0

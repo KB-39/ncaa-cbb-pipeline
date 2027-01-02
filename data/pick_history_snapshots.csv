@@ -179,3 +179,17 @@ snapshot_logged_at_ct,game_id,model_version,game_date,game_state,away_team_name,
 "Dec 31, 2026 12:57 AM CST",401927753,5.2-production,2026-12-31,pre,North Texas,Wichita St,-9.5,146.5,-9.5,146.5,Draft Kings,HOME,-9.5,4.62,PASS,,0.0,PASS,,0.0
 "Dec 31, 2026 12:57 AM CST",401911962,5.2-production,2026-12-31,pre,South Alabama,Marshall,-8.5,145.5,-8.5,145.5,Draft Kings,HOME,-8.5,4.43,PASS,,0.0,PASS,,0.0
 "Jan 1, 2027 11:07 AM CST",401921197,5.2-production,2027-01-01,pre,Iona,Siena,-7.5,165.5,-8.5,162.5,DraftKings,HOME,-7.5,4.86,PASS,,0.0,PASS,,0.0
+"Jan 2, 2027 12:52 AM CST",401921042,5.2-production,2027-01-02,pre,Jackson St,Alcorn St,5.5,153.5,5.5,154.5,Draft Kings,HOME,5.5,6.49,PASS,,0.0,PASS,,0.0
+"Jan 2, 2027 12:52 AM CST",401927216,5.2-production,2027-01-02,pre,Dayton,Davidson,-5.5,137.5,-5.5,137.5,Draft Kings,HOME,-5.5,5.92,PASS,,0.0,PASS,,0.0
+"Jan 2, 2027 12:52 AM CST",401917395,5.2-production,2027-01-02,pre,Santa Barbara,UC Riverside,7.5,141.5,7.5,141.5,Draft Kings,AWAY,-7.5,5.67,PASS,,0.0,PASS,,0.0
+"Jan 2, 2027 12:52 AM CST",401921897,5.2-production,2027-01-02,pre,Oregon,Penn State,2.5,154.5,1.5,154.5,Draft Kings,HOME,2.5,5.46,PASS,,0.0,PASS,,0.0
+"Jan 2, 2027 12:52 AM CST",401918104,5.2-production,2027-01-02,pre,Clemson,NC State,-7.5,138.5,-7.5,140.5,Draft Kings,HOME,-7.5,5.37,PASS,,0.0,PASS,,0.0
+"Jan 2, 2027 12:52 AM CST",401920585,5.2-production,2027-01-02,pre,Seton Hall,Xavier,-7.5,141.5,-7.5,140.5,Draft Kings,AWAY,7.5,5.05,PASS,,0.0,PASS,,0.0
+"Jan 2, 2027 12:52 AM CST",401902305,5.2-production,2027-01-02,pre,Alabama,Mississippi St,1.5,167.5,1.5,164.5,Draft Kings,HOME,1.5,5.05,PASS,,0.0,PASS,,0.0
+"Jan 2, 2027 12:52 AM CST",401917596,5.2-production,2027-01-02,pre,LMU,Seattle U,-11.5,143.5,-12.5,143.5,Draft Kings,HOME,-11.5,5.05,PASS,,0.0,PASS,,0.0
+"Jan 2, 2027 12:52 AM CST",401925904,5.2-production,2027-01-02,pre,NC Central,Norfolk St,-7.5,142.5,-7.5,142.5,Draft Kings,AWAY,7.5,4.74,PASS,,0.0,PASS,,0.0
+"Jan 2, 2027 12:52 AM CST",401911564,5.2-production,2027-01-02,pre,UT Martin,Lindenwood,6.5,145.5,7.5,145.5,Draft Kings,AWAY,-6.5,4.63,PASS,,0.0,PASS,,0.0
+"Jan 2, 2027 12:52 AM CST",401922773,5.2-production,2027-01-02,pre,TCU,Houston,-13.5,142.5,-13.5,143.5,Draft Kings,HOME,-13.5,4.52,PASS,,0.0,PASS,,0.0
+"Jan 2, 2027 12:52 AM CST",401917961,5.2-production,2027-01-02,pre,Austin Peay,West Florida,2.5,147.5,2.5,147.5,Draft Kings,PASS,,0.0,UNDER,147.5,7.05,PASS,,0.0
+"Jan 2, 2027 12:52 AM CST",401922229,5.2-production,2027-01-02,pre,North Florida,Tarleton St,-3.5,159.5,-4.5,158.5,Draft Kings,AWAY,3.5,4.42,PASS,,0.0,PASS,,0.0
+"Jan 2, 2027 12:52 AM CST",401902310,5.2-production,2027-01-02,pre,Florida,Texas,-1.5,152.5,-1.5,152.5,Draft Kings,HOME,-1.5,4.38,PASS,,0.0,PASS,,0.0
