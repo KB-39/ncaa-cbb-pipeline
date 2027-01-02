@@ -1,5 +1,5 @@
 # 🏀 NCAA D-I Basketball Quantitative Dashboard
-🟢 **LIVE** &nbsp;|&nbsp; **Friday, January 1, 2027** &nbsp;|&nbsp; **Updated:** 5:55 PM CST &nbsp;|&nbsp; **Slate:** 12 Games (0 Active • 1 Exchange)
+🟢 **LIVE** &nbsp;|&nbsp; **Friday, January 1, 2027** &nbsp;|&nbsp; **Updated:** 8:52 PM CST &nbsp;|&nbsp; **Slate:** 12 Games (0 Active)
 
 *Real 2026–27 ESPN Box Scores • Anti-Symmetric RidgeCV (`5.2-production`) • Multi-Source Injuries, Steam Guard, OT-Mixture & Kalshi/Polymarket Limits*
 
@@ -14,7 +14,7 @@
 | 🔺 **Dedicated Totals** | **5W – 8L (0P)** | **38.5%** | **-3.48u** | **-26.7%** | +0.38 pt |
 | 🐶 **+EV Moneylines** | **0W – 4L (0P)** | **0.0%** | **-4.00u** | **-100.0%** | +1.13 % |
 
-*(Audited: 571 games • Outright Winners: 447W–124L [78.3%] • Live Error: 9.71 / 13.33 pts • OOS CV: 71.9% SU [9.27/13.45] across 11,990 games)*
+*(Audited: 574 games • Outright Winners: 449W–125L [78.2%] • Live Error: 9.72 / 13.33 pts • OOS CV: 71.9% SU [9.27/13.45] across 11,990 games)*
 
 ---
 
@@ -22,7 +22,7 @@
 - ⭐ **Best Spread:** — No qualifying Spread edges remaining today.
 - 💎 **Best Total:** — No qualifying Total edges remaining today.
 - 💰 **Best Moneyline Value:** — No qualifying +EV ML edges remaining today.
-- 🪙 **Best Prediction Market:** **Rider +1.5** on Polymarket US @ `20¢` (Fair `24.6%` • **+4.6%** Maker Edge · 0.01u)
+- 🪙 **Best Prediction Market:** — No qualifying Kalshi/Polymarket Maker edges right now.
 
 ### 🎯 Today's Action Board (Upcoming Active Plays)
 
@@ -32,16 +32,12 @@ _No unstarted qualifying plays remaining right now. Check Live & Finished or Ful
 
 ### 🪙 Prediction Market Maker Limit Targets (Kalshi & Polymarket US)
 
-| Matchup (CT) | Venue & Contract | Order Ticket | Anchor / Model | Quote (Bid/Ask) | Maker Bid (Max) | Net Edge (Maker / Taker) |
-| :--- | :--- | :--- | :---: | :---: | :---: | :--- |
-| **Fairfield @ Rider** *(6:00 PM CT)* | **Polymarket US** (Spread)<br><sub>`asc-cbb-fair-rider-2027-01-01-neg-1pt5`</sub> | `BUY` **Rider +1.5** | Book +9.5 (Arb) • **24.6%** | `20¢ / 21¢` | **`20¢`** *(max 21¢)* • 0.01u | 🟡 **`+4.6%`** *(Taker `+1.7%` • MAKER LIMIT)* |
-
-> **Execution Guide:** 🟢 `TAKER / LIMIT` clears net edge even crossing the Ask (post fee) • 🟡 `MAKER LIMIT` requires resting a passive limit at `Maker Bid` (do **not** cross the Ask) • Kalshi Maker fee `0.0175*p*(1-p)` & Polymarket US Maker `$0.00` factored in • 📌 Same side as Sportsbook Action Board
+_No qualifying ≥3.5% fee-adjusted Maker limit targets across open Kalshi/Polymarket CBB markets right now._
 
 ---
 
 <details>
-<summary><b>🔴 Live & Finished Today (11 Games • 1 Active Play)</b></summary>
+<summary><b>🔴 Live & Finished Today (12 Games • 1 Active Play)</b></summary>
 
 | Matchup & Score | Spread Play | Total Play | Winner & Book ML |
 | :--- | :--- | :--- | :---: |
@@ -54,8 +50,9 @@ _No unstarted qualifying plays remaining right now. Check Live & Finished or Ful
 | **Saint Peter's @ Quinnipiac** *(Final 60–61)* | — | — | 👑 Quinnipiac (-178) • 68% |
 | **Drake @ Murray St** *(Final 67–88)* | — | — | 👑 Murray St (-1900) • 96% |
 | **Presbyterian @ Radford** *(Final 69–77)* | — | — | Presbyterian (+105) • 53% |
-| **UIC @ Belmont** *(Live 62–76)* | — | — | Belmont (+101) • 50% |
-| **Charleston So @ Longwood** *(Live 67–68)* | — | — | 👑 Longwood (-191) • 72% |
+| **UIC @ Belmont** *(Final 66–78)* | — | — | Belmont (+101) • 50% |
+| **Charleston So @ Longwood** *(Final 75–71)* | — | — | 👑 Longwood (-191) • 72% |
+| **Fairfield @ Rider** *(Final 87–67)* | — | — | 👑 Fairfield (-450) • 79% |
 
 </details>
 
@@ -73,14 +70,13 @@ _No unstarted qualifying plays remaining right now. Check Live & Finished or Ful
 </details>
 
 <details>
-<summary><b>🚨 Active Injuries & Rotation Watch (4 Listed)</b></summary>
+<summary><b>🚨 Active Injuries & Rotation Watch (3 Listed)</b></summary>
 
 | Team / Player | Status | Model Impact & Season Stats |
 | :--- | :---: | :--- |
 | **Radford** — Frederik Erichsen | DNP (5g) | **-2.59 pts** (28.3m / 13.6p / 1.6a) |
 | **Manhattan** — Ognjen Stankovic | Recent DNP | **-1.14 pts** (25.9m / 10.8p / 2.2a) |
 | **Saint Peter's** — Phoenix Glassnor | DNP (5g) | **-0.92 pts** (19.3m / 9.3p / 0.0a) |
-| **Charleston So** — Jefferson McLamb | Recent DNP | **-0.91 pts** (18.6m / 9.2p / 0.8a) |
 
 </details>
 

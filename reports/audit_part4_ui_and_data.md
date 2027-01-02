@@ -1,5 +1,5 @@
 # Audit Part 4 — Dashboard UI, CV Metadata & Graded CSV
-Generated: Jan 1, 2027 5:55 PM CST
+Generated: Jan 1, 2027 8:52 PM CST
 
 ### File: `signals.py`
 ```python
@@ -1017,7 +1017,7 @@ game_date,model_version,game_state,away_team_name,home_team_name,proj_home_margi
 2027-01-01,5.2-production,post,Iona,Siena,12.36,160.78,-7.5,165.5,DraftKings,True,HOME,-7.5,4.86,56.8,4.2,True,PASS,,0.0,0.0,0.0,PASS,,0.0,,71.0,84.0,WIN,0.9009,5.5,,,,,,,0.0,,,True
 2027-01-01,5.2-production,post,Drake,Murray St,20.59,151.65,-16.5,155.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,67.0,88.0,,,,,,,,,,,,,True
 2027-01-01,5.2-production,post,Presbyterian,Radford,-0.86,139.88,-1.5,139.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,69.0,77.0,,,,,,,,,,,,,True
-2027-01-01,5.2-production,in,UIC,Belmont,0.03,132.21,1.5,134.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,62.0,76.0,,,,,,,,,,,,,False
-2027-01-01,5.2-production,in,Charleston So,Longwood,7.18,159.81,-4.5,162.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,67.0,68.0,,,,,,,,,,,,,False
-2027-01-01,5.2-production,pre,Fairfield,Rider,-8.93,142.97,9.5,138.5,Draft Kings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,,,,,,,,,,,,,,,False
+2027-01-01,5.2-production,post,UIC,Belmont,0.03,132.21,1.5,134.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,66.0,78.0,,,,,,,,,,,,,True
+2027-01-01,5.2-production,post,Charleston So,Longwood,7.18,159.81,-4.5,162.5,DraftKings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,75.0,71.0,,,,,,,,,,,,,True
+2027-01-01,5.2-production,post,Fairfield,Rider,-8.93,142.97,9.5,138.5,Draft Kings,True,PASS,,0.0,0.0,0.0,False,PASS,,0.0,0.0,0.0,PASS,,0.0,,87.0,67.0,,,,,,,,,,,,,True
 ```
